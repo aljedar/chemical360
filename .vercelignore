@@ -1,0 +1,12 @@
+PHASE-1_RESTORE_POINT
+/node_modules
+/.next
+/out
+/build
+.env
+*.zip
+dev.db
+scratch/
+PHASE-1_BACKUP_SNAPSHOT.zip
+PHASE-1_RESTORE_POINT/
+/PHASE-1_RESTORE_POINT

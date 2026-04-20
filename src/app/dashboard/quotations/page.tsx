@@ -1,0 +1,55 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { prisma } from "@/lib/prisma"
+import { DataTable } from "../enquiries/data-table"
+import { columns } from "./columns"
+import { NewQuotationDialog } from "@/components/quotations/new-quotation-dialog"
+import { Plus } from "lucide-react"
+
+import { PageHeader } from "@/components/layout/page-header"
+
+export default async function QuotationsPage() {
+  const [quotations, approvedEnquiries, itemMasters] = await Promise.all([
+    prisma.quotation.findMany({
+      orderBy: { createdAt: 'desc' },
+      include: {
+        enquiry: {
+          include: { client: { select: { id: true, name: true, clientCode: true, country: true, website: true } } }
+        },
+        quotationItems: true,
+        jobOrders: { select: { id: true } }
+      }
+    }),
+    prisma.enquiry.findMany({
+      where: { 
+        status: { in: ["NEW", "APPROVED"] } 
+      },
+      include: { client: { select: { id: true, name: true, clientCode: true, country: true, website: true } } },
+      orderBy: { createdAt: 'desc' }
+    }),
+    prisma.itemMaster.findMany({
+      orderBy: { itemCode: 'asc' },
+      select: { itemCode: true, description: true, drawingNo: true, revision: true, sellingPrice: true }
+    })
+  ])
+
+  return (
+    <div className="space-y-6 py-4 px-10">
+      <PageHeader 
+        tagline="Proposal & Costing Center"
+        title="Quotation Master"
+        description="Detailed financial modeling and official proposal generation matrix."
+      >
+        <NewQuotationDialog enquiries={approvedEnquiries} itemMasters={itemMasters as any} customTrigger={
+          <div className="rounded-2xl h-14 bg-gradient-to-br from-[#17686F] to-[#07292A] hover:shadow-xl hover:shadow-[#17686F]/20 text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 flex items-center gap-4 cursor-pointer transition-all active:scale-95 group">
+            <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Quotation
+          </div>
+        } />
+      </PageHeader>
+
+      {/* REGISTRY SECTION */}
+      <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
+        <DataTable columns={columns as any} data={quotations} filterColumn="enquiry_enquiryNumber" searchPlaceholder="Search quotations..." />
+      </div>
+    </div>
+  )
+}
