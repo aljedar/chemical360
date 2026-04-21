@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Eye, Trash2, Check, X, PencilLine } from "lucide-react"
+import { Eye, Trash2, Check, X, PencilLine, TrendingUp, Archive, ShieldCheck, Cog } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { deleteItemMaster, updateItemCost } from "@/app/actions/item-master"
@@ -11,19 +11,35 @@ import { EditItemDialog } from "./edit-item-dialog"
 interface ItemMaster {
   id: string
   itemCode: string
+  family: string | null
+  category: string | null
+  type: string | null
+  grade: string | null
+  thickness: string | null
   drawingNo: string | null
   revision: number
   description: string | null
   totalCost: number
+  sellingPrice: number
+  clientName: string | null
+  overhead: number | null
   createdAt: Date
 }
 
 interface ItemsTableProps {
-  items: ItemMaster[]
+  items: any[]
+  family?: string
   searchTerm?: string
 }
 
-function RapidCostEdit({ item }: { item: ItemMaster }) {
+function StatusBadge({ type }: { type: 'Added' | 'Updated' }) {
+    if (type === 'Updated') {
+        return <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-[9px] font-black uppercase tracking-widest border border-amber-100 shadow-sm">Updated</span>
+    }
+    return <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[9px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">Added</span>
+}
+
+function RapidCostEdit({ item }: { item: any }) {
   const [isEditing, setIsEditing] = React.useState(false)
   const [value, setValue] = React.useState(item.totalCost.toString())
   const [isSaving, setIsSaving] = React.useState(false)
@@ -89,67 +105,204 @@ function RapidCostEdit({ item }: { item: ItemMaster }) {
   )
 }
 
-export function ItemMasterTable({ items, searchTerm = "" }: ItemsTableProps) {
-
-  const filtered = items.filter(i => 
-    i.itemCode.toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.description || "").toLowerCase().includes(searchTerm.toLowerCase()) ||
-    (i.drawingNo || "").toLowerCase().includes(searchTerm.toLowerCase())
-  )
+export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTableProps) {
 
   const handleDelete = async (id: string) => {
-    if (confirm("Are you sure you want to delete this Item Master?")) {
+    if (confirm("Are you sure you want to delete this Registry Entry?")) {
       try {
         await deleteItemMaster(id)
-        toast.success("Item Master deleted successfully")
+        toast.success("Registry entry deleted")
       } catch (error: unknown) {
         console.error(error)
-        toast.error((error as Error).message || "Failed to delete item")
+        toast.error("Deletion failed")
       }
+    }
+  }
+
+  // Define Headers based on family
+  const renderHeaders = () => {
+    switch (family) {
+      case 'MAT':
+        return (
+          <>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Family / Category</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Code</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Description</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Status</th>
+          </>
+        )
+      case 'MAP':
+        return (
+          <>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Category / Company</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Drawing & REV</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Title (Description)</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Cost / Price</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Overhead</th>
+          </>
+        )
+      case 'PSI':
+      case 'CON':
+        return (
+          <>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Category / Type</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Registry Code</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Item Description</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Unit Cost (AED)</th>
+          </>
+        )
+      case 'SRV':
+        return (
+          <>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Service Category</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Code</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Description</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Cost / Price</th>
+          </>
+        )
+        case 'EQP':
+        return (
+            <>
+                <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Asset Category</th>
+                <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Asset Code</th>
+                <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Asset Description</th>
+                <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Book Value (Cost)</th>
+            </>
+        )
+      default:
+        return (
+          <>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Component Code</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Description</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Drawing & REV</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Production Cost</th>
+          </>
+        )
+    }
+  }
+
+  // Define cells based on family
+  const renderRow = (item: any) => {
+    switch (family) {
+      case 'MAT':
+        return (
+          <>
+            <td className="pl-12 h-24">
+              <div className="flex flex-col">
+                <span className="font-bold text-[14px] text-[#1D3534] tracking-tight">{item.family || "MATERIAL"}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.category || "RAW MATERIAL"}</span>
+              </div>
+            </td>
+            <td><span className="font-black text-xs text-[#17686F] tracking-tight">{item.itemCode}</span></td>
+            <td>
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.description}</span>
+                    <span className="text-[9px] font-black text-slate-400 uppercase">Specs: {item.grade} | {item.thickness}</span>
+                </div>
+            </td>
+            <td><StatusBadge type="Added" /></td>
+          </>
+        )
+      case 'MAP':
+        return (
+          <>
+            <td className="pl-12 h-24">
+              <div className="flex flex-col">
+                <span className="font-bold text-[14px] text-[#1D3534] tracking-tight">{item.category || "COMMERCIAL PRODUCT"}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.clientName || "JSF INTERNAL"}</span>
+              </div>
+            </td>
+            <td>
+                <div className="flex flex-col">
+                    <span className="text-sm font-black text-[#17686F] tracking-tight">{item.drawingNo}</span>
+                    <span className="text-[9px] font-bold text-slate-400 uppercase tracking-tighter">REV {item.revision}</span>
+                </div>
+            </td>
+            <td className="font-bold text-sm text-[#1D3534] tracking-tight">{item.description}</td>
+            <td>
+                <div className="flex flex-col">
+                    <span className="text-sm font-black text-[#17686F]">AED {item.totalCost.toLocaleString()}</span>
+                    <span className="text-[10px] font-bold text-emerald-600">Price: AED {item.sellingPrice.toLocaleString()}</span>
+                </div>
+            </td>
+            <td>
+                <div className="flex items-center gap-2">
+                    <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
+                    <span className="text-sm font-black text-emerald-600">{(item.overhead || 0).toFixed(0)}%</span>
+                </div>
+            </td>
+          </>
+        )
+      case 'PSI':
+      case 'CON':
+        return (
+          <>
+            <td className="pl-12 h-24">
+              <div className="flex flex-col">
+                <span className="font-bold text-sm text-[#1D3534] tracking-tight">{item.category}</span>
+                <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">{item.type}</span>
+              </div>
+            </td>
+            <td><span className="font-black text-xs text-[#17686F] tracking-tighter">{item.itemCode}</span></td>
+            <td className="text-slate-500 font-medium text-sm leading-relaxed max-w-sm truncate">{item.description}</td>
+            <td><RapidCostEdit item={item} /></td>
+          </>
+        )
+        case 'EQP':
+        return (
+            <>
+                <td className="pl-12 h-24">
+                  <div className="flex flex-col">
+                    <span className="font-bold text-sm text-[#1D3534] tracking-tight">{item.category}</span>
+                    <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Asset Registry</span>
+                  </div>
+                </td>
+                <td><span className="font-black text-xs text-[#17686F] tracking-tighter">{item.itemCode}</span></td>
+                <td className="text-slate-500 font-medium text-sm leading-relaxed max-w-sm truncate">{item.description}</td>
+                <td><RapidCostEdit item={item} /></td>
+            </>
+        )
+      default:
+        return (
+          <>
+            <td className="pl-12 h-24">
+              <div className="flex items-center gap-5">
+                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#17686F]/5 to-[#17686F]/10 text-[#17686F] flex items-center justify-center border border-[#17686F]/10 shadow-sm font-black text-[10px] tracking-tighter">
+                  {item.itemCode.substring(0, 3).toUpperCase()}
+                </div>
+                <div className="flex flex-col">
+                  <span className="font-bold text-[15px] text-[#1D3534] tracking-tight">{item.itemCode}</span>
+                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Legacy Entry</span>
+                </div>
+              </div>
+            </td>
+            <td className="text-slate-500 font-medium text-sm leading-relaxed max-w-xs">{item.description || "—"}</td>
+            <td>
+               <div className="flex flex-col gap-1">
+                  <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.drawingNo || "N/A"}</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">REV {item.revision.toString().padStart(2, '0')}</span>
+               </div>
+            </td>
+            <td><RapidCostEdit item={item} /></td>
+          </>
+        )
     }
   }
 
   return (
     <div className="space-y-6">
-
       <div className="bg-white rounded-[2.5rem] border border-slate-100 overflow-hidden shadow-sm">
         <table className="w-full border-collapse">
           <thead>
             <tr className="border-b border-slate-50 bg-slate-50/50 h-20">
-              <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Component Code</th>
-              <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Description</th>
-              <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Drawing & REV</th>
-              <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Production Cost</th>
-              <th className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pr-12">Registry Ops</th>
+              {renderHeaders()}
+              <th className="text-right text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pr-12">Ops Center</th>
             </tr>
           </thead>
           <tbody>
-            {filtered.map((item) => (
+            {items.map((item) => (
               <tr key={item.id} className="group hover:bg-[#F8F9FA] transition-colors border-b border-slate-50 last:border-0">
-                <td className="pl-12 h-24">
-                  <div className="flex items-center gap-5">
-                    <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#17686F]/5 to-[#17686F]/10 text-[#17686F] flex items-center justify-center border border-[#17686F]/10 shadow-sm font-black text-[10px] tracking-tighter">
-                      {item.itemCode.substring(0, 3).toUpperCase()}
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="font-bold text-[15px] text-[#1D3534] tracking-tight">{item.itemCode}</span>
-                      <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Primary Entry</span>
-                    </div>
-                  </div>
-                </td>
-                <td className="text-slate-500 font-medium text-sm leading-relaxed max-w-sm truncate">{item.description || "—"}</td>
-                <td>
-                   <div className="flex flex-col gap-1">
-                      <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.drawingNo || "N/A"}</span>
-                      <div className="flex items-center gap-2">
-                         <div className="h-1.5 w-1.5 rounded-full bg-[#17686F] opacity-40" />
-                         <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">REV {item.revision.toString().padStart(2, '0')}</span>
-                      </div>
-                   </div>
-                </td>
-                <td>
-                   <RapidCostEdit item={item} />
-                </td>
+                {renderRow(item)}
                 <td className="pr-12 text-right">
                    <div className="flex items-center justify-end gap-2">
                       <EditItemDialog itemId={item.id} itemCode={item.itemCode} />
@@ -170,14 +323,14 @@ export function ItemMasterTable({ items, searchTerm = "" }: ItemsTableProps) {
                 </td>
               </tr>
             ))}
-            {filtered.length === 0 && (
+            {items.length === 0 && (
               <tr>
-                <td colSpan={5} className="py-24 text-center">
+                <td colSpan={6} className="py-24 text-center">
                    <div className="flex flex-col items-center gap-4">
                       <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center">
-                         <X className="h-6 w-6 text-slate-200" />
+                         <Archive className="h-6 w-6 text-slate-200" />
                       </div>
-                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300">Null Registry Result</p>
+                      <p className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-300">Empty Family Registry</p>
                    </div>
                 </td>
               </tr>

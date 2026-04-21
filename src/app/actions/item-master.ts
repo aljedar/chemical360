@@ -2,13 +2,25 @@
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { generateItemCode, getNextSequentialNumber, ItemFamily } from "@/lib/services/item-id-service"
 
 interface ItemMasterInput {
   itemCode: string
+  family?: ItemFamily
+  category?: string
+  type?: string
+  unit?: string
+  grade?: string
+  thickness?: string
+  standard?: string
+  sequentialNumber?: number
+  clientName?: string
+  overhead?: number
+  constructionCode?: string
+  additionalInfo?: any
   description?: string
   drawingNo?: string
   revision?: number
-  materialSpec?: string
   totalCost?: number
   sellingPrice?: number
   boqItems: any[]
@@ -18,9 +30,22 @@ interface ItemMasterInput {
 export async function createItemMaster(data: ItemMasterInput) {
   const { boqItems, operations, ...header } = data
   
+  // Recalculate sequential number on server to avoid race conditions
+  let seqNum = data.sequentialNumber
+  if (!seqNum) {
+    let where: any = { family: data.family, category: data.category }
+    if (data.family === 'MAT') {
+      where = { ...where, type: data.type, grade: data.grade, thickness: data.thickness }
+    } else if (['PSI', 'CON', 'SRV'].includes(data.family as string)) {
+      where = { ...where, type: data.type }
+    }
+    seqNum = await getNextSequentialNumber(where)
+  }
+
   const result = await prisma.itemMaster.create({
     data: {
       ...(header as any),
+      sequentialNumber: seqNum,
       boqItems: {
         create: boqItems
       },
@@ -75,27 +100,21 @@ export async function getItemMaster(id: string) {
     }
   })
 }
-export async function getNextItemCode() {
-  const lastItem = await prisma.itemMaster.findFirst({
-    where: {
-      itemCode: {
-        startsWith: "ITC"
-      }
-    },
-    orderBy: {
-      itemCode: 'desc'
-    }
-  })
 
-  if (!lastItem) return "ITC001"
-
-  const lastCode = lastItem.itemCode
-  const matches = lastCode.match(/ITC(\d+)/)
-  if (!matches) return "ITC001"
-
-  const nextNum = parseInt(matches[1]) + 1
-  return `ITC${nextNum.toString().padStart(3, '0')}`
+/**
+ * Live preview of the next code based on current form state
+ */
+export async function getPreviewCode(data: {
+  family: ItemFamily
+  category: string
+  type?: string
+  grade?: string
+  thickness?: string
+  drawingNo?: string
+}) {
+  return await generateItemCode(data)
 }
+
 export async function updateItemCost(id: string, totalCost: number) {
   const result = await prisma.itemMaster.update({
     where: { id },

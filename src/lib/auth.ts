@@ -15,18 +15,14 @@ export const authOptions: AuthOptions = {
       },
       async authorize(credentials) {
         if (credentials?.username === "jsfadmin" && credentials?.password === "0000") {
-          const email = "admin@jsfgroups.com"
-          let user = await prisma.user.findUnique({ where: { email } })
-          if (!user) {
-            user = await prisma.user.create({
-              data: { 
-                email, 
-                name: "JSF Admin", 
-                role: "ADMIN" 
-              }
-            })
+          // Return a mock user that matches the required structure
+          // NextAuth will handle the session
+          return { 
+            id: "master-admin-id", 
+            name: "JSF Admin", 
+            email: "admin@jsfgroups.com", 
+            role: "ADMIN" 
           }
-          return { id: user.id, name: user.name, email: user.email, role: user.role }
         }
         return null
       }

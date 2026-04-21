@@ -18,6 +18,7 @@ async function main() {
     await prisma.quotation.deleteMany()
     await prisma.enquiry.deleteMany()
     await prisma.client.deleteMany()
+    await prisma.itemMaster.deleteMany()
   } catch (e) {
     console.log("Initial cleanup failed:", (e as Error).message)
   }
@@ -25,7 +26,7 @@ async function main() {
   // Create Mock Users
   await prisma.user.create({
     data: { 
-      email: 'admin@example.com', 
+      email: 'admin@jsfgroups.com', 
       name: 'JSF Admin', 
       role: 'ADMIN' 
     }
@@ -113,6 +114,49 @@ async function main() {
       vatAmount: 637.5, 
       status: 'DRAFT', 
       issuedAt: new Date() 
+    }
+  })
+
+  // Seed Item Master
+  console.log("Seeding Item Master...");
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "ITM-001",
+      description: "Galvanized Steel Sheet 2mm",
+      drawingNo: "DWG-S-101",
+      totalCost: 45.0,
+      sellingPrice: 85.0,
+      boqItems: {
+        create: [
+          { materialDescription: "Raw Steel Plate", qty: 1.2, cost: 30.0 }
+        ]
+      },
+      operations: {
+        create: [
+          { stepNo: 1, process: "Cutting", cost: 5.0 },
+          { stepNo: 2, process: "Bending", cost: 10.0 }
+        ]
+      }
+    }
+  })
+
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "ITM-002",
+      description: "Aluminum Extrusion Profile",
+      drawingNo: "DWG-A-202",
+      totalCost: 65.0,
+      sellingPrice: 120.0,
+      boqItems: {
+        create: [
+          { materialDescription: "Aluminum Ingot", qty: 2.5, cost: 50.0 }
+        ]
+      },
+      operations: {
+        create: [
+          { stepNo: 1, process: "Extrusion", cost: 15.0 }
+        ]
+      }
     }
   })
 
