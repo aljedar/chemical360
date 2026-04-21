@@ -46,7 +46,7 @@ const formSchema = z.object({
   constructionCode: z.string().optional(),
   totalCost: z.coerce.number().default(0),
   sellingPrice: z.coerce.number().default(0),
-  additionalInfo: z.record(z.string()).optional(),
+  additionalInfo: z.any().optional(),
   boqItems: z.array(z.object({
     qty: z.coerce.number().min(1),
     materialDescription: z.string().min(1),
@@ -75,7 +75,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
   const [previewCode, setPreviewCode] = React.useState("")
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       family: defaultFamily || "",
       category: "",

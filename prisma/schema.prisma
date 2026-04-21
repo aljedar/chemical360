@@ -222,6 +222,7 @@ model ItemMaster {
   overhead         Float?
   constructionCode String?
   additionalInfo   Json?           // For Info 1, Info 2, Info 3, etc.
+  pdfUrl           String?
   drawingNo        String?
   revision         Int             @default(0)
   description      String?
