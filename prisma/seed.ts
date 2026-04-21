@@ -41,11 +41,11 @@ async function main() {
 
   // Create 5 Clients
   const clientsData = [
-    { name: 'Apex Manufacturing', contact: 'Alice Jones', email: 'alice@apex.com', phone: '555-0011' },
-    { name: 'BuildWell Construction', contact: 'Bob Smith', email: 'bob@buildwell.com', phone: '555-0022' },
-    { name: 'Core Logistics', contact: 'Charlie Day', email: 'charlie@corelog.com', phone: '555-0033' },
-    { name: 'Delta Aerospace', contact: 'Diana Prince', email: 'diana@delta.com', phone: '555-0044' },
-    { name: 'Eco Power Solutions', contact: 'Evan Wright', email: 'evan@ecopower.com', phone: '555-0055' },
+    { name: 'Apex Manufacturing', email: 'alice@apex.com', phone: '555-0011' },
+    { name: 'BuildWell Construction', email: 'bob@buildwell.com', phone: '555-0022' },
+    { name: 'Core Logistics', email: 'charlie@corelog.com', phone: '555-0033' },
+    { name: 'Delta Aerospace', email: 'diana@delta.com', phone: '555-0044' },
+    { name: 'Eco Power Solutions', email: 'evan@ecopower.com', phone: '555-0055' },
   ]
 
   const clients = []

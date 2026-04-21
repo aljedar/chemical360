@@ -44,6 +44,7 @@ next-env.d.ts
 *.zip
 dev.db
 deploy-crm.ps1
+deploy-vercel.ps1
 scratch/
 
 
