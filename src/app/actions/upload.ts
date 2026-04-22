@@ -1,7 +1,6 @@
 "use server"
 
-import { put } from "@vercel/blob"
-import { revalidatePath } from "next/cache"
+import { prisma } from "@/lib/prisma"
 
 export async function uploadFile(formData: FormData) {
   const file = formData.get("file") as File
@@ -9,11 +8,19 @@ export async function uploadFile(formData: FormData) {
     throw new Error("No file provided")
   }
 
-  // Upload to Vercel Blob
-  // Note: Requires BLOB_READ_WRITE_TOKEN in environment variables
-  const blob = await put(file.name, file, {
-    access: "public",
+  // Convert File to Buffer for Prisma
+  const arrayBuffer = await file.arrayBuffer()
+  const buffer = Buffer.from(arrayBuffer)
+
+  // Save to Database instead of cloud storage
+  const savedFile = await prisma.fileStorage.create({
+    data: {
+      name: file.name,
+      data: buffer,
+      mimeType: file.type || "application/pdf"
+    }
   })
 
-  return blob.url
+  // Return the internal API URL
+  return `/api/files/${savedFile.id}`
 }

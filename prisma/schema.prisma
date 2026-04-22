@@ -255,3 +255,10 @@ model ItemOperation {
   processDetails String?
   itemMaster     ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }
+model FileStorage {
+  id        String   @id @default(cuid())
+  name      String
+  data      Bytes
+  mimeType  String
+  createdAt DateTime @default(now())
+}
