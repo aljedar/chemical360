@@ -42,7 +42,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
       const q = row.original
       const quotationNumber = `QUT-${q.id.slice(0, 8).toUpperCase()}`
       return (
-        <div className="flex items-center gap-2.5 py-1 pr-4 min-w-[210px] whitespace-nowrap">
+        <div className="flex items-center gap-2 py-1 pr-2 min-w-[150px] whitespace-nowrap">
           {/* QUT icon */}
           <div className="h-9 w-9 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-[9px] shadow-md shadow-[#17686F]/20 flex-shrink-0">
             QUT
@@ -106,8 +106,8 @@ export const columns: ColumnDef<QuotationRow>[] = [
       const client = row.original.enquiry.client
       return (
         <div className="flex flex-col py-1 min-w-0">
-          <span className="font-bold text-[11px] text-[#2D3436] leading-tight truncate max-w-[140px]">{client.name}</span>
-          <span className="text-[9px] font-medium text-slate-400 truncate max-w-[140px]">{client.clientCode || "—"}</span>
+          <span className="font-bold text-[10px] text-[#2D3436] leading-tight truncate max-w-[110px]">{client.name}</span>
+          <span className="text-[8px] font-medium text-slate-400 truncate max-w-[110px]">{client.clientCode || "—"}</span>
         </div>
       )
     },
@@ -122,7 +122,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
       if (drawings.length === 0) return <span className="text-[10px] font-bold text-slate-200">NONE</span>
 
       return (
-        <div className="flex items-center gap-1.5 flex-wrap max-w-[120px]">
+        <div className="flex items-center gap-1 flex-wrap max-w-[100px]">
           {drawings.map((d: any, i: number) => (
             <a 
               key={i}
