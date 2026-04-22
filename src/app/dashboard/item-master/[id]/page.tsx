@@ -35,6 +35,16 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
           </div>
         </div>
         <div className="flex gap-4">
+           {item.pdfUrl && (
+             <a 
+               href={`/uploads/${item.pdfUrl}`}
+               target="_blank"
+               rel="noopener noreferrer"
+               className="inline-flex items-center justify-center h-12 rounded-2xl bg-white border border-slate-100 shadow-sm text-[10px] font-black uppercase tracking-widest text-[#17686F] hover:bg-slate-50 gap-3 px-6 transition-all"
+             >
+               <FileText className="h-4 w-4" /> View Blueprint
+             </a>
+           )}
            <PrintSpecsButton />
         </div>
       </div>
@@ -45,7 +55,10 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
          <div className="grid grid-cols-4 border-b border-slate-100">
             <div className="p-8 border-r border-slate-100">
                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Item Code</span>
-               <span className="text-xl font-black text-[#1D3534] bg-[#17686F]/5 px-3 py-1 rounded-lg">{item.itemCode}</span>
+               <div className="flex items-center gap-3">
+                  <span className="text-xl font-black text-[#1D3534] bg-[#17686F]/5 px-3 py-1 rounded-lg">{item.itemCode}</span>
+                  {item.pdfUrl && <span className="text-[8px] font-black uppercase tracking-tighter bg-emerald-500 text-white px-2 py-0.5 rounded-md shadow-sm">PDF</span>}
+               </div>
             </div>
             <div className="p-8 border-r border-slate-100">
                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Drawing N°</span>

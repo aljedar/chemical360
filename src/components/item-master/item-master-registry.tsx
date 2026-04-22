@@ -25,9 +25,9 @@ export function ItemMasterRegistry({ initialItems }: { initialItems: any[] }) {
   const filteredItems = React.useMemo(() => {
     return initialItems.filter(item => {
       const matchesSearch = 
-        item.itemCode.toLowerCase().includes(search.toLowerCase()) ||
-        item.description?.toLowerCase().includes(search.toLowerCase()) ||
-        item.drawingNo?.toLowerCase().includes(search.toLowerCase())
+        (item.itemCode?.toLowerCase() || "").includes(search.toLowerCase()) ||
+        (item.description?.toLowerCase() || "").includes(search.toLowerCase()) ||
+        (item.drawingNo?.toLowerCase() || "").includes(search.toLowerCase())
       
       const matchesFamily = activeFamily ? item.family === activeFamily : true
       

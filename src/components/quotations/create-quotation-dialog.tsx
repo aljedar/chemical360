@@ -114,7 +114,7 @@ export function CreateQuotationDialog({ enquiryId, enquiryNumber }: CreateQuotat
       <DialogContent 
         className="rounded-[3rem] sm:max-w-6xl border-0 bg-white p-0 overflow-hidden shadow-2xl shadow-slate-200"
       >
-        <div className="p-10 flex flex-col gap-10">
+        <div className="pl-10 pt-10 pb-10 pr-20 flex flex-col gap-10">
           <div className="flex flex-row items-center justify-between border-b border-slate-100 pb-8">
             <div className="text-left space-y-1">
               <h2 className="text-4xl font-black uppercase tracking-tighter text-[#1D3534]">Quotation Draft</h2>

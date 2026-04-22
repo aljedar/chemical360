@@ -78,7 +78,7 @@ export function IssueMaterialDialog({ materials, customTrigger }: { materials: s
       </DialogTrigger>
       <DialogContent className="p-0 border-0 max-w-md bg-white shadow-2xl rounded-[2rem] overflow-hidden">
         <div className="flex flex-col h-full">
-          <div className="px-10 py-10 border-b border-slate-50 flex items-center justify-between bg-[#F8F9FA]/50">
+          <div className="pl-10 pr-20 py-10 border-b border-slate-50 flex items-center justify-between bg-[#F8F9FA]/50">
             <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-[#D63031] text-white flex items-center justify-center shadow-lg shadow-[#D63031]/20">
                  <ArrowDownRight className="h-6 w-6" />

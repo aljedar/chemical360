@@ -219,7 +219,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
         <div className="flex flex-col overflow-hidden">
 
           {/* HEADER */}
-          <div className="px-6 md:px-10 py-3 md:py-4 border-b border-slate-50 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 bg-[#F8F9FA]/80 rounded-t-[2.5rem] shrink-0">
+          <div className="pl-6 md:pl-10 pr-16 md:pr-24 py-3 md:py-4 border-b border-slate-50 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 bg-[#F8F9FA]/80 rounded-t-[2.5rem] shrink-0">
             <div className="flex items-center gap-4">
               <div className="h-10 w-10 shrink-0 rounded-xl bg-[#17686F] text-white flex items-center justify-center shadow-lg shadow-[#17686F]/20">
                 <Plus className="h-5 w-5" />

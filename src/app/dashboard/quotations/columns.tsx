@@ -2,7 +2,7 @@
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { ColumnDef } from "@tanstack/react-table"
-import { Calendar, Edit3, Eye } from "lucide-react"
+import { Calendar, Edit3, Eye, FileText } from "lucide-react"
 import Link from "next/link"
 import { format } from "date-fns"
 import { StatusChangeBadge } from "@/components/quotations/status-change-button"
@@ -108,6 +108,33 @@ export const columns: ColumnDef<QuotationRow>[] = [
         <div className="flex flex-col py-1 min-w-0">
           <span className="font-bold text-[11px] text-[#2D3436] leading-tight truncate max-w-[140px]">{client.name}</span>
           <span className="text-[9px] font-medium text-slate-400 truncate max-w-[140px]">{client.clientCode || "—"}</span>
+        </div>
+      )
+    },
+  },
+  {
+    id: "drawings",
+    header: "Drawings",
+    cell: ({ row }) => {
+      const q = row.original as any
+      const drawings = q.drawings || []
+      
+      if (drawings.length === 0) return <span className="text-[10px] font-bold text-slate-200">NONE</span>
+
+      return (
+        <div className="flex items-center gap-1.5 flex-wrap max-w-[120px]">
+          {drawings.map((d: any, i: number) => (
+            <a 
+              key={i}
+              href={`/uploads/${d.pdfUrl}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 transition-all shadow-sm border border-emerald-100"
+              title={`View Drawing: ${d.itemCode}`}
+            >
+              <FileText className="h-4 w-4" />
+            </a>
+          ))}
         </div>
       )
     },

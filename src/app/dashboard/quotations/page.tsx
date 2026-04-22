@@ -28,9 +28,22 @@ export default async function QuotationsPage() {
     }),
     prisma.itemMaster.findMany({
       orderBy: { itemCode: 'asc' },
-      select: { itemCode: true, description: true, drawingNo: true, revision: true, sellingPrice: true }
+      select: { itemCode: true, description: true, drawingNo: true, revision: true, sellingPrice: true, pdfUrl: true }
     })
   ])
+
+  // Enrich quotations with drawing info from item masters
+  const enrichedQuotations = quotations.map(q => {
+    const drawings = q.quotationItems
+      .map(qi => itemMasters.find(im => im.itemCode === qi.itemCode))
+      .filter(im => im && im.pdfUrl)
+      .map(im => ({ itemCode: im!.itemCode, pdfUrl: im!.pdfUrl }))
+
+    return {
+      ...q,
+      drawings
+    }
+  })
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -48,7 +61,7 @@ export default async function QuotationsPage() {
 
       {/* REGISTRY SECTION */}
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-        <DataTable columns={columns as any} data={quotations} filterColumn="enquiry_enquiryNumber" searchPlaceholder="Search quotations..." />
+        <DataTable columns={columns as any} data={enrichedQuotations} filterColumn="enquiry_enquiryNumber" searchPlaceholder="Search quotations..." />
       </div>
     </div>
   )

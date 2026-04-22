@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Eye, Trash2, Check, X, PencilLine, TrendingUp, Archive, ShieldCheck, Cog } from "lucide-react"
+import { Eye, Trash2, Check, X, PencilLine, TrendingUp, Archive, ShieldCheck, Cog, FileText } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { deleteItemMaster, updateItemCost } from "@/app/actions/item-master"
@@ -41,7 +41,7 @@ function StatusBadge({ type }: { type: 'Added' | 'Updated' }) {
 
 function RapidCostEdit({ item }: { item: any }) {
   const [isEditing, setIsEditing] = React.useState(false)
-  const [value, setValue] = React.useState(item.totalCost.toString())
+  const [value, setValue] = React.useState((item.totalCost || 0).toString())
   const [isSaving, setIsSaving] = React.useState(false)
 
   const handleSave = async () => {
@@ -99,7 +99,7 @@ function RapidCostEdit({ item }: { item: any }) {
       onClick={() => setIsEditing(true)}
       className="group/cost flex items-center gap-3 cursor-pointer hover:bg-[#17686F]/5 py-1 px-2 -ml-2 rounded-xl transition-all"
     >
-      <span className="text-sm font-black text-[#17686F]">AED {item.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+      <span className="text-sm font-black text-[#17686F]">AED {(item.totalCost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
       <PencilLine className="h-3 w-3 text-[#17686F] opacity-0 group-hover/cost:opacity-40 transition-opacity" />
     </div>
   )
@@ -193,7 +193,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.category || "RAW MATERIAL"}</span>
               </div>
             </td>
-            <td><span className="font-black text-xs text-[#17686F] tracking-tight">{item.itemCode}</span></td>
+            <td><span className="font-black text-xs text-[#17686F] tracking-tight">{item.itemCode || "N/A"}</span></td>
             <td>
                 <div className="flex flex-col gap-0.5">
                     <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.description}</span>
@@ -221,8 +221,8 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <td className="font-bold text-sm text-[#1D3534] tracking-tight">{item.description}</td>
             <td>
                 <div className="flex flex-col">
-                    <span className="text-sm font-black text-[#17686F]">AED {item.totalCost.toLocaleString()}</span>
-                    <span className="text-[10px] font-bold text-emerald-600">Price: AED {item.sellingPrice.toLocaleString()}</span>
+                    <span className="text-sm font-black text-[#17686F]">AED {(item.totalCost || 0).toLocaleString()}</span>
+                    <span className="text-[10px] font-bold text-emerald-600">Price: AED {(item.sellingPrice || 0).toLocaleString()}</span>
                 </div>
             </td>
             <td>
@@ -268,7 +268,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <td className="pl-12 h-24">
               <div className="flex items-center gap-5">
                 <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#17686F]/5 to-[#17686F]/10 text-[#17686F] flex items-center justify-center border border-[#17686F]/10 shadow-sm font-black text-[10px] tracking-tighter">
-                  {item.itemCode.substring(0, 3).toUpperCase()}
+                  {(item.itemCode || "???").substring(0, 3).toUpperCase()}
                 </div>
                 <div className="flex flex-col">
                   <span className="font-bold text-[15px] text-[#1D3534] tracking-tight">{item.itemCode}</span>
@@ -280,7 +280,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <td>
                <div className="flex flex-col gap-1">
                   <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.drawingNo || "N/A"}</span>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">REV {item.revision.toString().padStart(2, '0')}</span>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">REV {(item.revision || 0).toString().padStart(2, '0')}</span>
                </div>
             </td>
             <td><RapidCostEdit item={item} /></td>
@@ -306,6 +306,17 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
                 <td className="pr-12 text-right">
                    <div className="flex items-center justify-end gap-2">
                       <EditItemDialog itemId={item.id} itemCode={item.itemCode} />
+                      {item.pdfUrl && (
+                        <a 
+                          href={`/uploads/${item.pdfUrl}`} 
+                          target="_blank" 
+                          rel="noopener noreferrer"
+                          className="h-10 w-10 rounded-xl text-[#00E676] hover:bg-emerald-50 flex items-center justify-center transition-all"
+                          title="View Blueprint"
+                        >
+                          <FileText className="h-5 w-5" />
+                        </a>
+                      )}
                       <Link href={`/dashboard/item-master/${item.id}`}>
                         <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl text-slate-300 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all">
                           <Eye className="h-5 w-5" />
