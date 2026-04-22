@@ -168,7 +168,11 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
         // For editing, we might want to prevent accidental code changes, 
         // but the user might WANT to re-generate it.
         setPreviewCode(code)
-        // form.setValue("itemCode", code) // We don't automatically overwrite itemCode in edit
+        // In Edit mode, if the user changes technical fields, we should update the itemCode 
+        // to reflect the new specifications, otherwise the list won't show the change.
+        if (code !== watched.itemCode) {
+          form.setValue("itemCode", code)
+        }
       })
     }
   }, [watched.family, watched.category, watched.type, watched.grade, watched.thickness, watched.drawingNo, form, open, isLoading])
