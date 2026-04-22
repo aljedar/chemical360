@@ -14,7 +14,7 @@ export async function GET(
       return new NextResponse("File not found", { status: 404 })
     }
 
-    return new NextResponse(file.data, {
+    return new NextResponse(Buffer.from(file.data), {
       headers: {
         "Content-Type": file.mimeType,
         "Content-Disposition": `inline; filename="${file.name}"`,
