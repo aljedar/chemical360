@@ -25,6 +25,7 @@
     "@react-email/render": "^2.0.5",
     "@react-pdf/renderer": "^4.3.3",
     "@tanstack/react-table": "^8.21.3",
+    "@vercel/blob": "^2.3.3",
     "better-sqlite3": "^12.8.0",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",

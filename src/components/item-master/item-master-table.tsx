@@ -308,7 +308,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
                       <EditItemDialog itemId={item.id} itemCode={item.itemCode} />
                       {item.pdfUrl && (
                         <a 
-                          href={`/uploads/${item.pdfUrl}`} 
+                          href={item.pdfUrl.startsWith('http') ? item.pdfUrl : `/uploads/${item.pdfUrl}`}
                           target="_blank" 
                           rel="noopener noreferrer"
                           className="h-10 w-10 rounded-xl text-[#00E676] hover:bg-emerald-50 flex items-center justify-center transition-all"

@@ -155,11 +155,22 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
     }
   }
 
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0]
     if (file) {
-      form.setValue("pdfUrl", file.name)
-      toast.success(`PDF selected: ${file.name}`)
+      const formData = new FormData()
+      formData.append("file", file)
+      
+      const toastId = toast.loading("Uploading blueprint...")
+      try {
+        const { uploadFile } = await import("@/app/actions/upload")
+        const url = await uploadFile(formData)
+        form.setValue("pdfUrl", url)
+        toast.success("Blueprint uploaded successfully", { id: toastId })
+      } catch (err: any) {
+        toast.error("Upload failed. Ensure Blob Token is configured.", { id: toastId })
+        console.error(err)
+      }
     }
   }
 

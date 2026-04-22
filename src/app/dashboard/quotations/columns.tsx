@@ -126,7 +126,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
           {drawings.map((d: any, i: number) => (
             <a 
               key={i}
-              href={`/uploads/${d.pdfUrl}`}
+              href={d.pdfUrl.startsWith('http') ? d.pdfUrl : `/uploads/${d.pdfUrl}`}
               target="_blank"
               rel="noopener noreferrer"
               className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 transition-all shadow-sm border border-emerald-100"

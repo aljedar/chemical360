@@ -37,7 +37,7 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
         <div className="flex gap-4">
            {item.pdfUrl && (
              <a 
-               href={`/uploads/${item.pdfUrl}`}
+               href={item.pdfUrl.startsWith('http') ? item.pdfUrl : `/uploads/${item.pdfUrl}`}
                target="_blank"
                rel="noopener noreferrer"
                className="inline-flex items-center justify-center h-12 rounded-2xl bg-white border border-slate-100 shadow-sm text-[10px] font-black uppercase tracking-widest text-[#17686F] hover:bg-slate-50 gap-3 px-6 transition-all"
