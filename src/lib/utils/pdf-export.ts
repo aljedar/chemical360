@@ -93,7 +93,7 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
       head: [['Dwg N°', 'Rev', 'Details']],
       body: sheet.subAssemblies.map((s: any) => [s.referenceDrawingNo, `V${s.revision}`, s.details || '-']),
       styles: { fontSize: 8 },
-      headStyles: { fillStyle: [23, 104, 111] }
+      headStyles: { fillColor: [23, 104, 111] }
     })
     y = (doc as any).lastAutoTable.finalY + 10
   }
@@ -110,7 +110,7 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
       head: [['Step', 'Operation', 'Machine ID', 'Unit', 'Qty', 'Details']],
       body: sheet.operations.map((o: any) => [o.stepNo, o.operation, o.machineId || '-', o.unit, o.qtyPerUnit, o.details || '-']),
       styles: { fontSize: 8 },
-      headStyles: { fillStyle: [23, 104, 111] }
+      headStyles: { fillColor: [23, 104, 111] }
     })
     y = (doc as any).lastAutoTable.finalY + 10
   }
@@ -127,7 +127,7 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
       head: [['Step', 'Service Code', 'Type', 'Details']],
       body: sheet.outsourced.map((o: any) => [o.stepNo, o.itemMaster?.itemCode || '-', o.serviceType || '-', o.details || '-']),
       styles: { fontSize: 8 },
-      headStyles: { fillStyle: [255, 193, 7] } // Amber for outsourced
+      headStyles: { fillColor: [255, 193, 7] } // Amber for outsourced
     })
     y = (doc as any).lastAutoTable.finalY + 10
   }
@@ -144,7 +144,7 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
       head: [['Family', 'Item Code', 'Description', 'Qty', 'Details']],
       body: sheet.boq.map((b: any) => [b.family, b.itemMaster?.itemCode, b.itemMaster?.description, b.qty, b.details || '-']),
       styles: { fontSize: 8 },
-      headStyles: { fillStyle: [23, 104, 111] }
+      headStyles: { fillColor: [23, 104, 111] }
     })
     y = (doc as any).lastAutoTable.finalY + 10
   }
