@@ -543,7 +543,7 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                         type="button" 
                         variant="outline"
                         onClick={() => {
-                            const nextRev = watched.revision + 1
+                            const nextRev = (watched.revision ?? 0) + 1
                             form.setValue("revision", nextRev)
                             toast.info(`Preparing Revision ${nextRev}. Previous will be marked obsolete.`)
                         }}
