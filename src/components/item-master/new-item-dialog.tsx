@@ -177,7 +177,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
   const currentFamilyInfo = ITEM_HIERARCHY[watched.family as keyof typeof ITEM_HIERARCHY]
   const categories = currentFamilyInfo ? Object.keys(currentFamilyInfo.categories) : []
   const types = (watched.category && currentFamilyInfo) 
-    ? (currentFamilyInfo.categories as any)[watched.category] 
+    ? ((currentFamilyInfo.categories as any)[watched.category] || [])
     : []
 
   const inputStyle = "w-full min-w-0 rounded-xl h-11 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs shadow-sm focus:outline-none"
