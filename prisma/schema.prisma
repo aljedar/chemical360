@@ -228,10 +228,75 @@ model ItemMaster {
   description      String?
   totalCost        Float           @default(0)
   sellingPrice     Float           @default(0)
+  leadTime         String?         // Added for Product Builder
   createdAt        DateTime        @default(now())
   updatedAt        DateTime        @updatedAt
   boqItems         ItemBOQ[]
   operations       ItemOperation[]
+  manufacturingSheets ManufacturingSheet[]
+  outsourcedFrom     ManufacturingSheetOutsourced[] @relation("OutsourcedService")
+  usedInBOQ          ManufacturingSheetBOQ[] @relation("BOQItemMaster")
+}
+
+model ManufacturingSheet {
+  id               String          @id @default(cuid())
+  sheetNumber      String          @unique // e.g., MSHT-001
+  revision         Int             @default(0)
+  itemMasterId     String
+  isBoughtProduct  Boolean         @default(false)
+  status           String          @default("ACTIVE") // ACTIVE, OBSOLETE
+  reasonForUpdate  String?
+  dateAdded        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  
+  itemMaster       ItemMaster      @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
+  subAssemblies    ManufacturingSheetSubAssembly[]
+  operations       ManufacturingSheetOperation[]
+  outsourced       ManufacturingSheetOutsourced[]
+  boq              ManufacturingSheetBOQ[]
+}
+
+model ManufacturingSheetSubAssembly {
+  id               String          @id @default(cuid())
+  sheetId          String
+  referenceDrawingNo String
+  revision         Int             @default(0)
+  details          String?
+  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+}
+
+model ManufacturingSheetOperation {
+  id               String          @id @default(cuid())
+  sheetId          String
+  stepNo           Int
+  operation        String
+  machineId        String?
+  unit             String          @default("h")
+  qtyPerUnit       Float           @default(1)
+  details          String?
+  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+}
+
+model ManufacturingSheetOutsourced {
+  id               String          @id @default(cuid())
+  sheetId          String
+  stepNo           Int
+  itemMasterId     String          // Reference to SRV item
+  serviceType      String?
+  details          String?
+  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  serviceItem      ItemMaster      @relation("OutsourcedService", fields: [itemMasterId], references: [id])
+}
+
+model ManufacturingSheetBOQ {
+  id               String          @id @default(cuid())
+  sheetId          String
+  family           String
+  itemMasterId     String
+  qty              Float           @default(1)
+  details          String?
+  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
+  itemMaster       ItemMaster      @relation("BOQItemMaster", fields: [itemMasterId], references: [id])
 }
 
 model ItemBOQ {

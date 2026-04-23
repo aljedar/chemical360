@@ -47,6 +47,7 @@ const formSchema = z.object({
   totalCost: z.coerce.number().default(0),
   sellingPrice: z.coerce.number().default(0),
   pdfUrl: z.string().optional(),
+  leadTime: z.string().optional(),
   additionalInfo: z.any().optional(),
   boqItems: z.array(z.object({
     qty: z.coerce.number().min(1),
@@ -87,6 +88,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
       description: "",
       totalCost: 0,
       sellingPrice: 0,
+      leadTime: "",
       overhead: 0,
       revision: 0,
       boqItems: [],
@@ -396,11 +398,17 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                     <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
                                 )} />
                              </div>
-
                              <div className="col-span-5 space-y-2">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Target Selling Price (AED)</label>
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
                                     <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
+                                )} />
+                             </div>
+
+                             <div className="col-span-12 space-y-2">
+                                <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Estimated Lead Time</label>
+                                <FormField control={form.control} name="leadTime" render={({ field }) => (
+                                    <Input {...field} className={inputStyle} placeholder="e.g. 2-3 weeks, 10 working days..." />
                                 )} />
                              </div>
                         </div>

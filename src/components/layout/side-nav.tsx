@@ -14,7 +14,8 @@ import {
   Receipt, 
   LineChart,
   Settings,
-  Zap
+  Zap,
+  Cog
 } from "lucide-react"
 
 interface SideNavProps {
@@ -32,6 +33,7 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
     { name: "Contacts", href: "/dashboard/contacts", icon: Users, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
     { name: "Enquiries", href: "/dashboard/enquiries", icon: FileText, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
     { name: "Item Master", href: "/dashboard/item-master", icon: Box, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION", "SALES"] },
+    { name: "Product Builder", href: "/dashboard/product-builder", icon: Cog, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },
     { name: "Quotations", href: "/dashboard/quotations", icon: FileSpreadsheet, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
     { name: "Job Orders", href: "/dashboard/job-orders", icon: Briefcase, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },
     { name: "Procurement", href: "/dashboard/procurement", icon: ShoppingCart, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },

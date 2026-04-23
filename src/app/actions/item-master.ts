@@ -23,6 +23,7 @@ interface ItemMasterInput {
   revision?: number
   totalCost?: number
   sellingPrice?: number
+  leadTime?: string
   boqItems: any[]
   operations: any[]
 }
