@@ -21,7 +21,7 @@ const DropdownMenuTrigger = React.forwardRef<
     {...props}
   />
 ))
-DropdownMenuTrigger.displayName = MenuPrimitive.Trigger.displayName
+DropdownMenuTrigger.displayName = "DropdownMenuTrigger"
 
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof MenuPrimitive.Popup>,
@@ -63,7 +63,7 @@ const DropdownMenuContent = React.forwardRef<
     </MenuPrimitive.Portal>
   )
 )
-DropdownMenuContent.displayName = MenuPrimitive.Popup.displayName
+DropdownMenuContent.displayName = "DropdownMenuContent"
 
 const DropdownMenuGroup = MenuPrimitive.Group
 
@@ -84,7 +84,7 @@ const DropdownMenuLabel = React.forwardRef<
     {...props}
   />
 ))
-DropdownMenuLabel.displayName = MenuPrimitive.GroupLabel.displayName
+DropdownMenuLabel.displayName = "DropdownMenuLabel"
 
 const DropdownMenuItem = React.forwardRef<
   React.ElementRef<typeof MenuPrimitive.Item>,
@@ -105,7 +105,7 @@ const DropdownMenuItem = React.forwardRef<
     {...props}
   />
 ))
-DropdownMenuItem.displayName = MenuPrimitive.Item.displayName
+DropdownMenuItem.displayName = "DropdownMenuItem"
 
 const DropdownMenuSub = MenuPrimitive.SubmenuRoot
 
@@ -129,7 +129,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
     <ChevronRightIcon className="ml-auto" />
   </MenuPrimitive.SubmenuTrigger>
 ))
-DropdownMenuSubTrigger.displayName = MenuPrimitive.SubmenuTrigger.displayName
+DropdownMenuSubTrigger.displayName = "DropdownMenuSubTrigger"
 
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuContent>,
@@ -172,7 +172,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
     {children}
   </MenuPrimitive.CheckboxItem>
 ))
-DropdownMenuCheckboxItem.displayName = MenuPrimitive.CheckboxItem.displayName
+DropdownMenuCheckboxItem.displayName = "DropdownMenuCheckboxItem"
 
 const DropdownMenuRadioGroup = MenuPrimitive.RadioGroup
 
@@ -203,7 +203,7 @@ const DropdownMenuRadioItem = React.forwardRef<
     {children}
   </MenuPrimitive.RadioItem>
 ))
-DropdownMenuRadioItem.displayName = MenuPrimitive.RadioItem.displayName
+DropdownMenuRadioItem.displayName = "DropdownMenuRadioItem"
 
 const DropdownMenuSeparator = React.forwardRef<
   React.ElementRef<typeof MenuPrimitive.Separator>,
@@ -216,7 +216,7 @@ const DropdownMenuSeparator = React.forwardRef<
     {...props}
   />
 ))
-DropdownMenuSeparator.displayName = MenuPrimitive.Separator.displayName
+DropdownMenuSeparator.displayName = "DropdownMenuSeparator"
 
 function DropdownMenuShortcut({
   className,
