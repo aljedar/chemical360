@@ -5,7 +5,7 @@ import * as React from "react"
 import { useForm, useFieldArray, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { Trash2, Plus, PackagePlus, Info, CheckCircle2 } from "lucide-react"
+import { Trash2, Plus, PackagePlus, Info, CheckCircle2, ClipboardList } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { cn } from "@/lib/utils"
 import {
