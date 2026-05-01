@@ -13,7 +13,7 @@ import {
   DialogTitle, 
   DialogTrigger 
 } from "@/components/ui/dialog"
-import { Building2, Edit3, Globe, Mail, Phone, Tag, Globe2, Check } from "lucide-react"
+import { Building2, Edit3, Globe, Mail, Phone, Tag, Globe2, Check, ShieldCheck } from "lucide-react"
 import {
   Form,
   FormControl,
