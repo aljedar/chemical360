@@ -5,15 +5,14 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { Edit3 } from "lucide-react"
-import { Button } from "@/components/ui/button"
-import {
-  Dialog,
-  DialogContent,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
+import { 
+  Dialog, 
+  DialogContent, 
+  DialogHeader, 
+  DialogTitle, 
+  DialogTrigger 
 } from "@/components/ui/dialog"
+import { Building2, Edit3, Globe, Mail, Phone, Tag, Globe2, Check } from "lucide-react"
 import {
   Form,
   FormControl,
@@ -146,15 +145,26 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl p-0 bg-transparent border-0 shadow-none overflow-visible">
-        <div className="bg-white rounded-[2rem] border border-slate-100 shadow-2xl p-10 space-y-8 relative overflow-hidden">
-          {/* DECORATIVE ACCENT */}
-          <div className="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-[#17686F] to-emerald-400" />
-          
-          <DialogHeader className="space-y-1 text-left">
-            <DialogTitle className="text-3xl font-black uppercase tracking-tighter text-[#1D3534]">Edit Partner</DialogTitle>
-            <p className="text-[10px] text-slate-400 uppercase font-black tracking-[0.3em]">Lifecycle & Identity Management</p>
-          </DialogHeader>
+      <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
+        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
+           {/* DECORATIVE ELEMENTS */}
+           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
+           
+           <div className="relative z-10">
+             <div className="flex items-center gap-3 mb-2">
+                <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                   <Building2 className="h-6 w-6 text-emerald-400" />
+                </div>
+                <div>
+                   <h2 className="text-2xl font-black tracking-tight">Edit Partner</h2>
+                   <p className="text-white/60 text-sm font-medium">Lifecycle & Identity Management</p>
+                </div>
+             </div>
+           </div>
+        </div>
+
+        <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
  
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit, onInvalid)} className="space-y-6">
@@ -164,7 +174,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="name"
                   render={({ field }) => (
                     <FormItem className="col-span-2">
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#1D3534]">Entity Name <span className="text-rose-400">*</span></FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Building2 className="h-3 w-3 text-[#17686F]" /> Entity Name <span className="text-rose-400">*</span>
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="Company Name" 
@@ -182,7 +194,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="clientCode"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#636E72]">System ID (Code)</FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Tag className="h-3 w-3 text-[#17686F]" /> System ID (Code)
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="e.g. ALJ" 
@@ -202,7 +216,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="trn"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#636E72]">Tax Reg # (TRN)</FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <ShieldCheck className="h-3 w-3 text-[#17686F]" /> Tax Reg # (TRN)
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="Registration Number" 
@@ -221,7 +237,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="email"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#636E72]">Engagement Node (E-mail)</FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Mail className="h-3 w-3 text-[#17686F]" /> Engagement Node (E-mail)
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="email@example.com" 
@@ -240,7 +258,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="phone"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#636E72]">Direct Uplink (Phone)</FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Phone className="h-3 w-3 text-[#17686F]" /> Direct Uplink (Phone)
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="+X XXX XXX" 
@@ -259,7 +279,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="country"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#1D3534]">Base Country <span className="text-rose-400">*</span></FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Globe className="h-3 w-3 text-[#17686F]" /> Base Country <span className="text-rose-400">*</span>
+                      </FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -287,7 +309,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="category"
                   render={({ field }) => (
                     <FormItem>
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#636E72]">Market Category</FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Tag className="h-3 w-3 text-[#17686F]" /> Market Category
+                      </FormLabel>
                       <Select
                         onValueChange={field.onChange}
                         defaultValue={field.value}
@@ -315,7 +339,9 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                   name="website"
                   render={({ field }) => (
                     <FormItem className="col-span-2">
-                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-[#636E72]">Digital HQ (Website)</FormLabel>
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Globe2 className="h-3 w-3 text-[#17686F]" /> Digital HQ (Website)
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="www.company.com" 

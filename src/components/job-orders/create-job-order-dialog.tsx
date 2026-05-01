@@ -5,15 +5,15 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { format } from "date-fns"
-import { CalendarIcon, Plus, Info, Briefcase } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
+  DialogHeader
 } from "@/components/ui/dialog"
+import { format } from "date-fns"
+import { CalendarIcon, Plus, Info, Briefcase, User, Activity, Calendar as CalendarLucide, Check } from "lucide-react"
 import {
   Form,
   FormControl,
@@ -101,26 +101,26 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
         )}
       </DialogTrigger>
       
-      <DialogContent className="p-0 border-0 max-w-2xl bg-white shadow-2xl rounded-[2rem] overflow-hidden">
-        <div className="flex flex-col h-full">
-          <div className="px-10 py-10 border-b border-slate-50 flex items-center justify-between bg-[#F8F9FA]/50">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-[#17686F] text-white flex items-center justify-center shadow-lg shadow-[#17686F]/20">
-                 <Briefcase className="h-6 w-6" />
-              </div>
-              <div>
-                <DialogTitle className="text-3xl font-extrabold tracking-tight text-[#1D3534]">
-                   Job Order
-                </DialogTitle>
-                <div className="flex items-center gap-2 mt-1">
-                   <Info className="h-3.5 w-3.5 text-slate-400" />
-                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#17686F]">
-                      System Dispatch Protocol // Manufacturing Active
-                   </p>
+      <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
+        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
+           {/* DECORATIVE ELEMENTS */}
+           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
+           
+           <div className="relative z-10">
+             <div className="flex items-center gap-3 mb-2">
+                <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                   <Briefcase className="h-6 w-6 text-emerald-400" />
                 </div>
-              </div>
-            </div>
-          </div>
+                <div>
+                   <h2 className="text-2xl font-black tracking-tight">Initialize Job Order</h2>
+                   <p className="text-white/60 text-sm font-medium">System Dispatch Protocol // Manufacturing Active</p>
+                </div>
+             </div>
+           </div>
+        </div>
+
+        <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="p-10 space-y-10">
@@ -128,8 +128,10 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                 control={form.control}
                 name="quotationId"
                 render={({ field }) => (
-                  <FormItem className="space-y-3">
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Reference Quote Registry</FormLabel>
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                      <Info className="h-3 w-3 text-[#17686F]" /> Reference Quote Registry
+                    </FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className={inputStyle}>
@@ -154,8 +156,10 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                   control={form.control}
                   name="assignedTo"
                   render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Lead Personnel</FormLabel>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <User className="h-3 w-3 text-[#17686F]" /> Lead Personnel
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="ASSIGN TO..." 
@@ -172,8 +176,10 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                   control={form.control}
                   name="status"
                   render={({ field }) => (
-                    <FormItem className="space-y-3">
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Lifecycle Status</FormLabel>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Activity className="h-3 w-3 text-[#17686F]" /> Lifecycle Status
+                      </FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger className={inputStyle}>
@@ -197,8 +203,10 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                 control={form.control}
                 name="startDate"
                 render={({ field }) => (
-                  <FormItem className="flex flex-col space-y-3">
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Deployment Date</FormLabel>
+                  <FormItem className="flex flex-col space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                      <CalendarLucide className="h-3 w-3 text-[#17686F]" /> Deployment Date
+                    </FormLabel>
                     <Popover>
                       <FormControl>
                         <PopoverTrigger 
@@ -232,12 +240,12 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                 )}
               />
 
-              <div className="pt-8 grid grid-cols-2 gap-6 border-t border-slate-50">
+              <div className="pt-8 grid grid-cols-2 gap-6">
                 <Button 
                   type="button" 
                   variant="ghost" 
                   onClick={() => setOpen(false)}
-                  className="h-14 font-bold uppercase text-[11px] tracking-widest text-slate-300 hover:text-[#2D3436] transition-all"
+                  className="h-14 font-bold uppercase text-[11px] tracking-widest text-slate-400 hover:text-[#2D3436] transition-all"
                 >
                   Discard Request
                 </Button>
@@ -245,7 +253,7 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                   type="submit" 
                   className="h-14 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3"
                 >
-                   Initialize Order
+                   <Check className="h-5 w-5" /> Initialize Production
                 </Button>
               </div>
             </form>

@@ -9,7 +9,10 @@ export default async function NewPurchaseOrderPage({
   searchParams: { material?: string, qty?: string }
 }) {
   const [suppliers, jobOrders] = await Promise.all([
-    prisma.supplier.findMany({ orderBy: { name: 'asc' } }),
+    prisma.supplier.findMany({ 
+      where: { status: { in: ['ACTIVE', 'ON_TRIAL'] } },
+      orderBy: { name: 'asc' } 
+    }),
     prisma.jobOrder.findMany({
       where: { status: { not: 'COMPLETED' } },
       include: {
@@ -28,7 +31,16 @@ export default async function NewPurchaseOrderPage({
   // If no suppliers exist, we should seed or create one first
   if (suppliers.length === 0) {
     await prisma.supplier.create({
-      data: { name: "JAF ARC Default Supplier", contact: "Internal Procurement", email: "procurement@jafarc.com" }
+      data: { 
+        name: "JAF ARC Default Supplier", 
+        email: "procurement@jafarc.com",
+        phone: "+97140000000",
+        supplierCode: "JAFD",
+        status: "ACTIVE",
+        country: "United Arab Emirates",
+        category: "General / Indirect",
+        class: "C"
+      }
     })
     return NewPurchaseOrderPage({ searchParams }) // Recursive call once supplier is created
   }

@@ -5,15 +5,15 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { format } from "date-fns"
-import { CalendarIcon, Plus, Info, Receipt } from "lucide-react"
-import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
   DialogTitle,
   DialogTrigger,
+  DialogHeader
 } from "@/components/ui/dialog"
+import { format } from "date-fns"
+import { CalendarIcon, Plus, Info, Receipt, User, CreditCard, DollarSign, Calendar as CalendarLucide, Check } from "lucide-react"
 import {
   Form,
   FormControl,
@@ -131,26 +131,26 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="p-0 border-0 max-w-lg bg-white shadow-2xl rounded-[2rem] overflow-hidden">
-        <div className="flex flex-col h-full">
-          <div className="px-10 py-10 border-b border-slate-50 flex items-center justify-between bg-[#F8F9FA]/50">
-            <div className="flex items-center gap-4">
-              <div className="h-12 w-12 rounded-2xl bg-[#17686F] text-white flex items-center justify-center shadow-lg shadow-[#17686F]/20">
-                 <Receipt className="h-6 w-6" />
-              </div>
-              <div>
-                <DialogTitle className="text-3xl font-extrabold tracking-tight text-[#1D3534]">
-                  Invoice
-                </DialogTitle>
-                <div className="flex items-center gap-2 mt-1">
-                   <Info className="h-3.5 w-3.5 text-slate-400" />
-                   <p className="text-[10px] font-bold uppercase tracking-widest text-[#17686F]">
-                   Financial Registration Protocol {" // "} Active Audit
-                   </p>
+      <DialogContent className="max-w-xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
+        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
+           {/* DECORATIVE ELEMENTS */}
+           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
+           
+           <div className="relative z-10">
+             <div className="flex items-center gap-3 mb-2">
+                <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                   <Receipt className="h-6 w-6 text-emerald-400" />
                 </div>
-              </div>
-            </div>
-          </div>
+                <div>
+                   <h2 className="text-2xl font-black tracking-tight">Generate Invoice</h2>
+                   <p className="text-white/60 text-sm font-medium">Financial Registration Protocol // Active Audit</p>
+                </div>
+             </div>
+           </div>
+        </div>
+
+        <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="p-10 space-y-6">
@@ -158,8 +158,10 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                 control={form.control}
                 name="jobOrderId"
                 render={({ field }) => (
-                  <FormItem>
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Source Job Order</FormLabel>
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                      <User className="h-3 w-3 text-[#17686F]" /> Source Job Order
+                    </FormLabel>
                     <Select onValueChange={field.onChange} value={field.value}>
                       <FormControl>
                         <SelectTrigger className={inputStyle}>
@@ -184,8 +186,10 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                   control={form.control}
                   name="invoiceNumber"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Invoice No.</FormLabel>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Receipt className="h-3 w-3 text-[#17686F]" /> Invoice No.
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           placeholder="e.g. INV-2026-X" 
@@ -202,8 +206,10 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                   control={form.control}
                   name="status"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Payment Status</FormLabel>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <CreditCard className="h-3 w-3 text-[#17686F]" /> Payment Status
+                      </FormLabel>
                       <Select onValueChange={field.onChange} value={field.value}>
                         <FormControl>
                           <SelectTrigger className={inputStyle}>
@@ -227,8 +233,10 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                   control={form.control}
                   name="subtotal"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Subtotal Amount</FormLabel>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <DollarSign className="h-3 w-3 text-[#17686F]" /> Subtotal Amount
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           type="text"
@@ -250,8 +258,10 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                   control={form.control}
                   name="vatAmount"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">VAT Amount (5%)</FormLabel>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <DollarSign className="h-3 w-3 text-[#17686F]" /> VAT Amount (5%)
+                      </FormLabel>
                       <FormControl>
                         <Input 
                           type="number"
@@ -277,8 +287,10 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                 control={form.control}
                 name="dueDate"
                 render={({ field }) => (
-                  <FormItem className="flex flex-col">
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Due Date</FormLabel>
+                  <FormItem className="flex flex-col space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                      <CalendarLucide className="h-3 w-3 text-[#17686F]" /> Due Date
+                    </FormLabel>
                     <Popover>
                       <FormControl>
                         <PopoverTrigger 
@@ -313,20 +325,20 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                 )}
               />
 
-              <div className="pt-6 grid grid-cols-2 gap-6 border-t border-slate-50">
+              <div className="pt-8 grid grid-cols-2 gap-6">
                 <Button 
                   type="button" 
                   variant="ghost" 
                   onClick={() => setOpen(false)}
-                  className="h-14 font-bold uppercase text-[11px] tracking-widest text-slate-300 hover:text-[#2D3436] transition-all"
+                  className="h-14 font-bold uppercase text-[11px] tracking-widest text-slate-400 hover:text-[#2D3436] transition-all"
                 >
                   Cancel
                 </Button>
                 <Button 
-                  type="submit" 
-                  className="h-14 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3"
+                   type="submit" 
+                   className="h-14 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3"
                 >
-                  Register Invoice
+                   <Check className="h-5 w-5" /> Finalize Invoice
                 </Button>
               </div>
             </form>

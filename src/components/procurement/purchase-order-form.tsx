@@ -103,8 +103,10 @@ export function PurchaseOrderForm({
                <ShoppingBag className="h-8 w-8" />
             </div>
             <div>
-               <h3 className="text-3xl font-black tracking-tight text-[#1D3534]">Procurement</h3>
-               <p className="text-[10px] uppercase font-bold tracking-[0.3em] text-slate-400 mt-1">Resource Acquisition Protocol {"//"} Production Input</p>
+               <h3 className="text-3xl font-black tracking-tight text-[#1e1b4b]">
+                 Resource <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">Acquisition</span>
+               </h3>
+               <p className="text-[10px] uppercase font-bold tracking-[0.3em] text-slate-400 mt-1">Protocol Active {"//"} Production Input</p>
             </div>
           </div>
           <div className="flex items-center gap-3 bg-white px-6 py-3 rounded-2xl border border-slate-50 shadow-sm">
@@ -240,9 +242,9 @@ export function PurchaseOrderForm({
             </Table>
 
             <div className="p-10 border-t border-slate-50 bg-[#F8F9FA]/30 flex flex-col items-end">
-               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-300 mb-3">Authorized Purchase Value</span>
-               <div className="text-5xl font-black tracking-tighter text-[#1D3534] leading-none">
-                  AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mb-3">Authorized Purchase Value</span>
+               <div className="text-5xl font-black tracking-tighter text-[#1e1b4b] leading-none">
+                  AED <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                </div>
             </div>
          </div>

@@ -1,5 +1,6 @@
 import React from "react"
 import { cn } from "@/lib/utils"
+import { LucideIcon } from "lucide-react"
 
 interface PageHeaderProps {
   title: string
@@ -7,6 +8,7 @@ interface PageHeaderProps {
   description: string
   className?: string
   children?: React.ReactNode
+  icon?: LucideIcon
 }
 
 export function PageHeader({ 
@@ -14,23 +16,29 @@ export function PageHeader({
   tagline, 
   description, 
   className,
-  children 
+  children,
+  icon: Icon
 }: PageHeaderProps) {
+  // Split title to apply gradient to the last word
+  const words = title.split(" ")
+  const lastWord = words.pop()
+  const mainTitle = words.join(" ")
+
   return (
-    <div className={cn("flex items-end justify-between border-b border-slate-100 pb-6", className)}>
-      <div>
-         <div className="flex items-center gap-3 mb-2">
-            <div className="h-2 w-8 bg-[#17686F] rounded-full" />
-            <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#17686F]">
+    <div className={cn("flex flex-col md:flex-row md:items-end justify-between border-b border-slate-100 pb-8 gap-6", className)}>
+      <div className="space-y-2">
+         <div className="flex items-center gap-2 text-[#17686F]">
+            {Icon && <Icon className="h-4 w-4" />}
+            <span className="text-[10px] font-black uppercase tracking-[0.3em]">
               {tagline}
             </span>
          </div>
-         <h1 className="text-4xl font-extrabold text-[#1D3534] tracking-tight">
-           {title}
-         </h1>
-         <p className="text-sm font-medium text-slate-500 mt-2 max-w-md leading-relaxed">
-           {description}
-         </p>
+          <h1 className="text-4xl font-black text-[#1e1b4b] tracking-tight">
+            {mainTitle} <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text font-black">{lastWord}</span>
+          </h1>
+          <p className="text-sm font-medium text-slate-500 max-w-xl leading-relaxed">
+            {description}
+          </p>
       </div>
       {children && (
         <div className="flex items-center gap-3">

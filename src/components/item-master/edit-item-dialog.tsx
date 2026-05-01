@@ -278,15 +278,12 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                   </div>
 
                   {/* GENERATED CODE PREVIEW */}
-                  <div className="bg-[#1D3534] pl-8 pr-1.5 py-1.5 rounded-2xl flex items-center gap-8 shadow-2xl border border-white/10 group transition-all hover:scale-[1.02]">
-                      <div className="flex flex-col">
-                          <span className="text-[9px] font-black uppercase tracking-widest text-[#17686F]/80">System Code Preview</span>
-                          <span className="text-xl font-black tracking-tighter text-white font-mono">{previewCode || watched.itemCode}</span>
-                      </div>
-                      <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center text-[#17686F]">
-                          <ShieldCheck className="h-6 w-6" />
-                      </div>
-                  </div>
+                   <div className="bg-gradient-to-r from-[#17686F] to-[#008F72] px-6 py-2.5 rounded-2xl border border-white/10 text-right shadow-lg">
+                       <div className="flex flex-col">
+                           <span className="text-[9px] font-black uppercase tracking-widest text-white/70">System Code Preview</span>
+                           <span className="text-xl font-black tracking-tighter text-white font-mono">{previewCode || watched.itemCode}</span>
+                       </div>
+                   </div>
                </div>
 
                {/* MAIN CONTENT AREA */}
@@ -576,7 +573,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                           <span className="text-[9px] font-bold uppercase text-slate-400">Estimated Total Cost</span>
                           <span className="text-lg font-black text-[#1D3534]">AED {(watched.totalCost || 0).toLocaleString()}</span>
                       </div>
-                      <Button type="submit" className="h-16 px-12 rounded-2xl bg-[#17686F] hover:bg-[#1D3534] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/30 transition-all flex items-center gap-4 border-0">
+                      <Button type="submit" className="h-16 px-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/30 transition-all flex items-center gap-4 border-0">
                           <CheckCircle2 className="h-5 w-5" /> 
                           Update Master Entry
                       </Button>

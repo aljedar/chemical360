@@ -95,7 +95,17 @@ async function main() {
 
   // Supplier
   const supplier = await prisma.supplier.create({
-    data: { name: 'MetalWorks Inc', contact: 'Tom Forge', email: 'tom@metalworks.com', leadTimeDays: 7 }
+    data: { 
+      name: 'MetalWorks Inc', 
+      email: 'tom@metalworks.com', 
+      phone: '+971500000000',
+      supplierCode: 'META',
+      status: 'ACTIVE',
+      country: 'United Arab Emirates',
+      category: 'Metal Supplier',
+      class: 'A',
+      leadTimeDays: 7 
+    }
   })
 
   await prisma.purchaseOrder.create({
@@ -119,13 +129,18 @@ async function main() {
 
   // Seed Item Master
   console.log("Seeding Item Master...");
+  
+  // Products (MAP)
   await prisma.itemMaster.create({
     data: {
       itemCode: "ITM-001",
+      family: "MAP",
       description: "Galvanized Steel Sheet 2mm",
       drawingNo: "DWG-S-101",
       totalCost: 45.0,
       sellingPrice: 85.0,
+      leadTime: "3-5 Days",
+      category: "SHEET METAL",
       boqItems: {
         create: [
           { materialDescription: "Raw Steel Plate", qty: 1.2, cost: 30.0 }
@@ -143,10 +158,13 @@ async function main() {
   await prisma.itemMaster.create({
     data: {
       itemCode: "ITM-002",
+      family: "MAP",
       description: "Aluminum Extrusion Profile",
       drawingNo: "DWG-A-202",
       totalCost: 65.0,
       sellingPrice: 120.0,
+      leadTime: "1 Week",
+      category: "EXTRUSION",
       boqItems: {
         create: [
           { materialDescription: "Aluminum Ingot", qty: 2.5, cost: 50.0 }
@@ -157,6 +175,64 @@ async function main() {
           { stepNo: 1, process: "Extrusion", cost: 15.0 }
         ]
       }
+    }
+  })
+
+  // Services (SRV)
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "SRV-001",
+      family: "SRV",
+      description: "Powder Coating - Black",
+      totalCost: 15.0,
+      sellingPrice: 25.0,
+      category: "FINISHING"
+    }
+  })
+
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "SRV-002",
+      family: "SRV",
+      description: "Hot Dip Galvanizing",
+      totalCost: 20.0,
+      sellingPrice: 35.0,
+      category: "FINISHING"
+    }
+  })
+
+  // Materials (MAT)
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "MAT-001",
+      family: "MAT",
+      description: "Steel Plate 2mm",
+      totalCost: 10.0,
+      sellingPrice: 15.0,
+      category: "RAW MATERIAL"
+    }
+  })
+
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "MAT-002",
+      family: "MAT",
+      description: "M8 Stainless Bolt",
+      totalCost: 0.5,
+      sellingPrice: 1.2,
+      category: "HARDWARE"
+    }
+  })
+
+  // Purchased Items (PSI)
+  await prisma.itemMaster.create({
+    data: {
+      itemCode: "PSI-001",
+      family: "PSI",
+      description: "Electric Motor 1HP",
+      totalCost: 150.0,
+      sellingPrice: 220.0,
+      category: "COMPONENTS"
     }
   })
 

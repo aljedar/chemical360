@@ -166,14 +166,14 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
     }
   }
 
-  const inputStyle = "w-full rounded-xl h-11 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs shadow-sm"
+  const inputStyle = "w-full rounded-2xl h-11 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs shadow-sm"
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {customTrigger || <Button>Create Sheet</Button>}
       </DialogTrigger>
-      <DialogContent className="p-0 border-0 max-w-[1200px] w-[98vw] bg-[#F8F9FA] shadow-2xl rounded-[3rem]">
+      <DialogContent className="p-0 border-0 max-w-[1200px] w-[98vw] bg-[#F8F9FA] shadow-2xl rounded-[3rem] overflow-hidden">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-[90vh] max-h-[1000px]">
             {/* HEADER */}
@@ -251,7 +251,7 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                                     <SelectValue placeholder="Search Product Code..." />
                                 </SelectTrigger>
                             </FormControl>
-                            <SelectContent className="bg-white border-slate-100 rounded-xl max-h-[300px]">
+                            <SelectContent className="bg-white border-slate-100 rounded-2xl max-h-[300px] shadow-2xl">
                                 {products.map(p => (
                                     <SelectItem key={p.id} value={p.id} className="font-mono text-xs">{p.itemCode} - {p.description}</SelectItem>
                                 ))}
@@ -400,7 +400,7 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                                                             <SelectValue placeholder="SRV-..." />
                                                         </SelectTrigger>
                                                     </FormControl>
-                                                    <SelectContent className="bg-[#1D3534] border-white/10 text-white rounded-xl">
+                                                    <SelectContent className="bg-[#1D3534] border-white/10 text-white rounded-2xl shadow-2xl">
                                                         {services.map(s => (
                                                             <SelectItem key={s.id} value={s.id}>
                                                                 {s.itemCode} - {s.description}
@@ -468,7 +468,7 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                                                             <SelectValue placeholder="Family" />
                                                         </SelectTrigger>
                                                     </FormControl>
-                                                    <SelectContent className="bg-white rounded-xl shadow-2xl">
+                                                    <SelectContent className="bg-white rounded-2xl shadow-2xl">
                                                         <SelectItem value="MAT">MATERIAL</SelectItem>
                                                         <SelectItem value="MAP">MANUFACTURED</SelectItem>
                                                         <SelectItem value="PSI">PURCHASED (PSI)</SelectItem>
@@ -488,7 +488,7 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                                                             <SelectValue placeholder="Code..." />
                                                         </SelectTrigger>
                                                     </FormControl>
-                                                    <SelectContent className="bg-white border-slate-100 rounded-xl max-h-[250px]">
+                                                    <SelectContent className="bg-white border-slate-100 rounded-2xl max-h-[250px] shadow-2xl">
                                                         {allMaterials
                                                             .filter(m => m.family === form.watch(`boq.${index}.family`))
                                                             .map(m => (

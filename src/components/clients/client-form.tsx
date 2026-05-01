@@ -279,8 +279,8 @@ export function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
             className="rounded-2xl h-12 px-10 font-black uppercase text-[10px] tracking-[0.2em] bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white shadow-xl shadow-[#17686F]/30 transition-all border-0 disabled:opacity-50"
           >
             {form.formState.isSubmitting 
-              ? "Processing Registry..." 
-              : isEdit ? "Update Client Profile" : "Onboard New Client"
+              ? "Syncing Protocol..." 
+              : isEdit ? "Update Client Profile" : "Finalize Onboarding"
             }
           </Button>
           <Button 

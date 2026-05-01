@@ -104,41 +104,40 @@ model QuotationItem {
 }
 
 model Quotation {
-  id               String          @id @default(cuid())
-  enquiryId        String
-  version          Int             @default(1)
-  status           String          @default("DRAFT")
-  approvalComments String?
-  submittedBy      String?
-  preparedBy       String?
+  id                  String          @id @default(cuid())
+  enquiryId           String
+  version             Int             @default(1)
+  status              String          @default("DRAFT")
+  approvalComments    String?
+  submittedBy         String?
+  preparedBy          String?
   preparedBySignature String?
-  approvedBy       String?
+  approvedBy          String?
   approvedBySignature String?
-  sentAt           DateTime?
-  expiresAt        DateTime?
-  clientResponse   String?         @default("PENDING")
-  finalStatus      String          @default("PENDING")
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @default(now()) @updatedAt
-  jobOrders        JobOrder[]
-  enquiry          Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  quotationItems   QuotationItem[]
-  auditLogs        AuditLog[]
+  sentAt              DateTime?
+  expiresAt           DateTime?
+  clientResponse      String?         @default("PENDING")
+  finalStatus         String          @default("PENDING")
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @default(now()) @updatedAt
+  auditLogs           AuditLog[]
+  jobOrders           JobOrder[]
+  enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  quotationItems      QuotationItem[]
 }
 
 model AuditLog {
-  id          String    @id @default(cuid())
-  entityType  String
-  entityId    String
-  action      String
+  id            String    @id @default(cuid())
+  entityType    String
+  entityId      String
+  action        String
   previousState String?
-  newState    String?
-  userId      String?
-  userName    String?
-  comments    String?
-  createdAt   DateTime  @default(now())
-
-  quotation   Quotation? @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  newState      String?
+  userId        String?
+  userName      String?
+  comments      String?
+  createdAt     DateTime  @default(now())
+  quotation     Quotation @relation(fields: [entityId], references: [id], onDelete: Cascade)
 }
 
 model JobOrder {
@@ -165,13 +164,37 @@ model BOQItem {
 }
 
 model Supplier {
-  id             String          @id @default(cuid())
-  name           String
-  contact        String?
-  email          String?
-  leadTimeDays   Int             @default(0)
-  createdAt      DateTime        @default(now())
-  purchaseOrders PurchaseOrder[]
+  id               String          @id @default(cuid())
+  name             String
+  email            String?         @unique
+  leadTimeDays     Int             @default(0)
+  createdAt        DateTime        @default(now())
+  auditReferenceNo String?
+  category         String?
+  class            String?
+  country          String?
+  phone            String?
+  scopeOfWork      String?
+  status           String          @default("PENDING_APPROVAL")
+  supplierCode     String?         @unique
+  tags             String?
+  updatedAt        DateTime        @default(now()) @updatedAt
+  website          String?
+  purchaseOrders   PurchaseOrder[]
+  auditLogs        SupplierAudit[]
+}
+
+model SupplierAudit {
+  id         String   @id @default(cuid())
+  supplierId String
+  action     String
+  fromStatus String?
+  toStatus   String?
+  notes      String?
+  userId     String?
+  userName   String?
+  createdAt  DateTime @default(now())
+  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
 }
 
 model PurchaseOrder {
@@ -208,95 +231,94 @@ model Invoice {
 }
 
 model ItemMaster {
-  id               String          @id @default(cuid())
-  itemCode         String          @unique
-  family           String?         // MATERIAL, MANUFACTURED_PRODUCT, etc.
-  category         String?         // RAW_MATERIAL, etc.
-  type             String?         // Sheet, Round Bar, etc.
-  unit             String?         
-  grade            String?
-  thickness        String?
-  standard         String?
-  sequentialNumber Int             @default(0)
-  clientName       String?
-  overhead         Float?
-  constructionCode String?
-  additionalInfo   Json?           // For Info 1, Info 2, Info 3, etc.
-  pdfUrl           String?
-  drawingNo        String?
-  revision         Int             @default(0)
-  description      String?
-  totalCost        Float           @default(0)
-  sellingPrice     Float           @default(0)
-  leadTime         String?         // Added for Product Builder
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  boqItems         ItemBOQ[]
-  operations       ItemOperation[]
+  id                  String                         @id @default(cuid())
+  itemCode            String                         @unique
+  family              String?
+  category            String?
+  type                String?
+  unit                String?
+  grade               String?
+  thickness           String?
+  standard            String?
+  sequentialNumber    Int                            @default(0)
+  clientName          String?
+  overhead            Float?
+  constructionCode    String?
+  additionalInfo      Json?
+  pdfUrl              String?
+  drawingNo           String?
+  revision            Int                            @default(0)
+  description         String?
+  totalCost           Float                          @default(0)
+  sellingPrice        Float                          @default(0)
+  leadTime            String?
+  createdAt           DateTime                       @default(now())
+  updatedAt           DateTime                       @updatedAt
+  boqItems            ItemBOQ[]
+  operations          ItemOperation[]
   manufacturingSheets ManufacturingSheet[]
-  outsourcedFrom     ManufacturingSheetOutsourced[] @relation("OutsourcedService")
-  usedInBOQ          ManufacturingSheetBOQ[] @relation("BOQItemMaster")
+  usedInBOQ           ManufacturingSheetBOQ[]        @relation("BOQItemMaster")
+  outsourcedFrom      ManufacturingSheetOutsourced[] @relation("OutsourcedService")
 }
 
 model ManufacturingSheet {
-  id               String          @id @default(cuid())
-  sheetNumber      String          @unique // e.g., MSHT-001
-  revision         Int             @default(0)
-  itemMasterId     String
-  isBoughtProduct  Boolean         @default(false)
-  status           String          @default("ACTIVE") // ACTIVE, OBSOLETE
-  reasonForUpdate  String?
-  dateAdded        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
-  
-  itemMaster       ItemMaster      @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
-  subAssemblies    ManufacturingSheetSubAssembly[]
-  operations       ManufacturingSheetOperation[]
-  outsourced       ManufacturingSheetOutsourced[]
-  boq              ManufacturingSheetBOQ[]
+  id              String                          @id @default(cuid())
+  sheetNumber     String                          @unique
+  revision        Int                             @default(0)
+  itemMasterId    String
+  isBoughtProduct Boolean                         @default(false)
+  status          String                          @default("ACTIVE")
+  reasonForUpdate String?
+  dateAdded       DateTime                        @default(now())
+  updatedAt       DateTime                        @updatedAt
+  itemMaster      ItemMaster                      @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
+  boq             ManufacturingSheetBOQ[]
+  operations      ManufacturingSheetOperation[]
+  outsourced      ManufacturingSheetOutsourced[]
+  subAssemblies   ManufacturingSheetSubAssembly[]
 }
 
 model ManufacturingSheetSubAssembly {
-  id               String          @id @default(cuid())
-  sheetId          String
+  id                 String             @id @default(cuid())
+  sheetId            String
   referenceDrawingNo String
-  revision         Int             @default(0)
-  details          String?
+  revision           Int                @default(0)
+  details            String?
   manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
 }
 
 model ManufacturingSheetOperation {
-  id               String          @id @default(cuid())
-  sheetId          String
-  stepNo           Int
-  operation        String
-  machineId        String?
-  unit             String          @default("h")
-  qtyPerUnit       Float           @default(1)
-  details          String?
+  id                 String             @id @default(cuid())
+  sheetId            String
+  stepNo             Int
+  operation          String
+  machineId          String?
+  unit               String             @default("h")
+  qtyPerUnit         Float              @default(1)
+  details            String?
   manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
 }
 
 model ManufacturingSheetOutsourced {
-  id               String          @id @default(cuid())
-  sheetId          String
-  stepNo           Int
-  itemMasterId     String          // Reference to SRV item
-  serviceType      String?
-  details          String?
+  id                 String             @id @default(cuid())
+  sheetId            String
+  stepNo             Int
+  itemMasterId       String
+  serviceType        String?
+  details            String?
+  serviceItem        ItemMaster         @relation("OutsourcedService", fields: [itemMasterId], references: [id])
   manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-  serviceItem      ItemMaster      @relation("OutsourcedService", fields: [itemMasterId], references: [id])
 }
 
 model ManufacturingSheetBOQ {
-  id               String          @id @default(cuid())
-  sheetId          String
-  family           String
-  itemMasterId     String
-  qty              Float           @default(1)
-  details          String?
+  id                 String             @id @default(cuid())
+  sheetId            String
+  family             String
+  itemMasterId       String
+  qty                Float              @default(1)
+  details            String?
+  itemMaster         ItemMaster         @relation("BOQItemMaster", fields: [itemMasterId], references: [id])
   manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-  itemMaster       ItemMaster      @relation("BOQItemMaster", fields: [itemMasterId], references: [id])
 }
 
 model ItemBOQ {
@@ -320,6 +342,7 @@ model ItemOperation {
   processDetails String?
   itemMaster     ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
 }
+
 model FileStorage {
   id        String   @id @default(cuid())
   name      String

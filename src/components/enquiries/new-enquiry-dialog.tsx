@@ -30,7 +30,7 @@ import {
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { createEnquiry } from "@/app/actions/enquiry"
-import { Plus } from "lucide-react"
+import { Plus, MessageSquare, User, FileText, Check } from "lucide-react"
 import { toast } from "sonner"
 
 const formSchema = z.object({
@@ -80,12 +80,26 @@ export function NewEnquiryDialog({ clients, customTrigger }: NewEnquiryDialogPro
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="rounded-[2rem] sm:max-w-md border border-slate-100 bg-white p-0 shadow-2xl overflow-visible">
-        <div className="p-10">
-          <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
-            <DialogTitle className="text-2xl font-extrabold tracking-tight text-[#1D3534]">New Enquiry</DialogTitle>
-            <p className="text-[10px] text-[#17686F] uppercase font-bold tracking-[0.2em] mt-2">Initialize manufacturing requirement</p>
-          </DialogHeader>
+      <DialogContent className="max-w-md bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
+        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
+           {/* DECORATIVE ELEMENTS */}
+           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
+           
+           <div className="relative z-10">
+             <div className="flex items-center gap-3 mb-2">
+                <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                   <MessageSquare className="h-6 w-6 text-emerald-400" />
+                </div>
+                <div>
+                   <h2 className="text-2xl font-black tracking-tight">New Enquiry</h2>
+                   <p className="text-white/60 text-sm font-medium">Initialize manufacturing requirement</p>
+                </div>
+             </div>
+           </div>
+        </div>
+
+        <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-8">
               <FormField
@@ -93,7 +107,9 @@ export function NewEnquiryDialog({ clients, customTrigger }: NewEnquiryDialogPro
                 name="clientId"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400">Select Client Account</FormLabel>
+                    <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                      <User className="h-3 w-3 text-[#17686F]" /> Select Client Account
+                    </FormLabel>
                         <Select 
                           onValueChange={field.onChange} 
                           value={field.value || ""}
@@ -124,7 +140,9 @@ export function NewEnquiryDialog({ clients, customTrigger }: NewEnquiryDialogPro
                 name="description"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400">Detailed Description</FormLabel>
+                    <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                      <FileText className="h-3 w-3 text-[#17686F]" /> Detailed Description
+                    </FormLabel>
                     <FormControl>
                       <Textarea 
                         placeholder="SPECIFY MATERIAL, QUANTITY, AND REQUIREMENTS..." 
@@ -136,9 +154,17 @@ export function NewEnquiryDialog({ clients, customTrigger }: NewEnquiryDialogPro
                   </FormItem>
                 )}
               />
-              <div className="pt-6">
-                <Button type="submit" className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 group">
-                   Create Enquiry <Plus className="ml-3 h-4 w-4 opacity-100 transition-all" />
+              <div className="pt-6 flex gap-4">
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  onClick={() => setOpen(false)}
+                  className="flex-1 rounded-2xl h-14 uppercase font-black text-[10px] tracking-widest text-slate-400 hover:text-[#1D3534] transition-all"
+                >
+                   Discard
+                </Button>
+                <Button type="submit" className="flex-[2] rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 group gap-2">
+                   <Check className="h-5 w-5" /> Initialize Enquiry
                 </Button>
               </div>
             </form>

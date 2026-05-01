@@ -20,10 +20,11 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
-import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
-import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
+import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogHeader } from "@/components/ui/dialog"
+import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createItemMaster, getPreviewCode } from "@/app/actions/item-master"
+import { Check } from "lucide-react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { ITEM_HIERARCHY, UNITS, GRADES } from "@/lib/constants/item-definitions"
@@ -189,41 +190,34 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
       <DialogTrigger asChild>
         {customTrigger || <Button>Add Item Master</Button>}
       </DialogTrigger>
-      <DialogContent className="p-0 border-0 max-w-[1100px] w-[95vw] bg-[#F8F9FA] shadow-2xl rounded-[3rem] overflow-hidden">
-        <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-[90vh] max-h-[900px]">
-             {/* TOP BAR / PREVIEW */}
-             <div className="pl-12 pr-24 py-8 bg-white border-b border-slate-100 flex items-center justify-between z-30">
-                <div className="flex items-center gap-5">
-                    <div className="h-14 w-14 rounded-2xl bg-[#17686F] text-white flex items-center justify-center shadow-xl shadow-[#17686F]/20">
-                        <PackagePlus className="h-7 w-7" />
-                    </div>
-                    <div>
-                        <DialogTitle className="text-2xl font-black text-[#1D3534] tracking-tight">Technical Data Entry</DialogTitle>
-                        <div className="flex items-center gap-2 mt-1">
-                            <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F] bg-[#17686F]/5 px-3 py-1 rounded-full border border-[#17686F]/10">
-                                {watched.family || 'Select Family'}
-                            </span>
-                            <ArrowRight className="h-3 w-3 text-slate-300" />
-                            <span className="text-[10px] font-bold text-slate-400 capitalize">{watched.category || '---'}</span>
-                        </div>
-                    </div>
+      <DialogContent className="max-w-3xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
+        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
+           {/* DECORATIVE ELEMENTS */}
+           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
+           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
+           
+           <div className="relative z-10 flex items-center justify-between">
+             <div className="flex items-center gap-3">
+                <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                   <Package className="h-6 w-6 text-emerald-400" />
                 </div>
-
-                {/* GENERATED CODE PREVIEW */}
-                <div className="bg-[#1D3534] pl-8 pr-1.5 py-1.5 rounded-2xl flex items-center gap-8 shadow-2xl border border-white/10 group transition-all hover:scale-[1.02]">
-                    <div className="flex flex-col">
-                        <span className="text-[9px] font-black uppercase tracking-widest text-[#17686F]/80">System Code Preview</span>
-                        <span className="text-xl font-black tracking-tighter text-white font-mono">{previewCode || "MAT-XX-XXXX-000"}</span>
-                    </div>
-                    <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center text-[#17686F]">
-                        <ShieldCheck className="h-6 w-6" />
-                    </div>
+                <div>
+                   <h2 className="text-2xl font-black tracking-tight">Add Component</h2>
+                   <p className="text-white/60 text-sm font-medium">Unified Engineering Registry</p>
                 </div>
              </div>
 
+             <div className="bg-gradient-to-r from-[#17686F] to-[#008F72] px-6 py-2.5 rounded-2xl border border-white/10 text-right shadow-lg">
+                <span className="text-[9px] font-black uppercase tracking-widest block text-white/70 mb-0.5">AUTO-CODE PREVIEW</span>
+                <div className="text-xl font-black text-white tracking-tighter leading-none">{previewCode || "---"}</div>
+             </div>
+           </div>
+        </div>
+
+        <Form {...form}>
+          <form onSubmit={form.handleSubmit(onSubmit)}>
              {/* MAIN CONTENT AREA */}
-             <div className="flex-1 overflow-y-auto custom-scrollbar p-12 space-y-12">
+             <div className="p-8 max-h-[65vh] overflow-y-auto custom-scrollbar space-y-10">
                 
                 {/* STEP 1: CLASSIFICATION */}
                 <div className="space-y-6">
@@ -292,7 +286,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                             <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534]">Engineering & Physical Specs</h3>
                         </div>
 
-                        <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm grid grid-cols-12 gap-8">
+                        <div className="bg-[#F8F9FA] p-8 rounded-[2.5rem] border border-slate-100 shadow-sm grid grid-cols-12 gap-6">
                              {/* DYNAMIC FIELDS PER FAMILY */}
                              {watched.family === 'MAT' && (
                                 <>
@@ -412,106 +406,26 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                 )} />
                              </div>
                         </div>
-
-                        {/* BOQ & OPERATIONS FOR COMPLEX ITEMS */}
-                        {['MAP', 'PSI', 'SRV', 'EQP'].includes(watched.family as string) && (
-                          <div className="space-y-12 pt-8 border-t border-slate-100">
-                              {/* BOQ */}
-                              <div className="space-y-6">
-                                <div className="flex items-center justify-between px-2">
-                                  <div className="flex items-center gap-3">
-                                    <Box className="h-5 w-5 text-[#17686F]" />
-                                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534]">Bill of Quantity</h3>
-                                  </div>
-                                  <Button type="button" variant="outline" size="sm" onClick={() => appendBOQ({ qty: 1, materialDescription: "", cost: 0, stockCode: "" })} className="rounded-xl h-10 border-slate-200 text-[#17686F] font-bold uppercase text-[9px] tracking-widest px-5 gap-2 hover:bg-[#17686F]/5">
-                                    <Plus className="h-3.5 w-3.5" /> Add Material
-                                  </Button>
-                                </div>
-                                <div className="grid grid-cols-1 gap-4">
-                                  {boqFields.map((field, index) => (
-                                    <div key={field.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-12 gap-6 items-end group relative overflow-hidden">
-                                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#17686F]/10 group-hover:bg-[#17686F] transition-colors" />
-                                      <div className="col-span-1 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Qty</label>
-                                        <input type="number" {...form.register(`boqItems.${index}.qty`, { valueAsNumber: true })} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-5 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Material Description</label>
-                                        <input {...form.register(`boqItems.${index}.materialDescription`)} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-2 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Cost (AED)</label>
-                                        <input type="number" step="0.01" {...form.register(`boqItems.${index}.cost`, { valueAsNumber: true })} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-3 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Stock Code / Info</label>
-                                        <input {...form.register(`boqItems.${index}.stockCode`)} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-1 text-right">
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => removeBOQ(index)} className="h-11 w-11 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
-                                          <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-
-                              {/* OPERATIONS */}
-                              <div className="space-y-6">
-                                 <div className="flex items-center justify-between px-2">
-                                  <div className="flex items-center gap-3">
-                                    <Layers className="h-5 w-5 text-[#17686F]" />
-                                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534]">Operation List</h3>
-                                  </div>
-                                  <Button type="button" variant="outline" size="sm" onClick={() => appendOP({ stepNo: opFields.length + 1, process: "", cost: 0 })} className="rounded-xl h-10 border-slate-200 text-[#17686F] font-bold uppercase text-[9px] tracking-widest px-5 gap-2 hover:bg-[#17686F]/5">
-                                    <Plus className="h-3.5 w-3.5" /> Add Step
-                                  </Button>
-                                </div>
-                                <div className="grid grid-cols-1 gap-4">
-                                  {opFields.map((field, index) => (
-                                    <div key={field.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-12 gap-6 items-end group relative overflow-hidden">
-                                      <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500/10 group-hover:bg-emerald-500 transition-colors" />
-                                      <div className="col-span-1 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Step</label>
-                                        <input type="number" {...form.register(`operations.${index}.stepNo`, { valueAsNumber: true })} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-8 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Process Description</label>
-                                        <input {...form.register(`operations.${index}.process`)} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-2 space-y-1.5">
-                                        <label className="text-[9px] font-black uppercase text-slate-400">Process Cost</label>
-                                        <input type="number" step="0.01" {...form.register(`operations.${index}.cost`, { valueAsNumber: true })} className={inputStyle} />
-                                      </div>
-                                      <div className="col-span-1 text-right">
-                                        <Button type="button" variant="ghost" size="icon" onClick={() => removeOP(index)} className="h-11 w-11 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
-                                          <Trash2 className="h-4 w-4" />
-                                        </Button>
-                                      </div>
-                                    </div>
-                                  ))}
-                                </div>
-                              </div>
-                          </div>
-                        )}
                     </div>
                 )}
              </div>
 
              {/* FOOTER ACTIONS */}
-             <div className="px-12 py-10 bg-white border-t border-slate-50 flex items-center justify-between z-30">
-                <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="h-14 px-8 text-[11px] font-black uppercase tracking-[0.2em] text-slate-300 hover:text-slate-500 hover:bg-slate-50 rounded-2xl">Discard Component</Button>
+             <div className="px-8 py-6 bg-slate-50 border-t border-slate-100 flex items-center justify-between z-30">
+                <div className="flex flex-col">
+                    <span className="text-[9px] font-bold uppercase text-slate-400 tracking-widest">Base Valuation</span>
+                    <span className="text-xl font-black text-[#1D3534] tracking-tighter">AED {(watched.totalCost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                </div>
                 
                 <div className="flex items-center gap-4">
-                    <div className="hidden md:flex flex-col items-end mr-4">
-                        <span className="text-[9px] font-bold uppercase text-slate-400">Estimated Total Cost</span>
-                        <span className="text-lg font-black text-[#1D3534]">AED {(watched.totalCost || 0).toLocaleString()}</span>
-                    </div>
-                    <Button type="submit" className="h-16 px-12 rounded-2xl bg-[#17686F] hover:bg-[#1D3534] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/30 transition-all flex items-center gap-4 border-0">
-                        <CheckCircle2 className="h-5 w-5" /> 
-                        Save Master Entry
-                    </Button>
+                  <Button type="button" variant="ghost" onClick={() => setOpen(false)}
+                    className="h-12 rounded-2xl uppercase font-black text-[10px] tracking-widest text-slate-300 hover:text-slate-900 transition-all px-8">
+                    Discard
+                  </Button>
+                  <Button type="submit" disabled={isPending}
+                    className="h-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-xs tracking-widest shadow-xl shadow-[#17686F]/20 transition-all border-0 group gap-2 px-10">
+                    <Check className="h-5 w-5" /> {isPending ? "Integrating..." : "Register Component"}
+                  </Button>
                 </div>
              </div>
           </form>

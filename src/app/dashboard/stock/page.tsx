@@ -43,20 +43,21 @@ export default async function StockDashboardPage() {
         tagline="Inventory & Material Matrix"
         title="Stock Control"
         description="Precision tracking of raw materials and enterprise hardware assets."
+        icon={Box}
       >
         <div className="flex items-center gap-4">
            <RegisterMaterialDialog customTrigger={
-             <div className="rounded-xl h-12 border border-slate-100 bg-white text-slate-400 font-bold uppercase tracking-widest text-[9px] px-6 hover:text-[#17686F] hover:border-[#17686F]/30 transition-all cursor-pointer flex items-center justify-center shadow-sm">
+             <div className="rounded-2xl h-12 border border-slate-100 bg-white text-slate-400 font-bold uppercase tracking-widest text-[9px] px-8 hover:text-[#17686F] hover:border-[#17686F]/30 transition-all cursor-pointer flex items-center justify-center shadow-sm">
                 Register SKU
              </div>
            } />
            <AddStockDialog materials={materials} customTrigger={
-             <div className="rounded-xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-widest text-[9px] px-6 shadow-lg shadow-[#17686F]/20 flex items-center gap-2 cursor-pointer transition-all">
-                <Plus className="h-4 w-4" /> Add Stock
+             <div className="rounded-2xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-widest text-[10px] px-8 shadow-lg shadow-[#17686F]/20 flex items-center gap-3 cursor-pointer transition-all active:scale-95 group">
+                <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Stock
              </div>
            } />
            <IssueMaterialDialog materials={materials} customTrigger={
-             <div className="rounded-xl h-12 bg-white border border-slate-100 text-slate-400 font-bold uppercase tracking-widest text-[9px] px-6 hover:text-rose-500 hover:border-rose-100 transition-all cursor-pointer flex items-center justify-center shadow-sm">
+             <div className="rounded-2xl h-12 bg-white border border-slate-100 text-slate-400 font-bold uppercase tracking-widest text-[9px] px-8 hover:text-rose-500 hover:border-rose-100 transition-all cursor-pointer flex items-center justify-center shadow-sm">
                 <Minus className="h-4 w-4 mr-2" /> Issue
              </div>
            } />

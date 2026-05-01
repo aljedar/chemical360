@@ -261,7 +261,7 @@ export function EditContactForm({ contact, clients }: EditContactFormProps) {
             disabled={isPending}
             className="rounded-2xl h-14 px-12 font-black uppercase text-[11px] tracking-[0.2em] bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white shadow-xl shadow-[#17686F]/30 transition-all border-0 disabled:opacity-50"
           >
-            {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Updating...</> : "Update Contact"}
+            {isPending ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Updating...</> : "Update Identity"}
           </Button>
           <Button
             type="button"

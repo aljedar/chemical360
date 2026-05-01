@@ -13,6 +13,7 @@ import {
   DialogContent,
   DialogTitle,
   DialogTrigger,
+  DialogHeader
 } from "@/components/ui/dialog"
 import {
   Form,
@@ -215,31 +216,31 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
         )}
       </DialogTrigger>
 
-      <DialogContent className="p-0 border-0 max-w-[1240px] w-full md:w-[98vw] bg-white shadow-2xl rounded-t-[2.5rem] md:rounded-[2.5rem] focus:outline-none flex flex-col overflow-hidden">
+      <DialogContent className="p-0 border-0 max-w-[1240px] w-full md:w-[98vw] bg-white shadow-2xl rounded-[3rem] focus:outline-none flex flex-col overflow-hidden">
         <div className="flex flex-col overflow-hidden">
 
           {/* HEADER */}
-          <div className="pl-6 md:pl-10 pr-16 md:pr-24 py-3 md:py-4 border-b border-slate-50 flex flex-col md:flex-row items-start md:items-center justify-between gap-2 bg-[#F8F9FA]/80 rounded-t-[2.5rem] shrink-0">
-            <div className="flex items-center gap-4">
-              <div className="h-10 w-10 shrink-0 rounded-xl bg-[#17686F] text-white flex items-center justify-center shadow-lg shadow-[#17686F]/20">
-                <Plus className="h-5 w-5" />
-              </div>
-              <div>
-                <DialogTitle className="text-xl md:text-2xl font-black tracking-tight text-[#1D3534]">
-                  New Quotation
-                </DialogTitle>
-                <div className="flex items-center gap-2 mt-0.5">
-                  <Info className="h-3 w-3 text-slate-400" />
-                  <p className="text-[9px] font-bold uppercase tracking-widest text-[#17686F]">
-                    Strategic Pricing Entry // Commercial Hub
-                  </p>
-                </div>
-              </div>
-            </div>
-            <div className="w-full md:w-auto bg-white px-5 py-3 rounded-xl border border-slate-50 shadow-sm text-right mr-12 md:mr-14">
-              <span className="text-[9px] font-black uppercase tracking-widest block text-slate-400 mb-0.5">AGGREGATE VALUATION</span>
-              <div className="text-xl md:text-2xl font-black text-[#1D3534] tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-            </div>
+          <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden shrink-0">
+             {/* DECORATIVE ELEMENTS */}
+             <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -mr-48 -mt-48 blur-3xl" />
+             <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full -ml-32 -mb-32 blur-2xl" />
+             
+             <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+               <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                     <ClipboardList className="h-8 w-8 text-emerald-400" />
+                  </div>
+                  <div>
+                     <h2 className="text-3xl font-black tracking-tight">New Quotation</h2>
+                     <p className="text-white/60 text-sm font-medium">Strategic Pricing Entry // Commercial Hub</p>
+                  </div>
+               </div>
+
+               <div className="bg-gradient-to-br from-[#17686F] to-[#008F72] backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10 text-right shadow-xl">
+                  <span className="text-[10px] font-black uppercase tracking-widest block text-white/70 mb-1">AGGREGATE VALUATION</span>
+                  <div className="text-3xl font-black text-white tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+               </div>
+             </div>
           </div>
 
           {/* SCROLLABLE CONTENT */}

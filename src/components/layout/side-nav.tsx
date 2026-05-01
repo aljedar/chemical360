@@ -3,20 +3,7 @@
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { 
-  LayoutDashboard, 
-  Users, 
-  FileText, 
-  FileSpreadsheet, 
-  Briefcase, 
-  ShoppingCart, 
-  Box, 
-  Receipt, 
-  LineChart,
-  Settings,
-  Zap,
-  Cog
-} from "lucide-react"
+import { getModulesForRole } from "@/lib/registry/module-registry"
 
 interface SideNavProps {
   role: string
@@ -25,26 +12,7 @@ interface SideNavProps {
 
 export function SideNav({ role, onNavClick }: SideNavProps) {
   const pathname = usePathname()
-
-  // ELEGANT CATEGORIES AND COLORS
-  const allNavItems = [
-    { name: "Dashboard", href: "/dashboard", icon: LayoutDashboard, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES", "PRODUCTION", "FINANCE"] },
-    { name: "Clients", href: "/dashboard/clients", icon: Briefcase, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
-    { name: "Contacts", href: "/dashboard/contacts", icon: Users, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
-    { name: "Enquiries", href: "/dashboard/enquiries", icon: FileText, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
-    { name: "Item Master", href: "/dashboard/item-master", icon: Box, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION", "SALES"] },
-    { name: "Product Builder", href: "/dashboard/product-builder", icon: Cog, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },
-    { name: "Quotations", href: "/dashboard/quotations", icon: FileSpreadsheet, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "SALES"] },
-    { name: "Job Orders", href: "/dashboard/job-orders", icon: Briefcase, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },
-    { name: "Procurement", href: "/dashboard/procurement", icon: ShoppingCart, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },
-    { name: "Stock", href: "/dashboard/stock", icon: Box, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "PRODUCTION"] },
-    { name: "Invoices", href: "/dashboard/invoices", icon: Receipt, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "FINANCE"] },
-    { name: "Analytics", href: "/dashboard/analytics", icon: LineChart, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN", "FINANCE"] },
-    { name: "Automation", href: "/dashboard/automation", icon: Zap, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN"] },
-    { name: "Settings", href: "/dashboard/settings", icon: Settings, color: "text-[#17686F]", bg: "bg-slate-50", roles: ["ADMIN"] },
-  ]
-
-  const navItems = allNavItems.filter(item => item.roles.includes(role))
+  const navItems = getModulesForRole(role)
 
   return (
     <nav className="flex-1 py-4 px-5 space-y-1 bg-transparent scrollbar-hide">

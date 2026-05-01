@@ -273,7 +273,7 @@ export function ContactForm({ clients }: ContactFormProps) {
           <Button 
             type="submit" 
             disabled={isPending}
-            className="rounded-2xl h-14 px-12 font-black uppercase text-[11px] tracking-[0.2em] bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white shadow-xl shadow-[#17686F]/30 transition-all border-0 ring-offset-background focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:opacity-50"
+            className="rounded-2xl h-14 px-12 font-black uppercase text-[11px] tracking-[0.2em] bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white shadow-xl shadow-[#17686F]/30 transition-all border-0 disabled:opacity-50"
           >
             {isPending ? (
                 <>
@@ -281,7 +281,7 @@ export function ContactForm({ clients }: ContactFormProps) {
                     Processing...
                 </>
             ) : (
-                "Create Contact"
+                "Authorize Contact"
             )}
           </Button>
           <Button 
