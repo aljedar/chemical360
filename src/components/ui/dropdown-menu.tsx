@@ -10,7 +10,18 @@ const DropdownMenu = MenuPrimitive.Root
 
 const DropdownMenuPortal = MenuPrimitive.Portal
 
-const DropdownMenuTrigger = MenuPrimitive.Trigger
+const DropdownMenuTrigger = React.forwardRef<
+  HTMLButtonElement,
+  MenuPrimitive.Trigger.Props & { asChild?: boolean }
+>(({ className, ...props }, ref) => (
+  <MenuPrimitive.Trigger
+    ref={ref}
+    data-slot="dropdown-menu-trigger"
+    className={cn(className)}
+    {...props}
+  />
+))
+DropdownMenuTrigger.displayName = MenuPrimitive.Trigger.displayName
 
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof MenuPrimitive.Popup>,
