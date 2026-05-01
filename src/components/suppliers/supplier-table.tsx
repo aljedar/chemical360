@@ -3,7 +3,9 @@
 import { cn } from "@/lib/utils"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
-import { MoreHorizontal, ExternalLink, Mail, Phone, History, CheckCircle2, AlertCircle } from "lucide-react"
+import { MoreHorizontal, ExternalLink, Mail, Phone, History, CheckCircle2, AlertCircle, Plus } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -110,9 +112,9 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
 
                 <td className="px-6 py-5">
                   <div className="flex justify-center">
-                    <Badge className={cn("rounded-lg px-2.5 py-1 text-[10px] font-bold border shadow-sm", getStatusColor(supplier.status))}>
+                    <div className={cn("px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border shadow-sm", getStatusColor(supplier.status))}>
                       {formatStatus(supplier.status)}
-                    </Badge>
+                    </div>
                   </div>
                 </td>
 
@@ -121,16 +123,18 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                     <StatusActionDialog supplier={supplier} mode={type === "CANDIDATE" ? "CANDIDATE" : "APPROVED"} />
                     
                     <DropdownMenu>
-                      <DropdownMenuTrigger className="h-8 w-8 flex items-center justify-center rounded-lg hover:bg-slate-100 transition-colors">
-                        <MoreHorizontal className="h-4 w-4 text-slate-400" />
+                      <DropdownMenuTrigger asChild>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all">
+                          <MoreHorizontal className="h-4 w-4" />
+                        </Button>
                       </DropdownMenuTrigger>
-                      <DropdownMenuContent align="end" className="w-48 rounded-xl border-slate-100 p-2">
-                        <DropdownMenuLabel className="text-[10px] font-black text-slate-400 px-2 py-1.5 uppercase tracking-widest">Options</DropdownMenuLabel>
-                        <DropdownMenuItem className="rounded-lg text-xs font-medium focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-2">
-                           <ExternalLink className="h-3.5 w-3.5" /> View Profile
+                      <DropdownMenuContent align="end" className="w-48 rounded-[1.2rem] border-slate-100 p-2 shadow-2xl bg-white/80 backdrop-blur-xl">
+                        <DropdownMenuLabel className="text-[10px] font-black text-slate-400 px-3 py-2 uppercase tracking-widest border-b border-slate-50 mb-1">Options</DropdownMenuLabel>
+                        <DropdownMenuItem className="rounded-xl text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-3 px-3 py-2.5 transition-all">
+                           <ExternalLink className="h-4 w-4 opacity-50" /> View Profile
                         </DropdownMenuItem>
-                        <DropdownMenuItem className="rounded-lg text-xs font-medium focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-2">
-                           <History className="h-3.5 w-3.5" /> Audit History
+                        <DropdownMenuItem className="rounded-xl text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-3 px-3 py-2.5 transition-all">
+                           <History className="h-4 w-4 opacity-50" /> Audit History
                         </DropdownMenuItem>
                       </DropdownMenuContent>
                     </DropdownMenu>

@@ -31,8 +31,10 @@ export default async function SuppliersPage() {
             <ShieldCheck className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Approved Vendor List (AVL)</h2>
-            <p className="text-sm text-slate-500">Currently active and qualified suppliers for procurement.</p>
+            <h2 className="text-xl font-black text-[#1e1b4b] tracking-tight">
+               Approved Vendor <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">List (AVL)</span>
+            </h2>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Currently active and qualified suppliers for procurement.</p>
           </div>
         </div>
         
@@ -48,8 +50,10 @@ export default async function SuppliersPage() {
             <Clock className="h-5 w-5" />
           </div>
           <div>
-            <h2 className="text-xl font-bold text-slate-900">Supplier Candidate List</h2>
-            <p className="text-sm text-slate-500">Vendors pending audit or on trial status.</p>
+            <h2 className="text-xl font-black text-[#1e1b4b] tracking-tight">
+               Supplier Candidate <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">List</span>
+            </h2>
+            <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Vendors pending audit or on trial status.</p>
           </div>
         </div>
         

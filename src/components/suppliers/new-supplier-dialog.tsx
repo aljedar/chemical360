@@ -91,9 +91,8 @@ export function NewSupplierDialog() {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="h-12 px-6 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold shadow-xl shadow-[#17686F]/20 transition-all active:scale-95 gap-2">
-          <Plus className="h-5 w-5" />
-          Add Candidate
+        <Button className="rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 shadow-xl shadow-[#17686F]/20 transition-all border-0 group gap-4">
+          <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Candidate
         </Button>
       </DialogTrigger>
       <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
