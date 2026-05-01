@@ -76,6 +76,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
   const [open, setOpen] = React.useState(false)
   const router = useRouter()
   const [previewCode, setPreviewCode] = React.useState("")
+  const [isPending, setIsPending] = React.useState(false)
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -147,6 +148,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
   }, [totalCalculated, form])
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    setIsPending(true)
     try {
       await createItemMaster(values as any)
       toast.success("Item Master created successfully")
@@ -155,6 +157,8 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
       router.refresh()
     } catch (err: any) {
       toast.error("Failed to create Item Master")
+    } finally {
+      setIsPending(false)
     }
   }
 
