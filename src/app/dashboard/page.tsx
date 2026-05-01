@@ -54,12 +54,12 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 py-2">
       <div className="flex flex-col gap-2">
-        <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 leading-none">
-           Dashboard Intelligence
+        <h1 className="text-4xl font-black tracking-tight text-[#1e1b4b] leading-none">
+           Dashboard <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">Intelligence</span>
         </h1>
         <div className="flex items-center gap-3">
-           <div className="h-1 w-8 bg-gradient-to-r from-[#17686F] to-[#07292A] rounded-full" />
-           <p className="text-[#17686F]/70 text-xs font-bold uppercase tracking-[0.2em] leading-none">
+           <div className="h-1 w-8 bg-gradient-to-r from-[#17686F] to-[#008F72] rounded-full" />
+           <p className="text-[#17686F]/70 text-[10px] font-black uppercase tracking-[0.2em] leading-none">
              Operational Insights & Real-time Analytics
            </p>
         </div>

@@ -84,9 +84,9 @@ export function ContactsTable({ contacts }: ContactsTableProps) {
         description="Master database of individual technical and commercial representatives."
       >
         <Link href="/dashboard/contacts/new">
-          <div className="rounded-2xl h-14 bg-gradient-to-br from-[#17686F] to-[#07292A] hover:shadow-xl hover:shadow-[#17686F]/20 text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 flex items-center gap-4 cursor-pointer transition-all active:scale-95 group">
+          <Button className="rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 shadow-xl shadow-[#17686F]/20 transition-all border-0 group gap-4">
             <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Contact
-          </div>
+          </Button>
         </Link>
       </PageHeader>
 
