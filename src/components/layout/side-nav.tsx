@@ -15,7 +15,7 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
   const navItems = getModulesForRole(role)
 
   return (
-    <nav className="flex-1 py-4 px-5 space-y-1 bg-transparent scrollbar-hide">
+    <nav className="py-4 px-5 space-y-1 bg-transparent">
       {navItems.map((item) => {
         const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
         
