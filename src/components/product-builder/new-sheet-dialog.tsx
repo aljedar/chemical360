@@ -173,45 +173,48 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
       <DialogTrigger asChild>
         {customTrigger || <Button>Create Sheet</Button>}
       </DialogTrigger>
-      <DialogContent className="p-0 border-0 max-w-[1200px] w-[98vw] bg-[#F8F9FA] shadow-2xl rounded-[3rem] overflow-hidden">
+      <DialogContent className="p-0 border-0 max-w-[1200px] w-[98vw] bg-white shadow-2xl rounded-[3.5rem] overflow-hidden">
         <Form {...form}>
           <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-[90vh] max-h-[1000px]">
-            {/* HEADER */}
-            <div className="pl-12 pr-24 py-8 bg-white border-b border-slate-100 flex items-center justify-between z-30">
-              <div className="flex items-center gap-5">
-                <div className="h-14 w-14 rounded-2xl bg-gradient-to-br from-[#17686F] to-[#07292A] text-white flex items-center justify-center shadow-xl shadow-[#17686F]/20">
-                  <FileSpreadsheet className="h-7 w-7" />
+            {/* HEADER - BRANDED GRADIENT */}
+            <div className="pl-12 pr-12 py-10 bg-gradient-to-br from-[#17686F] to-[#07292A] text-white flex items-center justify-between z-30 relative overflow-hidden">
+              {/* BACKGROUND DECORATION */}
+              <div className="absolute top-0 right-0 w-[400px] h-[400px] bg-white/5 blur-[80px] rounded-full -translate-y-1/2 translate-x-1/2" />
+              
+              <div className="flex items-center gap-6 relative z-10">
+                <div className="h-16 w-16 rounded-[2rem] bg-white/10 backdrop-blur-md text-white flex items-center justify-center border border-white/20 shadow-2xl">
+                  <FileSpreadsheet className="h-8 w-8 text-white" />
                 </div>
                 <div>
-                  <DialogTitle className="text-2xl font-black text-[#1D3534] tracking-tight">
-                    {editId ? `Edit/View Manufacturing Sheet: ${watched.sheetNumber}` : "Create Manufacturing Sheet"}
+                  <DialogTitle className="text-3xl font-black text-white tracking-tighter">
+                    {editId ? `Sheet: ${watched.sheetNumber}` : "Create Manufacturing Sheet"}
                   </DialogTitle>
-                  <div className="flex items-center gap-2 mt-1">
-                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F] bg-[#17686F]/5 px-3 py-1 rounded-full border border-[#17686F]/10">
-                      Rev {watched.revision}
+                  <div className="flex items-center gap-3 mt-2">
+                    <span className="text-[10px] font-black uppercase tracking-[0.2em] text-white/90 bg-white/10 px-4 py-1.5 rounded-full border border-white/20 backdrop-blur-sm">
+                      Revision {watched.revision}
                     </span>
-                    <ChevronRight className="h-3 w-3 text-slate-300" />
-                    <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                        {watched.isBoughtProduct ? "Bought Product" : "Manufactured Product"}
+                    <span className="h-1 w-1 rounded-full bg-white/30" />
+                    <span className="text-[10px] font-bold text-white/60 uppercase tracking-widest">
+                        {watched.isBoughtProduct ? "Bought Product" : "Manufactured In-House"}
                     </span>
                   </div>
                 </div>
               </div>
 
-              {/* SHEET NUMBER PREVIEW */}
-              <div className="bg-[#1D3534] pl-8 pr-1.5 py-1.5 rounded-2xl flex items-center gap-8 shadow-2xl border border-white/10 group transition-all">
-                <div className="flex flex-col">
-                  <span className="text-[9px] font-black uppercase tracking-widest text-[#17686F]/80">System Sheet N°</span>
-                  <span className="text-xl font-black tracking-tighter text-white font-mono">{watched.sheetNumber || "MSHT-XXX"}</span>
+              {/* SHEET NUMBER PREVIEW - FLOATING NEUMORPHIC */}
+              <div className="bg-white/10 backdrop-blur-xl pl-10 pr-2 py-2 rounded-[2rem] flex items-center gap-10 border border-white/10 shadow-2xl relative z-10">
+                <div className="flex flex-col items-end">
+                  <span className="text-[9px] font-black uppercase tracking-widest text-white/40">Reference Code</span>
+                  <span className="text-2xl font-black tracking-tighter text-white font-mono leading-none mt-1">{watched.sheetNumber || "MSHT-XXX"}</span>
                 </div>
-                <div className="h-12 w-12 rounded-xl bg-white/10 flex items-center justify-center text-[#17686F]">
-                  <Settings2 className="h-6 w-6" />
+                <div className="h-14 w-14 rounded-2xl bg-white text-[#17686F] flex items-center justify-center shadow-2xl">
+                  <Settings2 className="h-7 w-7" />
                 </div>
               </div>
             </div>
 
             {/* MAIN CONTENT AREA */}
-            <div className="flex-1 overflow-y-auto custom-scrollbar p-12 space-y-12">
+            <div className="flex-1 overflow-y-auto custom-scrollbar p-12 space-y-16 bg-slate-50/50">
               
               {/* STEP 1: PRODUCT SELECTION & INFO */}
               <div className="space-y-8">
@@ -522,8 +525,8 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
             </div>
 
             {/* FOOTER ACTIONS */}
-            <div className="px-12 py-10 bg-white border-t border-slate-50 flex items-center justify-between z-30">
-              <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="h-14 px-8 text-[11px] font-black uppercase tracking-[0.2em] text-slate-300 hover:text-slate-500 hover:bg-slate-50 rounded-2xl">Discard Sheet</Button>
+            <div className="px-12 py-10 bg-white border-t border-slate-100 flex items-center justify-between z-30 shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.05)]">
+              <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="h-14 px-8 text-[11px] font-black uppercase tracking-[0.2em] text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-2xl transition-all">Discard Changes</Button>
               
               <div className="flex items-center gap-4">
                 {editId && (
@@ -535,7 +538,7 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                             const fullSheet = await getManufacturingSheet(editId)
                             if (fullSheet) exportManufacturingSheetPDF(fullSheet)
                         }}
-                        className="h-14 px-8 rounded-2xl border-slate-200 text-emerald-600 font-black uppercase text-[11px] tracking-[0.2em] gap-3"
+                        className="h-14 px-8 rounded-2xl border-slate-200 text-emerald-600 font-black uppercase text-[11px] tracking-[0.2em] gap-3 hover:bg-emerald-50 transition-all"
                     >
                         <FileText className="h-4 w-4" /> Download PDF
                     </Button>
@@ -547,15 +550,15 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                             form.setValue("revision", nextRev)
                             toast.info(`Preparing Revision ${nextRev}. Previous will be marked obsolete.`)
                         }}
-                        className="h-14 px-8 rounded-2xl border-slate-200 text-[#17686F] font-black uppercase text-[11px] tracking-[0.2em] gap-3"
+                        className="h-14 px-8 rounded-2xl border-slate-200 text-[#17686F] font-black uppercase text-[11px] tracking-[0.2em] gap-3 hover:bg-slate-50 transition-all"
                     >
-                        <History className="h-4 w-4" /> Create New Revision
+                        <History className="h-4 w-4" /> New Revision
                     </Button>
                    </>
                 )}
-                <Button type="submit" className="h-16 px-12 rounded-2xl bg-[#17686F] hover:bg-[#1D3534] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/30 transition-all flex items-center gap-4 border-0">
+                <Button type="submit" className="h-16 px-12 rounded-2xl bg-[#17686F] hover:bg-[#07292A] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/30 transition-all flex items-center gap-4 border-0">
                   <CheckCircle2 className="h-5 w-5" /> 
-                  Commit Engineering Sheet
+                  {editId ? "Update Engineering Sheet" : "Commit Engineering Sheet"}
                 </Button>
               </div>
             </div>
