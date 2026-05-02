@@ -1,0 +1,653 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client"
+
+import * as React from "react"
+import { useForm, useFieldArray, useWatch } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import * as z from "zod"
+import { Trash2, Plus, PackagePlus, Info, CheckCircle2, ClipboardList } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { cn } from "@/lib/utils"
+import {
+  Dialog,
+  DialogContent,
+  DialogTitle,
+  DialogTrigger,
+  DialogHeader
+} from "@/components/ui/dialog"
+import {
+  Form,
+  FormControl,
+  FormField,
+  FormItem,
+  FormLabel,
+  FormMessage,
+} from "@/components/ui/form"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
+import { createQuotation } from "@/app/actions/quotation"
+import { toast } from "sonner"
+import { useRouter } from "next/navigation"
+
+interface Enquiry {
+  id: string
+  enquiryNumber: string
+  status: string
+  client: { name: string }
+}
+
+interface ItemMaster {
+  itemCode: string
+  description: string | null
+  drawingNo: string | null
+  revision: number
+  sellingPrice: number
+}
+
+const formatCurrency = (val: number | string) => {
+  if (val === undefined || val === null || val === "") return ""
+  const num = typeof val === "string" ? parseFloat(val.replace(/,/g, "")) : val
+  if (isNaN(num)) return ""
+  return num.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+}
+
+const parseCurrency = (val: string) => {
+  return parseFloat(val.replace(/,/g, "")) || 0
+}
+
+// Inline dropdown using pure HTML — no overflow clipping issues
+function SuggestionDropdown({
+  items,
+  onSelect,
+  visible,
+}: {
+  items: { primary: string; secondary: string; accent?: string }[]
+  onSelect: (i: number) => void
+  visible: boolean
+}) {
+  if (!visible || items.length === 0) return null
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: "calc(100% + 4px)",
+        left: 0,
+        minWidth: "260px",
+        zIndex: 9999,
+        background: "#fff",
+        border: "1px solid #e2e8f0",
+        borderRadius: "12px",
+        boxShadow: "0 20px 40px rgba(0,0,0,0.12)",
+        overflow: "hidden",
+      }}
+    >
+      {items.map((item, i) => (
+        <div
+          key={i}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onSelect(i)}
+          style={{
+            padding: "10px 16px",
+            cursor: "pointer",
+            borderBottom: i < items.length - 1 ? "1px solid #f8fafc" : "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: "2px",
+          }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = "rgba(23,104,111,0.08)" }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = "#fff" }}
+        >
+          <span style={{ fontSize: "11px", fontWeight: 900, color: "#1D3534", fontFamily: "monospace" }}>
+            {item.primary}
+            {item.accent && <span style={{ color: "#17686F", marginLeft: "8px" }}>{item.accent}</span>}
+          </span>
+          <span style={{ fontSize: "9px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.1em" }}>
+            {item.secondary}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
+export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger }: { enquiries: Enquiry[], itemMasters?: ItemMaster[], customTrigger?: React.ReactNode }) {
+  const [open, setOpen] = React.useState(false)
+  const [activeSuggestion, setActiveSuggestion] = React.useState<{index: number, type: 'code' | 'name' | 'drawing'} | null>(null)
+  const router = useRouter()
+
+  const formSchema = React.useMemo(() => z.object({
+    enquiryId: z.string().min(1, "Required"),
+    status: z.string().min(1, "Required"),
+    preparedBy: z.string().min(1, "Prepared by is required to submit for approval"),
+    preparedBySignature: z.string().optional(),
+    items: z.array(z.object({
+      itemCode: z.string().min(1, "Required"),
+      name: z.string().min(1, "Required"),
+      spec: z.string().optional(),
+      qty: z.number().min(1, "Qty must be at least 1"),
+      unitPrice: z.number().min(0, "Price must be positive"),
+    })).min(1, "Add at least one item")
+    .refine(
+      (items) => items.every(it => itemMasters.some(m => m.itemCode === it.itemCode)),
+      { message: "All item codes must be selected from the Item Master Registry" }
+    ),
+  }), [itemMasters])
+
+  type FormValues = z.infer<typeof formSchema>
+
+  const form = useForm<FormValues>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      enquiryId: "",
+      status: "DRAFT",
+      preparedBy: "",
+      preparedBySignature: "",
+      items: [{ itemCode: "", name: "", qty: 1, unitPrice: 0 }],
+    },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "items",
+  })
+
+  const watchedItems = useWatch({ control: form.control, name: "items" })
+
+  const subtotal = (watchedItems || []).reduce((acc: number, item: any) => {
+    return acc + (Number(item?.qty) || 0) * (Number(item?.unitPrice) || 0)
+  }, 0)
+  const vat = subtotal * 0.05
+  const total = subtotal + vat
+
+  const [isSubmitting, setIsSubmitting] = React.useState(false)
+
+  async function onSubmit(values: FormValues) {
+    setIsSubmitting(true)
+    try {
+      await createQuotation(values)
+      toast.success("Quotation generated successfully")
+      setOpen(false)
+      form.reset()
+      router.refresh()
+      router.push(`/dashboard/quotations`)
+    } catch (error) {
+      toast.error("Failed to create quotation")
+      console.error(error)
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  function fillFromMaster(index: number, m: ItemMaster) {
+    form.setValue(`items.${index}.itemCode`, m.itemCode, { shouldValidate: true, shouldDirty: true })
+    form.setValue(`items.${index}.name`, m.description || "", { shouldValidate: true, shouldDirty: true })
+    form.setValue(`items.${index}.spec`, m.drawingNo ? `${m.drawingNo} REV ${m.revision}` : "", { shouldValidate: true, shouldDirty: true })
+    form.setValue(`items.${index}.unitPrice`, m.sellingPrice || 0, { shouldValidate: true, shouldDirty: true })
+    setActiveSuggestion(null)
+  }
+
+  const inputStyle = "rounded-xl h-11 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs w-full outline-none"
+
+  const thStyle: React.CSSProperties = {
+    padding: "0 8px",
+    fontSize: "10px",
+    fontWeight: 900,
+    textTransform: "uppercase",
+    letterSpacing: "0.1em",
+    color: "#636E72",
+    textAlign: "left",
+    height: "56px",
+    whiteSpace: "nowrap",
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        {customTrigger || (
+          <Button className="rounded-xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-widest text-[11px] px-8 shadow-lg shadow-[#17686F]/20 gap-3 border-0 transition-all">
+            <Plus className="h-5 w-5" /> New Quotation
+          </Button>
+        )}
+      </DialogTrigger>
+
+      <DialogContent className="p-0 border-0 max-w-[1240px] w-full md:w-[98vw] bg-white shadow-2xl rounded-[3rem] focus:outline-none flex flex-col overflow-hidden">
+        <div className="flex flex-col overflow-hidden">
+
+          {/* HEADER */}
+          <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden shrink-0">
+             {/* DECORATIVE ELEMENTS */}
+             <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -mr-48 -mt-48 blur-3xl" />
+             <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full -ml-32 -mb-32 blur-2xl" />
+             
+             <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+               <div className="flex items-center gap-4">
+                  <div className="h-14 w-14 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                     <ClipboardList className="h-8 w-8 text-emerald-400" />
+                  </div>
+                  <div>
+                     <h2 className="text-3xl font-black tracking-tight">New Quotation</h2>
+                     <p className="text-white/60 text-sm font-medium">Strategic Pricing Entry // Commercial Hub</p>
+                  </div>
+               </div>
+
+               <div className="bg-gradient-to-br from-[#17686F] to-[#008F72] backdrop-blur-md px-6 py-4 rounded-2xl border border-white/10 text-right shadow-xl">
+                  <span className="text-[10px] font-black uppercase tracking-widest block text-white/70 mb-1">AGGREGATE VALUATION</span>
+                  <div className="text-3xl font-black text-white tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+               </div>
+             </div>
+          </div>
+
+          {/* SCROLLABLE CONTENT */}
+          <div className="overflow-visible flex-1">
+            <Form {...form}>
+              <form onSubmit={form.handleSubmit(onSubmit)}>
+                <div className="p-6 md:px-10 md:py-6 space-y-4">
+
+                  {/* TOP FIELDS */}
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField
+                        control={form.control}
+                        name="enquiryId"
+                        render={({ field }) => (
+                          <FormItem className="space-y-1">
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Source Enquiry ID</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger className={inputStyle}>
+                                  <SelectValue placeholder="LOCATE IN REGISTRY..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl">
+                                {enquiries.map((enquiry) => (
+                                  <SelectItem key={enquiry.id} value={enquiry.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">
+                                    <div className="flex flex-col">
+                                      <span className="text-[11px] font-black text-[#1D3534]">{enquiry.client.name}</span>
+                                      <span className="text-[9px] font-bold text-[#17686F] uppercase tracking-wider">
+                                        {enquiry.enquiryNumber} — <span className="opacity-60">{enquiry.status}</span>
+                                      </span>
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage className="text-[10px] uppercase font-bold tracking-widest text-rose-500" />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
+                        name="status"
+                        render={({ field }) => (
+                          <FormItem className="space-y-1">
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Initial Audit Status</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger className={inputStyle}>
+                                  <SelectValue placeholder="SET STATUS..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl">
+                                <SelectItem value="DRAFT" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">DRAFT (INTERNAL)</SelectItem>
+                                <SelectItem value="SENT" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">SENT (DISPATCHED)</SelectItem>
+                                <SelectItem value="APPROVED" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">APPROVED (READY)</SelectItem>
+                              </SelectContent>
+                            </Select>
+                            <FormMessage className="text-[10px] uppercase font-bold tracking-widest text-rose-500" />
+                          </FormItem>
+                        )}
+                      />
+                  </div>
+
+                  {/* ITEMS — MOBILE: CARD, DESKTOP: TABLE */}
+                  <div>
+                    {/* Desktop table */}
+                    <div className="hidden md:block rounded-[2rem] border border-slate-100 shadow-sm bg-white" style={{ overflow: "visible" }}>
+                      <div style={{ overflow: "visible", width: "100%" }}>
+                        <table style={{ width: "100%", borderCollapse: "collapse", overflow: "visible" }}>
+                          <thead style={{ background: "#F8F9FA" }}>
+                            <tr>
+                              <th style={{ ...thStyle, paddingLeft: "40px", width: "160px" }}>Item Code</th>
+                              <th style={thStyle}>Description</th>
+                              <th style={thStyle}>Drawing & REV</th>
+                              <th style={{ ...thStyle, textAlign: "center", width: "80px" }}>Qty</th>
+                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Unit Price</th>
+                              <th style={{ ...thStyle, width: "56px" }}></th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {fields.map((field, index) => {
+                              const codeVal = watchedItems?.[index]?.itemCode ?? ""
+                              const nameVal = watchedItems?.[index]?.name ?? ""
+                              const drawVal = watchedItems?.[index]?.spec ?? ""
+                              const codeSuggestions = codeVal ? itemMasters.filter(m => m.itemCode.toLowerCase().includes(codeVal.toLowerCase())).slice(0, 6) : []
+                              const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(nameVal.toLowerCase())).slice(0, 6) : []
+                              const drawSuggestions = drawVal ? itemMasters.filter(m => m.drawingNo && m.drawingNo.toLowerCase().includes(drawVal.toLowerCase())).slice(0, 6) : []
+
+                              return (
+                                <tr key={field.id} style={{ borderBottom: "1px solid #f8fafc", height: "64px", overflow: "visible" }}>
+                                  {/* ITEM CODE */}
+                                  <td style={{ paddingLeft: "40px", paddingRight: "8px", overflow: "visible", position: "relative" }}>
+                                    <FormField
+                                      control={form.control}
+                                      name={`items.${index}.itemCode`}
+                                      render={({ field: f }) => (
+                                        <div style={{ position: "relative" }}>
+                                          <input {...f} className={inputStyle} placeholder="CODE..." autoComplete="off"
+                                            onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'code' } : null) }}
+                                            onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                                          />
+                                          <SuggestionDropdown
+                                            visible={activeSuggestion?.index === index && activeSuggestion?.type === 'code'}
+                                            items={codeSuggestions.map(m => ({ primary: m.itemCode, secondary: m.description ?? "" }))}
+                                            onSelect={(i) => fillFromMaster(index, codeSuggestions[i])}
+                                          />
+                                        </div>
+                                      )}
+                                    />
+                                  </td>
+
+                                  {/* DESCRIPTION */}
+                                  <td style={{ padding: "0 8px", overflow: "visible", position: "relative" }}>
+                                    <FormField
+                                      control={form.control}
+                                      name={`items.${index}.name`}
+                                      render={({ field: f }) => (
+                                        <div style={{ position: "relative" }}>
+                                          <input {...f} className={inputStyle} placeholder="NAME..." autoComplete="off"
+                                            onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'name' } : null) }}
+                                            onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                                          />
+                                          <SuggestionDropdown
+                                            visible={activeSuggestion?.index === index && activeSuggestion?.type === 'name'}
+                                            items={nameSuggestions.map(m => ({ primary: m.description ?? "", secondary: `${m.itemCode} // DWG: ${m.drawingNo ?? "—"}` }))}
+                                            onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
+                                          />
+                                        </div>
+                                      )}
+                                    />
+                                  </td>
+
+                                  {/* DRAWING & REV */}
+                                  <td style={{ padding: "0 8px", overflow: "visible", position: "relative" }}>
+                                    <FormField
+                                      control={form.control}
+                                      name={`items.${index}.spec`}
+                                      render={({ field: f }) => (
+                                        <div style={{ position: "relative" }}>
+                                          <input {...f} className={inputStyle} placeholder="DRAWING & REV..." autoComplete="off"
+                                            onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'drawing' } : null) }}
+                                            onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                                          />
+                                          <SuggestionDropdown
+                                            visible={activeSuggestion?.index === index && activeSuggestion?.type === 'drawing'}
+                                            items={drawSuggestions.map(m => ({ primary: m.drawingNo ?? "", accent: `REV ${m.revision}`, secondary: `${m.itemCode} // ${m.description ?? ""}` }))}
+                                            onSelect={(i) => fillFromMaster(index, drawSuggestions[i])}
+                                          />
+                                        </div>
+                                      )}
+                                    />
+                                  </td>
+
+                                  {/* QTY */}
+                                  <td style={{ padding: "0 8px", textAlign: "center" }}>
+                                    <FormField
+                                      control={form.control}
+                                      name={`items.${index}.qty`}
+                                      render={({ field: f }) => (
+                                        <input type="number" {...f} className={cn(inputStyle, "text-center")}
+                                          onChange={(e) => f.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+                                        />
+                                      )}
+                                    />
+                                  </td>
+
+                                  {/* UNIT PRICE */}
+                                  <td style={{ padding: "0 8px", textAlign: "right" }}>
+                                    <FormField
+                                      control={form.control}
+                                      name={`items.${index}.unitPrice`}
+                                      render={({ field: f }) => (
+                                        <input 
+                                          key={`price-${index}-${watchedItems?.[index]?.itemCode || 'none'}`}
+                                          type="text" 
+                                          className={cn(inputStyle, "text-right")} 
+                                          placeholder="0.00"
+                                          defaultValue={formatCurrency(f.value)}
+                                          onBlur={(e) => { const val = parseCurrency(e.target.value); f.onChange(val); e.target.value = formatCurrency(val) }}
+                                        />
+                                      )}
+                                    />
+                                  </td>
+
+                                  {/* DELETE */}
+                                  <td style={{ padding: "0 16px 0 8px", textAlign: "center" }}>
+                                    <button type="button" onClick={() => remove(index)}
+                                      className="inline-flex items-center justify-center h-9 w-9 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition-all">
+                                      <Trash2 className="h-4 w-4" />
+                                    </button>
+                                  </td>
+                                </tr>
+                              )
+                            })}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+
+                    {/* MOBILE: Card layout per item */}
+                    <div className="md:hidden space-y-4">
+                      {fields.map((field, index) => {
+                        const codeVal = watchedItems?.[index]?.itemCode ?? ""
+                        const nameVal = watchedItems?.[index]?.name ?? ""
+                        const drawVal = watchedItems?.[index]?.spec ?? ""
+                        const codeSuggestions = codeVal ? itemMasters.filter(m => m.itemCode.toLowerCase().includes(codeVal.toLowerCase())).slice(0, 5) : []
+                        const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(nameVal.toLowerCase())).slice(0, 5) : []
+                        const drawSuggestions = drawVal ? itemMasters.filter(m => m.drawingNo && m.drawingNo.toLowerCase().includes(drawVal.toLowerCase())).slice(0, 5) : []
+
+                        return (
+                          <div key={field.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
+                            <div className="flex items-center justify-between">
+                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Item #{index + 1}</span>
+                              <button type="button" onClick={() => remove(index)}
+                                className="inline-flex items-center justify-center h-8 w-8 rounded-lg text-rose-400 hover:text-rose-600 hover:bg-rose-50 transition-all">
+                                <Trash2 className="h-4 w-4" />
+                              </button>
+                            </div>
+
+                            {/* Item Code */}
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Item Code</label>
+                              <FormField control={form.control} name={`items.${index}.itemCode`}
+                                render={({ field: f }) => (
+                                  <div style={{ position: "relative" }}>
+                                    <input {...f} className={inputStyle} placeholder="CODE..." autoComplete="off"
+                                      onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'code' } : null) }}
+                                      onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                                    />
+                                    <SuggestionDropdown
+                                      visible={activeSuggestion?.index === index && activeSuggestion?.type === 'code'}
+                                      items={codeSuggestions.map(m => ({ primary: m.itemCode, secondary: m.description ?? "" }))}
+                                      onSelect={(i) => fillFromMaster(index, codeSuggestions[i])}
+                                    />
+                                  </div>
+                                )}
+                              />
+                            </div>
+
+                            {/* Description */}
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Description</label>
+                              <FormField control={form.control} name={`items.${index}.name`}
+                                render={({ field: f }) => (
+                                  <div style={{ position: "relative" }}>
+                                    <input {...f} className={inputStyle} placeholder="NAME..." autoComplete="off"
+                                      onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'name' } : null) }}
+                                      onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                                    />
+                                    <SuggestionDropdown
+                                      visible={activeSuggestion?.index === index && activeSuggestion?.type === 'name'}
+                                      items={nameSuggestions.map(m => ({ primary: m.description ?? "", secondary: `${m.itemCode} // DWG: ${m.drawingNo ?? "—"}` }))}
+                                      onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
+                                    />
+                                  </div>
+                                )}
+                              />
+                            </div>
+
+                            {/* Drawing & REV */}
+                            <div className="space-y-1">
+                              <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Drawing & REV</label>
+                              <FormField control={form.control} name={`items.${index}.spec`}
+                                render={({ field: f }) => (
+                                  <div style={{ position: "relative" }}>
+                                    <input {...f} className={inputStyle} placeholder="DRAWING & REV..." autoComplete="off"
+                                      onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'drawing' } : null) }}
+                                      onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                                    />
+                                    <SuggestionDropdown
+                                      visible={activeSuggestion?.index === index && activeSuggestion?.type === 'drawing'}
+                                      items={drawSuggestions.map(m => ({ primary: m.drawingNo ?? "", accent: `REV ${m.revision}`, secondary: `${m.itemCode} // ${m.description ?? ""}` }))}
+                                      onSelect={(i) => fillFromMaster(index, drawSuggestions[i])}
+                                    />
+                                  </div>
+                                )}
+                              />
+                            </div>
+
+                            {/* Qty + Price */}
+                            <div className="grid grid-cols-2 gap-3">
+                              <div className="space-y-1">
+                                <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Qty</label>
+                                <FormField control={form.control} name={`items.${index}.qty`}
+                                  render={({ field: f }) => (
+                                    <input type="number" {...f} className={cn(inputStyle, "text-center")}
+                                      onChange={(e) => f.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+                                    />
+                                  )}
+                                />
+                              </div>
+                              <div className="space-y-1">
+                                <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Unit Price</label>
+                                <FormField control={form.control} name={`items.${index}.unitPrice`}
+                                  render={({ field: f }) => (
+                                    <input 
+                                      key={`price-mob-${index}-${watchedItems?.[index]?.itemCode || 'none'}`}
+                                      type="text" 
+                                      className={cn(inputStyle, "text-right")} 
+                                      placeholder="0.00"
+                                      defaultValue={formatCurrency(f.value)}
+                                      onBlur={(e) => { const val = parseCurrency(e.target.value); f.onChange(val); e.target.value = formatCurrency(val) }}
+                                    />
+                                  )}
+                                />
+                              </div>
+                            </div>
+                          </div>
+                        )
+                      })}
+                    </div>
+                  </div>
+
+                  {/* BOTTOM BAR */}
+                  <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-6">
+                    <Button type="button" variant="outline"
+                      onClick={() => append({ itemCode: "", name: "", qty: 1, unitPrice: 0 })}
+                      className="rounded-xl h-12 border-slate-100 text-slate-400 font-bold uppercase text-[10px] tracking-widest px-8 gap-3 hover:text-[#17686F] hover:border-[#17686F]/30 hover:bg-white transition-all shadow-sm">
+                      <PackagePlus className="h-4 w-4" /> Add Item Row
+                    </Button>
+
+                    <div className="text-right bg-[#F8F9FA]/50 p-6 rounded-2xl border border-slate-50 space-y-3 flex-1 md:flex-none md:min-w-[300px]">
+                      <div className="flex justify-between items-center text-slate-400">
+                        <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
+                        <span className="text-sm font-black">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between items-center text-slate-400">
+                        <span className="text-[10px] font-black uppercase tracking-widest">VAT Adjustment (5%)</span>
+                        <span className="text-sm font-black">AED {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      </div>
+                      <div className="flex justify-between items-center">
+                        <span className="text-[11px] font-black uppercase tracking-widest text-[#1D3534]">Total Amount</span>
+                        <span className="text-2xl md:text-3xl font-black text-[#17686F] tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  {/* PREPARED BY SECTION */}
+                  <div className="pt-8 border-t border-slate-50">
+                    <FormField
+                      control={form.control}
+                      name="preparedBy"
+                      render={({ field }) => (
+                        <FormItem className="space-y-2">
+                          <div className="flex items-center justify-between">
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By</FormLabel>
+                            <div className="relative">
+                              <input 
+                                type="file" 
+                                className="hidden" 
+                                id="prepared-sig" 
+                                accept="image/*"
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  if (file) {
+                                    const reader = new FileReader();
+                                    reader.onloadend = () => {
+                                      form.setValue('preparedBySignature', reader.result as string);
+                                    };
+                                    reader.readAsDataURL(file);
+                                  }
+                                }}
+                              />
+                              <label htmlFor="prepared-sig" className="text-[9px] font-black text-[#17686F] uppercase tracking-widest cursor-pointer hover:underline">
+                                {form.watch('preparedBySignature') ? "Change Signature" : "Upload Signature"}
+                              </label>
+                            </div>
+                          </div>
+                          <FormControl>
+                            <div className="relative group">
+                              <input 
+                                {...field} 
+                                className={cn(inputStyle, "bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]")} 
+                                placeholder="TYPE NAME TO SIGN..." 
+                              />
+                              {form.watch('preparedBySignature') && (
+                                <div className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center gap-1.5 px-2 py-1 bg-[#17686F]/5 rounded-lg border border-[#17686F]/10">
+                                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                                  <img src={form.watch('preparedBySignature')} alt="Signature" className="h-6 w-auto mix-blend-multiply" />
+                                </div>
+                              )}
+                            </div>
+                          </FormControl>
+                          <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+
+                {/* FOOTER */}
+                <div className="px-6 md:px-10 py-5 bg-white border-t border-slate-100 grid grid-cols-2 gap-4 sticky bottom-0">
+                  <Button type="button" variant="ghost" onClick={() => setOpen(false)}
+                    className="h-12 font-bold uppercase text-[10px] tracking-widest text-slate-300 hover:text-[#2D3436] transition-all">
+                    Discard
+                  </Button>
+                  <Button type="submit" disabled={isSubmitting}
+                    className="h-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-2 disabled:opacity-50">
+                    <CheckCircle2 className="h-4 w-4" /> 
+                    {isSubmitting ? "Generating Protocol..." : "Generate Quotation"}
+                  </Button>
+                </div>
+              </form>
+            </Form>
+          </div>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

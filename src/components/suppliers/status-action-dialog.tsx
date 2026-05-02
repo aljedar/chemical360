@@ -116,10 +116,8 @@ export function StatusActionDialog({ supplier, mode }: StatusActionDialogProps) 
       setOpen(val)
       if (!val) resetForm()
     }}>
-      <DialogTrigger asChild>
-        <Button variant="ghost" className="h-8 w-8 p-0 rounded-lg hover:bg-[#17686F]/10 hover:text-[#17686F] transition-all">
-          <FileSignature className="h-4 w-4" />
-        </Button>
+      <DialogTrigger className="h-8 w-8 p-0 rounded-lg hover:bg-[#17686F]/10 hover:text-[#17686F] transition-all flex items-center justify-center border-none outline-none bg-transparent">
+        <FileSignature className="h-4 w-4" />
       </DialogTrigger>
       <DialogContent className="max-w-md bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
         <div className="bg-slate-50 p-6 border-b border-slate-100">
@@ -188,7 +186,7 @@ export function StatusActionDialog({ supplier, mode }: StatusActionDialogProps) 
                   onChange={(e) => setNotes(e.target.value)}
                   className="min-h-[100px] rounded-xl border-slate-100 font-medium focus:ring-[#17686F]/20 resize-none"
                 />
-                <p className="text-[9px] text-slate-400 font-bold italic">This note will be saved in the supplier's audit history.</p>
+                <p className="text-[9px] text-slate-400 font-bold">This note will be saved in the supplier's audit history.</p>
               </div>
 
               <div className="flex items-center gap-3 pt-2">

@@ -72,6 +72,12 @@
     color: var(--foreground);
     min-height: 100vh;
     @apply font-sans;
+    font-style: normal !important;
+  }
+
+  /* Global override to prevent any italic text */
+  i, em, .italic, [class*="italic"] {
+    font-style: normal !important;
   }
 }
 

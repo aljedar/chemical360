@@ -10,7 +10,6 @@ import {
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
-  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu"
@@ -54,7 +53,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
         <tbody className="divide-y divide-slate-50">
           {suppliers.length === 0 ? (
             <tr>
-              <td colSpan={6} className="px-6 py-12 text-center text-slate-400 italic">
+              <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
                 No suppliers found in this list.
               </td>
             </tr>
@@ -123,19 +122,23 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                     <StatusActionDialog supplier={supplier} mode={type === "CANDIDATE" ? "CANDIDATE" : "APPROVED"} />
                     
                     <DropdownMenu>
-                      <DropdownMenuTrigger asChild>
-                        <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all">
-                          <MoreHorizontal className="h-4 w-4" />
-                        </Button>
+                      <DropdownMenuTrigger className="h-8 w-8 rounded-lg text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all flex items-center justify-center border-none outline-none">
+                        <MoreHorizontal className="h-4 w-4" />
                       </DropdownMenuTrigger>
                       <DropdownMenuContent align="end" className="w-48 rounded-[1.2rem] border-slate-100 p-2 shadow-2xl bg-white/80 backdrop-blur-xl">
-                        <DropdownMenuLabel className="text-[10px] font-black text-slate-400 px-3 py-2 uppercase tracking-widest border-b border-slate-50 mb-1">Options</DropdownMenuLabel>
-                        <DropdownMenuItem className="rounded-xl text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-3 px-3 py-2.5 transition-all">
-                           <ExternalLink className="h-4 w-4 opacity-50" /> View Profile
-                        </DropdownMenuItem>
-                        <DropdownMenuItem className="rounded-xl text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-3 px-3 py-2.5 transition-all">
-                           <History className="h-4 w-4 opacity-50" /> Audit History
-                        </DropdownMenuItem>
+                        <div className="text-[10px] font-black text-slate-400 px-3 py-2 uppercase tracking-widest border-b border-slate-50 mb-1">Options</div>
+                        
+                        <Link href={`/dashboard/suppliers/${supplier.id}`}>
+                          <DropdownMenuItem className="rounded-xl text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-3 px-3 py-2.5 transition-all">
+                             <ExternalLink className="h-4 w-4 opacity-50" /> View Profile
+                          </DropdownMenuItem>
+                        </Link>
+
+                        <Link href={`/dashboard/suppliers/${supplier.id}/history`}>
+                          <DropdownMenuItem className="rounded-xl text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer gap-3 px-3 py-2.5 transition-all">
+                             <History className="h-4 w-4 opacity-50" /> Audit History
+                          </DropdownMenuItem>
+                        </Link>
                       </DropdownMenuContent>
                     </DropdownMenu>
                   </div>

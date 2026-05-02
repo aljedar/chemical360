@@ -90,10 +90,8 @@ export function NewSupplierDialog() {
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <Button className="rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 shadow-xl shadow-[#17686F]/20 transition-all border-0 group gap-4">
-          <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Candidate
-        </Button>
+      <DialogTrigger className="rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 shadow-xl shadow-[#17686F]/20 transition-all border-0 group flex items-center justify-center gap-4 outline-none">
+        <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Candidate
       </DialogTrigger>
       <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
         <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
@@ -281,7 +279,7 @@ export function NewSupplierDialog() {
                     <FormControl>
                       <Input placeholder="#Steel #Fabrication #Urgent" className="h-12 rounded-2xl border-slate-100 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-[#17686F]/20 transition-all font-medium" {...field} />
                     </FormControl>
-                    <p className="text-[10px] text-slate-400 font-bold italic">Use hashtags to make filtering easier later.</p>
+                    <p className="text-[10px] text-slate-400 font-bold">Use hashtags to make filtering easier later.</p>
                     <FormMessage />
                   </FormItem>
                 )}

@@ -120,7 +120,7 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
                     </div>
                     <div className="space-y-2">
                       <p className="text-[11px] font-black text-[#17686F] uppercase tracking-widest">Protocol Notes</p>
-                      <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-100 italic">
+                      <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-100">
                         &quot;{enquiry.reviewNotes}&quot;
                       </p>
                     </div>
