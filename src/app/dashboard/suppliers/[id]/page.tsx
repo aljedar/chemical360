@@ -88,7 +88,7 @@ export default async function SupplierProfilePage({ params }: { params: { id: st
                     <div>
                        <p className="text-[9px] font-black text-slate-400 uppercase tracking-tighter">Location</p>
                        <div className="flex items-center gap-2">
-                          <img src={getFlagUrl(supplier.country)} className="h-3 w-4 rounded-[1px]" />
+                          <img src={getFlagUrl(supplier.country || "")} className="h-3 w-4 rounded-[1px]" />
                           <p className="text-sm font-bold text-slate-700">{supplier.country}</p>
                        </div>
                     </div>
