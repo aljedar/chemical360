@@ -150,3 +150,19 @@ export async function approveSupplier(id: string, auditReferenceNo: string, note
     return supplier
   }, "Failed to approve supplier")
 }
+
+export async function deleteSupplier(id: string) {
+  return await safeAction(async () => {
+    // Delete associated audit logs first (or prisma will handle if cascade is set)
+    await prisma.supplierAudit.deleteMany({
+      where: { supplierId: id }
+    })
+
+    const supplier = await prisma.supplier.delete({
+      where: { id }
+    })
+
+    revalidatePath("/dashboard/suppliers")
+    return supplier
+  }, "Failed to delete supplier")
+}

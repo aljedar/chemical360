@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
+import { Slot } from "@radix-ui/react-slot"
 
 import { cn } from "@/lib/utils"
 import { ChevronRightIcon, CheckIcon } from "lucide-react"
@@ -13,14 +14,17 @@ const DropdownMenuPortal = MenuPrimitive.Portal
 const DropdownMenuTrigger = React.forwardRef<
   HTMLButtonElement,
   MenuPrimitive.Trigger.Props & { asChild?: boolean }
->(({ className, ...props }, ref) => (
-  <MenuPrimitive.Trigger
-    ref={ref}
-    data-slot="dropdown-menu-trigger"
-    className={cn(className)}
-    {...props}
-  />
-))
+>(({ className, asChild, ...props }, ref) => {
+  const Comp = asChild ? Slot : MenuPrimitive.Trigger
+  return (
+    <Comp
+      ref={ref}
+      data-slot="dropdown-menu-trigger"
+      className={cn(className)}
+      {...props}
+    />
+  )
+})
 DropdownMenuTrigger.displayName = "DropdownMenuTrigger"
 
 const DropdownMenuContent = React.forwardRef<

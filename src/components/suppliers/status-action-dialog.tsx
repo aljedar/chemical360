@@ -32,10 +32,9 @@ import { cn } from "@/lib/utils"
 
 interface StatusActionDialogProps {
   supplier: any
-  mode: "CANDIDATE" | "APPROVED"
 }
 
-export function StatusActionDialog({ supplier, mode }: StatusActionDialogProps) {
+export function StatusActionDialog({ supplier }: StatusActionDialogProps) {
   const [open, setOpen] = React.useState(false)
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [targetStatus, setTargetStatus] = React.useState<string>("")
@@ -111,13 +110,21 @@ export function StatusActionDialog({ supplier, mode }: StatusActionDialogProps) 
 
   const actions = getActions()
 
+  const currentReason = React.useMemo(() => {
+    if (supplier.status === "ACTIVE" || supplier.status === "PENDING_APPROVAL") return null
+    const log = supplier.auditLogs?.find((l: any) => l.toStatus === supplier.status)
+    return log?.notes
+  }, [supplier])
+
   return (
     <Dialog open={open} onOpenChange={(val) => {
       setOpen(val)
       if (!val) resetForm()
     }}>
-      <DialogTrigger className="h-8 w-8 p-0 rounded-lg hover:bg-[#17686F]/10 hover:text-[#17686F] transition-all flex items-center justify-center border-none outline-none bg-transparent">
-        <FileSignature className="h-4 w-4" />
+      <DialogTrigger asChild>
+        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg">
+          <FileSignature className="h-4 w-4" />
+        </Button>
       </DialogTrigger>
       <DialogContent className="max-w-md bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
         <div className="bg-slate-50 p-6 border-b border-slate-100">
@@ -129,6 +136,23 @@ export function StatusActionDialog({ supplier, mode }: StatusActionDialogProps) 
             Supplier: {supplier.name}
           </p>
         </div>
+
+        {currentReason && (
+          <div className={cn(
+            "mx-6 mt-6 p-4 rounded-2xl border flex flex-col gap-2 shadow-sm animate-in fade-in slide-in-from-top-2 duration-500",
+            supplier.status === "ON_HOLD" 
+              ? "bg-amber-50/50 border-amber-100 text-amber-700" 
+              : "bg-rose-50/50 border-rose-100 text-rose-700"
+          )}>
+            <div className="flex items-center gap-2">
+              <AlertTriangle className={cn("h-3.5 w-3.5", supplier.status === "ON_HOLD" ? "text-amber-500" : "text-rose-500")} />
+              <span className="text-[10px] font-black uppercase tracking-widest opacity-70">Reason for current status</span>
+            </div>
+            <p className="text-xs font-bold italic leading-relaxed pl-5.5 border-l-2 ml-1.5 border-current/10">
+              "{currentReason}"
+            </p>
+          </div>
+        )}
 
         <div className="p-6 space-y-6">
           {!targetStatus ? (
@@ -177,16 +201,22 @@ export function StatusActionDialog({ supplier, mode }: StatusActionDialogProps) 
               )}
 
               <div className="space-y-2">
-                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 px-1 flex items-center gap-2">
-                  <MessageSquare className="h-3 w-3 text-[#17686F]" /> Trace Note <span className="text-rose-500">*</span>
-                </Label>
+                <div className="flex items-center justify-between px-1">
+                  <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                    <MessageSquare className="h-3 w-3 text-[#17686F]" /> Trace Note <span className="text-rose-500">*</span>
+                  </Label>
+                  <span className={cn("text-[9px] font-black tracking-tighter", notes.length === 30 ? "text-rose-500" : "text-slate-400")}>
+                    {notes.length}/30
+                  </span>
+                </div>
                 <Textarea 
-                  placeholder="Explain the reason for this status change..." 
+                  placeholder="Explain the reason (max 30 letters)..." 
                   value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                  className="min-h-[100px] rounded-xl border-slate-100 font-medium focus:ring-[#17686F]/20 resize-none"
+                  onChange={(e) => setNotes(e.target.value.slice(0, 30))}
+                  maxLength={30}
+                  className="min-h-[80px] rounded-xl border-slate-100 font-medium focus:ring-[#17686F]/20 resize-none"
                 />
-                <p className="text-[9px] text-slate-400 font-bold">This note will be saved in the supplier's audit history.</p>
+                <p className="text-[9px] text-slate-400 font-bold">This concise note will be saved in the audit history.</p>
               </div>
 
               <div className="flex items-center gap-3 pt-2">
