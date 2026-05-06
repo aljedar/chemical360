@@ -195,7 +195,7 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
           <div className="flex flex-col h-full">
             <div className="flex justify-between items-start mb-4">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500 mb-2">Recent Acquisitions</p>
+                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F] mb-2">Recent Acquisitions</p>
                 <h3 className="text-4xl font-black text-[#1D3534] tracking-tighter">
                   <span className="text-xl opacity-30 mr-1">AED</span>
                   {recentDealsValue.toLocaleString()}
@@ -210,7 +210,7 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
                {recentDeals.map((deal: any, i: number) => ( // eslint-disable-line @typescript-eslint/no-explicit-any
                  <div key={i} className="flex items-center justify-between p-4 rounded-2xl hover:bg-slate-50 transition-colors group">
                     <div className="flex items-center gap-4">
-                       <div className="h-10 w-10 rounded-xl bg-white border border-slate-100 flex items-center justify-center text-indigo-500 font-bold text-xs shadow-sm">
+                       <div className="h-10 w-10 rounded-xl bg-[#17686F]/5 border border-[#17686F]/10 flex items-center justify-center text-[#17686F] font-bold text-xs shadow-sm">
                           {deal.clientName.substring(0, 2).toUpperCase()}
                        </div>
                        <div>

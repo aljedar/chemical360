@@ -2,15 +2,24 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
-import { User, Link2 } from "lucide-react"
+import { User, Link2, Box, CreditCard, Calendar } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
+import { format } from "date-fns"
+import { DeletePODialog } from "@/components/procurement/delete-po-dialog"
 
 export type PurchaseOrderRow = {
   id: string
-  status: string
+  poNumber: string
+  revision: number
+  type: string
+  controlStatus: string
+  deliveryStatus: string
+  totalCost: number
+  createdAt: Date
   supplier: {
     name: string | null
+    country: string | null
   } | null
   jobOrder: {
     id: string
@@ -26,18 +35,22 @@ export type PurchaseOrderRow = {
 
 export const columns: ColumnDef<PurchaseOrderRow>[] = [
   {
-    accessorKey: "id",
+    accessorKey: "poNumber",
     header: "Purchase Order",
     cell: ({ row }) => {
       const po = row.original
       return (
         <div className="flex items-center gap-4 py-1">
-          <div className="h-10 w-10 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-[10px] shadow-md shadow-[#17686F]/20 group-hover:scale-110 transition-transform flex-shrink-0">
-            PO
+          <div className="h-10 w-10 rounded-xl bg-slate-900 flex flex-col items-center justify-center text-white shadow-md shadow-slate-900/20 group-hover:scale-110 transition-transform flex-shrink-0">
+             <span className="text-[8px] font-black opacity-50 leading-none mb-0.5">REV</span>
+             <span className="text-[12px] font-black leading-none">{po.revision}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase">PO-{po.id.slice(0, 4)}</span>
-            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">External Registry</span>
+            <span className="text-[14px] font-black text-[#1D3534] tracking-tight leading-none uppercase">{po.poNumber}</span>
+            <div className="flex items-center gap-1.5 mt-1.5">
+               <Calendar className="h-3 w-3 text-slate-300" />
+               <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{format(new Date(po.createdAt), "dd MMM yyyy")}</span>
+            </div>
           </div>
         </div>
       )
@@ -47,13 +60,16 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
     accessorKey: "supplier.name",
     header: "Supplier",
     cell: ({ row }) => {
-      const name = row.original.supplier?.name || "Undefined"
+      const supplier = row.original.supplier
       return (
-        <div className="flex items-center gap-3 py-1">
-          <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-[#17686F] border border-slate-100 shrink-0">
-            <User className="h-4 w-4" />
+        <div className="flex flex-col gap-1.5 py-1">
+          <div className="flex items-center gap-2">
+            <div className="h-5 w-5 rounded-md bg-slate-50 flex items-center justify-center text-[#17686F] border border-slate-100 shrink-0">
+              <User className="h-3 w-3" />
+            </div>
+            <span className="font-black text-[13px] text-[#2D3436] leading-tight truncate max-w-[150px]">{supplier?.name || "Undefined"}</span>
           </div>
-          <span className="font-bold text-[13px] text-[#2D3436] leading-tight truncate">{name}</span>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-7">{supplier?.country || "N/A"}</span>
         </div>
       )
     },
@@ -63,37 +79,80 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
     header: "Operation Link",
     cell: ({ row }) => {
       const po = row.original
-      const joId = po.jobOrder?.id.slice(0, 4).toUpperCase() || "N/A"
+      const type = po.type
+      const joId = po.jobOrder?.id.slice(0, 8).toUpperCase() || "N/A"
       const clientName = po.jobOrder?.quotation.enquiry.client.name || "N/A"
+      
       return (
         <div className="flex flex-col gap-1.5 py-1">
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="rounded-lg px-2 py-0.5 border-slate-100 bg-slate-50 text-[#1D3534] font-black text-[9px] tracking-widest uppercase">
-              JO-{joId}
+            <Badge variant="outline" className={`rounded-lg px-2 py-0.5 border-0 font-black text-[9px] tracking-widest uppercase ${
+              type === "JOB_ORDER" ? "bg-[#17686F]/10 text-[#17686F]" :
+              type === "MRO" ? "bg-amber-50 text-amber-600" :
+              "bg-slate-50 text-slate-600"
+            }`}>
+              {type === "JOB_ORDER" ? `JO-${joId}` : type}
             </Badge>
           </div>
-          <div className="flex items-center gap-2">
-            <Link2 className="h-3 w-3 text-slate-300" />
-            <span className="text-[11px] font-medium text-slate-400 truncate max-w-[120px]">{clientName}</span>
-          </div>
+          {type === "JOB_ORDER" && (
+            <div className="flex items-center gap-2">
+              <Link2 className="h-3 w-3 text-slate-300" />
+              <span className="text-[11px] font-bold text-slate-400 truncate max-w-[120px]">{clientName}</span>
+            </div>
+          )}
         </div>
       )
     },
   },
   {
-    accessorKey: "status",
-    header: "Status",
+    accessorKey: "totalCost",
+    header: "Amount (AED)",
     cell: ({ row }) => {
-      const status = row.getValue("status") as string
+      const amount = row.original.totalCost
+      return (
+        <div className="flex items-center gap-2 py-1">
+          <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0">
+            <CreditCard className="h-4 w-4" />
+          </div>
+          <span className="font-black text-[14px] text-emerald-700 tracking-tight">
+            {amount.toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "controlStatus",
+    header: "Control Status",
+    cell: ({ row }) => {
+      const status = row.original.controlStatus
       return (
         <Badge className={`rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border-0 transition-all ${
-          status === "DELIVERED" ? "bg-emerald-50 text-emerald-600" :
-          status === "CONFIRMED" ? "bg-sky-50 text-sky-600" :
-          status === "SENT" ? "bg-[#17686F]/10 text-[#17686F]" :
-          status === "DRAFT" ? "bg-slate-50 text-slate-500" :
-          "bg-slate-50 text-slate-400"
+          status === "APPROVED" ? "bg-emerald-500 text-white shadow-lg shadow-emerald-500/20" :
+          status === "REJECTED" ? "bg-rose-500 text-white shadow-lg shadow-rose-500/20" :
+          status === "SENT_FOR_APPROVAL" ? "bg-[#17686F] text-white shadow-lg shadow-[#17686F]/20" :
+          status === "TO_BE_MODIFIED" ? "bg-amber-500 text-white shadow-lg shadow-amber-500/20" :
+          "bg-slate-100 text-slate-500"
         }`}>
-          {status}
+          {status.replace(/_/g, ' ')}
+        </Badge>
+      )
+    },
+  },
+  {
+    accessorKey: "deliveryStatus",
+    header: "Delivery Status",
+    cell: ({ row }) => {
+      const status = row.original.deliveryStatus
+      return (
+        <Badge variant="outline" className={`rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest transition-all ${
+          status === "DELIVERED" ? "border-emerald-200 bg-emerald-50/50 text-emerald-600" :
+          status === "PARTIAL_DELIVERY" ? "border-amber-200 bg-amber-50/50 text-amber-600" :
+          status === "IN_PROGRESS" ? "border-sky-200 bg-sky-50/50 text-sky-600" :
+          status === "ON_HOLD" ? "border-rose-200 bg-rose-50/50 text-rose-600" :
+          "border-slate-100 bg-slate-50/50 text-slate-400"
+        }`}>
+          {status.replace(/_/g, ' ')}
         </Badge>
       )
     },
@@ -102,17 +161,19 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
     id: "actions",
     header: () => <div className="text-right pr-6"></div>,
     cell: ({ row }) => {
+      const po = row.original
       return (
-        <div className="flex items-center justify-end pr-6">
-          <Link href={`/dashboard/procurement/${row.original.id}`}>
+        <div className="flex items-center justify-end gap-2 pr-6">
+          <Link href={`/dashboard/procurement/${po.id}`}>
             <Button 
-              variant="outline"
-              size="sm" 
-              className="h-10 px-4 rounded-xl border-slate-200 text-[#636E72] font-bold hover:border-[#17686F] hover:text-[#17686F] transition-all text-[10px] uppercase tracking-widest shadow-none"
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg"
             >
-               View
+              <Box className="h-4 w-4" />
             </Button>
           </Link>
+          <DeletePODialog poId={po.id} />
         </div>
       )
     },

@@ -17,15 +17,15 @@ export async function RecentActivity() {
     prisma.enquiry.findMany({ take: 5, orderBy: { createdAt: 'desc' }, select: { id: true, enquiryNumber: true, status: true, createdAt: true } }),
     prisma.quotation.findMany({ take: 4, orderBy: { sentAt: 'desc' }, select: { id: true, version: true, status: true, sentAt: true } }),
     prisma.jobOrder.findMany({ take: 4, orderBy: { startDate: 'desc' }, select: { id: true, status: true, startDate: true } }),
-    prisma.purchaseOrder.findMany({ take: 4, select: { id: true, status: true } }),
+    prisma.purchaseOrder.findMany({ take: 4, select: { id: true, deliveryStatus: true } }),
     prisma.invoice.findMany({ take: 4, orderBy: { issuedAt: 'desc' }, select: { id: true, status: true, issuedAt: true } }),
   ])
 
   const activities = [
-    ...recentEnquiries.map((e: any) => ({ type: 'Enquiry', typeCode: 'EN', title: e.enquiryNumber, status: e.status, date: e.createdAt, href: "/dashboard/enquiries", color: "text-indigo-600", bg: "bg-indigo-50" })),
+    ...recentEnquiries.map((e: any) => ({ type: 'Enquiry', typeCode: 'EN', title: e.enquiryNumber, status: e.status, date: e.createdAt, href: "/dashboard/enquiries", color: "text-[#17686F]", bg: "bg-[#17686F]/5" })),
     ...recentQuotations.map((q: any) => ({ type: 'Quotation', typeCode: 'QT', title: `Quote v${q.version}`, status: q.status, date: q.sentAt || new Date(), href: "/dashboard/quotations", color: "text-violet-600", bg: "bg-violet-50" })),
     ...recentJobs.map((j: any) => ({ type: 'Job Order', typeCode: 'JO', title: `Job ${j.id.slice(0, 6)}`, status: j.status, date: j.startDate || new Date(), href: "/dashboard/job-orders", color: "text-cyan-600", bg: "bg-cyan-50" })),
-    ...recentPOs.map((p: any) => ({ type: 'Purchase Order', typeCode: 'PO', title: `Order ${p.id.slice(0, 6)}`, status: p.status, date: new Date(), href: "/dashboard/procurement", color: "text-rose-600", bg: "bg-rose-50" })),
+    ...recentPOs.map((p: any) => ({ type: 'Purchase Order', typeCode: 'PO', title: `Order ${p.id.slice(0, 6)}`, status: p.deliveryStatus, date: new Date(), href: "/dashboard/procurement", color: "text-rose-600", bg: "bg-rose-50" })),
     ...recentInvoices.map((i: any) => ({ type: 'Invoice', typeCode: 'IV', title: `Inv ${i.id.slice(0, 6)}`, status: i.status, date: i.issuedAt || new Date(), href: "/dashboard/invoices", color: "text-emerald-600", bg: "bg-emerald-50" })),
   ].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 10)
 
@@ -52,7 +52,7 @@ export async function RecentActivity() {
                 className="flex items-center justify-between px-8 py-3 hover:bg-slate-50/80 transition-all group"
               >
                 <div className="flex items-center gap-4">
-                   <div className={`h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-all border ${activity.bg} ${activity.color} border-indigo-50/50 group-hover:scale-105 shadow-sm`}>
+                   <div className={`h-9 w-9 rounded-lg flex items-center justify-center flex-shrink-0 transition-all border ${activity.bg} ${activity.color} border-[#17686F]/10 group-hover:scale-105 shadow-sm`}>
                       <span className="text-[9px] font-black uppercase tracking-tighter">{activity.typeCode}</span>
                    </div>
                    <div className="flex flex-col">
@@ -77,8 +77,8 @@ export async function RecentActivity() {
             ))}
             {activities.length === 0 && (
               <div className="p-20 text-center flex flex-col items-center gap-6">
-                 <div className="h-20 w-20 bg-indigo-50/50 rounded-full flex items-center justify-center">
-                    <History className="h-10 w-10 text-indigo-200" />
+                 <div className="h-20 w-20 bg-[#17686F]/5 rounded-full flex items-center justify-center">
+                    <History className="h-10 w-10 text-[#17686F]/20" />
                  </div>
                  <p className="text-[13px] font-bold text-slate-300 tracking-widest uppercase">No Recent Activity Detected</p>
               </div>

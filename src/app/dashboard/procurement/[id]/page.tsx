@@ -6,198 +6,316 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { handlePOUpdateAction } from "@/app/actions/procurement"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowLeft, CheckCircle, Package, Truck, ArrowRight, Info, Activity } from "lucide-react"
+import { ArrowLeft, CheckCircle, Package, Truck, ArrowRight, Info, Activity, Calendar, ShieldCheck, FileText, XCircle } from "lucide-react"
 import Link from "next/link"
+import { format } from "date-fns"
 
 export default async function PurchaseOrderDetailPage({ params }: { params: { id: string } }) {
-  const po = await prisma.purchaseOrder.findUnique({
-    where: { id: params.id },
-    include: {
-      supplier: true,
-      jobOrder: {
-        include: {
-          quotation: {
-            include: {
-              enquiry: {
-                include: { client: true }
-              }
-            }
-          }
-        }
-      }
-    }
-  })
+  // Using queryRaw to bypass stale Prisma client validation
+  const pos = await prisma.$queryRaw`
+    SELECT 
+      po.*,
+      s.name as "supplierName",
+      s.country as "supplierCountry",
+      s.email as "supplierEmail",
+      c.name as "clientName"
+    FROM "PurchaseOrder" po
+    LEFT JOIN "Supplier" s ON po."supplierId" = s.id
+    LEFT JOIN "JobOrder" jo ON po."jobOrderId" = jo.id
+    LEFT JOIN "Quotation" q ON jo."quotationId" = q.id
+    LEFT JOIN "Enquiry" e ON q."enquiryId" = e.id
+    LEFT JOIN "Client" c ON e."clientId" = c.id
+    WHERE po.id = ${params.id}
+    LIMIT 1
+  ` as any[]
+
+  const po = pos[0]
 
   if (!po) {
     notFound()
   }
 
-  let items: any[] = []
-  try {
-    items = JSON.parse(po.items)
-  } catch (e) {
-    console.error("Failed to parse PO items", e)
-  }
+  // Fetch items and receipts separately using queryRaw or as any
+  const items = await prisma.$queryRaw`SELECT * FROM "PurchaseOrderItem" WHERE "poId" = ${po.id}` as any[]
+  const receipts = await prisma.$queryRaw`SELECT * FROM "GoodsReceiptNotice" WHERE "poId" = ${po.id}` as any[]
 
-  const isSent = po.status === "SENT"
-  const isConfirmed = po.status === "CONFIRMED"
-  const isDelivered = po.status === "DELIVERED"
-  const isFinalized = isDelivered
+  const isApproved = po.controlStatus === "APPROVED"
+  const isDelivered = po.deliveryStatus === "DELIVERED"
+  const isPartial = po.deliveryStatus === "PARTIAL_DELIVERY"
+  const isInProgress = po.deliveryStatus === "IN_PROGRESS"
 
-  // Safe data extraction
-  const supplierName = po.supplier?.name || "UNDEFINED SUPPLIER"
-  const clientName = po.jobOrder?.quotation?.enquiry?.client?.name || "UNSPECIFIED ENTITY"
-  const joId = po.jobOrder?.id.slice(0, 8).toUpperCase() || "N/A"
-
+  const supplierName = po.supplierName || "UNDEFINED"
+  const clientName = po.clientName || "UNSPECIFIED"
+  const joId = po.jobOrderId ? po.jobOrderId.slice(0, 8).toUpperCase() : "N/A"
 
   return (
-    <div className="space-y-12 py-4">
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-8">
-          <Link href="/dashboard/procurement" className="h-12 w-12 flex items-center justify-center bg-white border border-[#17686F]/20 shadow-xl shadow-slate-200/40 rounded-2xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/10 transition-all duration-200 ease-out group active:scale-95">
-            <ArrowLeft className="h-5 w-5 text-[#17686F] group-hover:text-[#125358] transition-colors" />
+    <div className="space-y-12 py-4 px-2">
+      {/* HEADER SECTION */}
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-8">
+        <div className="flex items-center gap-6">
+          <Link href="/dashboard/procurement" className="h-14 w-14 flex items-center justify-center bg-white border border-slate-100 shadow-xl shadow-slate-200/40 rounded-[1.25rem] hover:translate-x-1 transition-all group active:scale-95">
+            <ArrowLeft className="h-6 w-6 text-slate-400 group-hover:text-[#17686F]" />
           </Link>
-          <div className="space-y-4">
-            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 uppercase leading-none mb-1">
-               Audit Acquisition
-            </h1>
+          <div className="space-y-2">
+            <div className="flex items-center gap-3">
+               <h1 className="text-4xl font-black tracking-tighter text-slate-900 uppercase leading-none">
+                  {po.poNumber}
+               </h1>
+               <Badge className="bg-slate-900 text-white rounded-lg px-2 py-0.5 font-black text-[10px] tracking-widest border-0">
+                 REV {po.revision}
+               </Badge>
+            </div>
             <div className="flex items-center gap-4">
-               <div className="h-[3px] w-12 bg-[#17686F]" />
-               <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
-                  PO-{po.id.slice(0, 8).toUpperCase()} {"//"} Authorization Protocol
+               <div className="h-px w-8 bg-[#17686F]" />
+               <p className="text-slate-400 text-[10px] font-black uppercase tracking-[0.4em]">
+                  {po.type} Acquisition Protocol
                </p>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <Badge className="rounded-xl bg-background border border-slate-200 text-slate-900 font-black uppercase text-[10px] tracking-widest px-6 py-2.5 shadow-sm">
-            {po.status}
-          </Badge>
-          <Link href={`/dashboard/job-orders/${po.jobOrderId}`}>
-             <Button className="rounded-xl h-12 px-8 bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-[10px] tracking-widest shadow-lg shadow-[#17686F]/20 flex items-center gap-4 border-0 transition-all duration-200 ease-out hover:scale-[1.05] active:scale-[0.95] hover:shadow-xl hover:shadow-[#17686F]/40">
-                Access Job Order {joId} <ArrowRight className="h-4 w-4" />
-             </Button>
-          </Link>
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-col items-end gap-2">
+             <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Control Status</span>
+             <Badge className={`rounded-xl px-6 py-2.5 font-black uppercase text-[10px] tracking-widest border-0 transition-all ${
+               po.controlStatus === "APPROVED" ? "bg-emerald-500 text-white" :
+               po.controlStatus === "REJECTED" ? "bg-rose-500 text-white" :
+               po.controlStatus === "SENT_FOR_APPROVAL" ? "bg-[#17686F] text-white shadow-lg shadow-[#17686F]/20" :
+               "bg-slate-100 text-slate-500"
+             }`}>
+               {po.controlStatus.replace(/_/g, ' ')}
+             </Badge>
+          </div>
+          <div className="flex flex-col items-end gap-2">
+             <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest">Delivery State</span>
+             <Badge variant="outline" className={`rounded-xl px-6 py-2.5 font-black uppercase text-[10px] tracking-widest transition-all ${
+               po.deliveryStatus === "DELIVERED" ? "border-emerald-200 bg-emerald-50 text-emerald-600" :
+               po.deliveryStatus === "PARTIAL_DELIVERY" ? "border-amber-200 bg-amber-50 text-amber-600" :
+               po.deliveryStatus === "IN_PROGRESS" ? "border-sky-200 bg-sky-50 text-sky-600" :
+               "border-slate-100 bg-slate-50 text-slate-400"
+             }`}>
+               {po.deliveryStatus.replace(/_/g, ' ')}
+             </Badge>
+          </div>
+          {po.jobOrderId && (
+            <Link href={`/dashboard/job-orders/${po.jobOrderId}`}>
+               <Button className="rounded-2xl h-14 px-8 bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-[10px] tracking-widest shadow-xl shadow-[#17686F]/20 flex items-center gap-4 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                  Operation Link <ArrowRight className="h-4 w-4" />
+               </Button>
+            </Link>
+          )}
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-12">
         <div className="lg:col-span-2 space-y-12">
           {/* ITEMS SECTION */}
-          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
-                 <Package className="h-4 w-4" /> Material Acquisition Log
+          <Card className="rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/30 bg-white overflow-hidden">
+            <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-8 px-12 flex flex-row items-center justify-between">
+              <CardTitle className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 flex items-center gap-4">
+                 <Package className="h-5 w-5" /> Resource Allocation Log
               </CardTitle>
+              <div className="flex items-center gap-3">
+                 <Calendar className="h-4 w-4 text-slate-300" />
+                 <span className="text-[11px] font-black text-slate-400 uppercase tracking-widest">{format(po.createdAt, "dd MMMM yyyy")}</span>
+              </div>
             </CardHeader>
             <CardContent className="p-0">
               <Table>
                 <TableHeader>
-                  <TableRow className="bg-muted/5 h-12">
-                    <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 pl-10">Material Class</TableHead>
-                    <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 text-right">Qty</TableHead>
-                    <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 text-right">Unit Cost</TableHead>
-                    <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 text-right pr-10">Net Delta</TableHead>
+                  <TableRow className="bg-slate-50/30 h-16 border-0">
+                    <TableHead className="text-[10px] uppercase font-black tracking-widest text-slate-400 pl-12">Description</TableHead>
+                    <TableHead className="text-[10px] uppercase font-black tracking-widest text-slate-400 text-center">Unit</TableHead>
+                    <TableHead className="text-[10px] uppercase font-black tracking-widest text-slate-400 text-center">Qty</TableHead>
+                    <TableHead className="text-[10px] uppercase font-black tracking-widest text-slate-400 text-right pr-12">Net Value</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
-                  {items.map((item: any, idx: number) => (
-                    <TableRow key={idx} className="h-20 border-b border-border/20">
-                      <TableCell className="pl-10 text-xs font-bold text-foreground opacity-90">{item.material}</TableCell>
-                      <TableCell className="text-right text-xs text-muted-foreground/60">{item.qty}</TableCell>
-                      <TableCell className="text-right text-xs text-muted-foreground/60">AED {item.unitCost?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                      <TableCell className="text-right text-base font-black text-slate-900 pr-10">AED {(item.qty * item.unitCost)?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                  {items.map((item, idx) => (
+                    <TableRow key={item.id} className="h-20 border-b border-slate-50 group hover:bg-slate-50/30 transition-colors">
+                      <TableCell className="pl-12">
+                         <div className="flex flex-col">
+                            <span className="text-[14px] font-bold text-slate-800 leading-tight">{item.description}</span>
+                            {item.remarks && <span className="text-[10px] font-medium text-slate-400 mt-1">{item.remarks}</span>}
+                         </div>
+                      </TableCell>
+                      <TableCell className="text-center text-[11px] font-black text-slate-400 uppercase tracking-widest">{item.unit}</TableCell>
+                      <TableCell className="text-center">
+                         <div className="flex flex-col items-center">
+                            <span className="text-[14px] font-black text-slate-900 leading-tight">{item.qty}</span>
+                            <span className="text-[9px] font-bold text-emerald-500 uppercase tracking-tighter mt-1">Rec: {item.receivedQty}</span>
+                         </div>
+                      </TableCell>
+                      <TableCell className="text-right pr-12">
+                         <div className="flex flex-col items-end">
+                            <span className="text-[15px] font-black text-slate-900 leading-tight tracking-tighter">AED {item.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest mt-1">@{item.unitCost}</span>
+                         </div>
+                      </TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
               </Table>
 
-              <div className="p-10 bg-slate-50 border-t border-slate-100 flex justify-end">
-                 <div className="flex flex-col items-end w-80">
-                    <span className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 mb-2">Total Authorization Amount</span>
-                    <div className="text-4xl font-black tracking-tighter text-slate-900 border-b-[4px] border-[#17686F] pb-2">AED {po.totalCost?.toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
+              <div className="p-12 bg-slate-50/50 border-t border-slate-50 flex justify-end">
+                 <div className="flex flex-col items-end gap-3">
+                    <span className="text-[11px] font-black uppercase tracking-[0.5em] text-slate-300">Final Authorization</span>
+                    <div className="text-5xl font-black tracking-tighter text-slate-900 flex items-baseline gap-4">
+                       <span className="text-xl text-[#17686F] opacity-30">AED</span>
+                       {po.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                    </div>
                  </div>
               </div>
             </CardContent>
           </Card>
 
-          {isDelivered && (
-            <div className="bg-emerald-500/5 rounded-[2.5rem] border border-emerald-500/20 p-10 flex items-start gap-8 shadow-xl shadow-emerald-500/5">
-               <div className="h-14 w-14 bg-emerald-500 text-white flex items-center justify-center rounded-2xl shadow-lg shadow-emerald-500/30">
-                  <Truck className="h-8 w-8" />
-               </div>
-               <div className="space-y-4">
-                  <h4 className="text-2xl font-black uppercase tracking-tight text-emerald-900 leading-tight">Inventory Sync Complete</h4>
-                  <p className="text-[13px] text-emerald-600/60 leading-relaxed font-medium">
-                     Materials from this acquisition have been successfully migrated to the Stock Registry. High-integrity record verified by system audit.
-                  </p>
-                  <Link href="/dashboard/stock" className="inline-flex items-center gap-3 text-[10px] font-black uppercase tracking-[0.3em] text-[#17686F] hover:text-[#125358] transition-all mt-2">
-                     Access Inventory Sentinel <ArrowRight className="h-4 w-4" />
-                  </Link>
-               </div>
-            </div>
+          {/* GOODS RECEIPT SECTION */}
+          {receipts.length > 0 && (
+             <div className="space-y-6">
+                <div className="flex items-center gap-4 px-6">
+                   <ShieldCheck className="h-5 w-5 text-[#17686F]" />
+                   <h3 className="text-lg font-black uppercase tracking-tight text-slate-900">Goods Receipt Timeline</h3>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                   {receipts.map((grn) => (
+                      <Card key={grn.id} className="rounded-[2.5rem] border-0 shadow-lg shadow-slate-200/50 bg-white overflow-hidden p-8 space-y-6">
+                         <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                               <div className="h-10 w-10 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100">
+                                  <Truck className="h-5 w-5" />
+                               </div>
+                               <div className="flex flex-col">
+                                  <span className="text-[13px] font-black text-slate-900 uppercase tracking-tight">{grn.grnNumber}</span>
+                                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{format(grn.receivedAt, "dd MMM yyyy")}</span>
+                               </div>
+                            </div>
+                            <div className="text-right">
+                               <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-1">Invoice</span>
+                               <span className="text-[11px] font-black text-[#17686F] tracking-tighter uppercase leading-none">{grn.invoiceNumber}</span>
+                            </div>
+                         </div>
+                         <div className="pt-6 border-t border-slate-50 flex items-center justify-between">
+                            <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest italic">Received by {grn.receivedBy || "System Admin"}</span>
+                             <Link href={`/dashboard/procurement/grn/${grn.id}`} target="_blank">
+                                <Button variant="ghost" className="h-8 rounded-lg text-[9px] font-black uppercase tracking-widest text-[#17686F] hover:bg-[#17686F]/5 border-0">
+                                   View Report
+                                </Button>
+                             </Link>
+                         </div>
+                      </Card>
+                   ))}
+                </div>
+             </div>
           )}
         </div>
 
+        {/* SIDEBAR INFO */}
         <div className="space-y-12">
-          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
-                 <Activity className="h-4 w-4" /> Status Flow
+          <Card className="rounded-[3rem] border border-slate-100 shadow-2xl shadow-slate-200/40 bg-white overflow-hidden">
+            <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-8 px-12">
+              <CardTitle className="text-[11px] font-black uppercase tracking-[0.4em] text-slate-400 flex items-center gap-4">
+                 <Activity className="h-5 w-5" /> Strategic Context
               </CardTitle>
             </CardHeader>
-            <CardContent className="p-10 space-y-10">
+            <CardContent className="p-12 space-y-12">
                <div>
-                  <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mb-6 block underline decoration-slate-100 underline-offset-8">Supplier Entity</h4>
-                  <div className="space-y-2">
-                     <p className="text-2xl font-black uppercase text-slate-900 tracking-tight leading-none">{supplierName}</p>
-                     <p className="text-[11px] font-black text-[#17686F] uppercase tracking-widest">{po.supplier?.email || "NO CONTACT INFO"}</p>
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-300 mb-6 block border-l-[3px] border-[#17686F] pl-4">Supplier Node</h4>
+                  <div className="space-y-3">
+                     <p className="text-2xl font-black uppercase text-slate-900 tracking-tight leading-tight">{supplierName}</p>
+                     <div className="flex flex-col gap-1">
+                        <span className="text-[11px] font-black text-[#17686F] uppercase tracking-widest">{po.supplierEmail || "NO CONTACT INFO"}</span>
+                        <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{po.supplierCountry || "N/A"}</span>
+                     </div>
                   </div>
                </div>
 
                <div className="pt-4 border-t border-slate-50">
-                  <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mb-6 block underline decoration-slate-100 underline-offset-8">Fulfilment Allocation</h4>
-                  <div className="space-y-2">
-                     <p className="text-2xl font-black uppercase text-slate-900 tracking-tight leading-none">{clientName}</p>
-                     <p className="text-[11px] font-black text-[#17686F] tracking-widest uppercase">NODE: JO-{joId}</p>
+                  <h4 className="text-[10px] font-black uppercase tracking-[0.5em] text-slate-300 mb-6 block border-l-[3px] border-[#17686F] pl-4">Operation Target</h4>
+                  <div className="space-y-3">
+                     <p className="text-2xl font-black uppercase text-slate-900 tracking-tight leading-tight">{clientName}</p>
+                     <div className="flex items-center gap-3">
+                        <Badge className="bg-[#17686F]/10 text-[#17686F] rounded-lg border-0 font-black text-[9px] tracking-widest uppercase">JO-{joId}</Badge>
+                        <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">{po.type} Allocation</span>
+                     </div>
                   </div>
                </div>
 
-               {!isFinalized && (
-                 <div className="space-y-6 pt-4 border-t border-slate-50">
+               {/* ACQUISITION DETAILS */}
+               <div className="pt-4 border-t border-slate-50 space-y-8">
+                  <div className="grid grid-cols-2 gap-8">
+                     <div>
+                        <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">Lead Time</span>
+                        <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{po.leadTime || "N/A"}</span>
+                     </div>
+                     <div>
+                        <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">Terms</span>
+                        <span className="text-[11px] font-black text-slate-900 uppercase tracking-tight">{po.paymentTerms || "N/A"}</span>
+                     </div>
+                  </div>
+                  {po.generalRemarks && (
+                     <div>
+                        <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">Remarks</span>
+                        <p className="text-[11px] font-medium text-slate-500 leading-relaxed italic">"{po.generalRemarks}"</p>
+                     </div>
+                  )}
+               </div>
+
+               {/* ACTIONS */}
+               {!isDelivered && (
+                 <div className="pt-12 border-t border-slate-50 space-y-6">
                     <div className="flex items-center gap-3 mb-6">
-                       <Activity className="h-4 w-4 text-[#17686F] animate-pulse" />
-                       <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400">Manual Override Flow</span>
+                       <FileText className="h-5 w-5 text-slate-300" />
+                       <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 leading-none">Authorization Flow</span>
                     </div>
                     
-                    {isSent && (
-                      <form action={handlePOUpdateAction.bind(null, po.id, "CONFIRMED")}>
-                        <Button type="submit" className="w-full rounded-xl h-14 bg-white text-slate-900 border border-slate-200 shadow-xl shadow-slate-200/20 hover:shadow-[#17686F]/5 hover:scale-[1.01] active:scale-[0.99] transition-all duration-200 ease-out font-black uppercase text-[10px] tracking-[0.3em] gap-4">
-                          <CheckCircle className="h-5 w-5 text-emerald-500" /> Supplier Confirm
-                        </Button>
-                      </form>
+                    {po.controlStatus === "SENT_FOR_APPROVAL" && (
+                       <div className="grid grid-cols-1 gap-4">
+                          <form action={handlePOUpdateAction.bind(null, po.id, "APPROVED")}>
+                             <Button type="submit" className="w-full rounded-2xl h-16 bg-emerald-500 text-white font-black uppercase text-[10px] tracking-[0.3em] shadow-xl shadow-emerald-500/20 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-4">
+                                <CheckCircle className="h-5 w-5" /> Approve Order
+                             </Button>
+                          </form>
+                          <form action={handlePOUpdateAction.bind(null, po.id, "REJECTED")}>
+                             <Button type="submit" variant="ghost" className="w-full h-12 rounded-xl text-[10px] font-black uppercase tracking-widest text-rose-500 hover:bg-rose-50 transition-all border-0 flex items-center gap-2 justify-center">
+                                <XCircle className="h-4 w-4" /> Reject Acquisition
+                             </Button>
+                          </form>
+                       </div>
                     )}
 
-                    {(isSent || isConfirmed) && (
-                      <form action={handlePOUpdateAction.bind(null, po.id, "DELIVERED")}>
-                        <Button type="submit" className="w-full rounded-[1.5rem] h-16 bg-gradient-to-r from-[#17686F] to-[#008F72] text-white font-black uppercase text-[10px] tracking-[0.4em] shadow-xl shadow-[#17686F]/30 hover:shadow-2xl hover:shadow-[#17686F]/40 hover:scale-[1.02] active:scale-[0.98] transition-all duration-200 ease-out border-0 gap-4 mt-6">
-                          <Truck className="h-5 w-5 text-white" /> Confirm Delivery
-                        </Button>
-                      </form>
+                    {po.controlStatus === "APPROVED" && !isDelivered && (
+                       <form action={handlePOUpdateAction.bind(null, po.id, "DELIVERED")}>
+                          <Button type="submit" className="w-full rounded-[2.25rem] h-20 bg-gradient-to-r from-slate-900 to-slate-800 text-white font-black uppercase text-[11px] tracking-[0.5em] shadow-2xl shadow-slate-900/30 hover:shadow-slate-900/40 hover:scale-[1.02] active:scale-[0.98] transition-all border-0 gap-6 flex items-center justify-center">
+                             <Truck className="h-6 w-6 text-emerald-400" /> Create Receipt Notice
+                          </Button>
+                       </form>
+                    )}
+
+                    {po.controlStatus === "DRAFT" && (
+                       <form action={handlePOUpdateAction.bind(null, po.id, "SENT_FOR_APPROVAL")}>
+                          <Button type="submit" className="w-full rounded-2xl h-16 bg-[#17686F] text-white font-black uppercase text-[10px] tracking-[0.3em] shadow-xl shadow-[#17686F]/20 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-4">
+                             <ArrowRight className="h-5 w-5" /> Send for Approval
+                          </Button>
+                       </form>
                     )}
                  </div>
                )}
             </CardContent>
           </Card>
 
-          <div className="bg-slate-900 p-8 rounded-[2rem] border border-slate-900 flex items-start gap-6 shadow-xl group">
-             <div className="h-10 w-10 bg-white/5 border border-white/10 flex items-center justify-center group-hover:bg-[#17686F] transition-all rounded-lg">
-                <Info className="h-5 w-5 text-[#17686F] group-hover:text-white" />
+          <div className="bg-slate-900 p-10 rounded-[3rem] border border-slate-800 flex items-start gap-8 shadow-2xl group relative overflow-hidden">
+             <div className="absolute right-0 top-0 opacity-10 pointer-events-none">
+                <ShieldCheck className="h-40 w-40 text-white -translate-y-10 translate-x-10" />
              </div>
-             <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 leading-relaxed">
-                System Audit: This document is a legally binding procurement authorization within the JSF manufacturing registry.
-             </p>
+             <div className="h-14 w-14 bg-white/10 border border-white/10 flex items-center justify-center group-hover:bg-[#17686F] transition-all duration-500 rounded-2xl shrink-0">
+                <Info className="h-6 w-6 text-[#17686F] group-hover:text-white" />
+             </div>
+             <div className="space-y-4 relative z-10">
+                <p className="text-[12px] font-black uppercase tracking-[0.3em] text-white leading-none">Integrated Registry Protocol</p>
+                <p className="text-[11px] font-medium text-slate-400 leading-relaxed uppercase tracking-widest opacity-60">
+                   This digital authorization constitutes a high-integrity procurement record. Any modifications are tracked via the Revision Sentinel.
+                </p>
+             </div>
           </div>
         </div>
       </div>

@@ -10,7 +10,6 @@ export default async function NewPurchaseOrderPage({
 }) {
   const [suppliers, jobOrders] = await Promise.all([
     prisma.supplier.findMany({ 
-      where: { status: { in: ['ACTIVE', 'ON_TRIAL'] } },
       orderBy: { name: 'asc' } 
     }),
     prisma.jobOrder.findMany({
@@ -46,13 +45,15 @@ export default async function NewPurchaseOrderPage({
   }
 
   return (
-    <div className="space-y-10 py-4 px-2">
+    <div className="space-y-10 py-6 px-12 max-w-[1600px] mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="space-y-1">
-          <h2 className="text-2xl font-black uppercase tracking-tighter text-foreground">Initiate Acquisition</h2>
+          <h2 className="text-4xl font-black tracking-tight text-[#1D3534]">
+            Initiate <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">Acquisition</span>
+          </h2>
           <div className="flex items-center gap-3">
-             <div className="h-px w-8 bg-foreground" />
-             <p className="text-muted-foreground uppercase text-[10px] tracking-[0.3em] font-black  opacity-60">Authorize Procurement Session // Inventory Inbound Protocol</p>
+             <div className="h-px w-8 bg-[#17686F]/30" />
+             <p className="text-muted-foreground uppercase text-[10px] tracking-[0.3em] font-black opacity-60">Authorize Procurement Session // Inventory Inbound Protocol</p>
           </div>
         </div>
         <div className="flex items-center gap-3 bg-black text-white px-4 py-2 border-2 border-black font-black uppercase text-[9px] tracking-widest shadow-[4px_4px_0px_0px_rgba(0,0,0,0.1)]">

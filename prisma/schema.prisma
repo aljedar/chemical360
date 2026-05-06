@@ -198,15 +198,63 @@ model SupplierAudit {
 }
 
 model PurchaseOrder {
-  id         String   @id @default(cuid())
-  supplierId String
-  jobOrderId String
-  status     String   @default("SENT")
-  items      String
-  totalCost  Float
-  createdAt  DateTime @default(now())
-  jobOrder   JobOrder @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
-  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  id             String               @id @default(cuid())
+  poNumber       String               @unique
+  revision       Int                  @default(0)
+  supplierId     String
+  jobOrderId     String?
+  type           String               @default("JOB_ORDER") // JOB_ORDER, MRO, STOCK
+  controlStatus  String               @default("DRAFT") // DRAFT, SENT_FOR_APPROVAL, APPROVED, REJECTED, TO_BE_MODIFIED
+  deliveryStatus String               @default("PENDING") // PENDING, IN_PROGRESS, PARTIAL_DELIVERY, DELIVERED, ON_HOLD, CANCELLED
+  totalCost      Float
+  paymentTerms   String?
+  leadTime       String?
+  generalRemarks String?
+  createdAt      DateTime             @default(now())
+  updatedAt      DateTime             @updatedAt
+  jobOrder       JobOrder?            @relation(fields: [jobOrderId], references: [id], onDelete: SetNull)
+  supplier       Supplier             @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  items          PurchaseOrderItem[]
+  receipts       GoodsReceiptNotice[]
+}
+
+model PurchaseOrderItem {
+  id            String        @id @default(cuid())
+  poId          String
+  itemMasterId  String?
+  description   String
+  unit          String
+  qty           Float
+  unitCost      Float
+  totalValue    Float
+  remarks       String?
+  receivedQty   Float         @default(0)
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  itemMaster    ItemMaster?   @relation(fields: [itemMasterId], references: [id], onDelete: SetNull)
+  grnItems      GRNItem[]
+}
+
+model GoodsReceiptNotice {
+  id            String        @id @default(cuid())
+  grnNumber     String        @unique
+  poId          String
+  invoiceNumber String
+  receivedAt    DateTime      @default(now())
+  receivedBy    String?
+  notes         String?
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
+  items         GRNItem[]
+}
+
+model GRNItem {
+  id           String             @id @default(cuid())
+  grnId        String
+  poItemId     String
+  qtyReceived  Float
+  batchId      String?
+  addedToStock Boolean            @default(false)
+  grn          GoodsReceiptNotice @relation(fields: [grnId], references: [id], onDelete: Cascade)
+  poItem       PurchaseOrderItem  @relation(fields: [poItemId], references: [id], onDelete: Cascade)
 }
 
 model StockMovement {
@@ -256,6 +304,7 @@ model ItemMaster {
   updatedAt           DateTime                       @updatedAt
   boqItems            ItemBOQ[]
   operations          ItemOperation[]
+  purchaseOrderItems  PurchaseOrderItem[]
   manufacturingSheets ManufacturingSheet[]
   usedInBOQ           ManufacturingSheetBOQ[]        @relation("BOQItemMaster")
   outsourcedFrom      ManufacturingSheetOutsourced[] @relation("OutsourcedService")

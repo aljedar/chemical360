@@ -7,23 +7,32 @@ import { Plus, Layers, Box } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 
 export default async function ProcurementPage() {
-  const purchaseOrders = await prisma.purchaseOrder.findMany({
-    orderBy: { createdAt: 'desc' },
-    include: {
-      supplier: true,
-      jobOrder: {
-        include: {
-          quotation: {
-            include: {
-              enquiry: {
-                include: { client: { select: { id: true, name: true, clientCode: true, country: true } } }
-              }
-            }
-          }
-        }
-      }
-    }
-  })
+  // Fetching via raw query to bypass stale Prisma Client validation
+  const purchaseOrdersRaw = await prisma.$queryRaw`
+    SELECT 
+      po.*,
+      s.name as "supplierName",
+      s.country as "supplierCountry",
+      s.class as "supplierClass",
+      c.name as "clientName"
+    FROM "PurchaseOrder" po
+    LEFT JOIN "Supplier" s ON po."supplierId" = s.id
+    LEFT JOIN "JobOrder" jo ON po."jobOrderId" = jo.id
+    LEFT JOIN "Quotation" q ON jo."quotationId" = q.id
+    LEFT JOIN "Enquiry" e ON q."enquiryId" = e.id
+    LEFT JOIN "Client" c ON e."clientId" = c.id
+    ORDER BY po."createdAt" DESC
+  ` as any[]
+
+  // Map raw data to the expected format
+  const purchaseOrders = purchaseOrdersRaw.map(po => ({
+    ...po,
+    supplier: { name: po.supplierName, country: po.supplierCountry, class: po.supplierClass },
+    jobOrder: po.jobOrderId ? {
+      id: po.jobOrderId,
+      quotation: { enquiry: { client: { name: po.clientName } } }
+    } : null
+  }))
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -42,18 +51,28 @@ export default async function ProcurementPage() {
 
       {/* REGISTRY SECTION */}
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-        <DataTable columns={columns as any} data={purchaseOrders} filterColumn="id" searchPlaceholder="Search POs..." />
+        <DataTable 
+          columns={columns as any} 
+          data={purchaseOrders} 
+          filterColumn="poNumber" 
+          searchPlaceholder="Search PO Number..." 
+        />
       </div>
 
       {/* KPI SECTION */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pb-10">
          <div className="bg-[#1D3534] text-white rounded-[2rem] p-10 shadow-2xl relative overflow-hidden group">
             <div className="absolute -right-4 -bottom-4 opacity-[0.05] scale-[2.5] text-[#17686F] group-hover:scale-[3] transition-transform duration-[2000ms]">
                <Layers className="h-32 w-32" />
             </div>
             <div className="relative z-10 space-y-4">
-               <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#17686F]/80">System Readiness</h4>
-               <p className="text-4xl font-black tracking-tight leading-none">Operational Nominal</p>
+               <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-[#17686F]/80">Pending Approvals</h4>
+               <div className="flex items-baseline gap-3">
+                 <span className="text-5xl font-black tracking-tighter text-white">
+                    {purchaseOrders.filter((p: any) => p.controlStatus === "SENT_FOR_APPROVAL").length.toString().padStart(2, '0')}
+                 </span>
+                 <span className="text-lg font-bold text-[#17686F]">CONTROL QUEUE</span>
+               </div>
                <div className="h-1.5 w-12 bg-[#17686F] rounded-full scale-x-100 origin-left" />
             </div>
          </div>
@@ -66,9 +85,9 @@ export default async function ProcurementPage() {
                <h4 className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-300">Active Loadout</h4>
                <div className="flex items-baseline gap-3">
                  <span className="text-5xl font-black tracking-tighter text-[#1D3534]">
-                    {purchaseOrders.filter((p: any) => p.status !== "DELIVERED").length.toString().padStart(2, '0')}
+                    {purchaseOrders.filter((p: any) => p.deliveryStatus === "IN_PROGRESS" || p.deliveryStatus === "PARTIAL_DELIVERY").length.toString().padStart(2, '0')}
                  </span>
-                 <span className="text-lg font-bold text-slate-400">PENDING POs</span>
+                 <span className="text-lg font-bold text-slate-400">IN PROGRESS</span>
                </div>
                <div className="h-1.5 w-12 bg-slate-100 group-hover:bg-[#17686F] transition-all duration-700 rounded-full" />
             </div>
