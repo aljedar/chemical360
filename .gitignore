@@ -30,6 +30,7 @@ yarn-error.log*
 
 # vercel
 .vercel
+/backups/
 PHASE-1_RESTORE_POINT
 
 # typescript
