@@ -109,7 +109,19 @@ async function main() {
   })
 
   await prisma.purchaseOrder.create({
-    data: { supplierId: supplier.id, jobOrderId: jobOrder.id, status: 'CONFIRMED', items: JSON.stringify([{ material: 'Aluminum Billets', qty: 200 }]), totalCost: 1200.0 }
+    data: { 
+      poNumber: 'PO-2026-0001',
+      supplierId: supplier.id, 
+      jobOrderId: jobOrder.id, 
+      controlStatus: 'APPROVED', 
+      deliveryStatus: 'PENDING',
+      totalCost: 1200.0,
+      items: {
+        create: [
+          { description: 'Aluminum Billets', qty: 200, unit: 'kg', unitCost: 6.0, totalValue: 1200.0 }
+        ]
+      }
+    }
   })
 
   await prisma.stockMovement.create({

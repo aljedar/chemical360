@@ -49,7 +49,7 @@ const itemSchema = z.object({
 const formSchema = z.object({
   supplierId: z.string().min(1, "Select a supplier"),
   jobOrderId: z.string().optional(),
-  type: z.enum(["JOB_ORDER", "MRO", "STOCK"]).default("JOB_ORDER"),
+  type: z.enum(["JOB_ORDER", "MRO", "STOCK"]),
   paymentTerms: z.string().optional(),
   leadTime: z.string().optional(),
   generalRemarks: z.string().optional(),

@@ -11,7 +11,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { deletePurchaseOrder } from "@/app/actions/procurement"
+import { deletePurchaseOrderRaw } from "@/app/actions/procurement"
 
 interface DeletePODialogProps {
   poId: string
@@ -28,7 +28,7 @@ export function DeletePODialog({
   const handleConfirm = async () => {
     setIsDeleting(true)
     try {
-      await deletePurchaseOrder(poId)
+      await deletePurchaseOrderRaw(poId)
       setOpen(false)
       onConfirm?.()
     } catch (error) {
