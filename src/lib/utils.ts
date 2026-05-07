@@ -21,7 +21,7 @@ export function formatPhone(phone: string | null | undefined): string {
   return cleaned;
 }
 
-export function getSupplierClassColor(className: string) {
+export function getSupplierClassColor(className?: string | null) {
   switch (className?.toUpperCase()) {
     case 'A': return "bg-emerald-50 text-emerald-700 border-emerald-200"
     case 'B': return "bg-blue-50 text-blue-700 border-blue-200"
