@@ -41,8 +41,8 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
       const po = row.original
       return (
         <div className="flex items-center gap-4 py-1">
-          <div className="h-10 w-10 rounded-xl bg-slate-900 flex flex-col items-center justify-center text-white shadow-md shadow-slate-900/20 group-hover:scale-110 transition-transform flex-shrink-0">
-             <span className="text-[8px] font-black opacity-50 leading-none mb-0.5">REV</span>
+          <div className="h-10 w-10 rounded-xl bg-[#17686F] flex flex-col items-center justify-center text-white shadow-md shadow-[#17686F]/20 group-hover:scale-110 transition-transform flex-shrink-0">
+             <span className="text-[8px] font-black opacity-60 leading-none mb-0.5">REV</span>
              <span className="text-[12px] font-black leading-none">{po.revision}</span>
           </div>
           <div className="flex flex-col">
