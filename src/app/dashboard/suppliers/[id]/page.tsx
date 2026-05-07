@@ -4,6 +4,7 @@ import { Building2, Globe, Mail, Phone, ExternalLink, ShieldCheck, Tag, Calendar
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/layout/page-header"
+import { cn, getSupplierClassColor } from "@/lib/utils"
 
 export default async function SupplierProfilePage({ params }: { params: { id: string } }) {
   const supplier = await prisma.supplier.findUnique({
@@ -60,7 +61,7 @@ export default async function SupplierProfilePage({ params }: { params: { id: st
                </div>
                <div className="space-y-1">
                   <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">System Classification</p>
-                  <Badge className="bg-indigo-50 text-indigo-700 border-indigo-100 font-black h-7 px-3">
+                  <Badge className={cn("font-black h-7 px-3", getSupplierClassColor(supplier.class))}>
                     CLASS {supplier.class}
                   </Badge>
                </div>

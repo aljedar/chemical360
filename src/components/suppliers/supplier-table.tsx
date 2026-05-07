@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition } from "react"
-import { cn } from "@/lib/utils"
+import { cn, getSupplierClassColor } from "@/lib/utils"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
 import { MoreHorizontal, ExternalLink, Mail, Phone, History, Search, X, AlertCircle, Trash2, Calendar, FileEdit } from "lucide-react"
@@ -160,7 +160,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                   <td className="px-6 py-5">
                     <div className="flex flex-col gap-1.5">
                       <span className="text-xs font-semibold text-slate-700">{supplier.category}</span>
-                      <Badge variant="outline" className="w-fit text-[10px] px-1.5 h-5 font-black bg-indigo-50/50 text-indigo-700 border-indigo-100">
+                      <Badge variant="outline" className={cn("w-fit text-[10px] px-1.5 h-5 font-black", getSupplierClassColor(supplier.class))}>
                         CLASS {supplier.class}
                       </Badge>
                     </div>

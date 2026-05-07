@@ -37,7 +37,7 @@ import { Button } from "@/components/ui/button"
 import { COUNTRIES, getFlagUrl } from "@/lib/countries"
 import { createSupplierCandidate } from "@/app/actions/supplier"
 import { SUPPLIER_CATEGORIES } from "@/lib/constants/supplier-categories"
-import { cn } from "@/lib/utils"
+import { cn, getSupplierClassColor } from "@/lib/utils"
 
 const supplierSchema = z.object({
   name: z.string().min(2, "Company name is required"),
@@ -185,7 +185,7 @@ export function NewSupplierDialog() {
                             <SelectItem key={cat.label} value={cat.label} className="rounded-xl focus:bg-[#17686F]/5">
                               <div className="flex items-center justify-between w-full">
                                 <span className="font-medium text-slate-700">{cat.label}</span>
-                                <span className="text-[10px] font-black bg-slate-100 px-1.5 py-0.5 rounded ml-2">CLASS {cat.class}</span>
+                                <span className={cn("text-[10px] font-black px-1.5 py-0.5 rounded ml-2 border", getSupplierClassColor(cat.class))}>CLASS {cat.class}</span>
                               </div>
                             </SelectItem>
                           ))}
