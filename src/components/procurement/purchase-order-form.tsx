@@ -141,13 +141,17 @@ export function PurchaseOrderForm({
           router.push(`/dashboard/procurement`)
           router.refresh()
         } else {
-          toast.error(result.message || "Revision authorization failed")
+          toast.error((result as any).message || "Revision authorization failed")
         }
       } else {
-        await createPurchaseOrder(values as any)
-        toast.success("Purchase Order issued for production")
-        router.push(`/dashboard/procurement`)
-        router.refresh()
+        const result = await createPurchaseOrder(values as any)
+        if (result.success) {
+          toast.success("Purchase Order issued for production")
+          router.push(`/dashboard/procurement`)
+          router.refresh()
+        } else {
+          toast.error((result as any).message || "Procurement authorization failed")
+        }
       }
     } catch (error) {
       toast.error(isEdit ? "Revision authorization failed" : "Procurement authorization failed")
