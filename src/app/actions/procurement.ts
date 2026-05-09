@@ -30,9 +30,24 @@ export async function createPurchaseOrder(data: {
     }
 
     return await prisma.$transaction(async (tx) => {
-      // Simple PO Number generation
-      const count = await tx.purchaseOrder.count()
-      const poNumber = `PO-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, '0')}`
+      // Robust PO Number generation: Find the highest sequence for the current year
+      const year = new Date().getFullYear()
+      const latestPO = await tx.purchaseOrder.findFirst({
+        where: { poNumber: { startsWith: `PO-${year}` } },
+        orderBy: { poNumber: 'desc' },
+        select: { poNumber: true }
+      })
+
+      let nextSeq = 1
+      if (latestPO) {
+        const parts = latestPO.poNumber.split('-')
+        const lastSeq = parseInt(parts[parts.length - 1], 10)
+        if (!isNaN(lastSeq)) {
+          nextSeq = lastSeq + 1
+        }
+      }
+
+      const poNumber = `PO-${year}-${nextSeq.toString().padStart(4, '0')}`
 
       const po = await tx.purchaseOrder.create({
         data: {
@@ -102,9 +117,24 @@ export async function updatePOStatusRaw(id: string, status: string) {
 
       const items = po.items
       
-      // 1. Generate GRN Number
-      const grnCount = await prisma.goodsReceiptNotice.count()
-      const grnNumber = `GRN-${new Date().getFullYear()}-${(grnCount + 1).toString().padStart(4, '0')}`
+      // 1. Generate GRN Number: Find highest sequence for current year
+      const year = new Date().getFullYear()
+      const latestGRN = await prisma.goodsReceiptNotice.findFirst({
+        where: { grnNumber: { startsWith: `GRN-${year}` } },
+        orderBy: { grnNumber: 'desc' },
+        select: { grnNumber: true }
+      })
+
+      let nextSeq = 1
+      if (latestGRN) {
+        const parts = latestGRN.grnNumber.split('-')
+        const lastSeq = parseInt(parts[parts.length - 1], 10)
+        if (!isNaN(lastSeq)) {
+          nextSeq = lastSeq + 1
+        }
+      }
+
+      const grnNumber = `GRN-${year}-${nextSeq.toString().padStart(4, '0')}`
 
       // 2. Create Goods Receipt Notice within a transaction if possible, but keeping it simple for now
       const grn = await prisma.goodsReceiptNotice.create({
