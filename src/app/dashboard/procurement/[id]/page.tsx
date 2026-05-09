@@ -12,6 +12,8 @@ import { format } from "date-fns"
 import { POApprovalActions } from "@/components/procurement/po-approval-actions"
 import { PODownloadButton } from "@/components/procurement/po-download-button"
 
+export const dynamic = 'force-dynamic'
+
 export default async function PurchaseOrderDetailPage({ params }: { params: { id: string } }) {
   // Using queryRaw to bypass stale Prisma client validation
   const pos = await prisma.$queryRaw`

@@ -7,6 +7,8 @@ import { Plus, Layers, Box, ClipboardCheck, Loader2, Download, History, Package 
 import { PageHeader } from "@/components/layout/page-header"
 import { NewGRNDialog } from "@/components/procurement/new-grn-dialog"
 
+export const dynamic = 'force-dynamic'
+
 export default async function ProcurementPage() {
   // Fetching via raw query to include GRN check
   const purchaseOrdersRaw = await prisma.$queryRaw`
