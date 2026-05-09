@@ -8,12 +8,12 @@ export default async function NewPurchaseOrderPage({
 }: {
   searchParams: { material?: string, qty?: string }
 }) {
-  const [suppliers, jobOrders] = await Promise.all([
+  const [suppliers, jobOrders, itemMasters] = await Promise.all([
     prisma.supplier.findMany({ 
       orderBy: { name: 'asc' } 
     }),
     prisma.jobOrder.findMany({
-      where: { status: { not: 'COMPLETED' } },
+      where: { status: 'OPEN' },
       include: {
         quotation: {
           include: {
@@ -25,6 +25,9 @@ export default async function NewPurchaseOrderPage({
       },
       orderBy: { startDate: 'desc' }
     }),
+    prisma.itemMaster.findMany({
+      orderBy: { itemCode: 'asc' }
+    })
   ])
 
   // If no suppliers exist, we should seed or create one first
@@ -65,6 +68,7 @@ export default async function NewPurchaseOrderPage({
         <PurchaseOrderForm 
           suppliers={suppliers} 
           jobOrders={jobOrders} 
+          itemMasters={itemMasters}
           defaultMaterial={searchParams.material || ""}
           defaultQty={searchParams.qty ? parseFloat(searchParams.qty) : 1}
         />

@@ -2,11 +2,14 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
-import { User, Link2, Box, CreditCard, Calendar } from "lucide-react"
+import { User, Link2, Box, CreditCard, Calendar, ClipboardCheck, Pencil } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { format } from "date-fns"
 import { DeletePODialog } from "@/components/procurement/delete-po-dialog"
+import * as React from "react"
+import { ViewGRNHistoryDialog } from "@/components/procurement/view-grn-history-dialog"
+import { PODownloadButton } from "@/components/procurement/po-download-button"
 
 export type PurchaseOrderRow = {
   id: string
@@ -17,6 +20,7 @@ export type PurchaseOrderRow = {
   deliveryStatus: string
   totalCost: number
   createdAt: Date
+  grnNumber?: string
   supplier: {
     name: string | null
     country: string | null
@@ -164,6 +168,17 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
       const po = row.original
       return (
         <div className="flex items-center justify-end gap-2 pr-6">
+          <PODownloadButton poId={po.id} className="text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg" />
+          {po.grnNumber && <ViewGRNHistoryDialog poId={po.id} poNumber={po.poNumber} />}
+          <Link href={`/dashboard/procurement/${po.id}/edit`}>
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg"
+            >
+              <Pencil className="h-4 w-4" />
+            </Button>
+          </Link>
           <Link href={`/dashboard/procurement/${po.id}`}>
             <Button 
               variant="ghost" 

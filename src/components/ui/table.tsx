@@ -8,7 +8,11 @@ function Table({ className, ...props }: React.ComponentProps<"table">) {
   return (
     <div
       data-slot="table-container"
-      className="relative w-full overflow-x-auto"
+      className={cn(
+        "relative w-full overflow-x-auto",
+        className?.includes("scrollbar-hide") && "scrollbar-hide",
+        className?.includes("overflow-visible") && "overflow-visible"
+      )}
     >
       <table
         data-slot="table"

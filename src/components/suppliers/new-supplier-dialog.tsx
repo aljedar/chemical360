@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import { z } from "zod"
-import { Plus, Building2, Globe, Tag, Phone, Mail, Globe2, FileText, ChevronRight, Check } from "lucide-react"
+import { Plus, Building2, Globe, Tag, Phone, Mail, Globe2, FileText, ChevronRight, Check, MapPin } from "lucide-react"
 import { toast } from "sonner"
 
 import {
@@ -48,6 +48,7 @@ const supplierSchema = z.object({
   website: z.string().optional(),
   scopeOfWork: z.string().optional(),
   tags: z.string().optional(),
+  address: z.string().optional(),
 })
 
 export function NewSupplierDialog() {
@@ -64,6 +65,7 @@ export function NewSupplierDialog() {
       email: "",
       phone: "",
       website: "",
+      address: "",
       scopeOfWork: "",
       tags: "",
     },
@@ -246,6 +248,22 @@ export function NewSupplierDialog() {
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name="address"
+                render={({ field }) => (
+                  <FormItem className="space-y-3">
+                    <FormLabel className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                      <MapPin className="h-3 w-3 text-[#17686F]" /> Address
+                    </FormLabel>
+                    <FormControl>
+                      <Input placeholder="123 Industrial Area..." className="h-12 rounded-2xl border-slate-100 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-[#17686F]/20 transition-all font-medium" {...field} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
 
               {/* DETAILS SECTION */}
               <FormField

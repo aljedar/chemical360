@@ -4,13 +4,12 @@ import { useState, useTransition } from "react"
 import { cn, getSupplierClassColor } from "@/lib/utils"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
-import { MoreHorizontal, ExternalLink, Mail, Phone, History, Search, X, AlertCircle, Trash2, Calendar, FileEdit } from "lucide-react"
+import { MoreHorizontal, ExternalLink, Mail, Phone, History, Search, X, AlertCircle, Trash2, Calendar, FileEdit, Eye } from "lucide-react"
 import { Input } from "@/components/ui/input"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { format } from "date-fns"
 import { deleteSupplier } from "@/app/actions/supplier"
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu"
 import { StatusActionDialog } from "./status-action-dialog"
 import { DeleteSupplierDialog } from "./delete-supplier-dialog"
 
@@ -134,7 +133,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                            Audit Ref: {supplier.auditReferenceNo}
                         </span>
                       )}
-                      {supplier.tags && (
+                      {/* {supplier.tags && (
                         <div className="flex flex-wrap gap-1 mt-2.5">
                           {supplier.tags.split(/[\s,]+/).map((tag: string) => (
                             <span key={tag} className="text-[8px] font-black px-1.5 py-0.5 bg-[#17686F]/5 text-[#17686F] rounded-md border border-[#17686F]/10 uppercase tracking-tight">
@@ -142,7 +141,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                             </span>
                           ))}
                         </div>
-                      )}
+                      )} */}
                     </div>
                   </td>
                   
@@ -207,6 +206,11 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
 
                   <td className="px-6 py-5 text-right">
                     <div className="flex items-center justify-end gap-2">
+                      <Link href={`/dashboard/suppliers/${supplier.id}`}>
+                        <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg">
+                          <Eye className="h-4 w-4" />
+                        </Button>
+                      </Link>
                       <StatusActionDialog supplier={supplier} />
                       
                       <DeleteSupplierDialog 
@@ -214,26 +218,6 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                         onConfirm={() => handleDelete(supplier.id)}
                         isDeleting={isDeleting}
                       />
-
-                      <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button variant="ghost" size="icon" className="h-8 w-8 text-slate-400 rounded-lg">
-                            <MoreHorizontal className="h-4 w-4" />
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end" className="w-48 rounded-xl shadow-xl border-slate-100">
-                          <DropdownMenuItem asChild className="rounded-lg focus:bg-slate-50 cursor-pointer">
-                            <Link href={`/dashboard/suppliers/${supplier.id}`} className="flex items-center gap-2 py-2">
-                              <ExternalLink className="h-4 w-4 text-[#17686F]" />
-                              <span className="font-bold text-slate-600">Full Profile</span>
-                            </Link>
-                          </DropdownMenuItem>
-                          <DropdownMenuItem className="rounded-lg focus:bg-slate-50 cursor-pointer py-2">
-                            <History className="h-4 w-4 text-slate-400" />
-                            <span className="font-bold text-slate-600 ml-2">Audit History</span>
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>
                     </div>
                   </td>
                 </tr>

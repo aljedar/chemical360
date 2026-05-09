@@ -39,8 +39,14 @@ export function StatusActionDialog({ supplier }: StatusActionDialogProps) {
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [targetStatus, setTargetStatus] = React.useState<string>("")
   const [notes, setNotes] = React.useState("")
-  const [auditRef, setAuditRef] = React.useState("")
+  const [auditRef, setAuditRef] = React.useState(supplier?.auditReferenceNo || "")
   const router = useRouter()
+
+  React.useEffect(() => {
+    if (open) {
+      setAuditRef(supplier?.auditReferenceNo || "")
+    }
+  }, [open, supplier])
 
   const handleStatusChange = async () => {
     if (!targetStatus || !notes) {
@@ -195,7 +201,11 @@ export function StatusActionDialog({ supplier }: StatusActionDialogProps) {
                     placeholder="e.g. AUD-2024-001" 
                     value={auditRef}
                     onChange={(e) => setAuditRef(e.target.value)}
-                    className="h-12 rounded-xl border-slate-100 font-medium focus:ring-[#17686F]/20"
+                    disabled={!!supplier?.auditReferenceNo}
+                    className={cn(
+                      "h-12 rounded-xl border-slate-100 font-medium focus:ring-[#17686F]/20",
+                      supplier?.auditReferenceNo && "bg-slate-50 text-slate-400 cursor-not-allowed"
+                    )}
                   />
                 </div>
               )}

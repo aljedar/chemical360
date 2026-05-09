@@ -36,6 +36,7 @@ export async function createSupplierCandidate(data: {
   phone?: string
   email?: string
   website?: string
+  address?: string
   scopeOfWork?: string
   tags?: string
 }) {
@@ -165,4 +166,17 @@ export async function deleteSupplier(id: string) {
     revalidatePath("/dashboard/suppliers")
     return supplier
   }, "Failed to delete supplier")
+}
+
+export async function getSupplierAuditHistory(supplierId: string) {
+  try {
+    const logs = await prisma.supplierAudit.findMany({
+      where: { supplierId },
+      orderBy: { createdAt: 'desc' },
+    });
+    return logs;
+  } catch (error) {
+    console.error("Error fetching full audit history", error)
+    return [];
+  }
 }

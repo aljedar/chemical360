@@ -5,6 +5,7 @@ import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/layout/page-header"
 import { cn, getSupplierClassColor } from "@/lib/utils"
+import { ExportAuditButton } from "@/components/suppliers/export-audit-button"
 
 export default async function SupplierProfilePage({ params }: { params: { id: string } }) {
   const supplier = await prisma.supplier.findUnique({
@@ -26,7 +27,9 @@ export default async function SupplierProfilePage({ params }: { params: { id: st
         title={supplier.name}
         description={`Supplier Profile for ${supplier.supplierCode || "PENDING"}`}
         icon={Building2}
-      />
+      >
+        <ExportAuditButton supplier={supplier} />
+      </PageHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
         {/* MAIN INFO */}

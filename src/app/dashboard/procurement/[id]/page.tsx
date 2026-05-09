@@ -6,9 +6,11 @@ import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { handlePOUpdateAction } from "@/app/actions/procurement"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { ArrowLeft, CheckCircle, Package, Truck, ArrowRight, Info, Activity, Calendar, ShieldCheck, FileText, XCircle } from "lucide-react"
+import { ArrowLeft, CheckCircle, Package, Truck, ArrowRight, Info, Activity, Calendar, ShieldCheck, FileText, XCircle, Pencil } from "lucide-react"
 import Link from "next/link"
 import { format } from "date-fns"
+import { POApprovalActions } from "@/components/procurement/po-approval-actions"
+import { PODownloadButton } from "@/components/procurement/po-download-button"
 
 export default async function PurchaseOrderDetailPage({ params }: { params: { id: string } }) {
   // Using queryRaw to bypass stale Prisma client validation
@@ -98,11 +100,39 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
              </Badge>
           </div>
           {po.jobOrderId && (
-            <Link href={`/dashboard/job-orders/${po.jobOrderId}`}>
-               <Button className="rounded-2xl h-14 px-8 bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-[10px] tracking-widest shadow-xl shadow-[#17686F]/20 flex items-center gap-4 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all">
-                  Operation Link <ArrowRight className="h-4 w-4" />
-               </Button>
-            </Link>
+            <div className="flex items-center gap-3">
+              <PODownloadButton 
+                poId={po.id} 
+                variant="outline" 
+                size="default" 
+                className="rounded-2xl h-14 px-6 border-slate-200 text-slate-400 font-black uppercase text-[10px] tracking-widest hover:text-[#17686F] hover:border-[#17686F] transition-all" 
+              />
+              <Link href={`/dashboard/procurement/${po.id}/edit`}>
+                 <Button variant="outline" className="rounded-2xl h-14 px-8 border-slate-200 text-slate-400 font-black uppercase text-[10px] tracking-widest hover:text-[#17686F] hover:border-[#17686F] transition-all flex items-center gap-4">
+                    <Pencil className="h-4 w-4" /> Edit Document
+                 </Button>
+              </Link>
+              <Link href={`/dashboard/job-orders/${po.jobOrderId}`}>
+                 <Button className="rounded-2xl h-14 px-8 bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-[10px] tracking-widest shadow-xl shadow-[#17686F]/20 flex items-center gap-4 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all">
+                    Operation Link <ArrowRight className="h-4 w-4" />
+                 </Button>
+              </Link>
+            </div>
+          )}
+          {!po.jobOrderId && (
+             <div className="flex items-center gap-3">
+                <PODownloadButton 
+                  poId={po.id} 
+                  variant="outline" 
+                  size="default" 
+                  className="rounded-2xl h-14 px-6 border-slate-200 text-slate-400 font-black uppercase text-[10px] tracking-widest hover:text-[#17686F] hover:border-[#17686F] transition-all" 
+                />
+                <Link href={`/dashboard/procurement/${po.id}/edit`}>
+                  <Button variant="outline" className="rounded-2xl h-14 px-8 border-slate-200 text-slate-400 font-black uppercase text-[10px] tracking-widest hover:text-[#17686F] hover:border-[#17686F] transition-all flex items-center gap-4">
+                     <Pencil className="h-4 w-4" /> Edit Document
+                  </Button>
+                </Link>
+             </div>
           )}
         </div>
       </div>
@@ -268,20 +298,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 leading-none">Authorization Flow</span>
                     </div>
                     
-                    {po.controlStatus === "SENT_FOR_APPROVAL" && (
-                       <div className="grid grid-cols-1 gap-4">
-                          <form action={handlePOUpdateAction.bind(null, po.id, "APPROVED")}>
-                             <Button type="submit" className="w-full rounded-2xl h-16 bg-emerald-500 text-white font-black uppercase text-[10px] tracking-[0.3em] shadow-xl shadow-emerald-500/20 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-4">
-                                <CheckCircle className="h-5 w-5" /> Approve Order
-                             </Button>
-                          </form>
-                          <form action={handlePOUpdateAction.bind(null, po.id, "REJECTED")}>
-                             <Button type="submit" variant="ghost" className="w-full h-12 rounded-xl text-[10px] font-black uppercase tracking-widest text-rose-500 hover:bg-rose-50 transition-all border-0 flex items-center gap-2 justify-center">
-                                <XCircle className="h-4 w-4" /> Reject Acquisition
-                             </Button>
-                          </form>
-                       </div>
-                    )}
+                    <POApprovalActions poId={po.id} currentStatus={po.controlStatus} />
 
                     {po.controlStatus === "APPROVED" && !isDelivered && (
                        <form action={handlePOUpdateAction.bind(null, po.id, "DELIVERED")}>

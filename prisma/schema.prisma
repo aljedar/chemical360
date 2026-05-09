@@ -173,6 +173,7 @@ model Supplier {
   category         String?
   class            String?
   country          String?
+  address          String?
   phone            String?
   scopeOfWork      String?
   status           String          @default("PENDING_APPROVAL")
@@ -210,6 +211,10 @@ model PurchaseOrder {
   paymentTerms   String?
   leadTime       String?
   generalRemarks String?
+  authorizedBy   String?
+  authorizedBySignature String?
+  approvedBy     String?
+  approvedBySignature String?
   createdAt      DateTime             @default(now())
   updatedAt      DateTime             @updatedAt
   jobOrder       JobOrder?            @relation(fields: [jobOrderId], references: [id], onDelete: SetNull)
