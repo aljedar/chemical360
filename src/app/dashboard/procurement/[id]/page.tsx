@@ -301,7 +301,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                     <POApprovalActions poId={po.id} currentStatus={po.controlStatus} />
 
                     {po.controlStatus === "APPROVED" && !isDelivered && (
-                       <form action={handlePOUpdateAction.bind(null, po.id, "DELIVERED")}>
+                       <form action={handlePOUpdateAction.bind(null, po.id, "DELIVERED") as any}>
                           <Button type="submit" className="w-full rounded-[2.25rem] h-20 bg-gradient-to-r from-slate-900 to-slate-800 text-white font-black uppercase text-[11px] tracking-[0.5em] shadow-2xl shadow-slate-900/30 hover:shadow-slate-900/40 hover:scale-[1.02] active:scale-[0.98] transition-all border-0 gap-6 flex items-center justify-center">
                              <Truck className="h-6 w-6 text-emerald-400" /> Create Receipt Notice
                           </Button>
@@ -309,7 +309,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                     )}
 
                     {po.controlStatus === "DRAFT" && (
-                       <form action={handlePOUpdateAction.bind(null, po.id, "SENT_FOR_APPROVAL")}>
+                       <form action={handlePOUpdateAction.bind(null, po.id, "SENT_FOR_APPROVAL") as any}>
                           <Button type="submit" className="w-full rounded-2xl h-16 bg-[#17686F] text-white font-black uppercase text-[10px] tracking-[0.3em] shadow-xl shadow-[#17686F]/20 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-4">
                              <ArrowRight className="h-5 w-5" /> Send for Approval
                           </Button>
