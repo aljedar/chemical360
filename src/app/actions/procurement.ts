@@ -31,46 +31,43 @@ export async function createPurchaseOrder(data: {
 
     return await prisma.$transaction(async (tx) => {
       // Simple PO Number generation
-      const counts = await tx.$queryRaw`SELECT count(*)::int as count FROM "PurchaseOrder"` as { count: number }[]
-      const count = counts[0]?.count || 0
+      const count = await tx.purchaseOrder.count()
       const poNumber = `PO-${new Date().getFullYear()}-${(count + 1).toString().padStart(4, '0')}`
-      const poId = crypto.randomUUID()
 
-      // Create PO using raw SQL
-      await tx.$executeRaw`
-        INSERT INTO "PurchaseOrder" (
-          "id", "poNumber", "revision", "supplierId", "jobOrderId", "type", 
-          "controlStatus", "deliveryStatus", "totalCost", "paymentTerms", 
-          "leadTime", "generalRemarks", "authorizedBy", "authorizedBySignature", 
-          "createdAt", "updatedAt"
-        ) VALUES (
-          ${poId}, ${poNumber}, 0, ${data.supplierId}, ${data.jobOrderId || null}, 
-          ${data.type || "JOB_ORDER"}, 'SENT_FOR_APPROVAL', 'PENDING', ${totalCost}, 
-          ${data.paymentTerms || null}, ${data.leadTime || null}, 
-          ${data.generalRemarks || null}, ${data.authorizedBy || null}, 
-          ${data.authorizedBySignature || null}, NOW(), NOW()
-        )
-      `
+      const po = await tx.purchaseOrder.create({
+        data: {
+          poNumber,
+          revision: 0,
+          supplierId: data.supplierId,
+          jobOrderId: data.jobOrderId || null,
+          type: data.type || "JOB_ORDER",
+          controlStatus: 'SENT_FOR_APPROVAL',
+          deliveryStatus: 'PENDING',
+          totalCost,
+          paymentTerms: data.paymentTerms || null,
+          leadTime: data.leadTime || null,
+          generalRemarks: data.generalRemarks || null,
+          authorizedBy: data.authorizedBy || null,
+          authorizedBySignature: data.authorizedBySignature || null,
+          items: {
+            create: data.items.map(item => ({
+              itemMasterId: item.itemMasterId || null,
+              description: item.description,
+              unit: item.unit,
+              qty: item.qty,
+              unitCost: item.unitCost,
+              totalValue: Number(item.qty) * Number(item.unitCost),
+              receivedQty: 0
+            }))
+          }
+        }
+      })
 
-      // Create items using raw SQL
-      for (const item of data.items) {
-        const itemId = crypto.randomUUID()
-        await tx.$executeRaw`
-          INSERT INTO "PurchaseOrderItem" (
-            "id", "poId", "itemMasterId", "description", "unit", 
-            "qty", "unitCost", "totalValue", "receivedQty"
-          ) VALUES (
-            ${itemId}, ${poId}, ${item.itemMasterId || null}, ${item.description}, 
-            ${item.unit}, ${item.qty}, ${item.unitCost}, ${item.qty * item.unitCost}, 0
-          )
-        `
-      }
-
-      return { success: true, id: poId }
+      return { success: true, id: po.id }
     })
   } catch (error) {
     console.error("Failed to create PO:", error)
-    throw error
+    return { success: false, message: error instanceof Error ? error.message : "Failed to create purchase order" }
   } finally {
     revalidatePath("/dashboard/procurement")
   }
@@ -82,50 +79,71 @@ export async function updatePOStatusRaw(id: string, status: string) {
   const deliveryStatuses = ["PENDING", "IN_PROGRESS", "PARTIAL_DELIVERY", "DELIVERED", "ON_HOLD", "CANCELLED"]
 
   if (controlStatuses.includes(status)) {
-    await prisma.$executeRaw`UPDATE "PurchaseOrder" SET "controlStatus" = ${status}, "updatedAt" = NOW() WHERE id = ${id}`
+    await prisma.purchaseOrder.update({
+      where: { id },
+      data: { controlStatus: status as any, updatedAt: new Date() }
+    })
   } else if (deliveryStatuses.includes(status)) {
-    await prisma.$executeRaw`UPDATE "PurchaseOrder" SET "deliveryStatus" = ${status}, "updatedAt" = NOW() WHERE id = ${id}`
+    await prisma.purchaseOrder.update({
+      where: { id },
+      data: { deliveryStatus: status as any, updatedAt: new Date() }
+    })
     
     // Logic: On Delivered, trigger Stock Receipt and Create GRN
     if (status === "DELIVERED") {
-      const po = await prisma.purchaseOrder.findUnique({ where: { id } })
+      const po = await prisma.purchaseOrder.findUnique({ 
+        where: { id },
+        include: { items: true }
+      })
+      
       if (!po || po.controlStatus !== "APPROVED") {
         return { success: false, message: "Purchase Order must be APPROVED before generating GRN" }
       }
 
-      const items = await prisma.$queryRaw`SELECT * FROM "PurchaseOrderItem" WHERE "poId" = ${id}` as any[]
+      const items = po.items
       
       // 1. Generate GRN Number
-      const grnCounts = await prisma.$queryRaw`SELECT count(*)::int as count FROM "GoodsReceiptNotice"` as { count: number }[]
-      const grnCount = grnCounts[0]?.count || 0
+      const grnCount = await prisma.goodsReceiptNotice.count()
       const grnNumber = `GRN-${new Date().getFullYear()}-${(grnCount + 1).toString().padStart(4, '0')}`
-      const grnId = crypto.randomUUID()
 
-      // 2. Create Goods Receipt Notice
-      await prisma.$executeRaw`
-        INSERT INTO "GoodsReceiptNotice" ("id", "grnNumber", "poId", "invoiceNumber", "receivedAt", "receivedBy")
-        VALUES (${grnId}, ${grnNumber}, ${id}, ${"INV-" + grnNumber}, NOW(), 'System Admin')
-      `
+      // 2. Create Goods Receipt Notice within a transaction if possible, but keeping it simple for now
+      const grn = await prisma.goodsReceiptNotice.create({
+        data: {
+          grnNumber,
+          poId: id,
+          invoiceNumber: "INV-" + grnNumber,
+          receivedAt: new Date(),
+          receivedBy: 'System Admin'
+        }
+      })
 
       for (const item of items) {
         // 3. Create Stock Movement
-        const movementId = crypto.randomUUID()
-        await prisma.$executeRaw`
-          INSERT INTO "StockMovement" ("id", "material", "type", "quantity", "referenceId", "date")
-          VALUES (${movementId}, ${item.description}, 'RECEIPT', ${item.qty}, ${id}, NOW())
-        `
+        await prisma.stockMovement.create({
+          data: {
+            material: item.description,
+            type: 'RECEIPT',
+            quantity: item.qty,
+            referenceId: id,
+            date: new Date()
+          }
+        })
 
         // 4. Create GRN Item
-        const grnItemId = crypto.randomUUID()
-        await prisma.$executeRaw`
-          INSERT INTO "GRNItem" ("id", "grnId", "poItemId", "qtyReceived", "addedToStock")
-          VALUES (${grnItemId}, ${grnId}, ${item.id}, ${item.qty}, true)
-        `
+        await prisma.gRNItem.create({
+          data: {
+            grnId: grn.id,
+            poItemId: item.id,
+            qtyReceived: item.qty,
+            addedToStock: true
+          }
+        })
 
         // 5. Update PO Item received quantity
-        await prisma.$executeRaw`
-          UPDATE "PurchaseOrderItem" SET "receivedQty" = ${item.qty} WHERE id = ${item.id}
-        `
+        await prisma.purchaseOrderItem.update({
+          where: { id: item.id },
+          data: { receivedQty: item.qty }
+        })
       }
     }
   }
@@ -137,7 +155,13 @@ export async function updatePOStatusRaw(id: string, status: string) {
 }
 
 export async function handlePOUpdateAction(poId: string, status: string) {
-  await updatePOStatusRaw(poId, status)
+  try {
+    const result = await updatePOStatusRaw(poId, status)
+    return result
+  } catch (error) {
+    console.error("Action error:", error)
+    return { success: false, message: error instanceof Error ? error.message : "Action failed" }
+  }
 }
 
 export async function deletePurchaseOrderRaw(id: string) {

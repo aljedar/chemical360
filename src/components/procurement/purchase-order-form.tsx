@@ -154,7 +154,8 @@ export function PurchaseOrderForm({
         }
       }
     } catch (error) {
-      toast.error(isEdit ? "Revision authorization failed" : "Procurement authorization failed")
+      console.error("Submission error:", error)
+      toast.error(error instanceof Error ? error.message : (isEdit ? "Revision authorization failed" : "Procurement authorization failed"))
     }
   }
 
