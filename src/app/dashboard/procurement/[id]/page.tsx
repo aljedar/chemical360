@@ -287,7 +287,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                   {po.generalRemarks && (
                      <div>
                         <span className="text-[9px] font-black text-slate-300 uppercase tracking-widest block mb-2">Remarks</span>
-                        <p className="text-[11px] font-medium text-slate-500 leading-relaxed italic">"{po.generalRemarks}"</p>
+                        <p className={`text-[11px] font-medium leading-relaxed italic ${po.controlStatus === "REJECTED" || po.generalRemarks.includes("REJECTION") ? "text-rose-500" : "text-emerald-500"}`}>"{po.generalRemarks}"</p>
                      </div>
                   )}
                </div>
