@@ -88,15 +88,19 @@ export async function createPurchaseOrder(data: {
   }
 }
 
-export async function updatePOStatusRaw(id: string, status: string) {
+export async function updatePOStatusRaw(id: string, status: string, reason?: string) {
   // Determine if we are updating controlStatus or deliveryStatus
   const controlStatuses = ["DRAFT", "SENT_FOR_APPROVAL", "APPROVED", "REJECTED", "TO_BE_MODIFIED"]
   const deliveryStatuses = ["PENDING", "IN_PROGRESS", "PARTIAL_DELIVERY", "DELIVERED", "ON_HOLD", "CANCELLED"]
 
   if (controlStatuses.includes(status)) {
+    const dataToUpdate: any = { controlStatus: status as any, updatedAt: new Date() }
+    if (status === "REJECTED" && reason) {
+      dataToUpdate.generalRemarks = `REJECTION REASON: ${reason}`
+    }
     await prisma.purchaseOrder.update({
       where: { id },
-      data: { controlStatus: status as any, updatedAt: new Date() }
+      data: dataToUpdate
     })
   } else if (deliveryStatuses.includes(status)) {
     await prisma.purchaseOrder.update({
@@ -184,9 +188,9 @@ export async function updatePOStatusRaw(id: string, status: string) {
   return { success: true }
 }
 
-export async function handlePOUpdateAction(poId: string, status: string) {
+export async function handlePOUpdateAction(poId: string, status: string, reason?: string) {
   try {
-    const result = await updatePOStatusRaw(poId, status)
+    const result = await updatePOStatusRaw(poId, status, reason)
     return result
   } catch (error) {
     console.error("Action error:", error)

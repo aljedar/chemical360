@@ -29,6 +29,8 @@ export function POApprovalActions({
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
   const [authorizedName, setAuthorizedName] = useState("")
   const [signatureImage, setSignatureImage] = useState<string | null>(null)
+  const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false)
+  const [rejectReason, setRejectReason] = useState("")
 
   const handleAction = (action: () => Promise<unknown>, successMsg: string) => {
     startTransition(async () => {
@@ -59,7 +61,12 @@ export function POApprovalActions({
   }
 
   const handleReject = () => {
-    handleAction(() => handlePOUpdateAction(poId, "REJECTED"), "Purchase Order rejected")
+    if (!rejectReason) {
+      toast.error("Please provide a reason for rejection")
+      return
+    }
+    handleAction(() => handlePOUpdateAction(poId, "REJECTED", rejectReason), "Purchase Order rejected")
+    setIsRejectDialogOpen(false)
   }
 
   if (currentStatus !== "SENT_FOR_APPROVAL") return null
@@ -147,14 +154,52 @@ export function POApprovalActions({
         </DialogContent>
       </Dialog>
 
-      <Button 
-        onClick={handleReject}
-        disabled={isPending}
-        variant="ghost" 
-        className="w-full h-12 rounded-xl text-[10px] font-black uppercase tracking-widest text-rose-500 hover:bg-rose-50 transition-all border-0 flex items-center gap-2 justify-center"
-      >
-        <XCircle className="h-4 w-4" /> Reject Acquisition
-      </Button>
+      <Dialog open={isRejectDialogOpen} onOpenChange={setIsRejectDialogOpen}>
+        <DialogTrigger asChild>
+          <Button 
+            disabled={isPending}
+            variant="ghost" 
+            className="w-full h-12 rounded-xl text-[10px] font-black uppercase tracking-widest text-rose-500 hover:bg-rose-50 transition-all border-0 flex items-center gap-2 justify-center"
+          >
+            <XCircle className="h-4 w-4" /> Reject Acquisition
+          </Button>
+        </DialogTrigger>
+        <DialogContent className="sm:max-w-[425px] rounded-3xl border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
+          <div className="p-8 space-y-6">
+             <DialogHeader>
+                <DialogTitle className="text-2xl font-extrabold text-rose-600 tracking-tight">Reject Acquisition</DialogTitle>
+                <p className="text-[10px] text-slate-400 uppercase font-bold tracking-widest mt-1">Please provide attribution</p>
+             </DialogHeader>
+             <div className="space-y-4">
+               <div className="space-y-2">
+                 <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Rejection Reason</Label>
+                 <Textarea 
+                   placeholder="ENTER REASON FOR REJECTION..."
+                   value={rejectReason}
+                   onChange={(e) => setRejectReason(e.target.value)}
+                   className="rounded-xl min-h-[100px] resize-none border-slate-100 text-sm font-bold focus:ring-rose-500/10 focus:border-rose-500/30"
+                 />
+               </div>
+               <div className="flex gap-3 pt-2">
+                 <Button 
+                   onClick={() => setIsRejectDialogOpen(false)} 
+                   variant="ghost"
+                   className="flex-1 rounded-xl h-12 font-black text-[10px] uppercase tracking-widest text-slate-400 hover:bg-slate-50"
+                 >
+                   Cancel
+                 </Button>
+                 <Button 
+                   onClick={handleReject} 
+                   disabled={isPending || !rejectReason} 
+                   className="flex-1 rounded-xl h-12 bg-rose-500 hover:bg-rose-600 text-white font-black uppercase text-[10px] tracking-widest border-0"
+                 >
+                   {isPending ? "Syncing..." : "Confirm Rejection"}
+                 </Button>
+               </div>
+             </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }
