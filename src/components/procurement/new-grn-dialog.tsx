@@ -102,7 +102,7 @@ export function NewGRNDialog() {
             qtyReceived: Number(it.newlyReceived)
           }))
         }
-        exportGRNPDF(grnData)
+        // exportGRNPDF(grnData) // Removed auto-download
         setOpen(false)
       }
     } catch (err) {
