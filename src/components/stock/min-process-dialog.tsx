@@ -201,7 +201,11 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 rounded-3xl bg-slate-50 border border-slate-100">
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">MIN Reference</Label>
-                       <Input value={minNumber} readOnly className="rounded-xl h-12 bg-white border-slate-100 font-black text-xs text-rose-500" />
+                       <Input 
+                         value={minNumber || ""} 
+                         disabled 
+                         className="rounded-xl h-12 bg-slate-100 border-slate-200 font-black text-xs text-rose-500 cursor-not-allowed opacity-100" 
+                       />
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Link Destination</Label>

@@ -197,11 +197,19 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
                  <div className="grid grid-cols-3 gap-8 p-8 rounded-3xl bg-slate-50 border border-slate-100">
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">GRN Reference</Label>
-                       <Input value={grnNumber} readOnly className="rounded-xl h-12 bg-white border-slate-100 font-black text-xs text-[#17686F]" />
+                       <Input 
+                         value={grnNumber} 
+                         disabled 
+                         className="rounded-xl h-12 bg-slate-100 border-slate-200 font-black text-xs text-[#17686F] cursor-not-allowed opacity-100" 
+                       />
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">PO Reference</Label>
-                       <Input value={selectedPO?.poNumber} readOnly className="rounded-xl h-12 bg-white border-slate-100 font-bold text-xs" />
+                       <Input 
+                         value={selectedPO?.poNumber || ""} 
+                         disabled 
+                         className="rounded-xl h-12 bg-slate-100 border-slate-200 font-black text-xs text-slate-500 cursor-not-allowed opacity-100" 
+                       />
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Invoice Number</Label>
