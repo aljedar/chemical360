@@ -16,14 +16,14 @@ export const authOptions: AuthOptions = {
       async authorize(credentials) {
         if (credentials?.username === "jsfadmin" && credentials?.password === "0000") {
           return { 
-            id: "master-admin-id", 
+            id: "cmp3w55u20000rhccii4vbemy", 
             name: "JSF Admin", 
             email: "admin@jsfgroups.com", 
             role: "ADMIN" 
           }
         } else if (credentials?.username === "sales" && credentials?.password === "0000") {
           return { 
-            id: "sales-user-id", 
+            id: "cmp53vz950000rhw8y5nafdus", 
             name: "Sales User", 
             email: "sales@jsfgroups.com", 
             role: "SALES" 
