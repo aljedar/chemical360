@@ -5,19 +5,16 @@ import { revalidatePath } from "next/cache"
 
 export async function registerMaterial(formData: FormData) {
   const name = formData.get("name") as string
+  const itemMasterId = formData.get("itemMasterId") as string || "DUMMY_ID"
   if (!name) return { success: false }
 
   try {
-    // We'll create a dummy movement or just ensure it's in the registry
-    // In this schema, materials seem to be derived from StockMovement
-    // So "registering" a material might just mean creating a 0-quantity receipt or similar
-    // Or if there's a Material model, we'd use that. 
-    // Let's check the schema.
     await prisma.stockMovement.create({
       data: {
+        itemMasterId,
         material: name,
         quantity: 0,
-        type: "RECEIPT",
+        type: "GRN",
         date: new Date(),
       }
     })
@@ -32,15 +29,17 @@ export async function registerMaterial(formData: FormData) {
 export async function addStock(formData: FormData) {
   const material = formData.get("material") as string
   const quantity = parseFloat(formData.get("quantity") as string)
+  const itemMasterId = formData.get("itemMasterId") as string || "DUMMY_ID"
 
   if (!material || isNaN(quantity)) return { success: false }
 
   try {
     await prisma.stockMovement.create({
       data: {
+        itemMasterId,
         material,
         quantity,
-        type: "RECEIPT",
+        type: "GRN",
         date: new Date(),
       }
     })
@@ -55,15 +54,17 @@ export async function addStock(formData: FormData) {
 export async function issueMaterial(formData: FormData) {
   const material = formData.get("material") as string
   const quantity = parseFloat(formData.get("quantity") as string)
+  const itemMasterId = formData.get("itemMasterId") as string || "DUMMY_ID"
 
   if (!material || isNaN(quantity)) return { success: false }
 
   try {
     await prisma.stockMovement.create({
       data: {
+        itemMasterId,
         material,
         quantity,
-        type: "ISSUE",
+        type: "MIN",
         date: new Date(),
       }
     })
