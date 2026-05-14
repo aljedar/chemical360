@@ -145,12 +145,14 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
                        <History className="h-5 w-5 text-amber-600" />
                        <h3 className="text-lg font-black text-slate-900 tracking-tight">Adjustment Lines</h3>
                     </div>
-                    <Select value="" onValueChange={handleAddItem}>
+                    <Select value="none" onValueChange={(v) => {
+                       if (v !== "none") handleAddItem(v)
+                    }}>
                        <SelectTrigger className="w-64 rounded-xl h-10 border-slate-200 text-[10px] font-black uppercase tracking-widest">
                           <Plus className="h-4 w-4 mr-2" /> Add Material Line
                        </SelectTrigger>
                        <SelectContent>
-                          <SelectItem value="" className="hidden">Add Material Line</SelectItem>
+                          <SelectItem value="none" className="hidden">Add Material Line</SelectItem>
                           {inventory.map(i => (
                              <SelectItem key={i.id} value={i.id}>{i.code} - {i.description}</SelectItem>
                           ))}
@@ -168,16 +170,16 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
 
                           <div className="w-40 space-y-1.5">
                              <Label className="text-[8px] font-black uppercase tracking-widest text-slate-400 ml-1">Batch (Optional)</Label>
-                             <Select value={item.batchNumber} onValueChange={(v) => {
+                             <Select value={item.batchNumber || "none"} onValueChange={(v) => {
                                 const newItems = [...items]
-                                newItems[idx].batchNumber = v
+                                newItems[idx].batchNumber = v === "none" ? "" : v
                                 setItems(newItems)
                              }}>
                                 <SelectTrigger className="h-10 rounded-xl border-slate-100 font-black text-[10px] text-amber-600">
                                    <SelectValue placeholder="No Batch" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                   <SelectItem value="">No Batch</SelectItem>
+                                   <SelectItem value="none">No Batch</SelectItem>
                                    {item.batches?.map((b: any) => (
                                       <SelectItem key={b.batchNumber} value={b.batchNumber}>{b.batchNumber}</SelectItem>
                                    ))}

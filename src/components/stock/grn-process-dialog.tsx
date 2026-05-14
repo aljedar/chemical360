@@ -55,12 +55,13 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
   const [invoiceNumber, setInvoiceNumber] = React.useState("")
   const [grnNumber, setGrnNumber] = React.useState(`JSF/GRN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
   const [items, setItems] = React.useState<any[]>([])
+  const [searchQuery, setSearchQuery] = React.useState("")
 
-  const fetchPOs = async () => {
+  const fetchPOs = async (query?: string) => {
     setLoading(true)
     try {
-      // In a real app, this would be a server action
-      const response = await fetch('/api/purchase-orders?status=APPROVED')
+      const url = `/api/purchase-orders?status=APPROVED${query ? `&q=${query}` : ''}`
+      const response = await fetch(url)
       const data = await response.json()
       setPos(data)
     } catch (error) {
@@ -72,20 +73,9 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
 
   React.useEffect(() => {
     if (open && step === 1) {
-      // For now, I'll mock POs if the API isn't ready
-      setPos([
-        {
-          id: "po-1",
-          poNumber: "JSF/PO/001",
-          supplier: { name: "AL AMIN METAL WORKS" },
-          type: "MRO",
-          items: [
-            { id: "poi-1", description: "[S235JR] - SHEET - 1500 x 3000 x 2 mm", unit: "PCS", qty: 10, receivedQty: 0, itemMasterId: "item-1" }
-          ]
-        }
-      ])
+      fetchPOs(searchQuery)
     }
-  }, [open, step])
+  }, [open, step, searchQuery])
 
   const handleSelectPO = (po: PurchaseOrder) => {
     setSelectedPO(po)
@@ -165,7 +155,7 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
                     </div>
                     <div className="relative w-64">
                        <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                       <Input className="pl-10 rounded-xl h-10 bg-slate-50 border-slate-100 text-[11px] font-bold" placeholder="Search PO Number..." />
+                       <Input value={searchQuery} onChange={(e) => setSearchQuery(e.target.value)} className="pl-10 rounded-xl h-10 bg-slate-50 border-slate-100 text-[11px] font-bold" placeholder="Search PO Number..." />
                     </div>
                  </div>
 
