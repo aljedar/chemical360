@@ -124,8 +124,28 @@ async function main() {
     }
   })
 
+  // Seed a stock movement — requires itemMasterId (link to an ItemMaster)
+  // We create the ItemMaster first, then reference it
+  const stockItem = await prisma.itemMaster.create({
+    data: {
+      itemCode: 'MAT-AL-001',
+      family: 'MAT',
+      description: 'Aluminum Billets',
+      unit: 'KG',
+      category: 'RAW MATERIAL',
+      totalCost: 6.0,
+      sellingPrice: 10.0,
+    }
+  })
+
   await prisma.stockMovement.create({
-    data: { material: 'Aluminum Billets', type: 'RECEIPT', quantity: 200, referenceId: jobOrder.id }
+    data: {
+      itemMasterId: stockItem.id,
+      material: 'Aluminum Billets',
+      type: 'GRN',
+      quantity: 200,
+      referenceId: jobOrder.id,
+    }
   })
 
   await prisma.invoice.create({

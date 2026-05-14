@@ -22,5 +22,5 @@
     }
   },
   "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts"],
-  "exclude": ["node_modules", "scratch", "scratch/**/*", "PHASE-1_RESTORE_POINT", "backups"]
+  "exclude": ["node_modules", "prisma", "scratch", "scratch/**/*", "PHASE-1_RESTORE_POINT", "backups"]
 }
