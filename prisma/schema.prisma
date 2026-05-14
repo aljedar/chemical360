@@ -264,13 +264,74 @@ model GRNItem {
   poItem       PurchaseOrderItem  @relation(fields: [poItemId], references: [id], onDelete: Cascade)
 }
 
+model StockBatch {
+  id                String          @id @default(cuid())
+  itemMasterId      String
+  batchNumber       String
+  quantityReceived  Float
+  quantityRemaining Float
+  receivedAt        DateTime        @default(now())
+  itemMaster        ItemMaster      @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
+  movements         StockMovement[]
+
+  @@unique([itemMasterId, batchNumber])
+}
+
+model MaterialIssueNotice {
+  id              String    @id @default(cuid())
+  minNumber       String    @unique
+  linkType        String    // JO, MRO
+  linkId          String?   // JobOrderId
+  requestedBy     String?
+  issuedBy        String?
+  remarks         String?
+  date            DateTime  @default(now())
+  items           MINItem[]
+}
+
+model MINItem {
+  id           String              @id @default(cuid())
+  minId        String
+  itemId       String
+  qty          Float
+  batchNumber  String?
+  min          MaterialIssueNotice @relation(fields: [minId], references: [id], onDelete: Cascade)
+  item         ItemMaster          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+model StockAdjustment {
+  id        String           @id @default(cuid())
+  adjNumber String           @unique
+  remarks   String?
+  issuedBy  String?
+  date      DateTime         @default(now())
+  items     AdjustmentItem[]
+}
+
+model AdjustmentItem {
+  id          String          @id @default(cuid())
+  adjId       String
+  itemId      String
+  qty         Float           // Positive for increase, negative for decrease
+  batchNumber String?
+  adjustment  StockAdjustment @relation(fields: [adjId], references: [id], onDelete: Cascade)
+  item        ItemMaster      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
 model StockMovement {
-  id          String   @id @default(cuid())
-  material    String
-  type        String
-  quantity    Float
-  referenceId String?
-  date        DateTime @default(now())
+  id           String      @id @default(cuid())
+  itemMasterId String
+  batchId      String?     // Reference to StockBatch.id
+  type         String      // GRN, MIN, ADJUSTMENT
+  quantity     Float       // Always positive, use type to determine direction
+  referenceId  String?     // Reference number (JSF/GRN/01, JSF/MIN/01, etc.)
+  linkType     String?     // JO, MRO, STOCK
+  linkId       String?     // Related JobOrder ID or MRO Reference
+  material     String?     // Optional: material description carried from the source item
+  date         DateTime    @default(now())
+  remarks      String?
+  itemMaster   ItemMaster  @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
+  batch        StockBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
 }
 
 model Invoice {
@@ -315,6 +376,10 @@ model ItemMaster {
   manufacturingSheets ManufacturingSheet[]
   usedInBOQ           ManufacturingSheetBOQ[]        @relation("BOQItemMaster")
   outsourcedFrom      ManufacturingSheetOutsourced[] @relation("OutsourcedService")
+  stockBatches        StockBatch[]
+  stockMovements      StockMovement[]
+  minItems            MINItem[]
+  adjustmentItems     AdjustmentItem[]
 }
 
 model ManufacturingSheet {
