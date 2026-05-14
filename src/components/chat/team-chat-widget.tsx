@@ -40,12 +40,23 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
   const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
   
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
+  
+  // Use Refs to allow the Pusher listener to always have the latest state without re-subscribing
+  const stateRef = React.useRef({
+    isOpen,
+    selectedUser,
+    allUsers,
+    currentUserEmail
+  })
+
+  React.useEffect(() => {
+    stateRef.current = { isOpen, selectedUser, allUsers, currentUserEmail }
+  }, [isOpen, selectedUser, allUsers, currentUserEmail])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
 
-  // Fetch users once
   React.useEffect(() => {
     getAllUsers().then(setAllUsers)
   }, [])
@@ -79,19 +90,19 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     })
 
     channel.bind("new-message", (newMsg: ChatMessage) => {
-      const isMine = newMsg.senderId === "me" || newMsg.user?.email === currentUserEmail
+      const { isOpen: curIsOpen, selectedUser: curSelectedUser, allUsers: curAllUsers, currentUserEmail: curEmail } = stateRef.current
       
-      // 1. Logic for determining relevance to current view
+      const isMine = newMsg.senderId === "me" || newMsg.user?.email === curEmail
       const isTeamMsg = newMsg.receiverId === null
-      const isCurrentPrivateChat = selectedUser !== null && (
-        newMsg.senderId === selectedUser.id || 
-        (isMine && newMsg.receiverId === selectedUser.id)
+      const isCurrentPrivateChat = curSelectedUser !== null && (
+        newMsg.senderId === curSelectedUser.id || 
+        (isMine && newMsg.receiverId === curSelectedUser.id)
       )
-      const isRelevant = (selectedUser === null && isTeamMsg) || isCurrentPrivateChat
+      const isRelevant = (curSelectedUser === null && isTeamMsg) || isCurrentPrivateChat
 
-      // 2. Handle Notification for messages not in current view OR when window is closed
-      if (!isMine && (!isOpen || !isRelevant)) {
-        const sender = allUsers.find(u => u.id === newMsg.senderId)
+      // Handle Notification
+      if (!isMine && (!curIsOpen || !isRelevant)) {
+        const sender = curAllUsers.find(u => u.id === newMsg.senderId)
         const senderName = sender?.name || newMsg.senderName || "Someone"
         const msgType = isTeamMsg ? "Team Chat" : "Private Message"
 
@@ -130,7 +141,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
         })
       }
 
-      // 3. Update messages state if relevant
+      // Update messages if relevant
       if (isRelevant) {
         setMessages((prev) => {
           const exists = prev.some(m => 
@@ -151,7 +162,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     return () => {
       pusherClient.unsubscribe("presence-team-chat")
     }
-  }, [selectedUser, currentUserEmail, allUsers, isOpen])
+  }, []) // Bind ONLY ONCE
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -182,6 +193,9 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     }
     setSending(false)
   }
+
+  // Calculate unique online members from our staff list
+  const uniqueOnlineStaffCount = allUsers.filter(u => onlineMemberIds.includes(u.id)).length
 
   return (
     <>
@@ -230,7 +244,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                 className="text-[10px] text-white/50 uppercase tracking-[0.2em] font-black mt-1.5 flex items-center gap-1.5 hover:text-white transition-colors"
               >
                 <div className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                {onlineMemberIds.length} Members Online
+                {uniqueOnlineStaffCount} Members Online
               </button>
             </div>
           </div>
