@@ -19,6 +19,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import Link from "next/link"
 
 import { PageHeader } from "@/components/layout/page-header"
 import { getInventoryRegistry } from "@/app/actions/inventory"
@@ -258,9 +259,11 @@ export default async function StockDashboardPage() {
                     )}
                  </div>
                  
-                 <Button className="w-full mt-10 h-14 rounded-[1.5rem] bg-white/5 hover:bg-white/10 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all border border-white/10 shadow-xl group">
-                    View Full Audit Ledger <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
-                 </Button>
+                 <Link href="/dashboard/stock/audit">
+                    <Button className="w-full mt-10 h-14 rounded-[1.5rem] bg-white/5 hover:bg-white/10 text-white text-[10px] font-black uppercase tracking-[0.2em] transition-all border border-white/10 shadow-xl group">
+                       View Full Audit Ledger <ChevronRight className="h-4 w-4 ml-2 group-hover:translate-x-1 transition-transform" />
+                    </Button>
+                 </Link>
               </div>
            </div>
         </div>
