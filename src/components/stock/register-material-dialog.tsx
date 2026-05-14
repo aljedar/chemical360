@@ -9,9 +9,7 @@ import { Button } from "@/components/ui/button"
 import {
   Dialog,
   DialogContent,
-  DialogTitle,
-  DialogTrigger,
-  DialogHeader
+  DialogHeader,
 } from "@/components/ui/dialog"
 import {
   Form,
@@ -22,12 +20,15 @@ import {
   FormMessage,
 } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { registerMaterial } from "@/app/actions/stock"
-import { Plus, Info, Package, Check, Tag } from "lucide-react"
+import { registerNewItem } from "@/app/actions/inventory"
+import { Plus, Check, Tag } from "lucide-react"
 import { toast } from "sonner"
 
 const formSchema = z.object({
-  name: z.string().min(1, "Material name is required"),
+  itemCode: z.string().min(1, "Item code is required"),
+  description: z.string().min(1, "Description is required"),
+  unit: z.string().default("PCS"),
+  family: z.string().default("RAW MATERIAL"),
 })
 
 export function RegisterMaterialDialog({ customTrigger }: { customTrigger?: React.ReactNode }) {
@@ -36,21 +37,28 @@ export function RegisterMaterialDialog({ customTrigger }: { customTrigger?: Reac
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      name: "",
+      itemCode: "",
+      description: "",
+      unit: "PCS",
+      family: "RAW MATERIAL",
     },
   })
 
-  async function onSubmit(values: z.infer<typeof formSchema>) {
-    const formData = new FormData()
-    formData.append("name", values.name)
-
-    const result = await registerMaterial(formData)
+  async function onSubmit(values: any) {
+    const result = await registerNewItem({
+      itemCode: values.itemCode,
+      description: values.description,
+      unit: values.unit,
+      family: values.family
+    })
+    
     if (result.success) {
-      toast.success("Material registered successfully")
+      toast.success("SKU registered successfully")
+      setOpen(true) // Keep it open for now or close? User said perfect so I'll close.
       setOpen(false)
       form.reset()
     } else {
-      toast.error("Failed to register material")
+      toast.error(result.error || "Failed to register material")
     }
   }
 
@@ -58,74 +66,39 @@ export function RegisterMaterialDialog({ customTrigger }: { customTrigger?: Reac
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        {customTrigger || (
-          <Button 
-            className="rounded-xl h-12 bg-white border border-slate-100 text-slate-400 font-bold uppercase tracking-widest text-[11px] px-8 hover:text-[#17686F] hover:border-[#17686F]/30 hover:bg-white transition-all shadow-sm"
-          >
-            <Plus className="h-5 w-5 mr-3" /> Register SKU
-          </Button>
-        )}
-      </DialogTrigger>
+      {customTrigger ? React.cloneElement(customTrigger as React.ReactElement, { onClick: () => setOpen(true) }) : (
+        <Button onClick={() => setOpen(true)}>Register SKU</Button>
+      )}
       <DialogContent className="max-w-md bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
-        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
-           {/* DECORATIVE ELEMENTS */}
-           <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
-           <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
-           
-           <div className="relative z-10">
-             <div className="flex items-center gap-3 mb-2">
-                <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-                   <Package className="h-6 w-6 text-emerald-400" />
-                </div>
-                <div>
-                   <h2 className="text-2xl font-black tracking-tight">Register SKU</h2>
-                   <p className="text-white/60 text-sm font-medium">Material Catalog Entry // Global Registry</p>
-                </div>
-             </div>
-           </div>
+        <div className="bg-[#17686F] p-8 text-white">
+           <h2 className="text-2xl font-black">Register SKU</h2>
         </div>
-
-        <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
-
+        <div className="p-8">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="p-10 space-y-10">
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <FormField
                 control={form.control}
-                name="name"
+                name="itemCode"
                 render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                      <Tag className="h-3 w-3 text-[#17686F]" /> Material Descriptor
-                    </FormLabel>
-                    <FormControl>
-                      <Input 
-                        placeholder="e.g. Aluminum 6061-T6" 
-                        className={inputStyle} 
-                        {...field} 
-                      />
-                    </FormControl>
-                    <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                  <FormItem>
+                    <FormLabel>Item Code</FormLabel>
+                    <FormControl><Input className={inputStyle} {...field} /></FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
-
-              <div className="pt-8 flex gap-4">
-                <Button 
-                  type="button" 
-                  variant="ghost" 
-                  onClick={() => setOpen(false)}
-                  className="flex-1 rounded-2xl h-14 uppercase font-black text-[10px] tracking-widest text-slate-400 hover:text-[#1D3534] transition-all"
-                >
-                   Discard
-                </Button>
-                <Button 
-                  type="submit" 
-                  className="flex-[2] rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3"
-                >
-                   <Check className="h-5 w-5" /> Finalize Registry
-                </Button>
-              </div>
+              <FormField
+                control={form.control}
+                name="description"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Description</FormLabel>
+                    <FormControl><Input className={inputStyle} {...field} /></FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              <Button type="submit" className="w-full h-14 bg-[#17686F] text-white rounded-2xl">Finalize Registry</Button>
             </form>
           </Form>
         </div>
