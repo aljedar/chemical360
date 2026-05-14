@@ -334,7 +334,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
             <div className="h-full flex flex-col items-center justify-center text-center px-10">
               <MessageSquare className="h-10 w-10 text-[#17686F] opacity-10 mb-4" />
               <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest leading-relaxed">
-                {selectedUser ? `Encrypted session with ${selectedUser.name.split(" ")[0]} established` : "Secure team broadcast established"}
+                {selectedUser ? `Encrypted session with ${(selectedUser.name || selectedUser.email).split(" ")[0]} established` : "Secure team broadcast established"}
               </p>
             </div>
           ) : (
