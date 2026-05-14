@@ -27,8 +27,8 @@ import { toast } from "sonner"
 const formSchema = z.object({
   itemCode: z.string().min(1, "Item code is required"),
   description: z.string().min(1, "Description is required"),
-  unit: z.string().default("PCS"),
-  family: z.string().default("RAW MATERIAL"),
+  unit: z.string(),
+  family: z.string(),
 })
 
 export function RegisterMaterialDialog({ customTrigger }: { customTrigger?: React.ReactNode }) {
