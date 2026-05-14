@@ -106,8 +106,10 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
         const senderName = sender?.name || newMsg.senderName || "Someone"
         const msgType = isTeamMsg ? "Team Chat" : "Private Message"
 
+        console.log("Showing notification for:", senderName, msgType);
         toast.custom((t) => (
           <div 
+            id={`toast-${newMsg.id}`}
             onClick={() => {
               setIsOpen(true)
               if (isTeamMsg) {
@@ -137,7 +139,8 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
           </div>
         ), {
           duration: 5000,
-          position: "top-center"
+          position: "top-center",
+          id: newMsg.id // Prevent duplicates
         })
       }
 
