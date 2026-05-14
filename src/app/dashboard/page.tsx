@@ -3,6 +3,9 @@ import { StatCards } from "@/components/dashboard/stat-cards"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Card, CardContent, CardHeader } from "@/components/ui/card"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+
 
 function StatCardsSkeleton() {
   return (
@@ -50,10 +53,18 @@ function RecentActivitySkeleton() {
   )
 }
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const session: any = await getServerSession(authOptions)
+  const firstName = session?.user?.name?.split(" ")[0] || "User"
+
   return (
     <div className="space-y-6 py-2">
       <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+           <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#17686F]">Account Overview</span>
+           <div className="h-px w-8 bg-slate-200" />
+           <span className="text-[10px] font-bold text-slate-400">Welcome back, {firstName}</span>
+        </div>
         <h1 className="text-4xl font-black tracking-tight text-[#1e1b4b] leading-none">
            Dashboard <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">Intelligence</span>
         </h1>
