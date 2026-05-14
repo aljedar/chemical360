@@ -38,10 +38,10 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
   const [sending, setSending] = React.useState(false)
   const [showMembers, setShowMembers] = React.useState(false)
   const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
+  const [unreadCount, setUnreadCount] = React.useState(0)
   
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
   
-  // Use Refs to allow the Pusher listener to always have the latest state without re-subscribing
   const stateRef = React.useRef({
     isOpen,
     selectedUser,
@@ -51,7 +51,34 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
 
   React.useEffect(() => {
     stateRef.current = { isOpen, selectedUser, allUsers, currentUserEmail }
+    if (isOpen) {
+      setUnreadCount(0)
+    }
   }, [isOpen, selectedUser, allUsers, currentUserEmail])
+
+  // Handle browser tab title notifications
+  React.useEffect(() => {
+    const originalTitle = document.title
+    if (unreadCount > 0) {
+      document.title = `(${unreadCount}) New Message | ARC System`
+    } else {
+      document.title = originalTitle
+    }
+    
+    const handleFocus = () => {
+      if (document.hasFocus()) {
+        // We don't clear immediately on focus unless the chat is actually open
+        // But for now let's clear it to stop the flashing/notification
+        setUnreadCount(0)
+      }
+    }
+
+    window.addEventListener("focus", handleFocus)
+    return () => {
+      document.title = originalTitle
+      window.removeEventListener("focus", handleFocus)
+    }
+  }, [unreadCount])
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
@@ -106,7 +133,8 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
         const senderName = sender?.name || newMsg.senderName || "Someone"
         const msgType = isTeamMsg ? "Team Chat" : "Private Message"
 
-        console.log("Showing notification for:", senderName, msgType);
+        setUnreadCount(prev => prev + 1)
+
         toast.custom((t) => (
           <div 
             id={`toast-${newMsg.id}`}
@@ -140,7 +168,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
         ), {
           duration: 5000,
           position: "top-center",
-          id: newMsg.id // Prevent duplicates
+          id: newMsg.id
         })
       }
 
@@ -165,7 +193,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     return () => {
       pusherClient.unsubscribe("presence-team-chat")
     }
-  }, []) // Bind ONLY ONCE
+  }, [])
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -197,7 +225,6 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     setSending(false)
   }
 
-  // Calculate unique online members from our staff list
   const uniqueOnlineStaffCount = allUsers.filter(u => onlineMemberIds.includes(u.id)).length
 
   return (
@@ -209,7 +236,14 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
           isOpen ? "scale-0 opacity-0" : "scale-100 opacity-100"
         )}
       >
-        <MessageSquare className="h-6 w-6" />
+        <div className="relative">
+          <MessageSquare className="h-6 w-6" />
+          {unreadCount > 0 && !isOpen && (
+            <span className="absolute -top-2 -right-2 h-5 w-5 bg-rose-500 text-white text-[10px] font-bold rounded-full border-2 border-[#17686F] flex items-center justify-center animate-bounce">
+              {unreadCount}
+            </span>
+          )}
+        </div>
       </Button>
 
       <div 
