@@ -6,6 +6,7 @@ import { Menu, X, LogOut } from "lucide-react"
 import { SideNav } from "./side-nav"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
+import { SignOutButton } from "@/components/auth/sign-out-button"
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function MobileNav({ role, session }: any) {
@@ -87,13 +88,7 @@ export function MobileNav({ role, session }: any) {
                 </Badge>
              </div>
           </div>
-          <Link 
-            href="/api/auth/signout" 
-            className="flex items-center justify-center gap-2 rounded-xl h-12 w-full text-xs font-bold bg-slate-50 text-slate-500 border border-slate-100 hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 transition-all"
-          >
-            <LogOut className="h-4 w-4" />
-            Sign Out
-          </Link>
+          <SignOutButton variant="full" />
         </div>
       </div>
     </div>

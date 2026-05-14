@@ -12,6 +12,7 @@ import {
 } from "@/components/ui/avatar"
 import { SideNav } from "@/components/layout/side-nav"
 import { MobileNav } from "@/components/layout/mobile-nav"
+import { SignOutButton } from "@/components/auth/sign-out-button"
 
 export const dynamic = "force-dynamic"
 
@@ -76,9 +77,7 @@ export default async function DashboardLayout({
                 <span className="text-xs font-bold truncate leading-none">{session.user?.name}</span>
                 <span className="text-[10px] opacity-60 font-medium mt-1 truncate">{role}</span>
              </div>
-             <Link href="/api/auth/signout" className="ml-auto p-2 text-white/40 hover:text-white transition-colors">
-                <LogOut className="h-4 w-4" />
-             </Link>
+             <SignOutButton />
           </div>
 
         </div>
