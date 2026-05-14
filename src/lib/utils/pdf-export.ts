@@ -510,3 +510,109 @@ export const exportPurchaseOrderPDF = (po: any) => {
   // --- SAVE ---
   doc.save(fileName)
 }
+
+export const exportMINPDF = (min: any) => {
+  const doc = new jsPDF()
+  const pageWidth = doc.internal.pageSize.getWidth()
+  const minNum = (min.minNumber || 'MIN-UNKNOWN').replace(/[\/\\]/g, '-')
+  const fileName = `${minNum}.pdf`
+
+  // --- METADATA ---
+  doc.setProperties({
+    title: fileName,
+    subject: `Material Issue Notice ${min.minNumber}`,
+    author: 'ARC CRM',
+    creator: 'ARC CRM'
+  })
+
+  // --- HEADER SECTION ---
+  doc.setFillColor(225, 29, 72) // rose-600 (#E11D48)
+  doc.rect(0, 0, pageWidth, 40, 'F')
+  
+  doc.setTextColor(255, 255, 255)
+  doc.setFontSize(22)
+  doc.setFont('helvetica', 'bold')
+  doc.text('MATERIAL ISSUE NOTICE', 15, 20)
+  
+  doc.setFontSize(10)
+  doc.setFont('helvetica', 'normal')
+  doc.text(`MIN N°: ${min.minNumber}`, 15, 30)
+  doc.text(`Reference: ${min.linkType}: ${min.linkId || 'STOCK'}`, 15, 35)
+  
+  doc.text(`Date Issued: ${format(new Date(min.date), 'dd/MM/yyyy HH:mm')}`, pageWidth - 15, 35, { align: 'right' })
+
+  let y = 50
+
+  // --- REQUEST INFO SECTION ---
+  doc.setTextColor(225, 29, 72)
+  doc.setFontSize(12)
+  doc.setFont('helvetica', 'bold')
+  doc.text('RELEASE AUTHORIZATION', 15, y)
+  
+  y += 10
+
+  const minInfo = [
+    ['Requested By:', min.requestedBy || 'N/A', 'Issued By:', min.issuedBy || 'System Admin'],
+    ['Status:', 'APPROVED & ISSUED', 'Remarks:', min.remarks || 'No remarks'],
+  ]
+
+  autoTable(doc, {
+    startY: y,
+    head: [],
+    body: minInfo,
+    theme: 'plain',
+    styles: { fontSize: 9, cellPadding: 2 },
+    columnStyles: {
+      0: { fontStyle: 'bold', textColor: [100, 100, 100], cellWidth: 35 },
+      1: { fontStyle: 'bold', cellWidth: 60 },
+      2: { fontStyle: 'bold', textColor: [100, 100, 100], cellWidth: 30 },
+      3: { fontStyle: 'bold' }
+    }
+  })
+  
+  y = (doc as any).lastAutoTable.finalY + 10
+
+  // --- ISSUED ITEMS TABLE ---
+  doc.setTextColor(225, 29, 72)
+  doc.setFontSize(11)
+  doc.setFont('helvetica', 'bold')
+  doc.text('ISSUED MATERIALS REGISTRY', 15, y)
+  
+  autoTable(doc, {
+    startY: y + 3,
+    head: [['Item Code', 'Description', 'Batch', 'Qty Issued']],
+    body: min.items.map((item: any) => [
+      item.item?.itemCode || 'N/A',
+      item.item?.description || 'Unknown Item',
+      item.batchNumber || '-',
+      item.qty
+    ]),
+    styles: { fontSize: 9 },
+    headStyles: { fillColor: [225, 29, 72] }
+  })
+
+  y = (doc as any).lastAutoTable.finalY + 15
+
+  // --- SIGNATURES ---
+  doc.setDrawColor(200)
+  doc.line(15, y + 20, 75, y + 20)
+  doc.line(pageWidth - 75, y + 20, pageWidth - 15, y + 20)
+  
+  doc.setFontSize(8)
+  doc.setTextColor(100)
+  doc.text('Recipient Signature', 45, y + 25, { align: 'center' })
+  doc.text('Authorized Issuer', pageWidth - 45, y + 25, { align: 'center' })
+
+  // --- FOOTER ---
+  const pageCount = (doc as any).internal.getNumberOfPages()
+  for (let i = 1; i <= pageCount; i++) {
+    doc.setPage(i)
+    doc.setFontSize(8)
+    doc.setTextColor(150)
+    doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' })
+    doc.text('ARC CRM - Material Release Protocol', 15, doc.internal.pageSize.getHeight() - 10)
+  }
+
+  // --- SAVE ---
+  doc.save(fileName)
+}

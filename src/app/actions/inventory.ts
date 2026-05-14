@@ -201,6 +201,13 @@ export async function processAdjustment(data: {
   }[]
 }) {
   try {
+    // Validate quantities to prevent NaN/Infinity
+    for (const item of data.items) {
+      if (!Number.isFinite(item.quantity)) {
+        throw new Error(`Invalid quantity for item ${item.itemId}`)
+      }
+    }
+
     const adj = await prisma.$transaction(async (tx) => {
       const newAdj = await tx.stockAdjustment.create({
         data: {
@@ -246,7 +253,7 @@ export async function processAdjustment(data: {
             itemMasterId: item.itemId,
             batchId,
             type: "ADJUSTMENT",
-            quantity: Math.abs(item.quantity),
+            quantity: item.quantity, // Storing as signed for adjustments
             referenceId: data.adjNumber,
             remarks: data.remarks,
             date: new Date()
@@ -260,8 +267,8 @@ export async function processAdjustment(data: {
     revalidatePath("/dashboard/stock")
     return { success: true, adj }
   } catch (error: any) {
-    console.error("Adjustment Error:", error)
-    return { success: false, error: error.message }
+    console.error("Adjustment Error Detail:", error)
+    return { success: false, error: error.message || "An unexpected error occurred during adjustment" }
   }
 }
 

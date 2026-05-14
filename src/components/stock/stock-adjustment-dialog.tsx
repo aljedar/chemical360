@@ -70,28 +70,43 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
       return
     }
 
-    setLoading(true)
-    const result = await processAdjustment({
-      adjNumber,
-      remarks,
-      issuedBy,
-      items: items.map(i => ({
-        itemId: i.itemId,
-        batchNumber: i.batchNumber,
-        quantity: Number(i.quantity)
-      }))
-    })
-
-    if (result.success) {
-      toast.success("Stock Adjusted Successfully")
-      setOpen(false)
-      setItems([])
-      setRemarks("")
-      setIssuedBy("")
-    } else {
-      toast.error(result.error || "Failed to adjust stock")
+    // Validate quantities
+    for (const item of items) {
+       const qty = Number(item.quantity)
+       if (isNaN(qty) || !item.quantity) {
+          toast.error(`Invalid quantity for item ${item.code}`)
+          return
+       }
     }
-    setLoading(false)
+
+    setLoading(true)
+    try {
+       const result = await processAdjustment({
+         adjNumber,
+         remarks,
+         issuedBy,
+         items: items.map(i => ({
+           itemId: i.itemId,
+           batchNumber: i.batchNumber,
+           quantity: Number(i.quantity)
+         }))
+       })
+
+       if (result.success) {
+         toast.success("Stock Adjusted Successfully")
+         setOpen(false)
+         setItems([])
+         setRemarks("")
+         setIssuedBy("")
+       } else {
+         toast.error(result.error || "Failed to adjust stock")
+       }
+    } catch (error) {
+       console.error("Adjustment Submit Error:", error)
+       toast.error("A network error occurred. Please try again.")
+    } finally {
+       setLoading(false)
+    }
   }
 
   return (
@@ -100,6 +115,10 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
         {customTrigger || <Button variant="ghost">Adjust Stock</Button>}
       </DialogTrigger>
       <DialogContent className="max-w-3xl bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Stock Adjustment</DialogTitle>
+          <DialogDescription>Manual inventory correction and adjustment</DialogDescription>
+        </DialogHeader>
         <div className="bg-amber-600 p-8 text-white flex items-center justify-between">
            <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-lg shadow-black/10 border border-white/10">

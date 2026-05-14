@@ -28,6 +28,7 @@ import { StockAdjustmentDialog } from "@/components/stock/stock-adjustment-dialo
 import { ItemDetailTraceabilityDialog } from "@/components/stock/item-traceability-dialog"
 import { InventoryRegistryTable } from "@/components/stock/inventory-registry-table"
 import { RegisterMaterialDialog } from "@/components/stock/register-material-dialog"
+import { ReportDownloadButton } from "@/components/stock/report-download-button"
 import { cn } from "@/lib/utils"
 
 export const dynamic = "force-dynamic"
@@ -49,12 +50,24 @@ export default async function StockDashboardPage() {
       include: {
         purchaseOrder: {
           include: { supplier: true }
+        },
+        items: {
+          include: {
+            poItem: true
+          }
         }
       }
     }),
     prisma.materialIssueNotice.findMany({
       orderBy: { date: 'desc' },
-      take: 10
+      take: 10,
+      include: {
+        items: {
+          include: {
+            item: true
+          }
+        }
+      }
     })
   ])
 
@@ -138,7 +151,7 @@ export default async function StockDashboardPage() {
                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest pl-10">GRN Ref</TableHead>
                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest">PO Reference</TableHead>
                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest">Supplier</TableHead>
-                             <TableHead className="text-right text-slate-400 font-black uppercase text-[9px] tracking-widest pr-10">Date</TableHead>
+                             <TableHead className="text-right text-slate-400 font-black uppercase text-[9px] tracking-widest pr-10">Actions</TableHead>
                           </TableRow>
                        </TableHeader>
                        <TableBody>
@@ -147,8 +160,13 @@ export default async function StockDashboardPage() {
                                 <TableCell className="pl-10 font-black text-[12px] text-[#17686F] tracking-tighter">{report.grnNumber}</TableCell>
                                 <TableCell className="font-bold text-sm text-slate-600">{report.purchaseOrder?.poNumber || "No PO"}</TableCell>
                                 <TableCell className="font-bold text-[11px] text-slate-400 uppercase tracking-tight">{report.purchaseOrder?.supplier?.name || "No Supplier"}</TableCell>
-                                <TableCell className="text-right pr-10 font-bold text-[11px] text-slate-400 uppercase">
-                                   {report.receivedAt ? new Date(report.receivedAt).toLocaleDateString('en-GB') : "N/A"}
+                                <TableCell className="text-right pr-10">
+                                   <div className="flex items-center justify-end gap-4">
+                                       <span className="font-bold text-[11px] text-slate-300 uppercase">
+                                          {report.receivedAt ? new Date(report.receivedAt).toLocaleDateString('en-GB') : "N/A"}
+                                       </span>
+                                       <ReportDownloadButton type="GRN" data={report} />
+                                    </div>
                                 </TableCell>
                              </TableRow>
                           ))}
@@ -163,7 +181,7 @@ export default async function StockDashboardPage() {
                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest pl-10">MIN Ref</TableHead>
                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest">Destination / Link</TableHead>
                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest">Requested By</TableHead>
-                             <TableHead className="text-right text-slate-400 font-black uppercase text-[9px] tracking-widest pr-10">Date</TableHead>
+                             <TableHead className="text-right text-slate-400 font-black uppercase text-[9px] tracking-widest pr-10">Actions</TableHead>
                           </TableRow>
                        </TableHeader>
                        <TableBody>
@@ -176,8 +194,13 @@ export default async function StockDashboardPage() {
                                    </Badge>
                                 </TableCell>
                                 <TableCell className="font-bold text-sm text-slate-600">{report.requestedBy}</TableCell>
-                                <TableCell className="text-right pr-10 font-bold text-[11px] text-slate-400 uppercase">
-                                   {new Date(report.date).toLocaleDateString('en-GB')}
+                                <TableCell className="text-right pr-10">
+                                   <div className="flex items-center justify-end gap-4">
+                                       <span className="font-bold text-[11px] text-slate-300 uppercase">
+                                          {new Date(report.date).toLocaleDateString('en-GB')}
+                                       </span>
+                                       <ReportDownloadButton type="MIN" data={report} />
+                                    </div>
                                 </TableCell>
                              </TableRow>
                           ))}
@@ -219,9 +242,9 @@ export default async function StockDashboardPage() {
                           <div className="flex flex-col items-end shrink-0 pl-4">
                              <span className={cn(
                                 "text-sm font-black tracking-tight",
-                                m.type === "GRN" ? "text-emerald-400" : m.type === "MIN" ? "text-rose-400" : "text-amber-400"
+                                m.type === "GRN" ? "text-emerald-400" : m.type === "MIN" ? "text-rose-400" : m.quantity >= 0 ? "text-emerald-400" : "text-rose-400"
                              )}>
-                                {m.type === "GRN" ? `+${m.quantity}` : `-${m.quantity}`}
+                                {m.type === "GRN" ? `+${m.quantity}` : m.type === "MIN" ? `-${m.quantity}` : m.quantity >= 0 ? `+${m.quantity}` : m.quantity}
                              </span>
                              <span className="text-[8px] font-black uppercase text-white/20 tracking-tighter mt-1">{m.itemMaster.unit || 'PCS'}</span>
                           </div>

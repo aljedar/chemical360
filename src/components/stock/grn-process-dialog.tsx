@@ -98,29 +98,35 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
     }
 
     setLoading(true)
-    const result = await processGRN({
-      grnNumber,
-      poId: selectedPO!.id,
-      invoiceNumber,
-      items: items.map(i => ({
-        poItemId: i.poItemId,
-        itemId: i.itemId,
-        qtyReceived: Number(i.qtyReceived),
-        batchNumber: i.batchId,
-        addToStock: i.addToStock
-      }))
-    })
+    try {
+       const result = await processGRN({
+         grnNumber,
+         poId: selectedPO!.id,
+         invoiceNumber,
+         items: items.map(i => ({
+           poItemId: i.poItemId,
+           itemId: i.itemId,
+           qtyReceived: Number(i.qtyReceived),
+           batchNumber: i.batchId,
+           addToStock: i.addToStock
+         }))
+       })
 
-    if (result.success) {
-      toast.success("GRN Processed Successfully")
-      setOpen(false)
-      setStep(1)
-      setSelectedPO(null)
-      setInvoiceNumber("")
-    } else {
-      toast.error(result.error || "Failed to process GRN")
+       if (result.success) {
+         toast.success("GRN Processed Successfully")
+         setOpen(false)
+         setStep(1)
+         setSelectedPO(null)
+         setInvoiceNumber("")
+       } else {
+         toast.error(result.error || "Failed to process GRN")
+       }
+    } catch (error) {
+       console.error("GRN Submit Error:", error)
+       toast.error("A network error occurred. Please try again.")
+    } finally {
+       setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
@@ -129,6 +135,10 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
         {customTrigger || <Button>Add Stock (GRN)</Button>}
       </DialogTrigger>
       <DialogContent className="max-w-4xl bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Goods Receipt Notice</DialogTitle>
+          <DialogDescription>Process incoming materials from purchase orders</DialogDescription>
+        </DialogHeader>
         <div className="bg-[#1D3534] p-8 text-white flex items-center justify-between">
            <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-[#17686F] flex items-center justify-center shadow-lg shadow-[#17686F]/20">

@@ -96,31 +96,37 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
     }
 
     setLoading(true)
-    const result = await processMIN({
-      minNumber,
-      linkType,
-      linkId,
-      requestedBy,
-      remarks,
-      items: selectedItems.map(i => ({
-        itemId: i.id,
-        batchNumber: i.batchNumber,
-        quantity: Number(i.quantity)
-      }))
-    })
+    try {
+       const result = await processMIN({
+         minNumber,
+         linkType,
+         linkId,
+         requestedBy,
+         remarks,
+         items: selectedItems.map(i => ({
+           itemId: i.id,
+           batchNumber: i.batchNumber,
+           quantity: Number(i.quantity)
+         }))
+       })
 
-    if (result.success) {
-      toast.success("Material Issue Notice Created Successfully")
-      setOpen(false)
-      setStep(1)
-      setSelectedItems([])
-      setLinkId("")
-      setRequestedBy("")
-      setRemarks("")
-    } else {
-      toast.error(result.error || "Failed to process MIN")
+       if (result.success) {
+         toast.success("Material Issue Notice Created Successfully")
+         setOpen(false)
+         setStep(1)
+         setSelectedItems([])
+         setLinkId("")
+         setRequestedBy("")
+         setRemarks("")
+       } else {
+         toast.error(result.error || "Failed to process MIN")
+       }
+    } catch (error) {
+       console.error("MIN Submit Error:", error)
+       toast.error("A network error occurred. Please try again.")
+    } finally {
+       setLoading(false)
     }
-    setLoading(false)
   }
 
   return (
@@ -129,6 +135,10 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
         {customTrigger || <Button variant="outline">Issue Stock (MIN)</Button>}
       </DialogTrigger>
       <DialogContent className="max-w-4xl bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
+        <DialogHeader className="sr-only">
+          <DialogTitle>Material Issue Notice</DialogTitle>
+          <DialogDescription>Process material release and issuance</DialogDescription>
+        </DialogHeader>
         <div className="bg-rose-900 p-8 text-white flex items-center justify-between">
            <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-rose-500/20 flex items-center justify-center shadow-lg shadow-black/20 border border-white/10">
