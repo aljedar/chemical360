@@ -21,6 +21,7 @@ export async function getRecentMessages(receiverId?: string) {
             ]
           }
         : { receiverId: null }, // Team Chat
+      include: { user: true },
       orderBy: { createdAt: "asc" },
       take: 100,
     })
@@ -54,7 +55,8 @@ export async function sendMessage(content: string, receiverId?: string) {
         senderId: user.id,
         senderName: user.name || user.email.split("@")[0],
         receiverId: receiverId || null,
-      }
+      },
+      include: { user: true }
     })
 
     // Broadcast via Pusher

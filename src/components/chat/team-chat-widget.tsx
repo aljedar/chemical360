@@ -15,6 +15,9 @@ interface ChatMessage {
   content: string
   receiverId?: string | null
   createdAt: Date
+  user?: {
+    email: string
+  }
 }
 
 interface Member {
@@ -108,13 +111,14 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     setSending(true)
 
     const tempId = `temp-${Date.now()}`
-    const optimisticMsg = {
+    const optimisticMsg: ChatMessage = {
       id: tempId,
       senderId: "me",
       senderName: "Me",
       content: tempContent,
       receiverId: selectedUser?.id || null,
-      createdAt: new Date()
+      createdAt: new Date(),
+      user: { email: currentUserEmail }
     }
     setMessages(prev => [...prev, optimisticMsg])
     setTimeout(scrollToBottom, 50)
@@ -196,7 +200,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                 <span className="text-[10px] font-black uppercase tracking-[0.1em]">Private Session with {selectedUser.info.name.split(" ")[0]}</span>
                 <div className="ml-auto flex items-center gap-1">
                    <div className="h-1 w-1 bg-amber-400 rounded-full" />
-                   <span className="text-[9px] font-bold opacity-60">End-to-End Encryption</span>
+                   <span className="text-[9px] font-bold opacity-60">Encrypted</span>
                 </div>
              </div>
           ) : (
@@ -205,7 +209,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                 <span className="text-[10px] font-black uppercase tracking-[0.1em]">General Team Broadcast</span>
                 <div className="ml-auto flex items-center gap-1">
                    <div className="h-1 w-1 bg-[#17686F] rounded-full" />
-                   <span className="text-[9px] font-bold opacity-60">Visibility: All Staff</span>
+                   <span className="text-[9px] font-bold opacity-60">Visible to All</span>
                 </div>
              </div>
           )}
@@ -255,7 +259,6 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                     key={member.id} 
                     type="button"
                     onClick={() => { 
-                      console.log("Selected member:", member.info.name);
                       setSelectedUser(member); 
                       setShowMembers(false); 
                     }}
@@ -280,13 +283,6 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                      </div>
                   </button>
                 ))}
-                
-                {members.filter(m => m.info.email !== currentUserEmail).length === 0 && (
-                  <div className="py-20 text-center space-y-4 opacity-20">
-                     <Users className="h-12 w-12 mx-auto" />
-                     <p className="text-[10px] font-black uppercase tracking-widest">No other members online</p>
-                  </div>
-                )}
              </div>
           </div>
         )}
@@ -295,28 +291,22 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
         <div className="flex-1 overflow-y-auto p-6 space-y-6 bg-slate-50/50 scrollbar-thin">
           {loading ? (
             <div className="h-full flex items-center justify-center">
-              <div className="flex flex-col items-center gap-4">
-                 <Loader2 className="h-8 w-8 animate-spin text-[#17686F]/40" />
-                 <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Syncing Feed...</span>
-              </div>
+              <Loader2 className="h-8 w-8 animate-spin text-[#17686F]/40" />
             </div>
           ) : messages.length === 0 ? (
             <div className="h-full flex flex-col items-center justify-center text-center px-10">
-              <div className="h-20 w-20 bg-white rounded-3xl shadow-xl shadow-slate-200/50 flex items-center justify-center mb-6">
-                 <MessageSquare className="h-8 w-8 text-[#17686F] opacity-20" />
-              </div>
-              <p className="text-xs font-black text-slate-500 uppercase tracking-widest">Beginning of History</p>
-              <p className="text-[10px] text-slate-400 mt-2 leading-relaxed">
-                {selectedUser ? `Your private conversation with ${selectedUser.info.name.split(" ")[0]} starts here.` : "This is the open team channel for general broadcasts."}
+              <MessageSquare className="h-10 w-10 text-[#17686F] opacity-10 mb-4" />
+              <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest leading-relaxed">
+                {selectedUser ? `Encrypted session with ${selectedUser.info.name.split(" ")[0]} established` : "Secure team broadcast established"}
               </p>
             </div>
           ) : (
             messages.map((msg, i) => {
-              const isMine = msg.senderName === "Me" || (msg as any).user?.email === currentUserEmail
+              const isMine = msg.senderId === "me" || msg.user?.email === currentUserEmail
               const showName = (i === 0 || messages[i-1].senderId !== msg.senderId) && !isMine
 
               return (
-                <div key={msg.id} className={cn("flex flex-col", isMine ? "items-end" : "items-start animate-in fade-in slide-in-from-left-2 duration-300")}>
+                <div key={msg.id} className={cn("flex flex-col w-full", isMine ? "items-end" : "items-start")}>
                   {showName && !selectedUser && (
                     <span className="text-[9px] font-black text-slate-400 uppercase tracking-[0.2em] ml-1 mb-2">
                       {msg.senderName}
@@ -324,15 +314,15 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                   )}
                   <div 
                     className={cn(
-                      "px-5 py-3 rounded-[1.2rem] max-w-[85%] text-sm font-medium leading-relaxed shadow-sm transition-all hover:shadow-md",
+                      "px-5 py-3 rounded-[1.4rem] max-w-[80%] text-sm font-medium leading-relaxed shadow-sm transition-all",
                       isMine 
-                        ? "bg-[#17686F] text-white rounded-br-sm shadow-[#17686F]/10" 
+                        ? "bg-[#17686F] text-white rounded-br-sm" 
                         : "bg-white border border-slate-100 text-[#1D3534] rounded-bl-sm"
                     )}
                   >
                     {msg.content}
                   </div>
-                  <span className={cn("text-[9px] font-bold text-slate-300 mt-1.5 px-1", isMine ? "text-right" : "text-left")}>
+                  <span className={cn("text-[9px] font-bold text-slate-300 mt-1.5 px-1")}>
                     {new Date(msg.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}
                   </span>
                 </div>
@@ -348,8 +338,8 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
             <Input 
               value={inputValue}
               onChange={(e) => setInputValue(e.target.value)}
-              placeholder={selectedUser ? `Message ${selectedUser.info.name.split(" ")[0]}...` : "Type a broadcast..."}
-              className="h-14 rounded-2xl bg-slate-100/50 border-0 pr-14 text-sm font-medium focus-visible:ring-2 focus-visible:ring-[#17686F]/20 transition-all focus-visible:bg-white focus-visible:shadow-inner"
+              placeholder="Type a message..."
+              className="h-14 rounded-2xl bg-slate-100/50 border-0 pr-14 text-sm font-medium focus-visible:ring-2 focus-visible:ring-[#17686F]/20 transition-all focus-visible:bg-white"
             />
             <Button 
               type="submit" 
