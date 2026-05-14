@@ -31,7 +31,7 @@ export function LoginForm() {
       if (result?.error) {
         toast.error("Invalid credentials. Please try again.")
       } else {
-        toast.success(`Welcome back, ${result?.user?.name || "User"}!`)
+        toast.success("Welcome back!")
         router.push("/dashboard")
         router.refresh()
       }
