@@ -95,12 +95,9 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
         const senderName = sender?.name || newMsg.senderName || "Someone"
         const msgType = isTeamMsg ? "Team Chat" : "Private Message"
 
-        toast(msgType, {
-          description: `${senderName}: ${newMsg.content.substring(0, 30)}${newMsg.content.length > 30 ? '...' : ''}`,
-          icon: <Bell className="h-4 w-4 text-[#17686F]" />,
-          action: {
-            label: "Open Chat",
-            onClick: () => {
+        toast.custom((t) => (
+          <div 
+            onClick={() => {
               setIsOpen(true)
               if (isTeamMsg) {
                 setSelectedUser(null)
@@ -108,8 +105,28 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                 setSelectedUser(sender || null)
               }
               setShowMembers(false)
-            }
-          }
+              toast.dismiss(t)
+            }}
+            className="flex items-center gap-4 bg-gradient-to-r from-[#17686F] to-[#008F72] text-white p-4 rounded-2xl shadow-2xl shadow-[#17686F]/40 border border-white/20 cursor-pointer animate-in fade-in slide-in-from-top-4 duration-300 w-full max-w-md group"
+          >
+            <div className="h-12 w-12 rounded-xl bg-white/20 flex items-center justify-center shrink-0 group-hover:scale-110 transition-transform">
+               {isTeamMsg ? <Users className="h-6 w-6" /> : <MessageCircle className="h-6 w-6" />}
+            </div>
+            <div className="flex-1 min-w-0">
+               <div className="flex items-center justify-between">
+                  <p className="text-[10px] font-black uppercase tracking-widest text-white/60">{msgType}</p>
+                  <span className="text-[8px] font-bold bg-white/20 px-1.5 py-0.5 rounded uppercase">Now</span>
+               </div>
+               <p className="text-sm font-black truncate mt-0.5">{senderName}</p>
+               <p className="text-xs text-white/80 line-clamp-1 mt-0.5">{newMsg.content}</p>
+            </div>
+            <div className="h-8 w-8 rounded-lg bg-white text-[#17686F] flex items-center justify-center shrink-0 shadow-lg group-hover:translate-x-1 transition-transform">
+               <Send className="h-4 w-4" />
+            </div>
+          </div>
+        ), {
+          duration: 5000,
+          position: "top-center"
         })
       }
 
