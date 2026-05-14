@@ -31,12 +31,13 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
   const [open, setOpen] = React.useState(false)
   const [loading, setLoading] = React.useState(false)
   const [inventory, setInventory] = React.useState<any[]>([])
-  const [adjNumber] = React.useState(`STADJ/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
+  const [adjNumber, setAdjNumber] = React.useState("")
   const [remarks, setRemarks] = React.useState("")
   const [issuedBy, setIssuedBy] = React.useState("")
   const [items, setItems] = React.useState<any[]>([])
 
   React.useEffect(() => {
+    setAdjNumber(`STADJ/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
     if (open) {
       getInventoryRegistry().then(setInventory)
     }
@@ -144,11 +145,12 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
                        <History className="h-5 w-5 text-amber-600" />
                        <h3 className="text-lg font-black text-slate-900 tracking-tight">Adjustment Lines</h3>
                     </div>
-                    <Select onValueChange={handleAddItem}>
+                    <Select value="" onValueChange={handleAddItem}>
                        <SelectTrigger className="w-64 rounded-xl h-10 border-slate-200 text-[10px] font-black uppercase tracking-widest">
                           <Plus className="h-4 w-4 mr-2" /> Add Material Line
                        </SelectTrigger>
                        <SelectContent>
+                          <SelectItem value="" className="hidden">Add Material Line</SelectItem>
                           {inventory.map(i => (
                              <SelectItem key={i.id} value={i.id}>{i.code} - {i.description}</SelectItem>
                           ))}
