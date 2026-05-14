@@ -16,6 +16,7 @@ import { MobileNav } from "@/components/layout/mobile-nav"
 export const dynamic = "force-dynamic"
 
 import { ErrorBoundary } from "@/components/shared/error-boundary"
+import { TeamChatWidget } from "@/components/chat/team-chat-widget"
 
 export default async function DashboardLayout({
   children,
@@ -148,6 +149,7 @@ export default async function DashboardLayout({
           </div>
         </main>
       </div>
+      <TeamChatWidget currentUserEmail={session.user?.email} />
     </div>
   )
 }

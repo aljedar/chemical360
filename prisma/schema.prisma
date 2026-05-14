@@ -42,6 +42,7 @@ model User {
   role          String    @default("ADMIN")
   accounts      Account[]
   sessions      Session[]
+  chatMessages  ChatMessage[]
 }
 
 model VerificationToken {
@@ -403,4 +404,13 @@ model FileStorage {
   data      Bytes
   mimeType  String
   createdAt DateTime @default(now())
+}
+
+model ChatMessage {
+  id         String   @id @default(cuid())
+  senderId   String
+  senderName String
+  content    String
+  createdAt  DateTime @default(now())
+  user       User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
 }
