@@ -159,16 +159,19 @@ export async function updatePOStatusRaw(id: string, status: string, reason?: str
       })
 
       for (const item of items) {
-        // 3. Create Stock Movement
-        await prisma.stockMovement.create({
-          data: {
-            material: item.description,
-            type: 'RECEIPT',
-            quantity: item.qty,
-            referenceId: id,
-            date: new Date()
-          }
-        })
+        // 3. Create Stock Movement (Only if item is tracked in ItemMaster)
+        if (item.itemMasterId) {
+          await prisma.stockMovement.create({
+            data: {
+              itemMasterId: item.itemMasterId,
+              material: item.description,
+              type: 'GRN',
+              quantity: item.qty,
+              referenceId: id,
+              date: new Date()
+            }
+          })
+        }
 
         // 4. Create GRN Item
         await prisma.gRNItem.create({
@@ -355,14 +358,16 @@ export async function approvePurchaseOrder(id: string, name: string, signature: 
 // --- Stock Actions (Existing but could be rawed if needed) ---
 
 export async function issueStock(data: {
+  itemMasterId: string
   material: string
   quantity: number
   referenceId?: string
 }) {
   await prisma.stockMovement.create({
     data: {
+      itemMasterId: data.itemMasterId,
       material: data.material,
-      type: "ISSUE",
+      type: "MIN",
       quantity: data.quantity,
       referenceId: data.referenceId
     }
@@ -374,14 +379,16 @@ export async function issueStock(data: {
 }
 
 export async function receiveStock(data: {
+  itemMasterId: string
   material: string
   quantity: number
   referenceId?: string
 }) {
   await prisma.stockMovement.create({
     data: {
+      itemMasterId: data.itemMasterId,
       material: data.material,
-      type: "RECEIPT",
+      type: "GRN",
       quantity: data.quantity,
       referenceId: data.referenceId
     }
