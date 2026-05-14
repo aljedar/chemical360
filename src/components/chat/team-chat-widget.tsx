@@ -22,7 +22,7 @@ interface ChatMessage {
 
 interface User {
   id: string
-  name: string
+  name: string | null
   email: string
   role: string
 }
@@ -193,7 +193,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
             
             <div>
               <h3 className="font-black tracking-tight text-base leading-none">
-                {selectedUser ? selectedUser.name : "Team Portal"}
+                {selectedUser ? (selectedUser.name || selectedUser.email) : "Team Portal"}
               </h3>
               <button 
                 onClick={() => setShowMembers(true)}
@@ -218,7 +218,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
           {selectedUser ? (
              <div className="flex items-center gap-2 text-amber-700 w-full">
                 <Lock className="h-3 w-3" />
-                <span className="text-[10px] font-black uppercase tracking-[0.1em]">Private Session with {selectedUser.name.split(" ")[0]}</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.1em]">Private Session with {(selectedUser.name || selectedUser.email).split(" ")[0]}</span>
                 <div className="ml-auto flex items-center gap-1">
                    {onlineMemberIds.includes(selectedUser.id) ? (
                       <span className="flex items-center gap-1"><Circle className="h-1.5 w-1.5 fill-emerald-500 text-emerald-500" /> <span className="text-[9px] font-bold">Online</span></span>
@@ -298,10 +298,10 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                          "h-12 w-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 font-black text-sm",
                          selectedUser?.id === user.id ? "bg-white/20" : "bg-slate-100 text-slate-400"
                        )}>
-                          {user.name.substring(0, 2).toUpperCase()}
+                          {(user.name || user.email).substring(0, 2).toUpperCase()}
                        </div>
                        <div className="flex flex-col flex-1 min-w-0">
-                          <span className="text-sm font-black tracking-tight truncate">{user.name}</span>
+                          <span className="text-sm font-black tracking-tight truncate">{user.name || user.email}</span>
                           <span className={cn("text-[10px] font-bold uppercase tracking-widest mt-0.5", selectedUser?.id === user.id ? "text-white/60" : "text-slate-400")}>{user.role}</span>
                        </div>
                        <div className="flex items-center gap-2">
