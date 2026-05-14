@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { pusherClient } from "@/lib/pusher"
+import { pusherClient } from "@/lib/pusher-client"
 import { getRecentMessages, sendMessage } from "@/app/actions/chat"
 import { MessageSquare, X, Send, Loader2 } from "lucide-react"
 import { Button } from "@/components/ui/button"

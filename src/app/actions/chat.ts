@@ -1,7 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { pusherServer } from "@/lib/pusher"
+import { pusherServer } from "@/lib/pusher-server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 
