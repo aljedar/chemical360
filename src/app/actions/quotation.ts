@@ -171,7 +171,10 @@ export async function submitQuotationForApproval(quotationId: string) {
 }
 
 export async function approveQuotation(quotationId: string, comments?: string, authorizedName?: string, signatureData?: string) {
-  const session = await getServerSession(authOptions)
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    throw new Error("Only Administrators can approve quotations")
+  }
   
   const quotation = await prisma.$transaction(async (tx) => {
     const quote = await tx.quotation.update({
@@ -207,7 +210,10 @@ export async function approveQuotation(quotationId: string, comments?: string, a
 }
 
 export async function rejectQuotation(quotationId: string, comments: string) {
-  const session = await getServerSession(authOptions)
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    throw new Error("Only Administrators can reject quotations")
+  }
   
   await prisma.$transaction(async (tx) => {
     await tx.quotation.update({
@@ -238,7 +244,10 @@ export async function rejectQuotation(quotationId: string, comments: string) {
 }
 
 export async function sendQuotationToClient(quotationId: string) {
-  const session = await getServerSession(authOptions)
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    throw new Error("Only Administrators can send quotations to clients")
+  }
   
   const quotation = await prisma.quotation.findUnique({
     where: { id: quotationId },

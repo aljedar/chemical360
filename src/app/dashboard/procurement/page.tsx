@@ -6,10 +6,18 @@ import Link from "next/link"
 import { Plus, Layers, Box, ClipboardCheck, Loader2, Download, History, Package } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { NewGRNDialog } from "@/components/procurement/new-grn-dialog"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+import { redirect } from "next/navigation"
 
 export const dynamic = 'force-dynamic'
 
 export default async function ProcurementPage() {
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    redirect("/dashboard")
+  }
+
   // Fetching via raw query to include GRN check
   const purchaseOrdersRaw = await prisma.$queryRaw`
     SELECT 

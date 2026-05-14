@@ -1,6 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { prisma } from "@/lib/prisma"
-import { notFound } from "next/navigation"
+import { notFound, redirect } from "next/navigation"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -15,6 +17,11 @@ import { PODownloadButton } from "@/components/procurement/po-download-button"
 export const dynamic = 'force-dynamic'
 
 export default async function PurchaseOrderDetailPage({ params }: { params: { id: string } }) {
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    redirect("/dashboard")
+  }
+
   // Using queryRaw to bypass stale Prisma client validation
   const pos = await prisma.$queryRaw`
     SELECT 

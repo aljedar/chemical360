@@ -15,13 +15,18 @@ export const authOptions: AuthOptions = {
       },
       async authorize(credentials) {
         if (credentials?.username === "jsfadmin" && credentials?.password === "0000") {
-          // Return a mock user that matches the required structure
-          // NextAuth will handle the session
           return { 
             id: "master-admin-id", 
             name: "JSF Admin", 
             email: "admin@jsfgroups.com", 
             role: "ADMIN" 
+          }
+        } else if (credentials?.username === "sales" && credentials?.password === "0000") {
+          return { 
+            id: "sales-user-id", 
+            name: "Sales User", 
+            email: "sales@jsfgroups.com", 
+            role: "SALES" 
           }
         }
         return null

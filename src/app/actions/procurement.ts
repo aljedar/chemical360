@@ -4,6 +4,9 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import crypto from "node:crypto"
 
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
+
 export async function createPurchaseOrder(data: {
   supplierId: string
   jobOrderId?: string
@@ -22,6 +25,10 @@ export async function createPurchaseOrder(data: {
   authorizedBy?: string
   authorizedBySignature?: string
 }) {
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    return { success: false, message: "Only Administrators can create Purchase Orders" }
+  }
   try {
     const totalCost = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
     
@@ -189,6 +196,10 @@ export async function updatePOStatusRaw(id: string, status: string, reason?: str
 }
 
 export async function handlePOUpdateAction(poId: string, status: string, reason?: string) {
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    return { success: false, message: "Only Administrators can modify Purchase Order statuses" }
+  }
   try {
     const result = await updatePOStatusRaw(poId, status, reason)
     return result
@@ -199,6 +210,10 @@ export async function handlePOUpdateAction(poId: string, status: string, reason?
 }
 
 export async function deletePurchaseOrderRaw(id: string) {
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    return { success: false, message: "Only Administrators can delete Purchase Orders" }
+  }
   // Delete items first if needed (though Cascade should handle it, raw SQL might need explicit if FKs are strict)
   await prisma.$executeRaw`DELETE FROM "PurchaseOrderItem" WHERE "poId" = ${id}`
   await prisma.$executeRaw`DELETE FROM "PurchaseOrder" WHERE "id" = ${id}`
@@ -225,6 +240,10 @@ export async function updatePurchaseOrder(id: string, data: {
   authorizedBy?: string
   authorizedBySignature?: string
 }) {
+  const session: any = await getServerSession(authOptions)
+  if (session?.user?.role !== "ADMIN") {
+    return { success: false, message: "Only Administrators can edit Purchase Orders" }
+  }
   console.log("Updating PO:", id, "with data:", JSON.stringify(data, null, 2))
   try {
     const totalCost = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
