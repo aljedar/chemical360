@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { pusherClient } from "@/lib/pusher-client"
-import { getRecentMessages, sendMessage } from "@/app/actions/chat"
-import { MessageSquare, X, Send, Loader2, Users, Circle, MessageCircle, ArrowLeft, Shield, Lock } from "lucide-react"
+import { getRecentMessages, sendMessage, getAllUsers } from "@/app/actions/chat"
+import { MessageSquare, X, Send, Loader2, Users, Circle, MessageCircle, ArrowLeft, Shield, Lock, Signal, SignalLow } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
@@ -20,6 +20,13 @@ interface ChatMessage {
   }
 }
 
+interface User {
+  id: string
+  name: string
+  email: string
+  role: string
+}
+
 interface Member {
   id: string
   info: {
@@ -32,18 +39,24 @@ interface Member {
 export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string }) {
   const [isOpen, setIsOpen] = React.useState(false)
   const [messages, setMessages] = React.useState<ChatMessage[]>([])
-  const [members, setMembers] = React.useState<Member[]>([])
+  const [allUsers, setAllUsers] = React.useState<User[]>([])
+  const [onlineMemberIds, setOnlineMemberIds] = React.useState<string[]>([])
   const [inputValue, setInputValue] = React.useState("")
   const [loading, setLoading] = React.useState(true)
   const [sending, setSending] = React.useState(false)
   const [showMembers, setShowMembers] = React.useState(false)
-  const [selectedUser, setSelectedUser] = React.useState<Member | null>(null)
+  const [selectedUser, setSelectedUser] = React.useState<User | null>(null)
   
   const messagesEndRef = React.useRef<HTMLDivElement>(null)
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" })
   }
+
+  // Fetch users once
+  React.useEffect(() => {
+    getAllUsers().then(setAllUsers)
+  }, [])
 
   React.useEffect(() => {
     if (isOpen) {
@@ -60,20 +73,17 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     const channel = pusherClient.subscribe("presence-team-chat")
     
     channel.bind("pusher:subscription_succeeded", (members: any) => {
-      const initialMembers: Member[] = []
-      members.each((member: any) => initialMembers.push({ id: member.id, info: member.info }))
-      setMembers(initialMembers)
+      const ids: string[] = []
+      members.each((member: any) => ids.push(member.id))
+      setOnlineMemberIds(ids)
     })
 
     channel.bind("pusher:member_added", (member: any) => {
-      setMembers((prev) => {
-        if (prev.find(m => m.id === member.id)) return prev
-        return [...prev, { id: member.id, info: member.info }]
-      })
+      setOnlineMemberIds((prev) => Array.from(new Set([...prev, member.id])))
     })
 
     channel.bind("pusher:member_removed", (member: any) => {
-      setMembers((prev) => prev.filter((m) => m.id !== member.id))
+      setOnlineMemberIds((prev) => prev.filter((id) => id !== member.id))
     })
 
     channel.bind("new-message", (newMsg: ChatMessage) => {
@@ -88,8 +98,19 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
           )
         }
 
-        const isRelevant = (selectedUser === null && newMsg.receiverId === null) || 
-                           (selectedUser !== null && (newMsg.senderId === selectedUser.id || newMsg.receiverId === selectedUser.id))
+        // Logic for private messages:
+        // 1. If it's a team message (receiverId is null) and we are in Team Chat (selectedUser is null)
+        // 2. If it's a private message for US (receiverId matches our ID) and we have the sender selected
+        // 3. If we are the sender (senderId is "me" or matches our ID) and we have the receiver selected
+        
+        const isTeamMsg = newMsg.receiverId === null
+        const isCurrentPrivateChat = selectedUser !== null && (
+          newMsg.senderId === selectedUser.id || 
+          (newMsg.senderId === "me" && newMsg.receiverId === selectedUser.id) ||
+          (newMsg.user?.email === currentUserEmail && newMsg.receiverId === selectedUser.id)
+        )
+
+        const isRelevant = (selectedUser === null && isTeamMsg) || isCurrentPrivateChat
         
         if (isRelevant) return [...prev, newMsg]
         return prev
@@ -172,14 +193,14 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
             
             <div>
               <h3 className="font-black tracking-tight text-base leading-none">
-                {selectedUser ? selectedUser.info.name : "Team Portal"}
+                {selectedUser ? selectedUser.name : "Team Portal"}
               </h3>
               <button 
                 onClick={() => setShowMembers(true)}
                 className="text-[10px] text-white/50 uppercase tracking-[0.2em] font-black mt-1.5 flex items-center gap-1.5 hover:text-white transition-colors"
               >
                 <div className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-pulse" />
-                {members.length} Members Active
+                {onlineMemberIds.length} Members Online
               </button>
             </div>
           </div>
@@ -197,10 +218,13 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
           {selectedUser ? (
              <div className="flex items-center gap-2 text-amber-700 w-full">
                 <Lock className="h-3 w-3" />
-                <span className="text-[10px] font-black uppercase tracking-[0.1em]">Private Session with {selectedUser.info.name.split(" ")[0]}</span>
+                <span className="text-[10px] font-black uppercase tracking-[0.1em]">Private Session with {selectedUser.name.split(" ")[0]}</span>
                 <div className="ml-auto flex items-center gap-1">
-                   <div className="h-1 w-1 bg-amber-400 rounded-full" />
-                   <span className="text-[9px] font-bold opacity-60">Encrypted</span>
+                   {onlineMemberIds.includes(selectedUser.id) ? (
+                      <span className="flex items-center gap-1"><Circle className="h-1.5 w-1.5 fill-emerald-500 text-emerald-500" /> <span className="text-[9px] font-bold">Online</span></span>
+                   ) : (
+                      <span className="flex items-center gap-1"><Circle className="h-1.5 w-1.5 fill-slate-300 text-slate-300" /> <span className="text-[9px] font-bold opacity-60">Offline</span></span>
+                   )}
                 </div>
              </div>
           ) : (
@@ -209,7 +233,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                 <span className="text-[10px] font-black uppercase tracking-[0.1em]">General Team Broadcast</span>
                 <div className="ml-auto flex items-center gap-1">
                    <div className="h-1 w-1 bg-[#17686F] rounded-full" />
-                   <span className="text-[9px] font-bold opacity-60">Visible to All</span>
+                   <span className="text-[9px] font-bold opacity-60">Visibility: All Staff</span>
                 </div>
              </div>
           )}
@@ -220,8 +244,8 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
           <div className="absolute inset-x-0 top-0 bottom-0 bg-white z-50 flex flex-col animate-in fade-in zoom-in-95 duration-200">
              <div className="h-20 bg-slate-50/50 border-b border-slate-100 flex items-center justify-between px-8">
                 <div>
-                   <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-[#17686F]">Team Directory</h4>
-                   <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">Select a member to chat privately</p>
+                   <h4 className="text-[10px] font-black uppercase tracking-[0.3em] text-[#17686F]">Staff Directory</h4>
+                   <p className="text-[9px] font-bold text-slate-400 uppercase mt-1">Select a member to chat</p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => setShowMembers(false)} className="h-10 rounded-xl px-4 text-[10px] font-black uppercase tracking-widest text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5">Close</Button>
              </div>
@@ -254,35 +278,48 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
                    <div className="h-px bg-slate-100 flex-1" />
                 </div>
 
-                {members.filter(m => m.info.email !== currentUserEmail).map((member) => (
-                  <button 
-                    key={member.id} 
-                    type="button"
-                    onClick={() => { 
-                      setSelectedUser(member); 
-                      setShowMembers(false); 
-                    }}
-                    className={cn(
-                      "w-full flex items-center gap-4 p-5 rounded-[1.5rem] border transition-all duration-300 group text-left",
-                      selectedUser?.id === member.id ? "bg-[#17686F] border-[#17686F] shadow-xl shadow-[#17686F]/20 text-white" : "bg-white border-slate-100 hover:border-[#17686F]/30 hover:bg-slate-50 text-slate-900"
-                    )}
-                  >
-                     <div className={cn(
-                       "h-12 w-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 font-black text-sm",
-                       selectedUser?.id === member.id ? "bg-white/20" : "bg-slate-100 text-slate-400"
-                     )}>
-                        {member.info.name.substring(0, 2).toUpperCase()}
-                     </div>
-                     <div className="flex flex-col flex-1 min-w-0">
-                        <span className="text-sm font-black tracking-tight truncate">{member.info.name}</span>
-                        <span className={cn("text-[10px] font-bold uppercase tracking-widest mt-0.5", selectedUser?.id === member.id ? "text-white/60" : "text-slate-400")}>{member.info.role}</span>
-                     </div>
-                     <div className="flex items-center gap-2">
-                        <MessageCircle className={cn("h-4 w-4", selectedUser?.id === member.id ? "text-white" : "text-slate-200")} />
-                        <div className="h-2 w-2 bg-emerald-500 rounded-full" />
-                     </div>
-                  </button>
-                ))}
+                {allUsers.filter(u => u.email !== currentUserEmail).map((user) => {
+                  const isOnline = onlineMemberIds.includes(user.id)
+                  
+                  return (
+                    <button 
+                      key={user.id} 
+                      type="button"
+                      onClick={() => { 
+                        setSelectedUser(user); 
+                        setShowMembers(false); 
+                      }}
+                      className={cn(
+                        "w-full flex items-center gap-4 p-5 rounded-[1.5rem] border transition-all duration-300 group text-left",
+                        selectedUser?.id === user.id ? "bg-[#17686F] border-[#17686F] shadow-xl shadow-[#17686F]/20 text-white" : "bg-white border-slate-100 hover:border-[#17686F]/30 hover:bg-slate-50 text-slate-900"
+                      )}
+                    >
+                       <div className={cn(
+                         "h-12 w-12 rounded-2xl flex items-center justify-center transition-transform group-hover:scale-110 font-black text-sm",
+                         selectedUser?.id === user.id ? "bg-white/20" : "bg-slate-100 text-slate-400"
+                       )}>
+                          {user.name.substring(0, 2).toUpperCase()}
+                       </div>
+                       <div className="flex flex-col flex-1 min-w-0">
+                          <span className="text-sm font-black tracking-tight truncate">{user.name}</span>
+                          <span className={cn("text-[10px] font-bold uppercase tracking-widest mt-0.5", selectedUser?.id === user.id ? "text-white/60" : "text-slate-400")}>{user.role}</span>
+                       </div>
+                       <div className="flex items-center gap-2">
+                          {isOnline ? (
+                             <div className="flex items-center gap-1.5 px-2 py-1 bg-emerald-500/10 rounded-lg">
+                                <div className="h-1.5 w-1.5 bg-emerald-500 rounded-full animate-pulse" />
+                                <span className={cn("text-[8px] font-black uppercase tracking-widest", selectedUser?.id === user.id ? "text-white" : "text-emerald-600")}>Online</span>
+                             </div>
+                          ) : (
+                             <div className="flex items-center gap-1.5 px-2 py-1 bg-slate-100 rounded-lg">
+                                <div className="h-1.5 w-1.5 bg-slate-300 rounded-full" />
+                                <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Offline</span>
+                             </div>
+                          )}
+                       </div>
+                    </button>
+                  )
+                })}
              </div>
           </div>
         )}
@@ -297,7 +334,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
             <div className="h-full flex flex-col items-center justify-center text-center px-10">
               <MessageSquare className="h-10 w-10 text-[#17686F] opacity-10 mb-4" />
               <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest leading-relaxed">
-                {selectedUser ? `Encrypted session with ${selectedUser.info.name.split(" ")[0]} established` : "Secure team broadcast established"}
+                {selectedUser ? `Encrypted session with ${selectedUser.name.split(" ")[0]} established` : "Secure team broadcast established"}
               </p>
             </div>
           ) : (
