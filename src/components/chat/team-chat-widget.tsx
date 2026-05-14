@@ -3,10 +3,11 @@
 import * as React from "react"
 import { pusherClient } from "@/lib/pusher-client"
 import { getRecentMessages, sendMessage, getAllUsers } from "@/app/actions/chat"
-import { MessageSquare, X, Send, Loader2, Users, Circle, MessageCircle, ArrowLeft, Shield, Lock, Signal, SignalLow } from "lucide-react"
+import { MessageSquare, X, Send, Loader2, Users, Circle, MessageCircle, ArrowLeft, Shield, Lock, Bell } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { cn } from "@/lib/utils"
+import { toast } from "sonner"
 
 interface ChatMessage {
   id: string
@@ -25,15 +26,6 @@ interface User {
   name: string | null
   email: string
   role: string
-}
-
-interface Member {
-  id: string
-  info: {
-    name: string
-    email: string
-    role: string
-  }
 }
 
 export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string }) {
@@ -87,41 +79,62 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
     })
 
     channel.bind("new-message", (newMsg: ChatMessage) => {
-      setMessages((prev) => {
-        const exists = prev.some(m => 
-          m.id === newMsg.id || 
-          (m.senderId === "me" && m.content === newMsg.content && Math.abs(new Date(m.createdAt).getTime() - new Date(newMsg.createdAt).getTime()) < 5000)
-        )
-        if (exists) {
-          return prev.map(m => 
-            (m.id.startsWith("temp-") && m.content === newMsg.content) ? newMsg : m
+      const isMine = newMsg.senderId === "me" || newMsg.user?.email === currentUserEmail
+      
+      // 1. Logic for determining relevance to current view
+      const isTeamMsg = newMsg.receiverId === null
+      const isCurrentPrivateChat = selectedUser !== null && (
+        newMsg.senderId === selectedUser.id || 
+        (isMine && newMsg.receiverId === selectedUser.id)
+      )
+      const isRelevant = (selectedUser === null && isTeamMsg) || isCurrentPrivateChat
+
+      // 2. Handle Notification for messages not in current view
+      if (!isMine && !isRelevant) {
+        const sender = allUsers.find(u => u.id === newMsg.senderId)
+        const senderName = sender?.name || newMsg.senderName || "Someone"
+        const msgType = isTeamMsg ? "Team Chat" : "Private Message"
+
+        toast(msgType, {
+          description: `${senderName}: ${newMsg.content.substring(0, 30)}${newMsg.content.length > 30 ? '...' : ''}`,
+          icon: <Bell className="h-4 w-4 text-[#17686F]" />,
+          action: {
+            label: "Open Chat",
+            onClick: () => {
+              setIsOpen(true)
+              if (isTeamMsg) {
+                setSelectedUser(null)
+              } else {
+                setSelectedUser(sender || null)
+              }
+              setShowMembers(false)
+            }
+          }
+        })
+      }
+
+      // 3. Update messages state if relevant
+      if (isRelevant) {
+        setMessages((prev) => {
+          const exists = prev.some(m => 
+            m.id === newMsg.id || 
+            (m.senderId === "me" && m.content === newMsg.content && Math.abs(new Date(m.createdAt).getTime() - new Date(newMsg.createdAt).getTime()) < 5000)
           )
-        }
-
-        // Logic for private messages:
-        // 1. If it's a team message (receiverId is null) and we are in Team Chat (selectedUser is null)
-        // 2. If it's a private message for US (receiverId matches our ID) and we have the sender selected
-        // 3. If we are the sender (senderId is "me" or matches our ID) and we have the receiver selected
-        
-        const isTeamMsg = newMsg.receiverId === null
-        const isCurrentPrivateChat = selectedUser !== null && (
-          newMsg.senderId === selectedUser.id || 
-          (newMsg.senderId === "me" && newMsg.receiverId === selectedUser.id) ||
-          (newMsg.user?.email === currentUserEmail && newMsg.receiverId === selectedUser.id)
-        )
-
-        const isRelevant = (selectedUser === null && isTeamMsg) || isCurrentPrivateChat
-        
-        if (isRelevant) return [...prev, newMsg]
-        return prev
-      })
-      setTimeout(scrollToBottom, 100)
+          if (exists) {
+            return prev.map(m => 
+              (m.id.startsWith("temp-") && m.content === newMsg.content) ? newMsg : m
+            )
+          }
+          return [...prev, newMsg]
+        })
+        setTimeout(scrollToBottom, 100)
+      }
     })
 
     return () => {
       pusherClient.unsubscribe("presence-team-chat")
     }
-  }, [selectedUser, currentUserEmail])
+  }, [selectedUser, currentUserEmail, allUsers, isOpen])
 
   const handleSend = async (e: React.FormEvent) => {
     e.preventDefault()
