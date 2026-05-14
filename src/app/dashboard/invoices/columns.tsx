@@ -40,7 +40,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate">{inv.invoiceNumber}</span>
-            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity truncate">JO-{inv.jobOrder.id.slice(0, 4)}</span>
+            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity truncate">JO-{inv.jobOrder?.id?.slice(0, 4) || "????"}</span>
           </div>
         </div>
       )
@@ -50,7 +50,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     accessorKey: "jobOrder.quotation.enquiry.client.name",
     header: "Client",
     cell: ({ row }) => {
-      const name = row.original.jobOrder.quotation.enquiry.client.name
+      const name = row.original.jobOrder?.quotation?.enquiry?.client?.name || "Client Undefined"
       return (
         <div className="flex items-center gap-3 py-1 min-w-[180px]">
           <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-[#17686F] border border-slate-100 shrink-0">

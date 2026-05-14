@@ -84,7 +84,7 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
   })
 
   const conversionDays = jobOrders.map((jo) => {
-    const enquiryDate = jo.quotation.enquiry.createdAt
+    const enquiryDate = jo.quotation?.enquiry?.createdAt || jo.startDate || new Date()
     const jobOrderDate = jo.startDate || new Date()
     return (jobOrderDate.getTime() - enquiryDate.getTime()) / (1000 * 60 * 60 * 24)
   })

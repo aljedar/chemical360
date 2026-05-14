@@ -86,10 +86,11 @@ export async function updateInvoiceStatus(id: string, status: string) {
   })
 
   // Notify when sent to client
-  if (status === "SENT" && invoice.jobOrder.quotation.enquiry.client.email) {
+  const clientEmail = invoice.jobOrder?.quotation?.enquiry?.client?.email
+  if (status === "SENT" && clientEmail) {
     const template = emailTemplates.invoiceIssued(invoice.invoiceNumber, invoice.amount)
     await sendEmail({
-      to: invoice.jobOrder.quotation.enquiry.client.email,
+      to: clientEmail,
       subject: template.subject,
       html: template.html
     })
