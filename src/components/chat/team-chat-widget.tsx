@@ -89,8 +89,8 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
       )
       const isRelevant = (selectedUser === null && isTeamMsg) || isCurrentPrivateChat
 
-      // 2. Handle Notification for messages not in current view
-      if (!isMine && !isRelevant) {
+      // 2. Handle Notification for messages not in current view OR when window is closed
+      if (!isMine && (!isOpen || !isRelevant)) {
         const sender = allUsers.find(u => u.id === newMsg.senderId)
         const senderName = sender?.name || newMsg.senderName || "Someone"
         const msgType = isTeamMsg ? "Team Chat" : "Private Message"
