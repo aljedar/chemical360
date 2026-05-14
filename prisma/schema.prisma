@@ -42,7 +42,8 @@ model User {
   role          String    @default("ADMIN")
   accounts      Account[]
   sessions      Session[]
-  chatMessages  ChatMessage[]
+  sentMessages  ChatMessage[] @relation("SentMessages")
+  receivedMessages ChatMessage[] @relation("ReceivedMessages")
 }
 
 model VerificationToken {
@@ -411,6 +412,8 @@ model ChatMessage {
   senderId   String
   senderName String
   content    String
+  receiverId String?
   createdAt  DateTime @default(now())
-  user       User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
+  user       User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  receiver   User?    @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
 }
