@@ -34,7 +34,7 @@ export async function processGRN(data: {
   items: {
     poItemId: string
     itemId: string
-    qtyReceived: Float
+    qtyReceived: number
     batchNumber: string
     addToStock: boolean
   }[]
