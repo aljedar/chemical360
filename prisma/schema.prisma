@@ -34,16 +34,26 @@ model Session {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  role          String    @default("ADMIN")
-  accounts      Account[]
-  sessions      Session[]
-  sentMessages  ChatMessage[] @relation("SentMessages")
-  receivedMessages ChatMessage[] @relation("ReceivedMessages")
+  id               String     @id @default(cuid())
+  email            String     @unique
+  name             String?
+  role             UserRole   @default(VIEWER)
+  password         String?
+  emailVerified    DateTime?
+  image            String?
+  otpSecret        String?
+  emailOtp         String?
+  emailOtpExpiry   DateTime?
+  twoFactorEnabled Boolean    @default(false)
+  tenantId         String
+  createdAt        DateTime   @default(now())
+  updatedAt        DateTime
+  accounts         Account[]
+  AuditLog         AuditLog[]
+  sessions         Session[]
+  Tenant           Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
 }
 
 model VerificationToken {
@@ -54,431 +64,374 @@ model VerificationToken {
   @@unique([identifier, token])
 }
 
-model Client {
-  id         String    @id @default(cuid())
-  name       String
-  email      String?   @unique
-  phone      String?
-  createdAt  DateTime  @default(now())
-  category   String?
-  clientCode String?   @unique
-  country    String?
-  website    String?
-  trn        String?
-  contacts   Contact[]
-  enquiries  Enquiry[]
-}
-
 model Contact {
-  id          String   @id @default(cuid())
-  clientId    String?
-  name        String
-  email       String?
-  phone       String?
-  designation String?
-  companyName String?
-  type        String   @default("LEAD")
-  createdAt   DateTime @default(now())
-  client      Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
-}
+  id                 String               @id @default(cuid())
+  phone              String
+  name               String?
+  email              String?
+  company            String?
+  city               String?
+  country            String?
+  language           String?
+  dob                DateTime?
+  gender             String?
+  tags               String[]
+  customFields       Json?
+  optInStatus        Boolean              @default(true)
+  source             String?
+  notes              String?
+  tenantId           String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime
+  CampaignRecipient  CampaignRecipient[]
+  Tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ContactGroupMember ContactGroupMember[]
+  Conversation       Conversation[]
+  FlowExecution      FlowExecution[]
+  Message            Message[]
 
-model Enquiry {
-  id            String      @id @default(cuid())
-  clientId      String
-  enquiryNumber String      @unique
-  status        String      @default("NEW")
-  description   String?
-  reviewNotes   String?
-  createdAt     DateTime    @default(now())
-  client        Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  quotations    Quotation[]
-}
-
-model QuotationItem {
-  id          String    @id @default(cuid())
-  quotationId String
-  itemCode    String
-  name        String
-  spec        String?
-  unitPrice   Float
-  qty         Int
-  quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-}
-
-model Quotation {
-  id                  String          @id @default(cuid())
-  enquiryId           String
-  version             Int             @default(1)
-  status              String          @default("DRAFT")
-  approvalComments    String?
-  submittedBy         String?
-  preparedBy          String?
-  preparedBySignature String?
-  approvedBy          String?
-  approvedBySignature String?
-  sentAt              DateTime?
-  expiresAt           DateTime?
-  clientResponse      String?         @default("PENDING")
-  finalStatus         String          @default("PENDING")
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @default(now()) @updatedAt
-  auditLogs           AuditLog[]
-  jobOrders           JobOrder[]
-  enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  quotationItems      QuotationItem[]
+  @@index([phone])
+  @@index([tenantId])
 }
 
 model AuditLog {
-  id            String    @id @default(cuid())
-  entityType    String
-  entityId      String
-  action        String
-  previousState String?
-  newState      String?
-  userId        String?
-  userName      String?
-  comments      String?
-  createdAt     DateTime  @default(now())
-  quotation     Quotation @relation(fields: [entityId], references: [id], onDelete: Cascade)
-}
-
-model JobOrder {
-  id             String          @id @default(cuid())
-  quotationId    String
-  status         String          @default("OPEN")
-  assignedTo     String?
-  startDate      DateTime?
-  operations     String?         @default("[]")
-  boqItems       BOQItem[]
-  invoices       Invoice[]
-  quotation      Quotation       @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  purchaseOrders PurchaseOrder[]
-}
-
-model BOQItem {
   id         String   @id @default(cuid())
-  jobOrderId String
-  material   String
-  quantity   Float
-  unit       String
-  inStock    Boolean  @default(false)
-  jobOrder   JobOrder @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
-}
-
-model Supplier {
-  id               String          @id @default(cuid())
-  name             String
-  email            String?         @unique
-  leadTimeDays     Int             @default(0)
-  createdAt        DateTime        @default(now())
-  auditReferenceNo String?
-  category         String?
-  class            String?
-  country          String?
-  address          String?
-  phone            String?
-  scopeOfWork      String?
-  status           String          @default("PENDING_APPROVAL")
-  supplierCode     String?         @unique
-  tags             String?
-  updatedAt        DateTime        @default(now()) @updatedAt
-  website          String?
-  purchaseOrders   PurchaseOrder[]
-  auditLogs        SupplierAudit[]
-}
-
-model SupplierAudit {
-  id         String   @id @default(cuid())
-  supplierId String
   action     String
-  fromStatus String?
-  toStatus   String?
-  notes      String?
+  entityType String
+  entityId   String?
   userId     String?
-  userName   String?
+  metadata   Json?
+  ip         String?
+  device     String?
+  tenantId   String
   createdAt  DateTime @default(now())
-  supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  Tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  User       User?    @relation(fields: [userId], references: [id])
+
+  @@index([tenantId])
 }
 
-model PurchaseOrder {
-  id             String               @id @default(cuid())
-  poNumber       String               @unique
-  revision       Int                  @default(0)
-  supplierId     String
-  jobOrderId     String?
-  type           String               @default("JOB_ORDER") // JOB_ORDER, MRO, STOCK
-  controlStatus  String               @default("DRAFT") // DRAFT, SENT_FOR_APPROVAL, APPROVED, REJECTED, TO_BE_MODIFIED
-  deliveryStatus String               @default("PENDING") // PENDING, IN_PROGRESS, PARTIAL_DELIVERY, DELIVERED, ON_HOLD, CANCELLED
-  totalCost      Float
-  paymentTerms   String?
-  leadTime       String?
-  generalRemarks String?
-  authorizedBy   String?
-  authorizedBySignature String?
-  approvedBy     String?
-  approvedBySignature String?
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
-  jobOrder       JobOrder?            @relation(fields: [jobOrderId], references: [id], onDelete: SetNull)
-  supplier       Supplier             @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  items          PurchaseOrderItem[]
-  receipts       GoodsReceiptNotice[]
+model ApiKey {
+  id          String    @id
+  key         String    @unique
+  name        String
+  permissions String[]
+  tenantId    String
+  createdAt   DateTime  @default(now())
+  lastUsedAt  DateTime?
+  Tenant      Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
 }
 
-model PurchaseOrderItem {
-  id            String        @id @default(cuid())
-  poId          String
-  itemMasterId  String?
-  description   String
-  unit          String
-  qty           Float
-  unitCost      Float
-  totalValue    Float
-  remarks       String?
-  receivedQty   Float         @default(0)
-  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
-  itemMaster    ItemMaster?   @relation(fields: [itemMasterId], references: [id], onDelete: SetNull)
-  grnItems      GRNItem[]
+model AutomationFlow {
+  id            String          @id
+  name          String
+  description   String?
+  status        String          @default("DRAFT")
+  triggerType   String?
+  tenantId      String
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime
+  Tenant        Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  FlowExecution FlowExecution[]
+  FlowNode      FlowNode[]
+
+  @@index([tenantId])
 }
 
-model GoodsReceiptNotice {
-  id            String        @id @default(cuid())
-  grnNumber     String        @unique
-  poId          String
-  invoiceNumber String
-  receivedAt    DateTime      @default(now())
-  receivedBy    String?
-  notes         String?
-  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
-  items         GRNItem[]
+model Campaign {
+  id                String              @id
+  name              String
+  type              CampaignType        @default(BROADCAST)
+  status            CampaignStatus      @default(DRAFT)
+  scheduledAt       DateTime?
+  templateId        String?
+  waAccountId       String
+  config            Json?
+  tenantId          String
+  createdAt         DateTime            @default(now())
+  updatedAt         DateTime
+  Template          Template?           @relation(fields: [templateId], references: [id])
+  Tenant            Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  WhatsAppAccount   WhatsAppAccount     @relation(fields: [waAccountId], references: [id])
+  CampaignRecipient CampaignRecipient[]
+
+  @@index([scheduledAt])
+  @@index([status])
+  @@index([tenantId])
 }
 
-model GRNItem {
-  id           String             @id @default(cuid())
-  grnId        String
-  poItemId     String
-  qtyReceived  Float
-  batchId      String?
-  addedToStock Boolean            @default(false)
-  grn          GoodsReceiptNotice @relation(fields: [grnId], references: [id], onDelete: Cascade)
-  poItem       PurchaseOrderItem  @relation(fields: [poItemId], references: [id], onDelete: Cascade)
+model CampaignRecipient {
+  id           String        @id
+  campaignId   String
+  contactId    String
+  status       MessageStatus @default(SENT)
+  sentAt       DateTime?
+  deliveredAt  DateTime?
+  readAt       DateTime?
+  failedAt     DateTime?
+  errorMessage String?
+  Campaign     Campaign      @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+  Contact      Contact       @relation(fields: [contactId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId])
+  @@index([status])
 }
 
-model StockBatch {
-  id                String          @id @default(cuid())
-  itemMasterId      String
-  batchNumber       String
-  quantityReceived  Float
-  quantityRemaining Float
-  receivedAt        DateTime        @default(now())
-  itemMaster        ItemMaster      @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
-  movements         StockMovement[]
+model ContactGroup {
+  id                 String               @id
+  name               String
+  description        String?
+  filterRules        Json?
+  isDynamic          Boolean              @default(false)
+  tenantId           String
+  createdAt          DateTime             @default(now())
+  updatedAt          DateTime
+  Tenant             Tenant               @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  ContactGroupMember ContactGroupMember[]
 
-  @@unique([itemMasterId, batchNumber])
+  @@index([tenantId])
 }
 
-model MaterialIssueNotice {
-  id              String    @id @default(cuid())
-  minNumber       String    @unique
-  linkType        String    // JO, MRO
-  linkId          String?   // JobOrderId
-  requestedBy     String?
-  issuedBy        String?
-  remarks         String?
-  date            DateTime  @default(now())
-  items           MINItem[]
+model ContactGroupMember {
+  contactId    String
+  groupId      String
+  Contact      Contact      @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  ContactGroup ContactGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@id([contactId, groupId])
 }
 
-model MINItem {
-  id           String              @id @default(cuid())
-  minId        String
-  itemId       String
-  qty          Float
-  batchNumber  String?
-  min          MaterialIssueNotice @relation(fields: [minId], references: [id], onDelete: Cascade)
-  item         ItemMaster          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+model Conversation {
+  id            String    @id
+  contactId     String
+  lastMessageAt DateTime  @default(now())
+  unreadCount   Int       @default(0)
+  status        String    @default("OPEN")
+  assignedTo    String?
+  tenantId      String
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime
+  Contact       Contact   @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  Tenant        Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  Message       Message[]
+
+  @@index([contactId])
+  @@index([tenantId])
 }
 
-model StockAdjustment {
-  id        String           @id @default(cuid())
-  adjNumber String           @unique
-  remarks   String?
-  issuedBy  String?
-  date      DateTime         @default(now())
-  items     AdjustmentItem[]
+model FlowExecution {
+  id             String         @id
+  contactId      String
+  flowId         String
+  currentNodeId  String
+  status         String         @default("ACTIVE")
+  metadata       Json?
+  startedAt      DateTime       @default(now())
+  updatedAt      DateTime
+  nextStepAt     DateTime?
+  Contact        Contact        @relation(fields: [contactId], references: [id], onDelete: Cascade)
+  AutomationFlow AutomationFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@index([contactId])
+  @@index([flowId])
 }
 
-model AdjustmentItem {
-  id          String          @id @default(cuid())
-  adjId       String
-  itemId      String
-  qty         Float           // Positive for increase, negative for decrease
-  batchNumber String?
-  adjustment  StockAdjustment @relation(fields: [adjId], references: [id], onDelete: Cascade)
-  item        ItemMaster      @relation(fields: [itemId], references: [id], onDelete: Cascade)
+model FlowNode {
+  id             String         @id
+  flowId         String
+  type           String
+  config         Json
+  positionX      Float
+  positionY      Float
+  AutomationFlow AutomationFlow @relation(fields: [flowId], references: [id], onDelete: Cascade)
+
+  @@index([flowId])
 }
 
-model StockMovement {
-  id           String      @id @default(cuid())
-  itemMasterId String
-  batchId      String?     // Reference to StockBatch.id
-  type         String      // GRN, MIN, ADJUSTMENT
-  quantity     Float       // Always positive, use type to determine direction
-  referenceId  String?     // Reference number (JSF/GRN/01, JSF/MIN/01, etc.)
-  linkType     String?     // JO, MRO, STOCK
-  linkId       String?     // Related JobOrder ID or MRO Reference
-  material     String?     // Optional: material description carried from the source item
-  date         DateTime    @default(now())
-  remarks      String?
-  itemMaster   ItemMaster  @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
-  batch        StockBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
+model Message {
+  id              String           @id
+  conversationId  String
+  contactId       String
+  waAccountId     String
+  direction       MessageDirection
+  status          MessageStatus    @default(SENT)
+  type            String
+  content         Json
+  metaMessageId   String?          @unique
+  tenantId        String
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime
+  Contact         Contact          @relation(fields: [contactId], references: [id])
+  Conversation    Conversation     @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  Tenant          Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  WhatsAppAccount WhatsAppAccount  @relation(fields: [waAccountId], references: [id])
+
+  @@index([conversationId])
+  @@index([tenantId])
 }
 
-model Invoice {
-  id            String    @id @default(cuid())
-  invoiceNumber String    @unique
-  jobOrderId    String
-  amount        Float
-  vatAmount     Float     @default(0.0)
-  status        String    @default("DRAFT")
-  issuedAt      DateTime  @default(now())
-  dueDate       DateTime?
-  jobOrder      JobOrder  @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
-}
-
-model ItemMaster {
-  id                  String                         @id @default(cuid())
-  itemCode            String                         @unique
-  family              String?
-  category            String?
-  type                String?
-  unit                String?
-  grade               String?
-  thickness           String?
-  standard            String?
-  sequentialNumber    Int                            @default(0)
-  clientName          String?
-  overhead            Float?
-  constructionCode    String?
-  additionalInfo      Json?
-  pdfUrl              String?
-  drawingNo           String?
-  revision            Int                            @default(0)
-  description         String?
-  totalCost           Float                          @default(0)
-  sellingPrice        Float                          @default(0)
-  leadTime            String?
-  createdAt           DateTime                       @default(now())
-  updatedAt           DateTime                       @updatedAt
-  boqItems            ItemBOQ[]
-  operations          ItemOperation[]
-  purchaseOrderItems  PurchaseOrderItem[]
-  manufacturingSheets ManufacturingSheet[]
-  usedInBOQ           ManufacturingSheetBOQ[]        @relation("BOQItemMaster")
-  outsourcedFrom      ManufacturingSheetOutsourced[] @relation("OutsourcedService")
-  stockBatches        StockBatch[]
-  stockMovements      StockMovement[]
-  minItems            MINItem[]
-  adjustmentItems     AdjustmentItem[]
-}
-
-model ManufacturingSheet {
-  id              String                          @id @default(cuid())
-  sheetNumber     String                          @unique
-  revision        Int                             @default(0)
-  itemMasterId    String
-  isBoughtProduct Boolean                         @default(false)
-  status          String                          @default("ACTIVE")
-  reasonForUpdate String?
-  dateAdded       DateTime                        @default(now())
-  updatedAt       DateTime                        @updatedAt
-  itemMaster      ItemMaster                      @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
-  boq             ManufacturingSheetBOQ[]
-  operations      ManufacturingSheetOperation[]
-  outsourced      ManufacturingSheetOutsourced[]
-  subAssemblies   ManufacturingSheetSubAssembly[]
-}
-
-model ManufacturingSheetSubAssembly {
-  id                 String             @id @default(cuid())
-  sheetId            String
-  referenceDrawingNo String
-  revision           Int                @default(0)
-  details            String?
-  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-}
-
-model ManufacturingSheetOperation {
-  id                 String             @id @default(cuid())
-  sheetId            String
-  stepNo             Int
-  operation          String
-  machineId          String?
-  unit               String             @default("h")
-  qtyPerUnit         Float              @default(1)
-  details            String?
-  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-}
-
-model ManufacturingSheetOutsourced {
-  id                 String             @id @default(cuid())
-  sheetId            String
-  stepNo             Int
-  itemMasterId       String
-  serviceType        String?
-  details            String?
-  serviceItem        ItemMaster         @relation("OutsourcedService", fields: [itemMasterId], references: [id])
-  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-}
-
-model ManufacturingSheetBOQ {
-  id                 String             @id @default(cuid())
-  sheetId            String
-  family             String
-  itemMasterId       String
-  qty                Float              @default(1)
-  details            String?
-  itemMaster         ItemMaster         @relation("BOQItemMaster", fields: [itemMasterId], references: [id])
-  manufacturingSheet ManufacturingSheet @relation(fields: [sheetId], references: [id], onDelete: Cascade)
-}
-
-model ItemBOQ {
-  id                  String     @id @default(cuid())
-  itemId              String
-  qty                 Float      @default(1)
-  materialDescription String
-  cost                Float      @default(0)
-  stockCode           String?
-  additionalInfo      String?
-  itemMaster          ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
-}
-
-model ItemOperation {
-  id             String     @id @default(cuid())
-  itemId         String
-  stepNo         Int
-  process        String
-  cost           Float      @default(0)
-  processCode    String?
-  processDetails String?
-  itemMaster     ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
-}
-
-model FileStorage {
-  id        String   @id @default(cuid())
-  name      String
-  data      Bytes
-  mimeType  String
+model Notification {
+  id        String   @id
+  type      String
+  title     String
+  content   String
+  isRead    Boolean  @default(false)
+  tenantId  String
   createdAt DateTime @default(now())
+  Tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
 }
 
-model ChatMessage {
-  id         String   @id @default(cuid())
-  senderId   String
-  senderName String
-  content    String
-  receiverId String?
+model Subscription {
+  id               String   @id
+  stripeSubId      String   @unique
+  plan             String
+  status           String
+  currentPeriodEnd DateTime
+  tenantId         String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime
+  Tenant           Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model Template {
+  id             String           @id
+  name           String
+  category       TemplateCategory @default(MARKETING)
+  status         TemplateStatus   @default(PENDING)
+  language       String           @default("en")
+  type           String
+  content        Json
+  variables      Json?
+  metaTemplateId String?
+  tenantId       String
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime
+  Campaign       Campaign[]
+  Tenant         Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([status])
+  @@index([tenantId])
+}
+
+model Tenant {
+  id              String            @id
+  name            String
+  slug            String            @unique
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime
+  ApiKey          ApiKey[]
+  AuditLog        AuditLog[]
+  AutomationFlow  AutomationFlow[]
+  Campaign        Campaign[]
+  Contact         Contact[]
+  ContactGroup    ContactGroup[]
+  Conversation    Conversation[]
+  Message         Message[]
+  Notification    Notification[]
+  Subscription    Subscription[]
+  Template        Template[]
+  UsageLog        UsageLog[]
+  User            User[]
+  Webhook         Webhook[]
+  WhatsAppAccount WhatsAppAccount[]
+}
+
+model UsageLog {
+  id        String   @id
+  type      String
+  quantity  Int      @default(1)
+  tenantId  String
+  createdAt DateTime @default(now())
+  Tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model Webhook {
+  id         String   @id
+  url        String
+  eventTypes String[]
+  isActive   Boolean  @default(true)
+  secret     String?
+  tenantId   String
   createdAt  DateTime @default(now())
-  user       User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver   User?    @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  updatedAt  DateTime
+  Tenant     Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+model WhatsAppAccount {
+  id            String     @id
+  name          String
+  phoneNumber   String
+  phoneNumberId String
+  wabaId        String
+  accessToken   String
+  businessName  String?
+  qualityRating String?
+  messagingTier String?
+  status        String     @default("ACTIVE")
+  webhookUrl    String?    @unique
+  tenantId      String
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime
+  Campaign      Campaign[]
+  Message       Message[]
+  Tenant        Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+}
+
+enum CampaignStatus {
+  DRAFT
+  SCHEDULED
+  SENDING
+  COMPLETED
+  PAUSED
+  FAILED
+}
+
+enum CampaignType {
+  BROADCAST
+  AB_TEST
+  DRIP_SEQUENCE
+  TRIGGERED
+}
+
+enum MessageDirection {
+  INBOUND
+  OUTBOUND
+}
+
+enum MessageStatus {
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum TemplateCategory {
+  MARKETING
+  UTILITY
+  AUTHENTICATION
+}
+
+enum TemplateStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum UserRole {
+  SUPER_ADMIN
+  ADMIN
+  AGENT
+  VIEWER
 }
