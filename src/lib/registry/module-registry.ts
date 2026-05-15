@@ -15,8 +15,7 @@ import {
   ShoppingCart,
   Receipt,
   Zap,
-  Cog,
-  Contact2
+  Cog
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -91,7 +90,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Job Orders",
     href: "/dashboard/job-orders",
     icon: Briefcase,
-    roles: ["ADMIN", "PRODUCTION"],
+    roles: ["ADMIN", "PRODUCTION", "SALES"],
     status: "ACTIVE"
   },
   {
@@ -107,7 +106,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Procurement",
     href: "/dashboard/procurement",
     icon: ShoppingCart,
-    roles: ["ADMIN", "PRODUCTION"],
+    roles: ["ADMIN", "PRODUCTION", "SALES"],
     status: "ACTIVE"
   },
   {
@@ -115,7 +114,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Inventory",
     href: "/dashboard/stock",
     icon: ShoppingBag,
-    roles: ["ADMIN", "PRODUCTION"],
+    roles: ["ADMIN", "PRODUCTION", "SALES"],
     status: "ACTIVE"
   },
   {
@@ -123,7 +122,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Invoices",
     href: "/dashboard/invoices",
     icon: Receipt,
-    roles: ["ADMIN", "FINANCE"],
+    roles: ["ADMIN", "FINANCE", "SALES"],
     status: "ACTIVE"
   },
   {

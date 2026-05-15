@@ -78,8 +78,12 @@ export async function sendMessage(content: string, receiverId?: string) {
       include: { user: true }
     })
 
-    // Broadcast via Pusher
-    await pusherServer.trigger("presence-team-chat", "new-message", message)
+    // Broadcast via Pusher if configured
+    if (pusherServer) {
+      await pusherServer.trigger("presence-team-chat", "new-message", message)
+    } else {
+      console.warn("Pusher server not configured. Message sent to DB but not broadcasted.")
+    }
 
     return { success: true, message }
   } catch (error) {

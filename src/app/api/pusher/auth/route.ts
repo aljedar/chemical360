@@ -27,6 +27,11 @@ export async function POST(request: Request) {
       }
     }
 
+    if (!pusherServer) {
+      console.warn("Pusher server not configured. Presence features disabled.")
+      return new NextResponse("Pusher not configured", { status: 503 })
+    }
+
     const authResponse = pusherServer.authorizeChannel(socketId, channel, presenceData)
     console.log("Pusher Auth Success for channel:", channel)
     return NextResponse.json(authResponse)

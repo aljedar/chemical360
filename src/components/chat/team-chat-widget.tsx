@@ -100,12 +100,31 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
   }, [isOpen, selectedUser])
 
   React.useEffect(() => {
-    const channel = pusherClient.subscribe("presence-team-chat")
+    let channel: any = null
+    try {
+      if (pusherClient && (pusherClient as any).key) {
+        channel = pusherClient.subscribe("presence-team-chat")
+      } else {
+        console.warn("Pusher client key missing, skipping subscription.")
+        return
+      }
+    } catch (err) {
+      console.error("Failed to subscribe to Pusher channel:", err)
+      return
+    }
     
     channel.bind("pusher:subscription_succeeded", (members: any) => {
       const ids: string[] = []
       members.each((member: any) => ids.push(member.id))
       setOnlineMemberIds(ids)
+    })
+
+    channel.bind("pusher:subscription_error", (error: any) => {
+      console.warn("Pusher subscription error:", error)
+      // If 503, it's our "Pusher not configured" error
+      if (error.status === 503) {
+        toast.error("Real-time features currently unavailable (Configuration missing)")
+      }
     })
 
     channel.bind("pusher:member_added", (member: any) => {
