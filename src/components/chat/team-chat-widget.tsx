@@ -108,6 +108,14 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
       setOnlineMemberIds(ids)
     })
 
+    channel.bind("pusher:subscription_error", (error: any) => {
+      console.warn("Pusher subscription error:", error)
+      // If 503, it's our "Pusher not configured" error
+      if (error.status === 503) {
+        toast.error("Real-time features currently unavailable (Configuration missing)")
+      }
+    })
+
     channel.bind("pusher:member_added", (member: any) => {
       setOnlineMemberIds((prev) => Array.from(new Set([...prev, member.id])))
     })
