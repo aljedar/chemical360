@@ -1,6 +1,6 @@
-import PusherClient from "pusher-js"
+import Pusher from "pusher-js"
 
-export const pusherClient = new PusherClient(
+export const pusherClient = new Pusher(
   process.env.NEXT_PUBLIC_PUSHER_KEY!,
   {
     cluster: process.env.NEXT_PUBLIC_PUSHER_CLUSTER!,
@@ -12,3 +12,11 @@ export const pusherClient = new PusherClient(
     },
   }
 )
+
+pusherClient.connection.bind('state_change', (states: any) => {
+  console.log('Pusher Connection State:', states.current);
+});
+
+pusherClient.connection.bind('error', (err: any) => {
+  console.error('Pusher Connection Error:', err);
+});

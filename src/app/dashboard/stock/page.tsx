@@ -39,7 +39,7 @@ export default async function StockDashboardPage() {
     getInventoryRegistry(),
     prisma.stockMovement.findMany({
       orderBy: { date: 'desc' },
-      take: 15,
+      take: 5,
       include: {
         itemMaster: true,
         batch: true

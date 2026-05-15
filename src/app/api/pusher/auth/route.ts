@@ -28,6 +28,7 @@ export async function POST(request: Request) {
     }
 
     const authResponse = pusherServer.authorizeChannel(socketId, channel, presenceData)
+    console.log("Pusher Auth Success for channel:", channel)
     return NextResponse.json(authResponse)
   } catch (error) {
     console.error("Pusher auth error:", error)

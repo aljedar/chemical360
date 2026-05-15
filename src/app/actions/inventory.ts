@@ -20,7 +20,7 @@ export async function getInventoryRegistry() {
       family: item.family || "General",
       totalQuantity: (item.stockBatches || []).reduce((acc, batch) => acc + (batch.quantityRemaining || 0), 0),
       batches: (item.stockBatches || []).filter(b => (b.quantityRemaining || 0) > 0)
-    }))
+    })).filter(item => item.totalQuantity > 0)
   } catch (error) {
     console.error("Failed to fetch inventory:", error)
     return []
