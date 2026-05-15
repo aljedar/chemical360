@@ -100,7 +100,18 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
   }, [isOpen, selectedUser])
 
   React.useEffect(() => {
-    const channel = pusherClient.subscribe("presence-team-chat")
+    let channel: any = null
+    try {
+      if (pusherClient && (pusherClient as any).key) {
+        channel = pusherClient.subscribe("presence-team-chat")
+      } else {
+        console.warn("Pusher client key missing, skipping subscription.")
+        return
+      }
+    } catch (err) {
+      console.error("Failed to subscribe to Pusher channel:", err)
+      return
+    }
     
     channel.bind("pusher:subscription_succeeded", (members: any) => {
       const ids: string[] = []

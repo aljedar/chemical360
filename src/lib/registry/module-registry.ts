@@ -15,8 +15,7 @@ import {
   ShoppingCart,
   Receipt,
   Zap,
-  Cog,
-  Contact2
+  Cog
 } from "lucide-react"
 
 export interface ModuleConfig {

@@ -78,12 +78,14 @@ export async function createManualGRN(data: {
         allReceived = false
       }
 
-      // 5. Create Stock Movement
-      const movementId = crypto.randomUUID()
-      await prisma.$executeRaw`
-        INSERT INTO "StockMovement" ("id", "material", "type", "quantity", "referenceId", "date")
-        VALUES (${movementId}, ${poItem.description}, 'RECEIPT', ${item.qtyReceived}, ${data.poId}, NOW())
-      `
+      // 5. Create Stock Movement (Only if itemMasterId is present)
+      if (poItem.itemMasterId) {
+        const movementId = crypto.randomUUID()
+        await prisma.$executeRaw`
+          INSERT INTO "StockMovement" ("id", "itemMasterId", "material", "type", "quantity", "referenceId", "date")
+          VALUES (${movementId}, ${poItem.itemMasterId}, ${poItem.description}, 'GRN', ${item.qtyReceived}, ${data.poId}, NOW())
+        `
+      }
     }
   }
 
