@@ -34,16 +34,16 @@ model Session {
 }
 
 model User {
-  id            String    @id @default(cuid())
-  name          String?
-  email         String    @unique
-  emailVerified DateTime?
-  image         String?
-  role          String    @default("ADMIN")
-  accounts      Account[]
-  sessions      Session[]
-  sentMessages  ChatMessage[] @relation("SentMessages")
+  id               String        @id @default(cuid())
+  name             String?
+  email            String        @unique
+  emailVerified    DateTime?
+  image            String?
+  role             String        @default("ADMIN")
+  accounts         Account[]
   receivedMessages ChatMessage[] @relation("ReceivedMessages")
+  sentMessages     ChatMessage[] @relation("SentMessages")
+  sessions         Session[]
 }
 
 model VerificationToken {
@@ -201,28 +201,28 @@ model SupplierAudit {
 }
 
 model PurchaseOrder {
-  id             String               @id @default(cuid())
-  poNumber       String               @unique
-  revision       Int                  @default(0)
-  supplierId     String
-  jobOrderId     String?
-  type           String               @default("JOB_ORDER") // JOB_ORDER, MRO, STOCK
-  controlStatus  String               @default("DRAFT") // DRAFT, SENT_FOR_APPROVAL, APPROVED, REJECTED, TO_BE_MODIFIED
-  deliveryStatus String               @default("PENDING") // PENDING, IN_PROGRESS, PARTIAL_DELIVERY, DELIVERED, ON_HOLD, CANCELLED
-  totalCost      Float
-  paymentTerms   String?
-  leadTime       String?
-  generalRemarks String?
-  authorizedBy   String?
+  id                    String               @id @default(cuid())
+  poNumber              String               @unique
+  revision              Int                  @default(0)
+  supplierId            String
+  jobOrderId            String?
+  type                  String               @default("JOB_ORDER")
+  controlStatus         String               @default("DRAFT")
+  deliveryStatus        String               @default("PENDING")
+  totalCost             Float
+  paymentTerms          String?
+  leadTime              String?
+  generalRemarks        String?
+  authorizedBy          String?
   authorizedBySignature String?
-  approvedBy     String?
-  approvedBySignature String?
-  createdAt      DateTime             @default(now())
-  updatedAt      DateTime             @updatedAt
-  jobOrder       JobOrder?            @relation(fields: [jobOrderId], references: [id], onDelete: SetNull)
-  supplier       Supplier             @relation(fields: [supplierId], references: [id], onDelete: Cascade)
-  items          PurchaseOrderItem[]
-  receipts       GoodsReceiptNotice[]
+  approvedBy            String?
+  approvedBySignature   String?
+  createdAt             DateTime             @default(now())
+  updatedAt             DateTime             @updatedAt
+  receipts              GoodsReceiptNotice[]
+  jobOrder              JobOrder?            @relation(fields: [jobOrderId], references: [id])
+  supplier              Supplier             @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+  items                 PurchaseOrderItem[]
 }
 
 model PurchaseOrderItem {
@@ -236,9 +236,9 @@ model PurchaseOrderItem {
   totalValue    Float
   remarks       String?
   receivedQty   Float         @default(0)
-  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
-  itemMaster    ItemMaster?   @relation(fields: [itemMasterId], references: [id], onDelete: SetNull)
   grnItems      GRNItem[]
+  itemMaster    ItemMaster?   @relation(fields: [itemMasterId], references: [id])
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
 }
 
 model GoodsReceiptNotice {
@@ -249,8 +249,8 @@ model GoodsReceiptNotice {
   receivedAt    DateTime      @default(now())
   receivedBy    String?
   notes         String?
-  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
   items         GRNItem[]
+  purchaseOrder PurchaseOrder @relation(fields: [poId], references: [id], onDelete: Cascade)
 }
 
 model GRNItem {
@@ -278,25 +278,25 @@ model StockBatch {
 }
 
 model MaterialIssueNotice {
-  id              String    @id @default(cuid())
-  minNumber       String    @unique
-  linkType        String    // JO, MRO
-  linkId          String?   // JobOrderId
-  requestedBy     String?
-  issuedBy        String?
-  remarks         String?
-  date            DateTime  @default(now())
-  items           MINItem[]
+  id          String    @id @default(cuid())
+  minNumber   String    @unique
+  linkType    String
+  linkId      String?
+  requestedBy String?
+  issuedBy    String?
+  remarks     String?
+  date        DateTime  @default(now())
+  items       MINItem[]
 }
 
 model MINItem {
-  id           String              @id @default(cuid())
-  minId        String
-  itemId       String
-  qty          Float
-  batchNumber  String?
-  min          MaterialIssueNotice @relation(fields: [minId], references: [id], onDelete: Cascade)
-  item         ItemMaster          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  id          String              @id @default(cuid())
+  minId       String
+  itemId      String
+  qty         Float
+  batchNumber String?
+  item        ItemMaster          @relation(fields: [itemId], references: [id], onDelete: Cascade)
+  min         MaterialIssueNotice @relation(fields: [minId], references: [id], onDelete: Cascade)
 }
 
 model StockAdjustment {
@@ -312,7 +312,7 @@ model AdjustmentItem {
   id          String          @id @default(cuid())
   adjId       String
   itemId      String
-  qty         Float           // Positive for increase, negative for decrease
+  qty         Float
   batchNumber String?
   adjustment  StockAdjustment @relation(fields: [adjId], references: [id], onDelete: Cascade)
   item        ItemMaster      @relation(fields: [itemId], references: [id], onDelete: Cascade)
@@ -321,17 +321,17 @@ model AdjustmentItem {
 model StockMovement {
   id           String      @id @default(cuid())
   itemMasterId String
-  batchId      String?     // Reference to StockBatch.id
-  type         String      // GRN, MIN, ADJUSTMENT
-  quantity     Float       // Always positive, use type to determine direction
-  referenceId  String?     // Reference number (JSF/GRN/01, JSF/MIN/01, etc.)
-  linkType     String?     // JO, MRO, STOCK
-  linkId       String?     // Related JobOrder ID or MRO Reference
-  material     String?     // Optional: material description carried from the source item
+  batchId      String?
+  type         String
+  quantity     Float
+  referenceId  String?
+  linkType     String?
+  linkId       String?
   date         DateTime    @default(now())
   remarks      String?
+  material     String?
+  batch        StockBatch? @relation(fields: [batchId], references: [id])
   itemMaster   ItemMaster  @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
-  batch        StockBatch? @relation(fields: [batchId], references: [id], onDelete: SetNull)
 }
 
 model Invoice {
@@ -370,16 +370,16 @@ model ItemMaster {
   leadTime            String?
   createdAt           DateTime                       @default(now())
   updatedAt           DateTime                       @updatedAt
+  adjustmentItems     AdjustmentItem[]
   boqItems            ItemBOQ[]
   operations          ItemOperation[]
-  purchaseOrderItems  PurchaseOrderItem[]
+  minItems            MINItem[]
   manufacturingSheets ManufacturingSheet[]
   usedInBOQ           ManufacturingSheetBOQ[]        @relation("BOQItemMaster")
   outsourcedFrom      ManufacturingSheetOutsourced[] @relation("OutsourcedService")
+  purchaseOrderItems  PurchaseOrderItem[]
   stockBatches        StockBatch[]
   stockMovements      StockMovement[]
-  minItems            MINItem[]
-  adjustmentItems     AdjustmentItem[]
 }
 
 model ManufacturingSheet {
@@ -479,6 +479,6 @@ model ChatMessage {
   content    String
   receiverId String?
   createdAt  DateTime @default(now())
-  user       User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
   receiver   User?    @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  user       User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
 }

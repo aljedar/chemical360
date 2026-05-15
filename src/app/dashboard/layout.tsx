@@ -18,6 +18,7 @@ export const dynamic = "force-dynamic"
 
 import { ErrorBoundary } from "@/components/shared/error-boundary"
 import { TeamChatWidget } from "@/components/chat/team-chat-widget"
+import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 
 export default async function DashboardLayout({
   children,
@@ -142,6 +143,7 @@ export default async function DashboardLayout({
           <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-200/20 blur-[100px] rounded-full translate-y-1/2 -translate-x-1/2 -z-10" />
 
           <div className="max-w-7xl mx-auto h-full relative z-10">
+             <Breadcrumbs />
              <ErrorBoundary>
                 {children}
              </ErrorBoundary>

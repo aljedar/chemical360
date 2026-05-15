@@ -60,38 +60,40 @@ export async function processGRN(data: {
       // Update Stock if requested
       for (const item of data.items) {
         if (item.addToStock) {
-          // Create or Update Batch
-          const batch = await tx.stockBatch.upsert({
-            where: {
-              itemMasterId_batchNumber: {
+          // Create or Update Batch if valid itemId exists
+          if (item.itemId) {
+            const batch = await tx.stockBatch.upsert({
+              where: {
+                itemMasterId_batchNumber: {
+                  itemMasterId: item.itemId,
+                  batchNumber: item.batchNumber
+                }
+              },
+              create: {
                 itemMasterId: item.itemId,
-                batchNumber: item.batchNumber
+                batchNumber: item.batchNumber,
+                quantityReceived: item.qtyReceived,
+                quantityRemaining: item.qtyReceived
+              },
+              update: {
+                quantityReceived: { increment: item.qtyReceived },
+                quantityRemaining: { increment: item.qtyReceived }
               }
-            },
-            create: {
-              itemMasterId: item.itemId,
-              batchNumber: item.batchNumber,
-              quantityReceived: item.qtyReceived,
-              quantityRemaining: item.qtyReceived
-            },
-            update: {
-              quantityReceived: { increment: item.qtyReceived },
-              quantityRemaining: { increment: item.qtyReceived }
-            }
-          })
+            })
 
-          // Record Movement
-          await tx.stockMovement.create({
-            data: {
-              itemMasterId: item.itemId,
-              batchId: batch.id,
-              type: "GRN",
-              quantity: item.qtyReceived,
-              referenceId: data.grnNumber,
-              linkType: "STOCK", // or from PO
-              date: new Date()
-            }
-          })
+            // Record Movement
+            await tx.stockMovement.create({
+              data: {
+                itemMasterId: item.itemId,
+                batchId: batch.id,
+                type: "GRN",
+                quantity: item.qtyReceived,
+                referenceId: data.grnNumber,
+                linkType: "STOCK",
+                date: new Date()
+              }
+            })
+          }
         }
 
         // Update PO Item received qty
@@ -314,5 +316,156 @@ export async function registerNewItem(data: {
   } catch (error: any) {
     console.error("SKU Registration Error:", error)
     return { success: false, error: error.message }
+  }
+}
+
+export async function getMaterialIntelligence(itemId: string) {
+  try {
+    const item = await prisma.itemMaster.findUnique({
+      where: { id: itemId },
+      include: {
+        purchaseOrderItems: {
+          include: {
+            purchaseOrder: {
+              include: {
+                supplier: true
+              }
+            }
+          }
+        },
+        stockMovements: {
+          include: {
+            batch: true
+          },
+          orderBy: { date: 'desc' }
+        },
+        stockBatches: true,
+        minItems: {
+          include: {
+            min: true
+          }
+        },
+        adjustmentItems: {
+          include: {
+            adjustment: true
+          }
+        }
+      }
+    })
+
+    if (!item) return null
+
+    // 1. Aggregate Purchase Stats
+    const poItems = item.purchaseOrderItems || []
+    const prices = poItems.map(pi => pi.unitCost).filter(p => p > 0)
+    
+    const purchaseStats = {
+      avgPrice: prices.length > 0 ? (prices.reduce((a, b) => a + b, 0) / prices.length) : 0,
+      minPrice: prices.length > 0 ? Math.min(...prices) : 0,
+      maxPrice: prices.length > 0 ? Math.max(...prices) : 0,
+      totalQtyProcured: poItems.reduce((a, b) => a + b.qty, 0),
+      totalSpent: poItems.reduce((a, b) => a + b.totalValue, 0),
+      poCount: poItems.length,
+      lastPrice: poItems.length > 0 ? poItems[poItems.length - 1].unitCost : 0
+    }
+
+    // 2. Supplier Network Analysis
+    const supplierMap = new Map()
+    poItems.forEach(pi => {
+      const s = pi.purchaseOrder.supplier
+      if (!s) return
+      
+      const existing = supplierMap.get(s.id) || {
+        id: s.id,
+        name: s.name,
+        code: s.supplierCode,
+        totalQty: 0,
+        totalSpent: 0,
+        poCount: 0,
+        bestPrice: Infinity,
+        lastDate: new Date(0)
+      }
+
+      existing.totalQty += pi.qty
+      existing.totalSpent += pi.totalValue
+      existing.poCount += 1
+      existing.bestPrice = Math.min(existing.bestPrice, pi.unitCost)
+      const poDate = new Date(pi.purchaseOrder.createdAt)
+      if (poDate > existing.lastDate) {
+        existing.lastDate = poDate
+      }
+
+      supplierMap.set(s.id, existing)
+    })
+
+    const supplierNetwork = Array.from(supplierMap.values()).map(s => ({
+      ...s,
+      avgPrice: s.totalSpent / s.totalQty
+    })).sort((a, b) => a.bestPrice - b.bestPrice)
+
+    // 3. Unified Transaction History
+    const history: any[] = []
+
+    // Add POs
+    poItems.forEach(pi => {
+      history.push({
+        date: pi.purchaseOrder.createdAt,
+        type: 'PO_ISSUED',
+        ref: pi.purchaseOrder.poNumber,
+        id: pi.purchaseOrder.id, // PO ID for linking
+        qty: pi.qty,
+        price: pi.unitCost,
+        entity: pi.purchaseOrder.supplier?.name || 'Unknown Supplier',
+        remarks: pi.remarks
+      })
+    })
+
+    // Fetch Doc IDs for movements
+    const grnRefs = item.stockMovements.filter(m => m.type === 'GRN').map(m => m.referenceId).filter(Boolean) as string[]
+    const minRefs = item.stockMovements.filter(m => m.type === 'MIN').map(m => m.referenceId).filter(Boolean) as string[]
+    const adjRefs = item.stockMovements.filter(m => m.type === 'ADJUSTMENT').map(m => m.referenceId).filter(Boolean) as string[]
+
+    const [grns, mins, adjs] = await Promise.all([
+      prisma.goodsReceiptNotice.findMany({ where: { grnNumber: { in: grnRefs } }, select: { id: true, grnNumber: true } }),
+      prisma.materialIssueNotice.findMany({ where: { minNumber: { in: minRefs } }, select: { id: true, minNumber: true } }),
+      prisma.stockAdjustment.findMany({ where: { adjNumber: { in: adjRefs } }, select: { id: true, adjNumber: true } })
+    ])
+
+    const docIdMap = new Map()
+    grns.forEach(g => docIdMap.set(g.grnNumber, g.id))
+    mins.forEach(m => docIdMap.set(m.minNumber, m.id))
+    adjs.forEach(a => docIdMap.set(a.adjNumber, a.id))
+
+    // Add Movements (GRN, MIN, ADJUSTMENT)
+    item.stockMovements.forEach(m => {
+      history.push({
+        date: m.date,
+        type: m.type,
+        ref: m.referenceId,
+        docId: docIdMap.get(m.referenceId), // Linkable Document ID
+        qty: m.quantity,
+        batch: m.batch?.batchNumber,
+        remarks: m.remarks
+      })
+    })
+
+    // Sort history by date descending
+    history.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+
+    return {
+      item: {
+        id: item.id,
+        code: item.itemCode,
+        description: item.description,
+        unit: item.unit,
+        family: item.family
+      },
+      purchaseStats,
+      supplierNetwork,
+      history
+    }
+  } catch (error) {
+    console.error("Material Intelligence Error:", error)
+    return null
   }
 }

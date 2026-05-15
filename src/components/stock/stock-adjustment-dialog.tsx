@@ -20,8 +20,13 @@ import {
   Minus,
   Check,
   Loader2,
-  AlertTriangle,
-  History
+  AlertCircle,
+  History,
+  ArrowRight,
+  Boxes,
+  XCircle,
+  CheckCircle2,
+  X
 } from "lucide-react"
 import { toast } from "sonner"
 import { processAdjustment, getInventoryRegistry } from "@/app/actions/inventory"
@@ -30,35 +35,47 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false)
+  const [step, setStep] = React.useState(1)
   const [loading, setLoading] = React.useState(false)
   const [inventory, setInventory] = React.useState<any[]>([])
   const [adjNumber, setAdjNumber] = React.useState("")
   const [remarks, setRemarks] = React.useState("")
   const [issuedBy, setIssuedBy] = React.useState("")
-  const [items, setItems] = React.useState<any[]>([])
+  const [selectedItems, setSelectedItems] = React.useState<any[]>([])
+  const [searchQuery, setSearchQuery] = React.useState("")
 
   React.useEffect(() => {
-    setAdjNumber(`STADJ/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
     if (open) {
+      setAdjNumber(`STADJ/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
       getInventoryRegistry().then(setInventory)
     }
   }, [open])
 
-  const handleAddItem = (itemId: string) => {
-    const item = inventory.find(i => i.id === itemId)
-    if (!item) return
-    
-    setItems(prev => [
+  const filteredInventory = inventory.filter(item => 
+    item.code.toLowerCase().includes(searchQuery.toLowerCase()) ||
+    item.description.toLowerCase().includes(searchQuery.toLowerCase())
+  )
+
+  const handleSelectItem = (item: any) => {
+    const exists = selectedItems.find(i => i.id === item.id)
+    if (exists) {
+      toast.error("Item already added to adjustment list")
+      return
+    }
+
+    setSelectedItems(prev => [
       ...prev,
       {
-        itemId: item.id,
+        id: item.id,
         code: item.code,
         description: item.description,
-        batchNumber: item.batches[0]?.batchNumber || "",
-        quantity: 0,
-        batches: item.batches
+        batchNumber: item.batches?.[0]?.batchNumber || "NEW",
+        currentQty: item.totalQuantity || 0,
+        adjQty: 0,
+        batches: item.batches || []
       }
     ])
+    setStep(2)
   }
 
   const handleSubmit = async () => {
@@ -66,18 +83,9 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
       toast.error("Issuer and Remarks are required")
       return
     }
-    if (items.length === 0) {
+    if (selectedItems.length === 0) {
       toast.error("At least one item is required")
       return
-    }
-
-    // Validate quantities
-    for (const item of items) {
-       const qty = Number(item.quantity)
-       if (isNaN(qty) || !item.quantity) {
-          toast.error(`Invalid quantity for item ${item.code}`)
-          return
-       }
     }
 
     setLoading(true)
@@ -86,17 +94,18 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
          adjNumber,
          remarks,
          issuedBy,
-         items: items.map(i => ({
-           itemId: i.itemId,
+         items: selectedItems.map(i => ({
+           itemId: i.id,
            batchNumber: i.batchNumber,
-           quantity: Number(i.quantity)
+           quantity: Number(i.adjQty)
          }))
        })
 
        if (result.success) {
          toast.success("Stock Adjusted Successfully")
          setOpen(false)
-         setItems([])
+         setStep(1)
+         setSelectedItems([])
          setRemarks("")
          setIssuedBy("")
        } else {
@@ -115,11 +124,12 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
       <DialogTrigger asChild>
         {customTrigger || <Button variant="ghost">Adjust Stock</Button>}
       </DialogTrigger>
-      <DialogContent className="max-w-3xl bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
+      <DialogContent className="max-w-4xl bg-white rounded-[2.5rem] border-none shadow-2xl overflow-hidden p-0">
         <DialogHeader className="sr-only">
           <DialogTitle>Stock Adjustment</DialogTitle>
-          <DialogDescription>Manual inventory correction and adjustment</DialogDescription>
+          <DialogDescription>Manual inventory correction</DialogDescription>
         </DialogHeader>
+        
         <div className="bg-amber-600 p-8 text-white flex items-center justify-between">
            <div className="flex items-center gap-4">
               <div className="h-12 w-12 rounded-2xl bg-white/20 flex items-center justify-center shadow-lg shadow-black/10 border border-white/10">
@@ -130,141 +140,188 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
                  <p className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mt-1">Manual Inventory Correction</p>
               </div>
            </div>
+           <div className="flex items-center gap-2">
+              <div className={cn("h-2 w-8 rounded-full transition-all", step === 1 ? "bg-white" : "bg-white/10")} />
+              <div className={cn("h-2 w-8 rounded-full transition-all", step === 2 ? "bg-white" : "bg-white/10")} />
+           </div>
         </div>
 
         <div className="p-10 max-h-[70vh] overflow-y-auto">
-           <div className="space-y-8">
-              <div className="grid grid-cols-2 gap-6 p-8 rounded-3xl bg-amber-50/50 border border-amber-100">
-                 <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Adjustment Ref</Label>
-                    <Input value={adjNumber} readOnly className="rounded-xl h-12 bg-white border-amber-100 font-black text-xs text-amber-700" />
-                 </div>
-                 <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Issued By</Label>
-                    <Input 
-                      value={issuedBy}
-                      onChange={(e) => setIssuedBy(e.target.value)}
-                      placeholder="Enter Name..." 
-                      className="rounded-xl h-12 bg-white border-amber-100 font-bold text-xs" 
-                    />
-                 </div>
-                 <div className="col-span-2 space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Reason / Remarks</Label>
-                    <Input 
-                      value={remarks}
-                      onChange={(e) => setRemarks(e.target.value)}
-                      placeholder="e.g., Monthly count discrepancy, Lost material..." 
-                      className="rounded-xl h-12 bg-white border-amber-100 font-bold text-xs" 
-                    />
-                 </div>
-              </div>
-
-              <div className="space-y-4">
-                 <div className="flex items-center justify-between mb-6">
-                    <div className="flex items-center gap-3">
-                       <History className="h-5 w-5 text-amber-600" />
-                       <h3 className="text-lg font-black text-slate-900 tracking-tight">Adjustment Lines</h3>
+           {step === 1 ? (
+              <div className="space-y-6">
+                 <div className="flex items-center justify-between mb-8">
+                    <div>
+                       <h3 className="text-lg font-black text-slate-900 tracking-tight">Select Items to Adjust</h3>
+                       <p className="text-xs text-slate-400 font-medium">Browse the material registry to initiate corrections.</p>
                     </div>
-                    <Select value="none" onValueChange={(v) => {
-                       if (v !== "none") handleAddItem(v)
-                    }}>
-                       <SelectTrigger className="w-64 rounded-xl h-10 border-slate-200 text-[10px] font-black uppercase tracking-widest">
-                          <Plus className="h-4 w-4 mr-2" /> Add Material Line
-                       </SelectTrigger>
-                       <SelectContent>
-                          <SelectItem value="none" className="hidden">Add Material Line</SelectItem>
-                          {inventory.map(i => (
-                             <SelectItem key={i.id} value={i.id}>{i.code} - {i.description}</SelectItem>
-                          ))}
-                       </SelectContent>
-                    </Select>
+                    <div className="relative w-64">
+                       <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                       <Input 
+                         value={searchQuery}
+                         onChange={(e) => setSearchQuery(e.target.value)}
+                         className="pl-10 rounded-xl h-10 bg-slate-50 border-slate-100 text-[11px] font-bold" 
+                         placeholder="Search Materials..." 
+                       />
+                    </div>
                  </div>
 
-                 <div className="space-y-3">
-                    {items.map((item, idx) => (
-                       <div key={idx} className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex items-center justify-between gap-6">
-                          <div className="flex flex-col flex-1 min-w-0">
-                             <span className="text-xs font-black text-slate-900 tracking-tight">{item.code}</span>
-                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 truncate">{item.description}</span>
-                          </div>
-
-                          <div className="w-40 space-y-1.5">
-                             <Label className="text-[8px] font-black uppercase tracking-widest text-slate-400 ml-1">Batch (Optional)</Label>
-                             <Select value={item.batchNumber || "none"} onValueChange={(v) => {
-                                const newItems = [...items]
-                                newItems[idx].batchNumber = v === "none" ? "" : v
-                                setItems(newItems)
-                             }}>
-                                <SelectTrigger className="h-10 rounded-xl border-slate-100 font-black text-[10px] text-amber-600">
-                                   <SelectValue placeholder="No Batch" />
-                                </SelectTrigger>
-                                <SelectContent>
-                                   <SelectItem value="none">No Batch</SelectItem>
-                                   {item.batches?.map((b: any) => (
-                                      <SelectItem key={b.batchNumber} value={b.batchNumber}>{b.batchNumber}</SelectItem>
-                                   ))}
-                                </SelectContent>
-                             </Select>
-                          </div>
-
-                          <div className="w-32 space-y-1.5">
-                             <Label className="text-[8px] font-black uppercase tracking-widest text-slate-400 ml-1">Delta Qty (+/-)</Label>
-                             <div className="relative">
-                                <Input 
-                                  type="number"
-                                  value={item.quantity}
-                                  onChange={(e) => {
-                                     const newItems = [...items]
-                                     newItems[idx].quantity = e.target.value
-                                     setItems(newItems)
-                                  }}
-                                  className="h-10 rounded-xl border-slate-200 text-center font-black text-xs"
-                                />
+                 <div className="grid grid-cols-1 gap-3">
+                    {filteredInventory.map((item) => (
+                       <button 
+                         key={item.id}
+                         onClick={() => handleSelectItem(item)}
+                         className="flex items-center justify-between p-5 rounded-3xl border border-slate-100 bg-white hover:border-amber-200 hover:bg-amber-50/30 transition-all text-left group"
+                       >
+                          <div className="flex items-center gap-5 min-w-0">
+                             <div className="h-10 w-10 rounded-xl bg-slate-100 flex items-center justify-center text-slate-400 shrink-0 font-black text-[10px]">
+                                ADJ
+                             </div>
+                             <div className="flex flex-col min-w-0">
+                                <span className="text-xs font-black text-slate-900 tracking-tight">{item.code}</span>
+                                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 truncate">{item.description}</span>
                              </div>
                           </div>
-
-                          <Button 
-                            variant="ghost" 
-                            size="icon" 
-                            onClick={() => setItems(prev => prev.filter((_, i) => i !== idx))}
-                            className="h-10 w-10 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50"
-                          >
-                             <X className="h-4 w-4" />
-                          </Button>
-                       </div>
+                          <div className="flex items-center gap-6">
+                             <div className="flex flex-col items-end">
+                                <span className="text-sm font-black text-slate-900">{item.totalQuantity}</span>
+                                <span className="text-[8px] font-black text-slate-300 uppercase tracking-tighter">{item.unit || 'PCS'}</span>
+                             </div>
+                             <ArrowRight className="h-4 w-4 text-slate-200 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+                          </div>
+                       </button>
                     ))}
-                    {items.length === 0 && (
-                       <div className="py-12 border-2 border-dashed border-slate-100 rounded-[2rem] text-center">
-                          <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">No adjustment lines added</p>
+                    {filteredInventory.length === 0 && (
+                       <div className="py-20 text-center">
+                          <Boxes className="h-12 w-12 text-slate-100 mx-auto mb-4" />
+                          <p className="text-[10px] font-black text-slate-300 uppercase tracking-[0.2em]">Registry Empty</p>
                        </div>
                     )}
                  </div>
               </div>
+           ) : (
+              <div className="space-y-8">
+                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6 p-8 rounded-3xl bg-amber-50/50 border border-amber-100">
+                    <div className="space-y-2">
+                       <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Adjustment Ref</Label>
+                       <Input value={adjNumber} readOnly className="rounded-xl h-12 bg-white border-amber-100 font-black text-xs text-amber-700" />
+                    </div>
+                    <div className="space-y-2">
+                       <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Issued By</Label>
+                       <Input 
+                         value={issuedBy}
+                         onChange={(e) => setIssuedBy(e.target.value)}
+                         placeholder="Enter Name..." 
+                         className="rounded-xl h-12 bg-white border-amber-100 font-bold text-xs" 
+                       />
+                    </div>
+                    <div className="col-span-2 space-y-2">
+                       <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Reason / Remarks</Label>
+                       <Input 
+                         value={remarks}
+                         onChange={(e) => setRemarks(e.target.value)}
+                         placeholder="e.g., Monthly count discrepancy, Lost material..." 
+                         className="rounded-xl h-12 bg-white border-amber-100 font-bold text-xs" 
+                       />
+                    </div>
+                 </div>
 
-              <div className="pt-10 flex items-center gap-4 border-t border-slate-50">
-                 <Button 
-                   variant="ghost" 
-                   onClick={() => setOpen(false)}
-                   className="rounded-2xl h-14 px-8 text-[10px] font-black uppercase tracking-widest text-slate-400"
-                 >
-                    Cancel
-                 </Button>
-                 <Button 
-                   onClick={handleSubmit}
-                   disabled={loading}
-                   className="flex-1 rounded-2xl h-14 bg-amber-600 hover:bg-amber-700 text-white font-black uppercase text-[12px] tracking-[0.2em] shadow-xl shadow-amber-900/20 border-0 gap-3"
-                 >
-                    {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <RefreshCw className="h-5 w-5" />}
-                    Process Adjustment
-                 </Button>
+                 <div className="space-y-4">
+                    <div className="flex items-center gap-3 mb-6">
+                       <History className="h-5 w-5 text-amber-600" />
+                       <h3 className="text-lg font-black text-slate-900 tracking-tight">Adjustment Lines</h3>
+                    </div>
+
+                    <div className="space-y-3">
+                       {selectedItems.map((item, idx) => (
+                          <div key={idx} className="p-6 rounded-3xl border border-slate-100 bg-white shadow-sm flex items-center justify-between gap-6">
+                             <div className="flex items-center gap-5 flex-1 min-w-0">
+                                <div className="h-12 w-12 rounded-2xl bg-slate-50 flex items-center justify-center text-slate-400 font-black text-xs shrink-0">
+                                   ADJ
+                                </div>
+                                <div className="flex flex-col min-w-0">
+                                   <span className="text-xs font-black text-slate-900 tracking-tight">{item.code}</span>
+                                   <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5 truncate">{item.description}</span>
+                                </div>
+                             </div>
+
+                             <div className="w-40 space-y-1.5">
+                                <Label className="text-[8px] font-black uppercase tracking-widest text-slate-400 ml-1">Assign Batch</Label>
+                                <Select value={item.batchNumber} onValueChange={(v) => {
+                                   const newItems = [...selectedItems]
+                                   newItems[idx].batchNumber = v
+                                   setSelectedItems(newItems)
+                                }}>
+                                   <SelectTrigger className="h-10 rounded-xl border-slate-100 font-black text-[10px] text-amber-600 bg-amber-50/30">
+                                      <SelectValue />
+                                   </SelectTrigger>
+                                   <SelectContent>
+                                      <SelectItem value="NEW">New Batch</SelectItem>
+                                      {item.batches.map((b: any) => (
+                                         <SelectItem key={b.batchNumber} value={b.batchNumber}>{b.batchNumber}</SelectItem>
+                                      ))}
+                                   </SelectContent>
+                                </Select>
+                             </div>
+
+                             <div className="w-32 space-y-1.5 text-center">
+                                <Label className="text-[8px] font-black uppercase tracking-widest text-slate-400 ml-1">Current</Label>
+                                <div className="h-10 flex items-center justify-center font-black text-slate-400 text-sm">{item.currentQty}</div>
+                             </div>
+
+                             <div className="w-32 space-y-1.5">
+                                <Label className="text-[8px] font-black uppercase tracking-widest text-slate-400 ml-1">Delta (+/-)</Label>
+                                <Input 
+                                  type="number"
+                                  value={item.adjQty}
+                                  onChange={(e) => {
+                                     const newItems = [...selectedItems]
+                                     newItems[idx].adjQty = e.target.value
+                                     setSelectedItems(newItems)
+                                  }}
+                                  className="h-10 rounded-xl border-slate-200 text-center font-black text-xs"
+                                />
+                             </div>
+
+                             <Button 
+                               variant="ghost" 
+                               size="icon" 
+                               onClick={() => setSelectedItems(prev => prev.filter((_, i) => i !== idx))}
+                               className="h-10 w-10 rounded-xl text-slate-300 hover:text-rose-500 hover:bg-rose-50"
+                             >
+                                <X className="h-4 w-4" />
+                             </Button>
+                          </div>
+                       ))}
+                       {selectedItems.length === 0 && (
+                          <div className="py-12 border-2 border-dashed border-slate-100 rounded-[2rem] text-center">
+                             <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">No items selected for adjustment</p>
+                             <Button variant="link" onClick={() => setStep(1)} className="text-amber-600 text-[10px] font-black uppercase mt-2 tracking-widest">Browse Registry</Button>
+                          </div>
+                       )}
+                    </div>
+                 </div>
+
+                 <div className="pt-10 flex items-center gap-4 border-t border-slate-50">
+                    <Button 
+                      variant="ghost" 
+                      onClick={() => setStep(1)}
+                      className="rounded-2xl h-14 px-8 text-[10px] font-black uppercase tracking-widest text-slate-400"
+                    >
+                       Add More Items
+                    </Button>
+                    <Button 
+                      onClick={handleSubmit}
+                      disabled={loading}
+                      className="flex-1 rounded-2xl h-14 bg-amber-600 hover:bg-amber-700 text-white font-black uppercase text-[12px] tracking-[0.2em] shadow-xl shadow-amber-900/20 border-0 gap-3"
+                    >
+                       {loading ? <Loader2 className="h-5 w-5 animate-spin" /> : <CheckCircle2 className="h-5 w-5" />}
+                       Finalize Adjustment
+                    </Button>
+                 </div>
               </div>
-           </div>
+           )}
         </div>
       </DialogContent>
     </Dialog>
   )
-}
-
-function X({ className }: any) {
-   return <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className={className}><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
 }

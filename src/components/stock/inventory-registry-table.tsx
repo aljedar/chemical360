@@ -3,16 +3,14 @@
 import * as React from "react"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { cn } from "@/lib/utils"
-import { ItemDetailTraceabilityDialog } from "@/components/stock/item-traceability-dialog"
-import { Box } from "lucide-react"
+import { MaterialIntelligenceHub } from "@/components/stock/material-intelligence-hub"
+import { Box, Info } from "lucide-react"
 
 export function InventoryRegistryTable({ registry }: { registry: any[] }) {
   const [selectedItemId, setSelectedItemId] = React.useState<string | null>(null)
-  const [isDetailsOpen, setIsDetailsOpen] = React.useState(false)
 
   const handleRowClick = (itemId: string) => {
     setSelectedItemId(itemId)
-    setIsDetailsOpen(true)
   }
 
   return (
@@ -33,7 +31,15 @@ export function InventoryRegistryTable({ registry }: { registry: any[] }) {
               onClick={() => handleRowClick(item.id)}
               className="hover:bg-slate-50/50 transition-all border-b border-slate-50 group h-20 cursor-pointer"
             >
-              <TableCell className="pl-10 font-black text-[11px] text-[#17686F] tracking-tighter">{item.code}</TableCell>
+              <TableCell className="pl-10">
+                <div className="flex flex-col">
+                  <span className="font-black text-[11px] text-[#17686F] tracking-tighter group-hover:underline">{item.code}</span>
+                  <div className="flex items-center gap-1 mt-1 opacity-0 group-hover:opacity-100 transition-opacity">
+                     <Info className="h-2.5 w-2.5 text-slate-400" />
+                     <span className="text-[8px] font-bold text-slate-400 uppercase tracking-tighter">View Intelligence</span>
+                  </div>
+                </div>
+              </TableCell>
               <TableCell className="font-bold text-sm text-[#2D3436] tracking-tight">{item.description}</TableCell>
               <TableCell className="text-center font-bold text-[11px] text-slate-400">{item.unit || 'PCS'}</TableCell>
               <TableCell className="text-right pr-10">
@@ -62,13 +68,10 @@ export function InventoryRegistryTable({ registry }: { registry: any[] }) {
         </TableBody>
       </Table>
 
-      {selectedItemId && (
-        <ItemDetailTraceabilityDialog 
-          itemId={selectedItemId} 
-          open={isDetailsOpen} 
-          onOpenChange={setIsDetailsOpen} 
-        />
-      )}
+      <MaterialIntelligenceHub 
+        itemId={selectedItemId} 
+        onClose={() => setSelectedItemId(null)} 
+      />
     </>
   )
 }

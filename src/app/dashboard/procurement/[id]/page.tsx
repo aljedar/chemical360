@@ -309,12 +309,13 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                     
                     <POApprovalActions poId={po.id} currentStatus={po.controlStatus} />
 
-                    {po.controlStatus === "APPROVED" && !isDelivered && (
-                       <form action={handlePOUpdateAction.bind(null, po.id, "DELIVERED") as any}>
-                          <Button type="submit" className="w-full rounded-[2.25rem] h-20 bg-gradient-to-r from-slate-900 to-slate-800 text-white font-black uppercase text-[11px] tracking-[0.5em] shadow-2xl shadow-slate-900/30 hover:shadow-slate-900/40 hover:scale-[1.02] active:scale-[0.98] transition-all border-0 gap-6 flex items-center justify-center">
-                             <Truck className="h-6 w-6 text-emerald-400" /> Create Receipt Notice
-                          </Button>
-                       </form>
+                    {po.controlStatus === "APPROVED" && (
+                       <div className="w-full rounded-[2.25rem] h-20 bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-6 shadow-xl shadow-emerald-500/5">
+                          <div className="h-10 w-10 rounded-xl bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
+                             <CheckCircle className="h-6 w-6" />
+                          </div>
+                          <span className="text-[12px] font-black uppercase tracking-[0.5em] text-emerald-600">Order Approved</span>
+                       </div>
                     )}
 
                     {po.controlStatus === "DRAFT" && (

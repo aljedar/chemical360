@@ -8,7 +8,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
   const sheetNum = (sheet.sheetNumber || 'MSHT-UNKNOWN').replace(/[\/\\]/g, '-')
   const fileName = `${sheetNum}_Rev${sheet.revision ?? 0}.pdf`
 
-  // --- METADATA ---
   doc.setProperties({
     title: fileName,
     subject: `Manufacturing Sheet ${sheetNum}`,
@@ -16,7 +15,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
     creator: 'ARC CRM'
   })
 
-  // --- HEADER SECTION ---
   doc.setFillColor(23, 104, 111) // #17686F
   doc.rect(0, 0, pageWidth, 40, 'F')
   
@@ -35,14 +33,12 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
 
   let y = 50
 
-  // --- PRODUCT INFO SECTION ---
   doc.setTextColor(23, 104, 111)
   doc.setFontSize(12)
   doc.setFont('helvetica', 'bold')
   doc.text('PRODUCT SPECIFICATIONS', 15, y)
   
-  // Status Badge in PDF
-  doc.setFillColor(sheet.isBoughtProduct ? 5 : 23, sheet.isBoughtProduct ? 150 : 104, sheet.isBoughtProduct ? 105 : 111) // Emerald or Teal
+  doc.setFillColor(sheet.isBoughtProduct ? 5 : 23, sheet.isBoughtProduct ? 150 : 104, sheet.isBoughtProduct ? 105 : 111)
   doc.rect(pageWidth - 65, y - 5, 50, 7, 'F')
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(8)
@@ -81,7 +77,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
   doc.text(splitDesc, 45, y)
   y += (splitDesc.length * 5) + 10
 
-  // --- SUB-ASSEMBLIES ---
   if (sheet.subAssemblies && sheet.subAssemblies.length > 0) {
     doc.setTextColor(23, 104, 111)
     doc.setFontSize(11)
@@ -98,7 +93,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
     y = (doc as any).lastAutoTable.finalY + 10
   }
 
-  // --- OPERATIONS ---
   if (sheet.operations && sheet.operations.length > 0) {
     doc.setTextColor(23, 104, 111)
     doc.setFontSize(11)
@@ -115,7 +109,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
     y = (doc as any).lastAutoTable.finalY + 10
   }
 
-  // --- OUTSOURCED ---
   if (sheet.outsourced && sheet.outsourced.length > 0) {
     doc.setTextColor(23, 104, 111)
     doc.setFontSize(11)
@@ -127,12 +120,11 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
       head: [['Step', 'Service Code', 'Type', 'Details']],
       body: sheet.outsourced.map((o: any) => [o.stepNo, o.itemMaster?.itemCode || '-', o.serviceType || '-', o.details || '-']),
       styles: { fontSize: 8 },
-      headStyles: { fillColor: [255, 193, 7] } // Amber for outsourced
+      headStyles: { fillColor: [255, 193, 7] }
     })
     y = (doc as any).lastAutoTable.finalY + 10
   }
 
-  // --- BOQ ---
   if (sheet.boq && sheet.boq.length > 0) {
     doc.setTextColor(23, 104, 111)
     doc.setFontSize(11)
@@ -149,7 +141,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
     y = (doc as any).lastAutoTable.finalY + 10
   }
 
-  // --- FOOTER ---
   const pageCount = (doc as any).internal.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i)
@@ -159,7 +150,6 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
     doc.text('ARC CRM - Engineering Registry Module', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
-  // --- SAVE ---
   doc.save(fileName)
 }
 
@@ -168,7 +158,6 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
   const pageWidth = doc.internal.pageSize.getWidth()
   const fileName = `Supplier_Audit_${supplier.supplierCode || 'PENDING'}.pdf`
 
-  // --- METADATA ---
   doc.setProperties({
     title: fileName,
     subject: `Supplier Audit Report - ${supplier.name}`,
@@ -176,8 +165,7 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
     creator: 'ARC CRM'
   })
 
-  // --- HEADER SECTION ---
-  doc.setFillColor(23, 104, 111) // #17686F
+  doc.setFillColor(23, 104, 111)
   doc.rect(0, 0, pageWidth, 40, 'F')
   
   doc.setTextColor(255, 255, 255)
@@ -194,13 +182,12 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
 
   let y = 50
 
-  // --- SUPPLIER INFO SECTION ---
   doc.setTextColor(23, 104, 111)
   doc.setFontSize(12)
   doc.setFont('helvetica', 'bold')
   doc.text('SUPPLIER DETAILS', 15, y)
   
-  doc.setFillColor(supplier.status === 'ACTIVE' ? 16 : 100, supplier.status === 'ACTIVE' ? 185 : 116, supplier.status === 'ACTIVE' ? 129 : 141) // green vs gray
+  doc.setFillColor(supplier.status === 'ACTIVE' ? 16 : 100, supplier.status === 'ACTIVE' ? 185 : 116, supplier.status === 'ACTIVE' ? 129 : 141)
   doc.rect(pageWidth - 65, y - 5, 50, 7, 'F')
   doc.setTextColor(255, 255, 255)
   doc.setFontSize(8)
@@ -231,7 +218,6 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
   
   y = (doc as any).lastAutoTable.finalY + 10
 
-  // --- AUDIT HISTORY SECTION ---
   if (auditLogs && auditLogs.length > 0) {
     doc.setTextColor(23, 104, 111)
     doc.setFontSize(11)
@@ -252,10 +238,8 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
       styles: { fontSize: 8 },
       headStyles: { fillColor: [23, 104, 111] }
     })
-    y = (doc as any).lastAutoTable.finalY + 10
   }
 
-  // --- FOOTER ---
   const pageCount = (doc as any).internal.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i)
@@ -265,17 +249,15 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
     doc.text('ARC CRM - Supplier Management', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
-  // --- SAVE ---
   doc.save(fileName)
 }
 
-export const exportGRNPDF = (grn: any) => {
+export const exportGRNPDF = (grn: any, action: 'download' | 'view' = 'download') => {
   const doc = new jsPDF()
   const pageWidth = doc.internal.pageSize.getWidth()
   const grnNum = (grn.grnNumber || 'GRN-UNKNOWN').replace(/[\/\\]/g, '-')
   const fileName = `${grnNum}.pdf`
 
-  // --- METADATA ---
   doc.setProperties({
     title: fileName,
     subject: `Goods Receipt Notice ${grn.grnNumber}`,
@@ -283,8 +265,7 @@ export const exportGRNPDF = (grn: any) => {
     creator: 'ARC CRM'
   })
 
-  // --- HEADER SECTION ---
-  doc.setFillColor(23, 104, 111) // #17686F
+  doc.setFillColor(23, 104, 111)
   doc.rect(0, 0, pageWidth, 40, 'F')
   
   doc.setTextColor(255, 255, 255)
@@ -301,7 +282,6 @@ export const exportGRNPDF = (grn: any) => {
 
   let y = 50
 
-  // --- SOURCE INFO SECTION ---
   doc.setTextColor(23, 104, 111)
   doc.setFontSize(12)
   doc.setFont('helvetica', 'bold')
@@ -330,7 +310,6 @@ export const exportGRNPDF = (grn: any) => {
   
   y = (doc as any).lastAutoTable.finalY + 10
 
-  // --- RECEIVED ITEMS TABLE ---
   doc.setTextColor(23, 104, 111)
   doc.setFontSize(11)
   doc.setFont('helvetica', 'bold')
@@ -338,21 +317,28 @@ export const exportGRNPDF = (grn: any) => {
   
   autoTable(doc, {
     startY: y + 3,
-    head: [['Item Description', 'Unit', 'PO Qty', 'Qty Received', 'Status']],
-    body: grn.items.map((item: any) => [
-      item.poItem?.description || 'Unknown Item',
-      item.poItem?.unit || 'PCS',
-      item.poItem?.qty || 0,
-      item.qtyReceived,
-      item.qtyReceived >= item.poItem?.qty ? 'FULL' : 'PARTIAL'
-    ]),
-    styles: { fontSize: 9 },
+    head: [['Item Description', 'Unit', 'Batch ID', 'PO Qty', 'Received', 'Rem.']],
+    body: grn.items.map((item: any) => {
+      const purchased = item.poItem?.qty || 0
+      const receivedToDate = item.poItem?.receivedQty || 0
+      const currentlyReceiving = item.qtyReceived || 0
+      const remaining = Math.max(0, purchased - receivedToDate)
+      
+      return [
+        item.poItem?.description || 'Unknown Item',
+        item.poItem?.unit || 'PCS',
+        item.batchId || '-',
+        purchased,
+        currentlyReceiving,
+        remaining
+      ]
+    }),
+    styles: { fontSize: 8 },
     headStyles: { fillColor: [23, 104, 111] }
   })
 
   y = (doc as any).lastAutoTable.finalY + 15
 
-  // --- SIGNATURES ---
   doc.setDrawColor(200)
   doc.line(15, y + 20, 75, y + 20)
   doc.line(pageWidth - 75, y + 20, pageWidth - 15, y + 20)
@@ -362,7 +348,6 @@ export const exportGRNPDF = (grn: any) => {
   doc.text('Store In-Charge Signature', 45, y + 25, { align: 'center' })
   doc.text('Authorized Personnel', pageWidth - 45, y + 25, { align: 'center' })
 
-  // --- FOOTER ---
   const pageCount = (doc as any).internal.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i)
@@ -372,18 +357,19 @@ export const exportGRNPDF = (grn: any) => {
     doc.text('ARC CRM - Goods Receive Protocol', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
-  // --- SAVE ---
-  doc.save(fileName)
+  if (action === 'view') {
+    window.open(doc.output('bloburl'), '_blank')
+  } else {
+    doc.save(fileName)
+  }
 }
 
 export const exportPurchaseOrderPDF = (po: any) => {
-  console.log('Generating PO PDF for:', po.poNumber)
   const doc = new jsPDF()
   const pageWidth = doc.internal.pageSize.getWidth()
   const poNum = (po.poNumber || 'PO-UNKNOWN').replace(/[\/\\]/g, '-')
   const fileName = `${poNum}_REV${po.revision ?? 0}.pdf`
 
-  // --- METADATA ---
   doc.setProperties({
     title: fileName,
     subject: `Purchase Order ${po.poNumber}`,
@@ -391,8 +377,7 @@ export const exportPurchaseOrderPDF = (po: any) => {
     creator: 'ARC CRM'
   })
 
-  // --- HEADER SECTION ---
-  doc.setFillColor(23, 104, 111) // #17686F
+  doc.setFillColor(23, 104, 111)
   doc.rect(0, 0, pageWidth, 40, 'F')
   
   doc.setTextColor(255, 255, 255)
@@ -409,7 +394,6 @@ export const exportPurchaseOrderPDF = (po: any) => {
 
   let y = 50
 
-  // --- PARTY INFO ---
   doc.setTextColor(23, 104, 111)
   doc.setFontSize(11)
   doc.setFont('helvetica', 'bold')
@@ -431,7 +415,6 @@ export const exportPurchaseOrderPDF = (po: any) => {
 
   y += 15
 
-  // --- ITEMS TABLE ---
   autoTable(doc, {
     startY: y,
     head: [['Description', 'Unit', 'Qty', 'Unit Cost', 'Total']],
@@ -453,7 +436,6 @@ export const exportPurchaseOrderPDF = (po: any) => {
 
   y = (doc as any).lastAutoTable.finalY + 10
 
-  // --- SUMMARY ---
   doc.setFontSize(12)
   doc.setFont('helvetica', 'bold')
   doc.setTextColor(23, 104, 111)
@@ -463,11 +445,9 @@ export const exportPurchaseOrderPDF = (po: any) => {
 
   y += 20
 
-  // --- SIGNATURES ---
   const signWidth = 60
   const signHeight = 25
 
-  // 1. Authorized By (Procurement)
   if (po.authorizedBySignature) {
     try {
       doc.addImage(po.authorizedBySignature, 'PNG', 15, y, signWidth, signHeight)
@@ -481,7 +461,6 @@ export const exportPurchaseOrderPDF = (po: any) => {
   doc.setFont('helvetica', 'normal')
   doc.text('PROCUREMENT AUTHORIZATION', 15 + (signWidth / 2), y + signHeight + 10, { align: 'center' })
 
-  // 2. Approved By (Management)
   if (po.controlStatus === 'APPROVED' || po.approvedBySignature) {
     const startX = pageWidth - signWidth - 15
     if (po.approvedBySignature) {
@@ -497,7 +476,6 @@ export const exportPurchaseOrderPDF = (po: any) => {
     doc.text('STRATEGIC MANAGEMENT APPROVAL', startX + (signWidth / 2), y + signHeight + 10, { align: 'center' })
   }
 
-  // --- FOOTER ---
   const pageCount = (doc as any).internal.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i)
@@ -507,17 +485,15 @@ export const exportPurchaseOrderPDF = (po: any) => {
     doc.text('ARC CRM - Integrated Acquisition Protocol', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
-  // --- SAVE ---
   doc.save(fileName)
 }
 
-export const exportMINPDF = (min: any) => {
+export const exportMINPDF = (min: any, action: 'download' | 'view' = 'download') => {
   const doc = new jsPDF()
   const pageWidth = doc.internal.pageSize.getWidth()
   const minNum = (min.minNumber || 'MIN-UNKNOWN').replace(/[\/\\]/g, '-')
   const fileName = `${minNum}.pdf`
 
-  // --- METADATA ---
   doc.setProperties({
     title: fileName,
     subject: `Material Issue Notice ${min.minNumber}`,
@@ -525,8 +501,7 @@ export const exportMINPDF = (min: any) => {
     creator: 'ARC CRM'
   })
 
-  // --- HEADER SECTION ---
-  doc.setFillColor(225, 29, 72) // rose-600 (#E11D48)
+  doc.setFillColor(225, 29, 72)
   doc.rect(0, 0, pageWidth, 40, 'F')
   
   doc.setTextColor(255, 255, 255)
@@ -543,7 +518,6 @@ export const exportMINPDF = (min: any) => {
 
   let y = 50
 
-  // --- REQUEST INFO SECTION ---
   doc.setTextColor(225, 29, 72)
   doc.setFontSize(12)
   doc.setFont('helvetica', 'bold')
@@ -572,7 +546,6 @@ export const exportMINPDF = (min: any) => {
   
   y = (doc as any).lastAutoTable.finalY + 10
 
-  // --- ISSUED ITEMS TABLE ---
   doc.setTextColor(225, 29, 72)
   doc.setFontSize(11)
   doc.setFont('helvetica', 'bold')
@@ -593,7 +566,6 @@ export const exportMINPDF = (min: any) => {
 
   y = (doc as any).lastAutoTable.finalY + 15
 
-  // --- SIGNATURES ---
   doc.setDrawColor(200)
   doc.line(15, y + 20, 75, y + 20)
   doc.line(pageWidth - 75, y + 20, pageWidth - 15, y + 20)
@@ -603,7 +575,6 @@ export const exportMINPDF = (min: any) => {
   doc.text('Recipient Signature', 45, y + 25, { align: 'center' })
   doc.text('Authorized Issuer', pageWidth - 45, y + 25, { align: 'center' })
 
-  // --- FOOTER ---
   const pageCount = (doc as any).internal.getNumberOfPages()
   for (let i = 1; i <= pageCount; i++) {
     doc.setPage(i)
@@ -613,6 +584,9 @@ export const exportMINPDF = (min: any) => {
     doc.text('ARC CRM - Material Release Protocol', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
-  // --- SAVE ---
-  doc.save(fileName)
+  if (action === 'view') {
+    window.open(doc.output('bloburl'), '_blank')
+  } else {
+    doc.save(fileName)
+  }
 }
