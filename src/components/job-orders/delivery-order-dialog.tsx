@@ -29,7 +29,7 @@ const formSchema = z.object({
   remarks: z.string().optional(),
   items: z.array(z.object({
     jobOrderItemId: z.string(),
-    qtyDelivered: z.coerce.number().min(0.1),
+    qtyDelivered: z.number().min(0.1),
     maxQty: z.number(),
     description: z.string()
   })).min(1, "Select at least one item")

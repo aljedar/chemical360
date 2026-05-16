@@ -73,25 +73,23 @@ export async function createProformaInvoice(quotationId: string, data: {
   return invoice
 }
 
-export async function createTaxInvoiceFromDO(deliveryOrderId: string, data: {
-  amount: number,
-  vatAmount: number,
-  dueDate: Date,
-  jobOrderId: string
-}) {
+export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId: string, amount: number) {
   const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
   const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
+  const vatAmount = amount * 0.05
+  const dueDate = new Date()
+  dueDate.setDate(dueDate.getDate() + 15) // Default 15 days for tax invoices
 
   const invoice = await prisma.invoice.create({
     data: {
       invoiceNumber,
       deliveryOrderId,
-      jobOrderId: data.jobOrderId,
+      jobOrderId,
       type: "TAX",
-      amount: data.amount + data.vatAmount,
-      vatAmount: data.vatAmount,
-      dueDate: data.dueDate,
+      amount: amount + vatAmount,
+      vatAmount,
+      dueDate,
       status: "DRAFT",
       issuedAt: new Date(),
     }

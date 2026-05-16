@@ -25,8 +25,8 @@ import { useRouter } from "next/navigation"
 const formSchema = z.object({
   paymentTerms: z.string().min(1, "Required"),
   dueDate: z.string(),
-  amount: z.coerce.number(),
-  vatAmount: z.coerce.number()
+  amount: z.number(),
+  vatAmount: z.number()
 })
 
 export function ProformaInvoiceDialog({ quotation, customTrigger }: { 

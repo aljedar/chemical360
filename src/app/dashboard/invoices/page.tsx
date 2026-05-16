@@ -16,9 +16,16 @@ export default async function InvoicesPage() {
             quotation: {
               include: {
                 enquiry: {
-                  include: { client: { select: { name: true, clientCode: true } } }
+                  include: { client: { select: { name: true } } }
                 }
               }
+            }
+          }
+        },
+        quotation: {
+          include: {
+            enquiry: {
+              include: { client: { select: { name: true } } }
             }
           }
         }
@@ -29,7 +36,10 @@ export default async function InvoicesPage() {
         quotation: {
           include: {
             enquiry: {
-              include: { client: { select: { name: true, clientCode: true } } }
+              select: {
+                enquiryNumber: true,
+                client: { select: { name: true } }
+              }
             }
           }
         }

@@ -15,7 +15,7 @@ export type InvoiceRow = {
   status: string
   issuedAt: Date
   dueDate: Date | null
-  jobOrder: {
+  jobOrder?: {
     id: string
     quotation?: {
       enquiry: {
@@ -24,7 +24,15 @@ export type InvoiceRow = {
         }
       }
     } | null
-  }
+  } | null
+  quotation?: {
+    id: string
+    enquiry: {
+      client: {
+        name: string
+      }
+    }
+  } | null
 }
 
 export const columns: ColumnDef<InvoiceRow>[] = [
@@ -40,7 +48,9 @@ export const columns: ColumnDef<InvoiceRow>[] = [
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate">{inv.invoiceNumber}</span>
-            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity truncate">JO-{inv.jobOrder?.id?.slice(0, 4) || "????"}</span>
+            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity truncate">
+                {inv.jobOrder ? `JO-${inv.jobOrder.id.slice(0, 4)}` : inv.quotation ? `QU-${inv.quotation.id.slice(0, 4)}` : "DIRECT"}
+            </span>
           </div>
         </div>
       )
@@ -48,10 +58,10 @@ export const columns: ColumnDef<InvoiceRow>[] = [
   },
   {
     id: "client",
-    accessorFn: (row) => row.jobOrder?.quotation?.enquiry?.client?.name || "DIRECT CLIENT",
+    accessorFn: (row) => row.jobOrder?.quotation?.enquiry?.client?.name || row.quotation?.enquiry?.client?.name || "DIRECT CLIENT",
     header: "Client",
     cell: ({ row }) => {
-      const name = row.original.jobOrder?.quotation?.enquiry?.client?.name || "Client Undefined"
+      const name = row.original.jobOrder?.quotation?.enquiry?.client?.name || row.original.quotation?.enquiry?.client?.name || "Client Undefined"
       return (
         <div className="flex items-center gap-3 py-1 min-w-[180px]">
           <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-[#17686F] border border-slate-100 shrink-0">
