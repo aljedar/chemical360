@@ -126,6 +126,7 @@ model Quotation {
   jobOrders           JobOrder[]
   enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
   quotationItems      QuotationItem[]
+  invoices            Invoice[]
 }
 
 model AuditLog {
@@ -139,7 +140,8 @@ model AuditLog {
   userName      String?
   comments      String?
   createdAt     DateTime  @default(now())
-  quotation     Quotation @relation(fields: [entityId], references: [id], onDelete: Cascade)
+  quotation     Quotation? @relation(fields: [entityId], references: [id], onDelete: Cascade, map: "AuditLog_Quotation_fkey")
+  jobOrder      JobOrder?  @relation(fields: [entityId], references: [id], onDelete: Cascade, map: "AuditLog_JobOrder_fkey")
 }
 
 model JobOrder {
