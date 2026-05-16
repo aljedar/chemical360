@@ -143,16 +143,33 @@ model AuditLog {
 }
 
 model JobOrder {
-  id             String          @id @default(cuid())
-  quotationId    String
-  status         String          @default("OPEN")
-  assignedTo     String?
-  startDate      DateTime?
-  operations     String?         @default("[]")
-  boqItems       BOQItem[]
-  invoices       Invoice[]
-  quotation      Quotation       @relation(fields: [quotationId], references: [id], onDelete: Cascade)
-  purchaseOrders PurchaseOrder[]
+  id                  String          @id @default(cuid())
+  quotationId         String?
+  clientPurchaseOrder String?         // Added as per doc Image 4
+  status              String          @default("OPEN")
+  assignedTo          String?
+  startDate           DateTime?
+  dueDate             DateTime?       // Added as per doc Image 2
+  deliveredAt         DateTime?       // Added as per doc Image 2
+  totalCost           Float           @default(0)
+  totalPrice          Float           @default(0)
+  operations          String?         @default("[]")
+  boqItems            BOQItem[]
+  items               JobOrderItem[]
+  invoices            Invoice[]
+  quotation           Quotation?      @relation(fields: [quotationId], references: [id])
+  purchaseOrders      PurchaseOrder[]
+}
+
+model JobOrderItem {
+  id           String     @id @default(cuid())
+  jobOrderId   String
+  itemMasterId String
+  quantity     Float
+  unitPrice    Float      @default(0)
+  totalPrice   Float      @default(0)
+  itemMaster   ItemMaster @relation(fields: [itemMasterId], references: [id])
+  jobOrder     JobOrder   @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
 }
 
 model BOQItem {
@@ -378,6 +395,7 @@ model ItemMaster {
   usedInBOQ           ManufacturingSheetBOQ[]        @relation("BOQItemMaster")
   outsourcedFrom      ManufacturingSheetOutsourced[] @relation("OutsourcedService")
   purchaseOrderItems  PurchaseOrderItem[]
+  jobOrderItems       JobOrderItem[]
   stockBatches        StockBatch[]
   stockMovements      StockMovement[]
 }
@@ -459,6 +477,7 @@ model ItemOperation {
   stepNo         Int
   process        String
   cost           Float      @default(0)
+  hours          Float      @default(0)
   processCode    String?
   processDetails String?
   itemMaster     ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)

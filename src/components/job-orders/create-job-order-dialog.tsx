@@ -38,13 +38,15 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
-import { createManualJobOrder } from "@/app/actions/job-order"
+import { createJobOrder } from "@/app/actions/job-order"
 import { toast } from "sonner"
 
 const formSchema = z.object({
-  quotationId: z.string().min(1, "Please select a quotation"),
+  quotationId: z.string().optional(),
+  clientPurchaseOrder: z.string().min(1, "Client PO is mandatory"),
   assignedTo: z.string().optional(),
   startDate: z.date().optional(),
+  dueDate: z.date().optional(),
   status: z.string().min(1, "Please select a status"),
 })
 
@@ -73,10 +75,12 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await createManualJobOrder({
+      await createJobOrder({
         quotationId: values.quotationId,
+        clientPurchaseOrder: values.clientPurchaseOrder,
         assignedTo: values.assignedTo,
         startDate: values.startDate,
+        dueDate: values.dueDate,
         status: values.status,
       })
       toast.success("Job Order initialized")
@@ -125,32 +129,54 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
 
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="p-10 space-y-10">
-              <FormField
-                control={form.control}
-                name="quotationId"
-                render={({ field }) => (
-                  <FormItem className="space-y-2">
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                      <Info className="h-3 w-3 text-[#17686F]" /> Reference Quote Registry
-                    </FormLabel>
-                    <Select onValueChange={field.onChange} value={field.value}>
+              <div className="grid grid-cols-2 gap-10">
+                <FormField
+                  control={form.control}
+                  name="quotationId"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Info className="h-3 w-3 text-[#17686F]" /> Reference Quote (Optional)
+                      </FormLabel>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className={inputStyle}>
+                            <SelectValue placeholder="SELECT VALIDATED QUOTE..." />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl min-w-[300px]">
+                          {quotations.map((q) => (
+                            <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
+                              {q.enquiry.enquiryNumber} — {q.enquiry.client.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="clientPurchaseOrder"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Activity className="h-3 w-3 text-[#17686F]" /> Client PO Number
+                      </FormLabel>
                       <FormControl>
-                        <SelectTrigger className={inputStyle}>
-                          <SelectValue placeholder="SELECT VALIDATED QUOTE..." />
-                        </SelectTrigger>
+                        <Input 
+                          placeholder="ENTER PO REFERENCE..." 
+                          className={inputStyle} 
+                          {...field} 
+                        />
                       </FormControl>
-                      <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl min-w-[300px]">
-                        {quotations.map((q) => (
-                          <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
-                            {q.enquiry.enquiryNumber} — {q.enquiry.client.name}
-                          </SelectItem>
-                        ))}
-                      </SelectContent>
-                    </Select>
-                    <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
-                  </FormItem>
-                )}
-              />
+                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <div className="grid grid-cols-2 gap-10">
                 <FormField
@@ -200,46 +226,89 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                 />
               </div>
 
-              <FormField
-                control={form.control}
-                name="startDate"
-                render={({ field }) => (
-                  <FormItem className="flex flex-col space-y-2">
-                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                      <CalendarLucide className="h-3 w-3 text-[#17686F]" /> Deployment Date
-                    </FormLabel>
-                    <Popover>
-                      <FormControl>
-                        <PopoverTrigger 
-                          type="button"
-                          className={cn(
-                            inputStyle,
-                            "w-full text-left inline-flex items-center justify-start",
-                            !field.value && "text-slate-300"
-                          )}
-                        >
-                          {field.value ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span>CHOOSE CALENDAR DATE...</span>
-                          )}
-                          <CalendarIcon className="ml-auto h-4 w-4 text-slate-300" />
-                        </PopoverTrigger>
-                      </FormControl>
-                      <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-100 shadow-2xl" align="start">
-                        <Calendar
-                          mode="single"
-                          selected={field.value}
-                          onSelect={field.onChange}
-                          disabled={(date) => date < new Date("1900-01-01")}
-                          initialFocus
-                        />
-                      </PopoverContent>
-                    </Popover>
-                    <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
-                  </FormItem>
-                )}
-              />
+              <div className="grid grid-cols-2 gap-10">
+                <FormField
+                  control={form.control}
+                  name="startDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <CalendarLucide className="h-3 w-3 text-[#17686F]" /> Deployment Date
+                      </FormLabel>
+                      <Popover>
+                        <FormControl>
+                          <PopoverTrigger 
+                            type="button"
+                            className={cn(
+                              inputStyle,
+                              "w-full text-left inline-flex items-center justify-start",
+                              !field.value && "text-slate-300"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span>START DATE...</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 text-slate-300" />
+                          </PopoverTrigger>
+                        </FormControl>
+                        <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-100 shadow-2xl" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) => date < new Date("1900-01-01")}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="dueDate"
+                  render={({ field }) => (
+                    <FormItem className="flex flex-col space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <CalendarLucide className="h-3 w-3 text-rose-500" /> Hard Due Date
+                      </FormLabel>
+                      <Popover>
+                        <FormControl>
+                          <PopoverTrigger 
+                            type="button"
+                            className={cn(
+                              inputStyle,
+                              "w-full text-left inline-flex items-center justify-start",
+                              !field.value && "text-slate-300"
+                            )}
+                          >
+                            {field.value ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span>DEADLINE...</span>
+                            )}
+                            <CalendarIcon className="ml-auto h-4 w-4 text-slate-300" />
+                          </PopoverTrigger>
+                        </FormControl>
+                        <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-100 shadow-2xl" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value}
+                            onSelect={field.onChange}
+                            disabled={(date) => date < new Date("1900-01-01")}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
+                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )}
+                />
+              </div>
 
               <div className="pt-8 grid grid-cols-2 gap-6">
                 <Button 

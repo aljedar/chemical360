@@ -67,12 +67,12 @@ const parseCurrency = (val: string) => {
 interface CreateInvoiceDialogProps {
   jobOrders: { 
     id: string; 
-    quotation: { 
+    quotation?: { 
       enquiry: { 
         enquiryNumber: string;
         client: { name: string };
       } 
-    } 
+    } | null
   }[]
   customTrigger?: React.ReactNode
 }

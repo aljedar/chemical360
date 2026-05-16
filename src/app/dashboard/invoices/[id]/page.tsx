@@ -16,9 +16,11 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
     include: {
       jobOrder: {
         include: {
+          items: {
+            include: { itemMaster: true }
+          },
           quotation: {
             include: {
-              quotationItems: true,
               enquiry: {
                 include: { client: true }
               }
@@ -33,7 +35,13 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
     notFound()
   }
 
-  const items = invoice.jobOrder.quotation.quotationItems
+  const items = invoice.jobOrder.items.map(i => ({
+    name: i.itemMaster.description || i.itemMaster.itemCode,
+    spec: i.itemMaster.grade ? `${i.itemMaster.grade} ${i.itemMaster.thickness || ""}` : "",
+    qty: i.quantity,
+    unitPrice: i.unitPrice
+  }))
+  
   const subtotal = items.reduce((acc: number, item: any) => acc + (item.qty * item.unitPrice), 0)
   
   const isDraft = invoice.status === "DRAFT"
@@ -54,10 +62,9 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                Audit Invoice
             </h1>
             <div className="flex items-center gap-4">
-               <div className="h-[3px] w-12 bg-[#17686F]" />
-               <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
-                  {invoice.invoiceNumber} {"//"} {invoice.jobOrder.quotation.enquiry.client.name}
-               </p>
+                <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
+                   {invoice.invoiceNumber} {"//"} {invoice.jobOrder.quotation?.enquiry?.client?.name || "DIRECT CLIENT ORDER"}
+                </p>
             </div>
           </div>
         </div>

@@ -17,9 +17,8 @@ export async function createInvoice(jobOrderId: string) {
 
   if (!jobOrder) throw new Error("Job Order not found")
   
-  // Calculate amounts from Quotation
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const subtotal = jobOrder.quotation.quotationItems.reduce((acc: number, item: any) => acc + (item.qty * item.unitPrice), 0)
+  // Calculate amounts from Job Order Totals
+  const subtotal = jobOrder.totalPrice || 0
   const vatAmount = subtotal * 0.05
   const total = subtotal + vatAmount
 

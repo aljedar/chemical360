@@ -17,13 +17,13 @@ export type InvoiceRow = {
   dueDate: Date | null
   jobOrder: {
     id: string
-    quotation: {
+    quotation?: {
       enquiry: {
         client: {
           name: string
         }
       }
-    }
+    } | null
   }
 }
 
@@ -47,7 +47,8 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     },
   },
   {
-    accessorKey: "jobOrder.quotation.enquiry.client.name",
+    id: "client",
+    accessorFn: (row) => row.jobOrder?.quotation?.enquiry?.client?.name || "DIRECT CLIENT",
     header: "Client",
     cell: ({ row }) => {
       const name = row.original.jobOrder?.quotation?.enquiry?.client?.name || "Client Undefined"

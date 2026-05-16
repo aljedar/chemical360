@@ -14,7 +14,7 @@ export async function updateJobOrderStatus(id: string, status: string) {
     }
   })
 
-  if (status === "COMPLETED" && jobOrder.quotation.enquiry.client.email) {
+  if (status === "COMPLETED" && jobOrder.quotation?.enquiry?.client?.email) {
     const template = emailTemplates.jobCompleted(jobOrder.id)
     await sendEmail({
       to: jobOrder.quotation.enquiry.client.email,
@@ -28,24 +28,119 @@ export async function updateJobOrderStatus(id: string, status: string) {
   return { success: true }
 }
 
-export async function createManualJobOrder(data: {
-  quotationId: string
+export async function createJobOrder(data: {
+  quotationId?: string
+  clientPurchaseOrder?: string
   assignedTo?: string
   startDate?: Date
+  dueDate?: Date
   status: string
 }) {
   const jobOrder = await prisma.jobOrder.create({
     data: {
       quotationId: data.quotationId,
+      clientPurchaseOrder: data.clientPurchaseOrder,
       assignedTo: data.assignedTo,
       startDate: data.startDate,
+      dueDate: data.dueDate,
       status: data.status,
     }
   })
 
+  // If quotation is selected, load items automatically
+  if (data.quotationId) {
+    const quoteItems = await prisma.quotationItem.findMany({
+      where: { quotationId: data.quotationId }
+    })
+
+    if (quoteItems.length > 0) {
+      // Find matching item masters or handle missing links
+      for (const qi of quoteItems) {
+        const itemMaster = await prisma.itemMaster.findUnique({
+          where: { itemCode: qi.itemCode }
+        })
+
+        if (itemMaster) {
+          await prisma.jobOrderItem.create({
+            data: {
+              jobOrderId: jobOrder.id,
+              itemMasterId: itemMaster.id,
+              quantity: qi.qty,
+              unitPrice: qi.unitPrice,
+              totalPrice: qi.unitPrice * qi.qty
+            }
+          })
+        }
+      }
+
+      // Update Job Order Totals
+      const items = await prisma.jobOrderItem.findMany({
+        where: { jobOrderId: jobOrder.id },
+        include: { itemMaster: true }
+      })
+      
+      const totalCost = items.reduce((sum, i) => sum + (i.itemMaster.totalCost * i.quantity), 0)
+      const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
+      
+      await prisma.jobOrder.update({
+        where: { id: jobOrder.id },
+        data: { 
+          totalCost,
+          totalPrice: totalPriceSum
+        }
+      })
+    }
+  }
+  
   revalidatePath("/dashboard/job-orders")
-  revalidatePath(`/dashboard/quotations/${data.quotationId}`)
+  if (data.quotationId) revalidatePath(`/dashboard/quotations/${data.quotationId}`)
   return jobOrder
+}
+
+export async function addJobOrderItem(joId: string, data: { 
+  itemMasterId: string, 
+  quantity: number,
+  unitPrice?: number
+}) {
+  const item = await prisma.itemMaster.findUnique({
+    where: { id: data.itemMasterId }
+  })
+  
+  if (!item) throw new Error("Item not found")
+  
+  const unitPrice = data.unitPrice || item.sellingPrice || item.totalCost || 0
+  const totalPrice = unitPrice * data.quantity
+  
+  // Create the item
+  await prisma.jobOrderItem.create({
+    data: {
+      jobOrderId: joId,
+      itemMasterId: data.itemMasterId,
+      quantity: data.quantity,
+      unitPrice,
+      totalPrice
+    }
+  })
+  
+  // Update Job Order Totals
+  const items = await prisma.jobOrderItem.findMany({
+    where: { jobOrderId: joId },
+    include: { itemMaster: true }
+  })
+  
+  const totalCost = items.reduce((sum, i) => sum + (i.itemMaster.totalCost * i.quantity), 0)
+  const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
+  
+  await prisma.jobOrder.update({
+    where: { id: joId },
+    data: { 
+      totalCost,
+      totalPrice: totalPriceSum
+    }
+  })
+  
+  revalidatePath(`/dashboard/job-orders/${joId}`)
+  return { success: true }
 }
 
 export async function addBOQItem(joId: string, data: { material: string, quantity: number, unit: string }) {

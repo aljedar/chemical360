@@ -73,7 +73,51 @@ export async function createManufacturingSheet(data: any) {
       }
     })
 
+    // --- AUTOMATED COST SYNC ---
+    // Calculate new total cost for the ItemMaster based on this sheet
+    const STANDARD_HOURLY_RATE = 50
+
+    // 1. Labor Cost (h * 50)
+    const laborCost = operations.reduce((sum: number, op: any) => 
+      sum + (Number(op.qtyPerUnit) || 0) * STANDARD_HOURLY_RATE, 0)
+
+    // 2. Material Cost (from linked ItemMasters in BOQ)
+    const boqItemIds = boq.map((b: any) => b.itemMasterId)
+    const boqItemMasters = await prisma.itemMaster.findMany({
+      where: { id: { in: boqItemIds } }
+    })
+    
+    const materialCost = boq.reduce((sum: number, b: any) => {
+      const item = boqItemMasters.find(im => im.id === b.itemMasterId)
+      return sum + (Number(b.qty) || 0) * (item?.totalCost || 0)
+    }, 0)
+
+    // 3. Outsourced Cost
+    const outsourcedIds = outsourced.map((o: any) => o.itemMasterId)
+    const outsourcedMasters = await prisma.itemMaster.findMany({
+      where: { id: { in: outsourcedIds } }
+    })
+    const outsourcedCost = outsourced.reduce((sum: number, o: any) => {
+      const item = outsourcedMasters.find(im => im.id === o.itemMasterId)
+      return sum + (item?.totalCost || 0)
+    }, 0)
+
+    const totalManufacturingCost = laborCost + materialCost + outsourcedCost
+
+    // Update the ItemMaster
+    await prisma.itemMaster.update({
+      where: { id: header.itemMasterId },
+      data: { 
+        totalCost: totalManufacturingCost,
+        // We can also set a default selling price (e.g. cost + 20%) if needed, 
+        // but for now we'll just update the cost.
+      }
+    })
+
     revalidatePath("/dashboard/product-builder")
+    revalidatePath("/dashboard/item-master")
+    revalidatePath(`/dashboard/item-master/${header.itemMasterId}`)
+    
     return result
   }, "Failed to save manufacturing sheet")
 }

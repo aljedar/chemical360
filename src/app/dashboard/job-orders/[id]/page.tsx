@@ -59,7 +59,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
             <div className="flex items-center gap-4">
                <div className="h-[3px] w-12 bg-[#17686F]" />
                <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
-                  JO-{jobOrder.id.slice(0, 8).toUpperCase()} {"//"} {jobOrder.quotation.enquiry.client.name}
+                  JO-{jobOrder.id.slice(0, 8).toUpperCase()} {"//"} {jobOrder.quotation?.enquiry?.client?.name || "DIRECT ORDER"}
                </p>
             </div>
           </div>
@@ -135,12 +135,14 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                 <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block underline decoration-slate-200 underline-offset-8">Registry Reference</label>
                 <div className="flex items-center justify-between p-6 bg-slate-50 border border-slate-100 group rounded-2xl">
                    <div className="flex flex-col">
-                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Quotation v{jobOrder.quotation.version}</span>
-                      <span className="text-xs font-black text-slate-900 mt-1 tracking-widest">LINKED NODE</span>
+                      <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Quotation {jobOrder.quotation?.version ? `v${jobOrder.quotation.version}` : "N/A"}</span>
+                      <span className="text-xs font-black text-slate-900 mt-1 tracking-widest">{jobOrder.quotationId ? "LINKED NODE" : "DIRECT PROTOCOL"}</span>
                    </div>
-                   <Link href={`/dashboard/quotations/${jobOrder.quotationId}`} className="h-10 w-10 bg-white border border-slate-200 flex items-center justify-center shadow-md rounded-xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/20 transition-all duration-200 ease-out active:scale-90">
-                      <FileText className="h-4 w-4 text-slate-400 group-hover:text-[#17686F]" />
-                   </Link>
+                   {jobOrder.quotationId && (
+                     <Link href={`/dashboard/quotations/${jobOrder.quotationId}`} className="h-10 w-10 bg-white border border-slate-200 flex items-center justify-center shadow-md rounded-xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/20 transition-all duration-200 ease-out active:scale-90">
+                        <FileText className="h-4 w-4 text-slate-400 group-hover:text-[#17686F]" />
+                     </Link>
+                   )}
                 </div>
               </div>
 
@@ -149,10 +151,10 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                 <div className="p-8 bg-slate-50 border border-slate-100 space-y-4 rounded-[2rem]">
                   <div className="flex items-center gap-3">
                      <div className="h-8 w-8 bg-black text-white flex items-center justify-center rounded-lg text-[10px] font-black">EN</div>
-                     <p className="text-[11px] font-black uppercase text-slate-900 tracking-widest">{jobOrder.quotation.enquiry.enquiryNumber}</p>
+                     <p className="text-[11px] font-black uppercase text-slate-900 tracking-widest">{jobOrder.quotation?.enquiry?.enquiryNumber || "DIRECT ORDER"}</p>
                   </div>
                   <p className="text-xs text-slate-500 leading-relaxed font-medium">
-                    {jobOrder.quotation.enquiry.description}
+                    {jobOrder.quotation?.enquiry?.description || "This order was initiated directly without an external enquiry node."}
                   </p>
                 </div>
               </div>
