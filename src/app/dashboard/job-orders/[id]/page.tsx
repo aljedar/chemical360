@@ -9,6 +9,7 @@ import { ArrowLeft, Briefcase, FileText, Settings, Truck, Activity, Box, ArrowRi
 import Link from "next/link"
 import { BOQManagement, OperationsChecklist, ProductionStatusActions } from "@/components/job-orders/production-controls"
 import { GenerateInvoiceButton } from "@/components/job-orders/invoice-button"
+import { DeliveryOrderDialog } from "@/components/job-orders/delivery-order-dialog"
 
 export default async function JobOrderDetailPage({ params }: { params: { id: string } }) {
   const jobOrder = await prisma.jobOrder.findUnique({
@@ -23,8 +24,26 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
       },
       boqItems: true,
       invoices: true,
+      items: {
+        include: {
+          itemMaster: true,
+          deliveryItems: true
+        }
+      },
+      deliveryOrders: {
+        include: {
+          items: {
+            include: {
+              jobOrderItem: {
+                include: { itemMaster: true }
+              }
+            }
+          }
+        },
+        orderBy: { date: 'desc' }
+      }
     }
-  })
+})
 
   if (!jobOrder) {
     notFound()
@@ -110,6 +129,26 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
 
               {jobOrder.status === "COMPLETED" && (
                  <div className="space-y-4">
+                 <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block underline decoration-slate-200 underline-offset-8">Dispatch History</label>
+                 <div className="space-y-3">
+                   {(jobOrder.deliveryOrders || []).map((doNode) => (
+                     <Link key={doNode.id} href={`/dashboard/delivery-orders/${doNode.id}`} className="block">
+                        <div className="p-6 bg-slate-50 border border-slate-100 hover:border-[#17686F]/30 hover:bg-white transition-all group rounded-2xl flex items-center justify-between">
+                            <div className="flex flex-col">
+                                <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(doNode.date).toLocaleDateString()}</span>
+                                <span className="text-xs font-black text-slate-900 mt-1 tracking-widest group-hover:text-[#17686F]">{doNode.doNumber}</span>
+                            </div>
+                            <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#17686F] group-hover:translate-x-1 transition-all" />
+                        </div>
+                     </Link>
+                   ))}
+                   {jobOrder.deliveryOrders.length === 0 && (
+                     <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center py-4">No shipments issued yet.</p>
+                   )}
+                 </div>
+               </div>
+
+               <div className="space-y-4">
                     <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block mb-2 underline decoration-slate-200 underline-offset-8">Dispatch Protocol</label>
                     <GenerateInvoiceButton joId={jobOrder.id} hasInvoice={!!existingInvoice} />
                     {existingInvoice && (
@@ -119,15 +158,18 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                           </Button>
                        </Link>
                     )}
-                    <Button 
-                      variant="outline" 
-                      className="w-full rounded-xl h-14 uppercase text-[10px] font-black tracking-[0.2em] border-slate-200 text-slate-900 bg-white hover:text-[#17686F] transition-all duration-200 ease-out flex items-center justify-center gap-4 shadow-xl shadow-slate-200/20 hover:shadow-[#17686F]/10 hover:scale-[1.01] active:scale-[0.99]" 
-                      asChild
-                    >
-                       <Link href={`/dashboard/job-orders/delivery-order/${jobOrder.id}`} target="_blank">
-                          <Truck className="h-4 w-4 opacity-40 group-hover:opacity-100" /> Print Delivery Order
-                       </Link>
-                    </Button>
+                    <DeliveryOrderDialog 
+                      joId={jobOrder.id} 
+                      joItems={jobOrder.items} 
+                      customTrigger={
+                        <Button 
+                          variant="outline" 
+                          className="w-full rounded-xl h-14 uppercase text-[10px] font-black tracking-[0.2em] border-slate-200 text-slate-900 bg-white hover:text-[#17686F] transition-all duration-200 ease-out flex items-center justify-center gap-4 shadow-xl shadow-slate-200/20 hover:shadow-[#17686F]/10 hover:scale-[1.01] active:scale-[0.99]" 
+                        >
+                           <Truck className="h-4 w-4 opacity-40 group-hover:opacity-100" /> Prepare Delivery Note
+                        </Button>
+                      }
+                    />
                  </div>
               )}
 

@@ -11,6 +11,7 @@ import { StatusChangeBadge } from "@/components/quotations/status-change-button"
 import { QuotationWorkflowActions } from "@/components/quotations/quotation-workflow-actions"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { ProformaInvoiceDialog } from "@/components/quotations/proforma-invoice-dialog"
 
 export default async function QuotationDetailPage({ params }: { params: { id: string } }) {
   const quotation = await prisma.quotation.findUnique({
@@ -53,6 +54,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
         </div>
 
         <div className="flex items-center gap-4">
+          <ProformaInvoiceDialog quotation={quotation} />
           <StatusChangeBadge currentStatus={quotation.status} />
           <PDFDownloadButton quotation={quotation} client={quotation.enquiry.client} items={items} />
         </div>

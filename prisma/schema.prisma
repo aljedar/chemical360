@@ -157,19 +157,43 @@ model JobOrder {
   boqItems            BOQItem[]
   items               JobOrderItem[]
   invoices            Invoice[]
+  deliveryOrders      DeliveryOrder[]
   quotation           Quotation?      @relation(fields: [quotationId], references: [id])
   purchaseOrders      PurchaseOrder[]
+  auditLogs           AuditLog[]
 }
 
 model JobOrderItem {
-  id           String     @id @default(cuid())
-  jobOrderId   String
-  itemMasterId String
-  quantity     Float
-  unitPrice    Float      @default(0)
-  totalPrice   Float      @default(0)
-  itemMaster   ItemMaster @relation(fields: [itemMasterId], references: [id])
-  jobOrder     JobOrder   @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  id             String              @id @default(cuid())
+  jobOrderId     String
+  itemMasterId   String
+  quantity       Float
+  unitPrice      Float               @default(0)
+  totalPrice     Float               @default(0)
+  itemMaster     ItemMaster          @relation(fields: [itemMasterId], references: [id])
+  jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  deliveryItems  DeliveryOrderItem[]
+}
+
+model DeliveryOrder {
+  id             String              @id @default(cuid())
+  doNumber       String              @unique
+  jobOrderId     String
+  date           DateTime            @default(now())
+  status         String              @default("DRAFT")
+  remarks        String?
+  jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  items          DeliveryOrderItem[]
+  invoices       Invoice[]
+}
+
+model DeliveryOrderItem {
+  id              String        @id @default(cuid())
+  deliveryOrderId String
+  jobOrderItemId  String
+  qtyDelivered    Float
+  deliveryOrder   DeliveryOrder @relation(fields: [deliveryOrderId], references: [id], onDelete: Cascade)
+  jobOrderItem    JobOrderItem  @relation(fields: [jobOrderItemId], references: [id], onDelete: Cascade)
 }
 
 model BOQItem {
@@ -351,16 +375,28 @@ model StockMovement {
   itemMaster   ItemMaster  @relation(fields: [itemMasterId], references: [id], onDelete: Cascade)
 }
 
+enum InvoiceType {
+  TAX
+  PROFORMA
+}
+
 model Invoice {
-  id            String    @id @default(cuid())
-  invoiceNumber String    @unique
-  jobOrderId    String
-  amount        Float
-  vatAmount     Float     @default(0.0)
-  status        String    @default("DRAFT")
-  issuedAt      DateTime  @default(now())
-  dueDate       DateTime?
-  jobOrder      JobOrder  @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  id              String         @id @default(cuid())
+  invoiceNumber   String         @unique
+  type            InvoiceType    @default(TAX)
+  jobOrderId      String?
+  quotationId     String?
+  deliveryOrderId String?
+  amount          Float
+  vatAmount       Float          @default(0.0)
+  status          String         @default("DRAFT")
+  issuedAt        DateTime       @default(now())
+  dueDate         DateTime?
+  paymentTerms    String?        // Custom terms/installments
+  bankDetails     String?        // Snapshot of bank info used
+  jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  quotation       Quotation?     @relation(fields: [quotationId], references: [id])
+  deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])
 }
 
 model ItemMaster {

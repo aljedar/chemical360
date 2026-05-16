@@ -1,0 +1,56 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import { prisma } from "@/lib/prisma"
+export const dynamic = "force-dynamic"
+import { notFound } from "next/navigation"
+import { Badge } from "@/components/ui/badge"
+import { getDeliveryOrder } from "@/app/actions/delivery-order"
+import { ArrowLeft, FileText, Loader2 } from "lucide-react"
+import Link from "next/link"
+import { DeliveryNoteView } from "@/components/documents/delivery-note-view"
+import { createTaxInvoiceFromDO } from "@/app/actions/invoice"
+import { GenerateTaxInvoiceButton } from "@/components/documents/generate-tax-invoice-button"
+
+export default async function DeliveryOrderDetailPage({ params }: { params: { id: string } }) {
+  const deliveryOrder = await getDeliveryOrder(params.id)
+
+  if (!deliveryOrder) {
+    notFound()
+  }
+
+  return (
+    <div className="space-y-12 py-4">
+      <div className="flex items-center justify-between print:hidden">
+        <div className="flex items-center gap-8">
+          <Link href={`/dashboard/job-orders/${deliveryOrder.jobOrderId}`} className="h-12 w-12 flex items-center justify-center bg-white border border-[#17686F]/20 shadow-xl shadow-slate-200/40 rounded-2xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/10 transition-all duration-200 ease-out group active:scale-95">
+            <ArrowLeft className="h-5 w-5 text-[#17686F] group-hover:text-[#125358] transition-colors" />
+          </Link>
+          <div className="space-y-4">
+            <h1 className="text-3xl font-extrabold tracking-tight text-slate-900 uppercase leading-none mb-1">
+               Delivery Note Audit
+            </h1>
+            <div className="flex items-center gap-4">
+                <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
+                   {deliveryOrder.doNumber} {"//"} DISPATCH RECORD
+                </p>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex items-center gap-4">
+          <GenerateTaxInvoiceButton 
+            doId={deliveryOrder.id} 
+            jobOrderId={deliveryOrder.jobOrderId}
+            amount={deliveryOrder.jobOrder.items.reduce((sum: number, i: any) => sum + (i.unitPrice * (deliveryOrder.items.find((di: any) => di.jobOrderItemId === i.id)?.qtyDelivered || 0)), 0)}
+          />
+          <Badge className="rounded-xl bg-background border border-slate-200 text-slate-900 font-black uppercase text-[10px] tracking-widest px-6 py-2.5 shadow-sm">
+            {deliveryOrder.status}
+          </Badge>
+        </div>
+      </div>
+
+      <div className="print:m-0">
+        <DeliveryNoteView deliveryOrder={deliveryOrder} />
+      </div>
+    </div>
+  )
+}

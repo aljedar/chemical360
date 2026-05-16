@@ -25,23 +25,110 @@ export async function createInvoice(jobOrderId: string) {
   // Generate unique invoice number: INV-YEAR-RANDOM
   const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-  const invoiceNumber = `INV-${year}-${randomSuffix}`
+  const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
 
   const invoice = await prisma.invoice.create({
     data: {
       invoiceNumber,
       jobOrderId,
+      type: "TAX",
       amount: total,
       vatAmount,
       status: "DRAFT",
       issuedAt: new Date(),
-      dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000) // Default 14 days
+      dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
     }
   })
 
   revalidatePath(`/dashboard/job-orders/${jobOrderId}`)
   revalidatePath("/dashboard/invoices")
   return invoice
+}
+
+export async function createProformaInvoice(quotationId: string, data: {
+  amount: number,
+  vatAmount: number,
+  paymentTerms: string,
+  dueDate: Date
+}) {
+  const year = new Date().getFullYear()
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000)
+  const invoiceNumber = `JSF-PRO-25-${randomSuffix}`
+
+  const invoice = await prisma.invoice.create({
+    data: {
+      invoiceNumber,
+      quotationId,
+      type: "PROFORMA",
+      amount: data.amount + data.vatAmount,
+      vatAmount: data.vatAmount,
+      paymentTerms: data.paymentTerms,
+      dueDate: data.dueDate,
+      status: "DRAFT",
+      issuedAt: new Date(),
+    }
+  })
+
+  revalidatePath("/dashboard/invoices")
+  return invoice
+}
+
+export async function createTaxInvoiceFromDO(deliveryOrderId: string, data: {
+  amount: number,
+  vatAmount: number,
+  dueDate: Date,
+  jobOrderId: string
+}) {
+  const year = new Date().getFullYear()
+  const randomSuffix = Math.floor(1000 + Math.random() * 9000)
+  const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
+
+  const invoice = await prisma.invoice.create({
+    data: {
+      invoiceNumber,
+      deliveryOrderId,
+      jobOrderId: data.jobOrderId,
+      type: "TAX",
+      amount: data.amount + data.vatAmount,
+      vatAmount: data.vatAmount,
+      dueDate: data.dueDate,
+      status: "DRAFT",
+      issuedAt: new Date(),
+    }
+  })
+
+  revalidatePath("/dashboard/invoices")
+  revalidatePath(`/dashboard/delivery-orders/${deliveryOrderId}`)
+  return invoice
+}
+
+export async function getInvoice(id: string) {
+  return await prisma.invoice.findUnique({
+    where: { id },
+    include: {
+      jobOrder: {
+        include: {
+          quotation: {
+            include: { enquiry: { include: { client: true } } }
+          },
+          items: { include: { itemMaster: true } }
+        }
+      },
+      quotation: {
+        include: { 
+          enquiry: { include: { client: true } },
+          quotationItems: true 
+        }
+      },
+      deliveryOrder: {
+        include: {
+          items: {
+            include: { jobOrderItem: { include: { itemMaster: true } } }
+          }
+        }
+      }
+    }
+  })
 }
 
 export async function createManualInvoice(data: {
