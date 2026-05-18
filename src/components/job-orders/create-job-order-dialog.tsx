@@ -145,11 +145,17 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl min-w-[300px]">
-                          {quotations.map((q) => (
-                            <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
-                              {q.enquiry.enquiryNumber} — {q.enquiry.client.name}
+                          {quotations.length === 0 ? (
+                            <SelectItem value="none" disabled className="p-3 text-slate-400 font-medium text-center hover:bg-transparent focus:bg-transparent">
+                              No unassigned approved quotes found
                             </SelectItem>
-                          ))}
+                          ) : (
+                            quotations.map((q) => (
+                              <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
+                                {q.enquiry.enquiryNumber} — {q.enquiry.client.name}
+                              </SelectItem>
+                            ))
+                          )}
                         </SelectContent>
                       </Select>
                       <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
