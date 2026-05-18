@@ -44,7 +44,7 @@ import { toast } from "sonner"
 const formSchema = z.object({
   quotationId: z.string().optional(),
   clientPurchaseOrder: z.string().min(1, "Client PO is mandatory"),
-  assignedTo: z.string().optional(),
+  assignedToId: z.string().optional(),
   startDate: z.date().optional(),
   dueDate: z.date().optional(),
   status: z.string().min(1, "Please select a status"),
@@ -58,17 +58,23 @@ interface CreateJobOrderDialogProps {
       client: { name: string };
     } 
   }[]
+  employees: {
+    id: string;
+    name: string;
+    department: string;
+    employeeCode: string;
+  }[]
   customTrigger?: React.ReactNode
 }
 
-export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrderDialogProps) {
+export function CreateJobOrderDialog({ quotations, employees, customTrigger }: CreateJobOrderDialogProps) {
   const [open, setOpen] = React.useState(false)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       quotationId: "",
-      assignedTo: "",
+      assignedToId: "",
       status: "OPEN",
     },
   })
@@ -78,7 +84,7 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
       await createJobOrder({
         quotationId: values.quotationId,
         clientPurchaseOrder: values.clientPurchaseOrder,
-        assignedTo: values.assignedTo,
+        assignedToId: values.assignedToId,
         startDate: values.startDate,
         dueDate: values.dueDate,
         status: values.status,
@@ -86,8 +92,8 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
       toast.success("Job Order initialized")
       setOpen(false)
       form.reset()
-    } catch (error) {
-      toast.error("Process Failed")
+    } catch (error: any) {
+      toast.error(error.message || "Process Failed")
       console.error(error)
     }
   }
@@ -187,19 +193,32 @@ export function CreateJobOrderDialog({ quotations, customTrigger }: CreateJobOrd
               <div className="grid grid-cols-2 gap-10">
                 <FormField
                   control={form.control}
-                  name="assignedTo"
+                  name="assignedToId"
                   render={({ field }) => (
                     <FormItem className="space-y-2">
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <User className="h-3 w-3 text-[#17686F]" /> Lead Personnel
                       </FormLabel>
-                      <FormControl>
-                        <Input 
-                          placeholder="ASSIGN TO..." 
-                          className={inputStyle} 
-                          {...field} 
-                        />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} value={field.value}>
+                        <FormControl>
+                          <SelectTrigger className={inputStyle}>
+                            <SelectValue placeholder="SELECT PERSONNEL..." />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl min-w-[300px]">
+                          {employees.length === 0 ? (
+                            <SelectItem value="none" disabled className="p-3 text-slate-400 font-medium text-center hover:bg-transparent focus:bg-transparent">
+                              No active employees registered
+                            </SelectItem>
+                          ) : (
+                            employees.map((e) => (
+                              <SelectItem key={e.id} value={e.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
+                                {e.name} ({e.department})
+                              </SelectItem>
+                            ))
+                          )}
+                        </SelectContent>
+                      </Select>
                       <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
                     </FormItem>
                   )}

@@ -34,6 +34,11 @@ export default async function JobOrdersPage() {
     }
   })
 
+  const employees = await prisma.employee.findMany({
+    select: { id: true, name: true, department: true, employeeCode: true },
+    orderBy: { name: 'asc' }
+  })
+
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
@@ -42,7 +47,7 @@ export default async function JobOrdersPage() {
         description="Real-time coordination and tracking of active manufacturing workflows."
         icon={Plus}
       >
-        <CreateJobOrderDialog quotations={approvedQuotations} customTrigger={
+        <CreateJobOrderDialog quotations={approvedQuotations} employees={employees} customTrigger={
           <div className="rounded-2xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] shadow-xl shadow-[#17686F]/20 text-white font-bold text-xs px-8 flex items-center gap-3 cursor-pointer transition-all active:scale-95 group">
             <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Job Order
           </div>

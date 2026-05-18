@@ -147,6 +147,8 @@ model JobOrder {
   clientPurchaseOrder String?         // Added as per doc Image 4
   status              String          @default("OPEN")
   assignedTo          String?
+  assignedToId        String?
+  assignedToEmployee  Employee?       @relation("EmployeeJobOrders", fields: [assignedToId], references: [id])
   startDate           DateTime?
   dueDate             DateTime?       // Added as per doc Image 2
   deliveredAt         DateTime?       // Added as per doc Image 2
@@ -323,6 +325,8 @@ model MaterialIssueNotice {
   linkId      String?
   requestedBy String?
   issuedBy    String?
+  issuedById  String?
+  issuer      Employee? @relation("EmployeeMINIssues", fields: [issuedById], references: [id])
   remarks     String?
   date        DateTime  @default(now())
   items       MINItem[]
@@ -343,6 +347,8 @@ model StockAdjustment {
   adjNumber String           @unique
   remarks   String?
   issuedBy  String?
+  issuedById String?
+  issuer    Employee?        @relation("EmployeeAdjustments", fields: [issuedById], references: [id])
   date      DateTime         @default(now())
   items     AdjustmentItem[]
 }
@@ -562,6 +568,9 @@ model Employee {
 
   addons           EmployeeAddon[]
   leaveRequests    LeaveRequest[]
+  jobOrders        JobOrder[]      @relation("EmployeeJobOrders")
+  minIssues        MaterialIssueNotice[] @relation("EmployeeMINIssues")
+  stockAdjustments StockAdjustment[] @relation("EmployeeAdjustments")
 }
 
 model EmployeeAddon {

@@ -32,15 +32,60 @@ export async function createJobOrder(data: {
   quotationId?: string
   clientPurchaseOrder?: string
   assignedTo?: string
+  assignedToId?: string
   startDate?: Date
   dueDate?: Date
   status: string
 }) {
+  let resolvedAssignedToName = data.assignedTo
+  
+  if (data.assignedToId) {
+    const employee = await prisma.employee.findUnique({
+      where: { id: data.assignedToId }
+    })
+    if (employee) {
+      resolvedAssignedToName = employee.name
+      
+      // Perform leave conflict validation check
+      if (data.startDate && data.dueDate) {
+        const start = new Date(data.startDate)
+        const due = new Date(data.dueDate)
+        
+        const overlappingLeave = await prisma.leaveRequest.findFirst({
+          where: {
+            employeeId: data.assignedToId,
+            status: "APPROVED",
+            OR: [
+              {
+                // Leave starts during job order
+                startDate: { gte: start, lte: due }
+              },
+              {
+                // Leave ends during job order
+                endDate: { gte: start, lte: due }
+              },
+              {
+                // Leave spans the entire job order
+                startDate: { lte: start },
+                endDate: { gte: due }
+              }
+            ]
+          }
+        })
+        
+        if (overlappingLeave) {
+          throw new Error(`Scheduling Conflict: Selected personnel (${employee.name}) is on approved leave from ${new Date(overlappingLeave.startDate).toLocaleDateString()} to ${new Date(overlappingLeave.endDate).toLocaleDateString()}!`)
+        }
+      }
+    }
+  }
+
   const jobOrder = await prisma.jobOrder.create({
     data: {
       quotationId: data.quotationId,
       clientPurchaseOrder: data.clientPurchaseOrder,
-      assignedTo: data.assignedTo,
+      assignedTo: resolvedAssignedToName,
+      assignedToId: data.assignedToId,
       startDate: data.startDate,
       dueDate: data.dueDate,
       status: data.status,
