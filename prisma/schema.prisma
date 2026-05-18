@@ -122,7 +122,6 @@ model Quotation {
   finalStatus         String          @default("PENDING")
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @default(now()) @updatedAt
-  auditLogs           AuditLog[]
   jobOrders           JobOrder[]
   enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
   quotationItems      QuotationItem[]
@@ -140,8 +139,6 @@ model AuditLog {
   userName      String?
   comments      String?
   createdAt     DateTime  @default(now())
-  quotation     Quotation? @relation(fields: [entityId], references: [id], onDelete: Cascade, map: "AuditLog_Quotation_fkey")
-  jobOrder      JobOrder?  @relation(fields: [entityId], references: [id], onDelete: Cascade, map: "AuditLog_JobOrder_fkey")
 }
 
 model JobOrder {
@@ -162,7 +159,6 @@ model JobOrder {
   deliveryOrders      DeliveryOrder[]
   quotation           Quotation?      @relation(fields: [quotationId], references: [id])
   purchaseOrders      PurchaseOrder[]
-  auditLogs           AuditLog[]
 }
 
 model JobOrderItem {
