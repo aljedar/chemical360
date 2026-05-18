@@ -1,0 +1,43 @@
+export const dynamic = "force-dynamic"
+
+import React from "react"
+import { prisma } from "@/lib/prisma"
+import HRDashboard from "@/components/hr/hr-dashboard"
+
+export default async function HRPage() {
+  try {
+    const employees = await prisma.employee.findMany({
+      include: {
+        addons: true,
+        leaveRequests: {
+          orderBy: { createdAt: "desc" }
+        }
+      },
+      orderBy: { employeeCode: "asc" }
+    })
+
+    // Serialize dates for Client Component compliance
+    const serializedEmployees = employees.map(emp => ({
+      ...emp,
+      createdAt: emp.createdAt.toISOString(),
+      updatedAt: emp.updatedAt.toISOString(),
+      leaveRequests: emp.leaveRequests.map(req => ({
+        ...req,
+        startDate: req.startDate.toISOString(),
+        endDate: req.endDate.toISOString(),
+        createdAt: req.createdAt.toISOString()
+      }))
+    }))
+
+    return <HRDashboard initialEmployees={serializedEmployees} />
+  } catch (error: any) {
+    console.error("Critical HR Module Error:", error)
+    return (
+      <div className="p-10 text-center bg-white rounded-3xl shadow-xl max-w-2xl mx-auto my-12">
+        <h2 className="text-xl font-black text-rose-500 uppercase tracking-widest mb-4">HR Schema Synchronization</h2>
+        <p className="text-slate-500 mb-6">Database tables are loading or require synchronization. Please check back in a few seconds.</p>
+        <pre className="text-[10px] text-slate-400 bg-slate-50 p-4 rounded-xl overflow-auto text-left">{error.message}</pre>
+      </div>
+    )
+  }
+}

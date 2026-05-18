@@ -2,20 +2,17 @@ import {
   LayoutDashboard, 
   Users, 
   FileText, 
-  Calculator, 
-  Wrench, 
   Package, 
   ShoppingBag, 
   BarChart3, 
   Settings,
-  ShieldAlert,
-  Building2,
-  FileSpreadsheet,
   Briefcase,
+  FileSpreadsheet,
   ShoppingCart,
   Receipt,
   Zap,
-  Cog
+  Cog,
+  BookOpen
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -26,23 +23,38 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
+  section: "CONTROL PANEL" | "CRM & COMMERCE" | "ENGINEERING & PRODUCTION" | "SUPPLY CHAIN & STOCK" | "FINANCE & HUMAN RESOURCES" | "ADMINISTRATION"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
+  // 1. CONTROL PANEL
   {
     id: "overview",
     name: "Command Center",
     href: "/dashboard",
     icon: LayoutDashboard,
     roles: ["ADMIN", "SALES", "PRODUCTION", "FINANCE"],
+    section: "CONTROL PANEL",
     status: "ACTIVE"
   },
+  {
+    id: "blueprint",
+    name: "System Guide",
+    href: "/dashboard/blueprint",
+    icon: BookOpen,
+    roles: ["ADMIN", "SALES", "PRODUCTION", "FINANCE"],
+    section: "CONTROL PANEL",
+    status: "ACTIVE"
+  },
+
+  // 2. CRM & COMMERCE
   {
     id: "clients",
     name: "Clients",
     href: "/dashboard/clients",
     icon: Briefcase,
     roles: ["ADMIN", "SALES"],
+    section: "CRM & COMMERCE",
     status: "ACTIVE"
   },
   {
@@ -51,6 +63,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/contacts",
     icon: Users,
     roles: ["ADMIN", "SALES"],
+    section: "CRM & COMMERCE",
     status: "ACTIVE"
   },
   {
@@ -59,22 +72,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/enquiries",
     icon: FileText,
     roles: ["ADMIN", "SALES"],
-    status: "ACTIVE"
-  },
-  {
-    id: "item-master",
-    name: "Item Master",
-    href: "/dashboard/item-master",
-    icon: Package,
-    roles: ["ADMIN", "PRODUCTION", "SALES"],
-    status: "ACTIVE"
-  },
-  {
-    id: "product-builder",
-    name: "Product Builder",
-    href: "/dashboard/product-builder",
-    icon: Cog,
-    roles: ["ADMIN", "PRODUCTION"],
+    section: "CRM & COMMERCE",
     status: "ACTIVE"
   },
   {
@@ -83,6 +81,27 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/quotations",
     icon: FileSpreadsheet,
     roles: ["ADMIN", "SALES"],
+    section: "CRM & COMMERCE",
+    status: "ACTIVE"
+  },
+
+  // 3. ENGINEERING & PRODUCTION
+  {
+    id: "item-master",
+    name: "Item Master",
+    href: "/dashboard/item-master",
+    icon: Package,
+    roles: ["ADMIN", "PRODUCTION", "SALES"],
+    section: "ENGINEERING & PRODUCTION",
+    status: "ACTIVE"
+  },
+  {
+    id: "product-builder",
+    name: "Product Builder",
+    href: "/dashboard/product-builder",
+    icon: Cog,
+    roles: ["ADMIN", "PRODUCTION"],
+    section: "ENGINEERING & PRODUCTION",
     status: "ACTIVE"
   },
   {
@@ -91,14 +110,18 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/job-orders",
     icon: Briefcase,
     roles: ["ADMIN", "PRODUCTION", "SALES"],
+    section: "ENGINEERING & PRODUCTION",
     status: "ACTIVE"
   },
+
+  // 4. SUPPLY CHAIN & STOCK
   {
     id: "suppliers",
     name: "Suppliers",
     href: "/dashboard/suppliers",
     icon: Users,
     roles: ["ADMIN", "SALES", "PRODUCTION"],
+    section: "SUPPLY CHAIN & STOCK",
     status: "ACTIVE"
   },
   {
@@ -107,6 +130,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/procurement",
     icon: ShoppingCart,
     roles: ["ADMIN", "PRODUCTION", "SALES"],
+    section: "SUPPLY CHAIN & STOCK",
     status: "ACTIVE"
   },
   {
@@ -115,14 +139,27 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/stock",
     icon: ShoppingBag,
     roles: ["ADMIN", "PRODUCTION", "SALES"],
+    section: "SUPPLY CHAIN & STOCK",
     status: "ACTIVE"
   },
+
+  // 5. FINANCE & HUMAN RESOURCES
   {
     id: "invoices",
     name: "Invoices",
     href: "/dashboard/invoices",
     icon: Receipt,
     roles: ["ADMIN", "FINANCE", "SALES"],
+    section: "FINANCE & HUMAN RESOURCES",
+    status: "ACTIVE"
+  },
+  {
+    id: "hr",
+    name: "HR Module",
+    href: "/dashboard/hr",
+    icon: Users,
+    roles: ["ADMIN", "FINANCE"],
+    section: "FINANCE & HUMAN RESOURCES",
     status: "ACTIVE"
   },
   {
@@ -131,14 +168,18 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/analytics",
     icon: BarChart3,
     roles: ["ADMIN", "FINANCE"],
+    section: "FINANCE & HUMAN RESOURCES",
     status: "ACTIVE"
   },
+
+  // 6. ADMINISTRATION
   {
     id: "automation",
     name: "Automation",
     href: "/dashboard/automation",
     icon: Zap,
     roles: ["ADMIN"],
+    section: "ADMINISTRATION",
     status: "ACTIVE"
   },
   {
@@ -147,6 +188,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/settings",
     icon: Settings,
     roles: ["ADMIN"],
+    section: "ADMINISTRATION",
     status: "ACTIVE"
   }
 ]

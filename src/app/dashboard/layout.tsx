@@ -60,7 +60,7 @@ export default async function DashboardLayout({
           </Link>
         </div>
         
-        <nav className="flex-1 overflow-y-auto flex flex-col scrollbar-hide px-2">
+        <nav className="flex-1 overflow-y-auto flex flex-col premium-scrollbar pl-2 pr-1.5">
           <SideNav role={role} />
         </nav>
 

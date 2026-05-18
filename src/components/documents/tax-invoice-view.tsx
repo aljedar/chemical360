@@ -149,9 +149,13 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
       </div>
 
       <div className="mt-12 flex justify-end print:hidden">
-        <Button onClick={() => window.print()} className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8">
-            <Printer className="h-4 w-4" /> Print Document
-        </Button>
+        <a 
+          href={`/dashboard/invoices/${invoice.id}/pdf`}
+          download
+          className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#17686F]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+        >
+            <Printer className="h-4 w-4" /> Download PDF Document
+        </a>
       </div>
     </div>
   )

@@ -539,3 +539,54 @@ model ChatMessage {
   receiver   User?    @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
   user       User     @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
 }
+
+model Employee {
+  id               String          @id @default(cuid())
+  employeeCode     String          @unique // e.g. EMP-0001
+  name             String
+  personalPhone    String
+  personalEmail    String
+  address          String
+  department       String          // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
+  
+  photoFileId      String?         // Reference to FileStorage
+  eid              String          // Emirates ID
+  eidFileId        String?         // Reference to FileStorage
+  contractFileId   String?         // Reference to FileStorage
+  
+  salary           Float           // Base Monthly Salary
+  insuranceCost    Float           @default(0.0)
+  insuranceDetails String?
+  
+  leaveAllowance   Float           @default(30.0)
+  leaveBalance     Float           @default(30.0)
+  
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+
+  addons           EmployeeAddon[]
+  leaveRequests    LeaveRequest[]
+}
+
+model EmployeeAddon {
+  id         String   @id @default(cuid())
+  employeeId String
+  type       String   // e.g. Phone Package, Laptop/PC, Car, etc.
+  cost       Float
+  details    String?
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model LeaveRequest {
+  id          String   @id @default(cuid())
+  employeeId  String
+  startDate   DateTime
+  endDate     DateTime
+  days        Int
+  reason      String
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  signature   String?  // Base64 Signature Data URI (paperless signing)
+  createdAt   DateTime @default(now())
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
