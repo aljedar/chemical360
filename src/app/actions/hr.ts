@@ -12,14 +12,27 @@ const employeeAddonSchema = z.object({
 
 const employeeSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
+  lastName: z.string().optional().nullable(),
   personalPhone: z.string().min(5, "Valid phone number required"),
   personalEmail: z.string().email("Valid email required"),
   address: z.string().min(2, "Address required"),
   department: z.enum(["Administrative", "Quality", "Fabrication", "Management", "Engineering"]),
+  company: z.string().default("Al Jedar Tr. LLC"),
+  location: z.string().default("Dubai Main Office"),
+  gender: z.string().default("Male"),
+  country: z.string().default("India"),
+  birthDate: z.string().optional().nullable(),
   photoFileId: z.string().optional().nullable(),
   eid: z.string().min(5, "Emirates ID is required"),
   eidFileId: z.string().optional().nullable(),
+  eidExpiryDate: z.string().optional().nullable(),
   contractFileId: z.string().optional().nullable(),
+  contractExpiryDate: z.string().optional().nullable(),
+  passportId: z.string().optional().nullable(),
+  passportIssueDate: z.string().optional().nullable(),
+  passportExpiryDate: z.string().optional().nullable(),
+  labourCardId: z.string().optional().nullable(),
+  labourCardExpiryDate: z.string().optional().nullable(),
   salary: z.number().min(0, "Salary must be positive"),
   insuranceCost: z.number().min(0, "Insurance cost must be positive"),
   insuranceDetails: z.string().optional().nullable(),
@@ -45,6 +58,9 @@ export async function getEmployees() {
     const employees = await prisma.employee.findMany({
       include: {
         addons: true,
+        reminders: {
+          orderBy: { date: 'asc' }
+        },
         leaveRequests: {
           orderBy: { createdAt: 'desc' }
         }
@@ -67,14 +83,27 @@ export async function createEmployee(data: any) {
       data: {
         employeeCode,
         name: validated.name,
+        lastName: validated.lastName || null,
         personalPhone: validated.personalPhone,
         personalEmail: validated.personalEmail,
         address: validated.address,
         department: validated.department,
+        company: validated.company,
+        location: validated.location,
+        gender: validated.gender,
+        country: validated.country,
+        birthDate: validated.birthDate ? new Date(validated.birthDate) : null,
         photoFileId: validated.photoFileId || null,
         eid: validated.eid,
         eidFileId: validated.eidFileId || null,
+        eidExpiryDate: validated.eidExpiryDate ? new Date(validated.eidExpiryDate) : null,
         contractFileId: validated.contractFileId || null,
+        contractExpiryDate: validated.contractExpiryDate ? new Date(validated.contractExpiryDate) : null,
+        passportId: validated.passportId || null,
+        passportIssueDate: validated.passportIssueDate ? new Date(validated.passportIssueDate) : null,
+        passportExpiryDate: validated.passportExpiryDate ? new Date(validated.passportExpiryDate) : null,
+        labourCardId: validated.labourCardId || null,
+        labourCardExpiryDate: validated.labourCardExpiryDate ? new Date(validated.labourCardExpiryDate) : null,
         salary: validated.salary,
         insuranceCost: validated.insuranceCost,
         insuranceDetails: validated.insuranceDetails || null,
@@ -115,14 +144,27 @@ export async function updateEmployee(id: string, data: any) {
       where: { id },
       data: {
         name: validated.name,
+        lastName: validated.lastName || null,
         personalPhone: validated.personalPhone,
         personalEmail: validated.personalEmail,
         address: validated.address,
         department: validated.department,
+        company: validated.company,
+        location: validated.location,
+        gender: validated.gender,
+        country: validated.country,
+        birthDate: validated.birthDate ? new Date(validated.birthDate) : null,
         photoFileId: validated.photoFileId || null,
         eid: validated.eid,
         eidFileId: validated.eidFileId || null,
+        eidExpiryDate: validated.eidExpiryDate ? new Date(validated.eidExpiryDate) : null,
         contractFileId: validated.contractFileId || null,
+        contractExpiryDate: validated.contractExpiryDate ? new Date(validated.contractExpiryDate) : null,
+        passportId: validated.passportId || null,
+        passportIssueDate: validated.passportIssueDate ? new Date(validated.passportIssueDate) : null,
+        passportExpiryDate: validated.passportExpiryDate ? new Date(validated.passportExpiryDate) : null,
+        labourCardId: validated.labourCardId || null,
+        labourCardExpiryDate: validated.labourCardExpiryDate ? new Date(validated.labourCardExpiryDate) : null,
         salary: validated.salary,
         insuranceCost: validated.insuranceCost,
         insuranceDetails: validated.insuranceDetails || null,
@@ -146,6 +188,38 @@ export async function updateEmployee(id: string, data: any) {
       return { success: false, errors: error.flatten().fieldErrors }
     }
     return { success: false, message: error.message || "Failed to update employee record." }
+  }
+}
+
+export async function addEmployeeReminder(employeeId: string, text: string, dateStr: string) {
+  try {
+    const reminder = await prisma.employeeReminder.create({
+      data: {
+        employeeId,
+        text,
+        date: new Date(dateStr),
+        completed: false
+      }
+    })
+    revalidatePath("/dashboard/hr")
+    return { success: true, reminder }
+  } catch (error: any) {
+    console.error("Error adding reminder:", error)
+    return { success: false, message: "Failed to add reminder." }
+  }
+}
+
+export async function toggleEmployeeReminder(id: string, completed: boolean) {
+  try {
+    await prisma.employeeReminder.update({
+      where: { id },
+      data: { completed }
+    })
+    revalidatePath("/dashboard/hr")
+    return { success: true }
+  } catch (error: any) {
+    console.error("Error toggling reminder:", error)
+    return { success: false, message: "Failed to update reminder." }
   }
 }
 

@@ -1,6 +1,6 @@
 "use client"
 
-import React, { useState, useRef } from "react"
+import React, { useState, useEffect } from "react"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -38,7 +38,23 @@ import {
   PenTool,
   Paperclip,
   Activity,
-  Layers
+  Layers,
+  MapPin,
+  Building,
+  Fingerprint,
+  FileSpreadsheet,
+  Download,
+  Printer,
+  ChevronRight,
+  Sparkles,
+  Heart,
+  Laptop,
+  Car,
+  Phone,
+  Grid,
+  CheckSquare,
+  Square,
+  Clock
 } from "lucide-react"
 import { toast } from "sonner"
 import { uploadFile } from "@/app/actions/upload"
@@ -48,7 +64,9 @@ import {
   deleteEmployee, 
   submitLeaveRequest, 
   approveLeaveRequest, 
-  rejectLeaveRequest 
+  rejectLeaveRequest,
+  addEmployeeReminder,
+  toggleEmployeeReminder
 } from "@/app/actions/hr"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { PageHeader } from "@/components/layout/page-header"
@@ -57,14 +75,32 @@ interface HRDashboardProps {
   initialEmployees: any[]
 }
 
+const countryFlags: { [key: string]: string } = {
+  "India": "🇮🇳",
+  "Pakistan": "🇵🇰",
+  "United Arab Emirates": "🇦🇪",
+  "United Kingdom": "🇬🇧",
+  "United States": "🇺🇸",
+  "Philippines": "🇵🇭",
+  "Egypt": "🇪🇬",
+  "Jordan": "🇯🇴"
+}
+
 export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [employees, setEmployees] = useState(initialEmployees)
-  const [activeTab, setActiveTab] = useState<"directory" | "leaves">("directory")
+  const [selectedEmpId, setSelectedEmpId] = useState<string | null>(
+    initialEmployees.length > 0 ? initialEmployees[0].id : null
+  )
+  const [activeTab, setActiveTab] = useState<"profile" | "leaves" | "payroll">("profile")
   const [searchQuery, setSearchQuery] = useState("")
   
+  // Quick Filters
+  const [deptFilter, setDeptFilter] = useState<string>("ALL")
+  const [locFilter, setLocFilter] = useState<string>("ALL")
+  const [compFilter, setCompFilter] = useState<string>("ALL")
+
   // Modals state
   const [isAddEmployeeOpen, setIsAddEmployeeOpen] = useState(false)
-  const [isLeaveRequestOpen, setIsLeaveRequestOpen] = useState(false)
   const [editingEmployee, setEditingEmployee] = useState<any | null>(null)
 
   // Uploading states
@@ -72,20 +108,37 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [isUploadingEid, setIsUploadingEid] = useState(false)
   const [isUploadingContract, setIsUploadingContract] = useState(false)
 
-  // Leave approval loading states
+  // Action loading states
   const [actionLoading, setActionLoading] = useState<string | null>(null)
+  
+  // Custom reminder input
+  const [customReminderText, setCustomReminderText] = useState("")
+  const [customReminderDate, setCustomReminderDate] = useState("")
 
   // Form states - Employee
   const [empForm, setEmpForm] = useState({
     name: "",
+    lastName: "",
     personalPhone: "",
     personalEmail: "",
     address: "",
     department: "Administrative" as any,
+    company: "Al Jedar Tr. LLC",
+    location: "Dubai Main Office",
+    gender: "Male",
+    country: "India",
+    birthDate: "",
     photoFileId: "" as string | null,
     eid: "",
     eidFileId: "" as string | null,
+    eidExpiryDate: "",
     contractFileId: "" as string | null,
+    contractExpiryDate: "",
+    passportId: "",
+    passportIssueDate: "",
+    passportExpiryDate: "",
+    labourCardId: "",
+    labourCardExpiryDate: "",
     salary: 0,
     insuranceCost: 0,
     insuranceDetails: "",
@@ -105,17 +158,38 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     signature: null as string | null
   })
 
+  const selectedEmployee = employees.find(e => e.id === selectedEmpId) || employees[0]
+
+  useEffect(() => {
+    if (selectedEmployee) {
+      setLeaveForm(prev => ({ ...prev, employeeId: selectedEmployee.id }))
+    }
+  }, [selectedEmpId])
+
   const resetEmpForm = () => {
     setEmpForm({
       name: "",
+      lastName: "",
       personalPhone: "",
       personalEmail: "",
       address: "",
       department: "Administrative",
+      company: "Al Jedar Tr. LLC",
+      location: "Dubai Main Office",
+      gender: "Male",
+      country: "India",
+      birthDate: "",
       photoFileId: "",
       eid: "",
       eidFileId: "",
+      eidExpiryDate: "",
       contractFileId: "",
+      contractExpiryDate: "",
+      passportId: "",
+      passportIssueDate: "",
+      passportExpiryDate: "",
+      labourCardId: "",
+      labourCardExpiryDate: "",
       salary: 0,
       insuranceCost: 0,
       insuranceDetails: "",
@@ -128,7 +202,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
 
   const resetLeaveForm = () => {
     setLeaveForm({
-      employeeId: "",
+      employeeId: selectedEmployee?.id || "",
       startDate: "",
       endDate: "",
       reason: "",
@@ -136,10 +210,10 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     })
   }
 
-  // Handle Dynamic Addons inside employee creation
+  // Handle Dynamic Addons
   const addAddon = () => {
     if (!addonTemp.type) {
-      toast.error("Please specify addon name/type")
+      toast.error("Please specify resource name/type")
       return
     }
     setEmpForm(prev => ({
@@ -156,7 +230,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     }))
   }
 
-  // Handle generic file upload to DB storage
+  // File Upload Helper
   const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "photo" | "eid" | "contract") => {
     const file = e.target.files?.[0]
     if (!file) return
@@ -170,7 +244,6 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
       if (type === "contract") setIsUploadingContract(true)
 
       const fileUrl = await uploadFile(formData)
-      // Extract file id from returning URL `/api/files/{id}`
       const fileId = fileUrl.split("/").pop() || null
 
       setEmpForm(prev => ({
@@ -189,7 +262,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     }
   }
 
-  // Save/Update Employee
+  // Save/Update Employee Action
   const handleSaveEmployee = async (e: React.FormEvent) => {
     e.preventDefault()
     if (!empForm.name || !empForm.personalEmail || !empForm.eid) {
@@ -209,7 +282,6 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
         toast.success(editingEmployee ? "Employee profile updated!" : "Employee registered successfully!")
         setIsAddEmployeeOpen(false)
         resetEmpForm()
-        // Refresh local view
         window.location.reload()
       } else {
         toast.error(res.message || "Failed to save employee profile.")
@@ -220,18 +292,33 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     }
   }
 
+  // Launch edit employee form
   const handleEditClick = (employee: any) => {
+    const parseDateStr = (d: any) => d ? d.substring(0, 10) : ""
     setEditingEmployee(employee)
     setEmpForm({
       name: employee.name,
+      lastName: employee.lastName || "",
       personalPhone: employee.personalPhone,
       personalEmail: employee.personalEmail,
       address: employee.address,
       department: employee.department,
+      company: employee.company || "Al Jedar Tr. LLC",
+      location: employee.location || "Dubai Main Office",
+      gender: employee.gender || "Male",
+      country: employee.country || "India",
+      birthDate: parseDateStr(employee.birthDate),
       photoFileId: employee.photoFileId,
       eid: employee.eid,
       eidFileId: employee.eidFileId,
+      eidExpiryDate: parseDateStr(employee.eidExpiryDate),
       contractFileId: employee.contractFileId,
+      contractExpiryDate: parseDateStr(employee.contractExpiryDate),
+      passportId: employee.passportId || "",
+      passportIssueDate: parseDateStr(employee.passportIssueDate),
+      passportExpiryDate: parseDateStr(employee.passportExpiryDate),
+      labourCardId: employee.labourCardId || "",
+      labourCardExpiryDate: parseDateStr(employee.labourCardExpiryDate),
       salary: employee.salary,
       insuranceCost: employee.insuranceCost,
       insuranceDetails: employee.insuranceDetails || "",
@@ -245,6 +332,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     setIsAddEmployeeOpen(true)
   }
 
+  // Delete employee record
   const handleDeleteClick = async (id: string) => {
     if (!confirm("Are you sure you want to remove this employee record?")) return
     try {
@@ -258,6 +346,47 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     } catch (err: any) {
       console.error(err)
       toast.error("Could not delete record.")
+    }
+  }
+
+  // Add Reminder Action
+  const handleAddReminder = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!selectedEmployee) return
+    if (!customReminderText || !customReminderDate) {
+      toast.error("Please enter both reminder text and date.")
+      return
+    }
+
+    try {
+      const res = await addEmployeeReminder(selectedEmployee.id, customReminderText, customReminderDate)
+      if (res.success) {
+        toast.success("Compliance reminder added!")
+        setCustomReminderText("")
+        setCustomReminderDate("")
+        window.location.reload()
+      } else {
+        toast.error("Failed to add reminder.")
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error("Could not add reminder.")
+    }
+  }
+
+  // Toggle Reminder Checkbox
+  const handleToggleReminder = async (id: string, currentCompleted: boolean) => {
+    try {
+      const res = await toggleEmployeeReminder(id, !currentCompleted)
+      if (res.success) {
+        toast.success("Reminder status updated!")
+        window.location.reload()
+      } else {
+        toast.error("Failed to update status.")
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error("Error updating status.")
     }
   }
 
@@ -282,6 +411,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     return isNaN(diffDays) ? 0 : diffDays
   }
 
+  // Submit Leave Request
   const handleLeaveSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     const days = calculateLeaveDays(leaveForm.startDate, leaveForm.endDate)
@@ -304,7 +434,6 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
 
       if (res.success) {
         toast.success("Leave request submitted with online signature!")
-        setIsLeaveRequestOpen(false)
         resetLeaveForm()
         window.location.reload()
       } else {
@@ -356,124 +485,213 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   // Filter employees
   const filteredEmployees = employees.filter(emp => {
     const q = searchQuery.toLowerCase()
-    return (
+    
+    // Quick filter check
+    const matchesDept = deptFilter === "ALL" || emp.department === deptFilter
+    const matchesLoc = locFilter === "ALL" || emp.location === locFilter
+    const matchesComp = compFilter === "ALL" || emp.company === compFilter
+
+    const matchesSearch = 
       emp.name.toLowerCase().includes(q) ||
       emp.employeeCode.toLowerCase().includes(q) ||
       emp.department.toLowerCase().includes(q) ||
+      (emp.lastName && emp.lastName.toLowerCase().includes(q)) ||
       emp.eid.includes(q)
-    )
+
+    return matchesDept && matchesLoc && matchesComp && matchesSearch
   })
 
-  // Extract all leave requests across employees
-  const allLeaveRequests = employees.flatMap(emp => 
-    emp.leaveRequests.map((req: any) => ({
-      ...req,
-      employeeName: emp.name,
-      employeeCode: emp.employeeCode,
-      photoFileId: emp.photoFileId,
-      department: emp.department
-    }))
-  ).sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime())
+  // Format Date for premium display
+  const formatDateDisplay = (dateStr: string | null) => {
+    if (!dateStr) return "N/A"
+    return new Date(dateStr).toLocaleDateString("en-AE", {
+      day: "2-digit",
+      month: "short",
+      year: "numeric"
+    })
+  }
+
+  // Compliance checker (90-day expiry threshold)
+  const getComplianceStatus = (dateStr: string | null) => {
+    if (!dateStr) return { label: "UNSPECIFIED", color: "bg-slate-100 text-slate-500 border-slate-200" }
+    
+    const expiry = new Date(dateStr).getTime()
+    const now = new Date().getTime()
+    const diff = expiry - now
+    const ninetyDays = 90 * 24 * 60 * 60 * 1000
+
+    if (diff < 0) {
+      return { label: "EXPIRED", color: "bg-rose-50 text-rose-600 border-rose-200" }
+    } else if (diff < ninetyDays) {
+      return { label: "EXPIRING SOON", color: "bg-amber-50 text-amber-600 border-amber-200 animate-pulse" }
+    } else {
+      return { label: "ACTIVE", color: "bg-emerald-50 text-emerald-600 border-emerald-200" }
+    }
+  }
+
+  // Mock Pay Slip Allowances Calculation
+  const mockHousingAllowance = (salary: number) => Math.round(salary * 0.3)
+  const mockTransportAllowance = (salary: number) => Math.round(salary * 0.15)
+  const mockUtilitiesAllowance = (salary: number) => Math.round(salary * 0.05)
+  const mockTotalEarnings = (salary: number) => salary + mockHousingAllowance(salary) + mockTransportAllowance(salary) + mockUtilitiesAllowance(salary)
+
+  // Download Mock WPS SIF File
+  const handleDownloadSIF = () => {
+    if (!selectedEmployee) return
+    
+    const corporateBankCode = "JSFB009"
+    const creationDate = new Date().toISOString().slice(0,10).replace(/-/g,"")
+    const creationTime = new Date().toTimeString().slice(0,5).replace(/:/g,"")
+    
+    const employeeRecord = `EDR,${selectedEmployee.employeeCode},${selectedEmployee.eid},${selectedEmployee.salary.toFixed(2)},0.00,0.00,${creationDate}`
+    const headerRecord = `HDR,${corporateBankCode},${creationDate},${creationTime},1,${selectedEmployee.salary.toFixed(2)}`
+    
+    const sifContent = `${headerRecord}\n${employeeRecord}`
+    
+    const blob = new Blob([sifContent], { type: "text/plain;charset=utf-8" })
+    const link = document.createElement("a")
+    link.href = URL.createObjectURL(blob)
+    link.download = `WPS_${selectedEmployee.employeeCode}_${creationDate}.sif`
+    document.body.appendChild(link)
+    link.click()
+    document.body.removeChild(link)
+    toast.success("SIF Bank Transfer File Generated and Downloaded!")
+  }
 
   return (
-    <div className="space-y-8 py-6 max-w-7xl mx-auto">
-      <PageHeader
-        title="Human Resources"
-        tagline="Human Resources"
-        description="Manage corporate employee profiles, dynamic asset cost overheads, Emirates ID listings, and digital leave settlements."
-        icon={Users}
-      >
+    <div className="space-y-8 py-6 max-w-[1600px] mx-auto px-4 font-sans antialiased text-slate-800">
+      
+      {/* 🚀 Header & Create Module Trigger */}
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+        <div>
+          <h1 className="text-3xl font-black tracking-tight text-slate-900 flex items-center gap-2">
+            <span className="bg-[#17686F] text-white p-2 rounded-2xl">
+              <Users className="h-7 w-7" />
+            </span>
+            AERO-LUX HR COCKPIT
+          </h1>
+          <p className="text-sm text-slate-500 font-medium mt-1">
+            Enterprise Management Workspace, Compliance Reminders Locker & Financial Ledger Control
+          </p>
+        </div>
+
         <Dialog open={isAddEmployeeOpen} onOpenChange={(open) => {
           setIsAddEmployeeOpen(open)
           if (!open) resetEmpForm()
         }}>
           <DialogTrigger asChild>
-            <Button className="rounded-2xl bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest gap-2 h-14 px-8 shadow-xl shadow-[#17686F]/20 animate-fade-in">
+            <Button className="rounded-2xl bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest gap-2 h-14 px-8 shadow-xl shadow-[#17686F]/20 transition-all duration-300 transform hover:scale-[1.02]">
               <Plus className="h-4 w-4" /> Add Employee
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-3xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
-            <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
-               {/* DECORATIVE ELEMENTS */}
+          <DialogContent className="max-w-3xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
+            <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative shrink-0">
                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
                <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
-               
-               <div className="relative z-10">
-                 <div className="flex items-center gap-3 mb-2">
-                    <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-                       <Users className="h-6 w-6 text-emerald-400" />
-                    </div>
-                    <div>
-                       <h2 className="text-2xl font-black tracking-tight">{editingEmployee ? "Edit Employee Profile" : "Register Employee Profile"}</h2>
-                       <p className="text-white/60 text-sm font-medium">Lifecycle & Corporate Talent Registry</p>
-                    </div>
-                 </div>
+               <div className="relative z-10 flex items-center gap-3">
+                  <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                     <Users className="h-6 w-6 text-emerald-400" />
+                  </div>
+                  <div>
+                     <h2 className="text-2xl font-black tracking-tight">{editingEmployee ? "Edit Employee Profile" : "Register Employee Profile"}</h2>
+                     <p className="text-white/60 text-sm font-medium">Compliance Lockers & Amortized Resources</p>
+                  </div>
                </div>
             </div>
 
-            <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
+            <div className="p-8 overflow-y-auto flex-1">
               <form onSubmit={handleSaveEmployee} className="space-y-6">
-                {/* Visual grid splits */}
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Basic Details */}
+                  {/* Personal Information */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Personal Information</h3>
-                    <div className="space-y-2">
-                      <Label htmlFor="name">Full Name</Label>
-                      <Input 
-                        id="name" 
-                        value={empForm.name} 
-                        onChange={e => setEmpForm(p => ({ ...p, name: e.target.value }))}
-                        placeholder="John Doe" 
-                        required 
-                      />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="name">First Name</Label>
+                        <Input id="name" value={empForm.name} onChange={e => setEmpForm(p => ({ ...p, name: e.target.value }))} required />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="lastName">Last Name</Label>
+                        <Input id="lastName" value={empForm.lastName} onChange={e => setEmpForm(p => ({ ...p, lastName: e.target.value }))} />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="phone">Personal Phone</Label>
-                      <Input 
-                        id="phone" 
-                        value={empForm.personalPhone} 
-                        onChange={e => setEmpForm(p => ({ ...p, personalPhone: e.target.value }))}
-                        placeholder="+971 50 123 4567" 
-                        required 
-                      />
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="phone">Personal Phone</Label>
+                        <Input id="phone" value={empForm.personalPhone} onChange={e => setEmpForm(p => ({ ...p, personalPhone: e.target.value }))} required />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="email">Personal Email</Label>
+                        <Input id="email" type="email" value={empForm.personalEmail} onChange={e => setEmpForm(p => ({ ...p, personalEmail: e.target.value }))} required />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="email">Personal Email</Label>
-                      <Input 
-                        id="email" 
-                        type="email"
-                        value={empForm.personalEmail} 
-                        onChange={e => setEmpForm(p => ({ ...p, personalEmail: e.target.value }))}
-                        placeholder="johndoe@email.com" 
-                        required 
-                      />
+
+                    <div className="grid grid-cols-3 gap-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="gender">Gender</Label>
+                        <Select value={empForm.gender} onValueChange={(val: any) => setEmpForm(p => ({ ...p, gender: val }))}>
+                          <SelectTrigger><SelectValue placeholder="Gender" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Male">Male</SelectItem>
+                            <SelectItem value="Female">Female</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="country">Country</Label>
+                        <Select value={empForm.country} onValueChange={(val: any) => setEmpForm(p => ({ ...p, country: val }))}>
+                          <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
+                          <SelectContent>
+                            {Object.keys(countryFlags).map(c => (
+                              <SelectItem key={c} value={c}>{countryFlags[c]} {c}</SelectItem>
+                            ))}
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="birthDate">Birth Date</Label>
+                        <Input id="birthDate" type="date" value={empForm.birthDate} onChange={e => setEmpForm(p => ({ ...p, birthDate: e.target.value }))} />
+                      </div>
                     </div>
+
                     <div className="space-y-2">
                       <Label htmlFor="address">Residential Address</Label>
-                      <Textarea 
-                        id="address" 
-                        value={empForm.address} 
-                        onChange={e => setEmpForm(p => ({ ...p, address: e.target.value }))}
-                        placeholder="Apartment, Street, City, Dubai" 
-                        required 
-                      />
+                      <Textarea id="address" value={empForm.address} onChange={e => setEmpForm(p => ({ ...p, address: e.target.value }))} required rows={3} />
                     </div>
                   </div>
 
-                  {/* Employment Details */}
+                  {/* Corporate & Financials */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Employment & Financials</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
+                        <Label htmlFor="company">Company</Label>
+                        <Select value={empForm.company} onValueChange={(val: any) => setEmpForm(p => ({ ...p, company: val }))}>
+                          <SelectTrigger><SelectValue placeholder="Company" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Al Jedar Tr. LLC">Al Jedar Tr. LLC</SelectItem>
+                            <SelectItem value="JSF Groups Private Ltd">JSF Groups Private Ltd</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="location">Location</Label>
+                        <Select value={empForm.location} onValueChange={(val: any) => setEmpForm(p => ({ ...p, location: val }))}>
+                          <SelectTrigger><SelectValue placeholder="Location" /></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Dubai Main Office">Dubai Main Office</SelectItem>
+                            <SelectItem value="Sharjah Branch Office">Sharjah Branch Office</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
                         <Label htmlFor="dept">Department</Label>
-                        <Select 
-                          value={empForm.department} 
-                          onValueChange={(val: any) => setEmpForm(p => ({ ...p, department: val }))}
-                        >
-                          <SelectTrigger className="w-full">
-                            <SelectValue placeholder="Department" />
-                          </SelectTrigger>
+                        <Select value={empForm.department} onValueChange={(val: any) => setEmpForm(p => ({ ...p, department: val }))}>
+                          <SelectTrigger><SelectValue placeholder="Department" /></SelectTrigger>
                           <SelectContent>
                             {["Administrative", "Quality", "Fabrication", "Management", "Engineering"].map(d => (
                               <SelectItem key={d} value={d}>{d}</SelectItem>
@@ -483,70 +701,75 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="salary">Monthly Base Salary (AED)</Label>
-                        <Input 
-                          id="salary" 
-                          type="number" 
-                          value={empForm.salary || ""}
-                          onChange={e => setEmpForm(p => ({ ...p, salary: parseFloat(e.target.value) || 0 }))}
-                          placeholder="5000" 
-                          required 
-                        />
+                        <Input id="salary" type="number" value={empForm.salary || ""} onChange={e => setEmpForm(p => ({ ...p, salary: parseFloat(e.target.value) || 0 }))} required />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="insuranceCost">Insurance Overhead (AED/mo)</Label>
-                        <Input 
-                          id="insuranceCost" 
-                          type="number" 
-                          value={empForm.insuranceCost || ""}
-                          onChange={e => setEmpForm(p => ({ ...p, insuranceCost: parseFloat(e.target.value) || 0 }))}
-                          placeholder="250" 
-                        />
+                        <Label htmlFor="insuranceCost">Insurance Cost (AED/mo)</Label>
+                        <Input id="insuranceCost" type="number" value={empForm.insuranceCost || ""} onChange={e => setEmpForm(p => ({ ...p, insuranceCost: parseFloat(e.target.value) || 0 }))} />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="leaveAllowance">Yearly Leave (Days)</Label>
-                        <Input 
-                          id="leaveAllowance" 
-                          type="number" 
-                          value={empForm.leaveAllowance}
-                          onChange={e => setEmpForm(p => ({ ...p, leaveAllowance: parseInt(e.target.value) || 30 }))}
-                          placeholder="30" 
-                          required 
-                        />
+                        <Label htmlFor="leaveAllowance">Leave Allowance (Days)</Label>
+                        <Input id="leaveAllowance" type="number" value={empForm.leaveAllowance} onChange={e => setEmpForm(p => ({ ...p, leaveAllowance: parseInt(e.target.value) || 30 }))} required />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="insuranceDetails">Insurance Details / Card No</Label>
-                      <Input 
-                        id="insuranceDetails" 
-                        value={empForm.insuranceDetails} 
-                        onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))}
-                        placeholder="AXA Premium - ID #908234" 
-                      />
+                      <Label htmlFor="insuranceDetails">Insurance Health Details</Label>
+                      <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
                     </div>
+                  </div>
+                </div>
 
+                {/* Compliance Lockers */}
+                <div className="space-y-4">
+                  <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Compliance & Verification Dates</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                     <div className="space-y-2">
-                      <Label htmlFor="eid">Emirates ID (EID) Number</Label>
-                      <Input 
-                        id="eid" 
-                        value={empForm.eid} 
-                        onChange={e => setEmpForm(p => ({ ...p, eid: e.target.value }))}
-                        placeholder="784-1995-1234567-1" 
-                        required 
-                      />
+                      <Label>Emirates ID No</Label>
+                      <Input value={empForm.eid} onChange={e => setEmpForm(p => ({ ...p, eid: e.target.value }))} placeholder="784-1992-1234567-1" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>EID Expiry</Label>
+                      <Input type="date" value={empForm.eidExpiryDate} onChange={e => setEmpForm(p => ({ ...p, eidExpiryDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Contract Expiry</Label>
+                      <Input type="date" value={empForm.contractExpiryDate} onChange={e => setEmpForm(p => ({ ...p, contractExpiryDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Labour Card ID</Label>
+                      <Input value={empForm.labourCardId} onChange={e => setEmpForm(p => ({ ...p, labourCardId: e.target.value }))} placeholder="LBC-908123" />
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="space-y-2">
+                      <Label>Passport ID</Label>
+                      <Input value={empForm.passportId} onChange={e => setEmpForm(p => ({ ...p, passportId: e.target.value }))} placeholder="P-908234" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Passport Issue</Label>
+                      <Input type="date" value={empForm.passportIssueDate} onChange={e => setEmpForm(p => ({ ...p, passportIssueDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Passport Expiry</Label>
+                      <Input type="date" value={empForm.passportExpiryDate} onChange={e => setEmpForm(p => ({ ...p, passportExpiryDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Labour Card Expiry</Label>
+                      <Input type="date" value={empForm.labourCardExpiryDate} onChange={e => setEmpForm(p => ({ ...p, labourCardExpiryDate: e.target.value }))} />
                     </div>
                   </div>
                 </div>
 
                 {/* Upload Section */}
                 <div className="space-y-4">
-                  <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Uploaded Nodes (Database Storage)</h3>
+                  <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Document Lockers Upload</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    {/* Photo upload */}
-                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[140px]">
+                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[120px]">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Employee Photo</span>
                       {empForm.photoFileId ? (
                         <div className="flex items-center justify-center gap-2 bg-slate-50 p-2 rounded-xl border">
@@ -557,7 +780,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                           <span className="text-[10px] font-bold text-emerald-600 uppercase">Linked</span>
                         </div>
                       ) : (
-                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-4 rounded-xl border flex flex-col items-center gap-1 transition-all">
+                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border flex flex-col items-center gap-1">
                           <Upload className="h-4 w-4 text-slate-400" />
                           <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
                             {isUploadingPhoto ? "Uploading..." : "Upload Photo"}
@@ -567,16 +790,15 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                       )}
                     </div>
 
-                    {/* Emirates ID document upload */}
-                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[140px]">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Emirates ID Document</span>
+                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[120px]">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Emirates ID Copy</span>
                       {empForm.eidFileId ? (
                         <div className="flex items-center justify-center gap-2 bg-slate-50 p-2 rounded-xl border">
                           <FileText className="h-5 w-5 text-indigo-600" />
                           <span className="text-[10px] font-bold text-emerald-600 uppercase">EID PDF Linked</span>
                         </div>
                       ) : (
-                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-4 rounded-xl border flex flex-col items-center gap-1 transition-all">
+                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border flex flex-col items-center gap-1">
                           <Upload className="h-4 w-4 text-slate-400" />
                           <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
                             {isUploadingEid ? "Uploading..." : "Upload EID Document"}
@@ -586,16 +808,15 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                       )}
                     </div>
 
-                    {/* Employment Contract document upload */}
-                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[140px]">
-                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Employment Contract</span>
+                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[120px]">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Contract File</span>
                       {empForm.contractFileId ? (
                         <div className="flex items-center justify-center gap-2 bg-slate-50 p-2 rounded-xl border">
                           <FileText className="h-5 w-5 text-amber-600" />
                           <span className="text-[10px] font-bold text-emerald-600 uppercase">Contract Linked</span>
                         </div>
                       ) : (
-                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-4 rounded-xl border flex flex-col items-center gap-1 transition-all">
+                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border flex flex-col items-center gap-1">
                           <Upload className="h-4 w-4 text-slate-400" />
                           <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
                             {isUploadingContract ? "Uploading..." : "Upload Contract"}
@@ -607,35 +828,20 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                   </div>
                 </div>
 
-                {/* Hardware & Resource Addons builder */}
+                {/* Resource Overheads Addons */}
                 <div className="space-y-4">
                   <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Hardware & Resource Add-ons</h3>
                   <div className="grid grid-cols-3 gap-4 items-end bg-slate-50 p-6 rounded-2xl border border-slate-100">
                     <div className="space-y-2">
-                      <Label htmlFor="addonType">Add-on Name/Type</Label>
-                      <Input 
-                        id="addonType" 
-                        value={addonTemp.type}
-                        onChange={e => setAddonTemp(p => ({ ...p, type: e.target.value }))}
-                        placeholder="e.g. Phone Package, PC, Car" 
-                      />
+                      <Label>Add-on Name/Type</Label>
+                      <Input value={addonTemp.type} onChange={e => setAddonTemp(p => ({ ...p, type: e.target.value }))} placeholder="Laptop, Car Lease, SIM" />
                     </div>
                     <div className="space-y-2">
-                      <Label htmlFor="addonCost">Monthly Overhead Cost (AED)</Label>
-                      <Input 
-                        id="addonCost" 
-                        type="number"
-                        value={addonTemp.cost || ""}
-                        onChange={e => setAddonTemp(p => ({ ...p, cost: parseFloat(e.target.value) || 0 }))}
-                        placeholder="150" 
-                      />
+                      <Label>Monthly Overhead Cost (AED)</Label>
+                      <Input type="number" value={addonTemp.cost || ""} onChange={e => setAddonTemp(p => ({ ...p, cost: parseFloat(e.target.value) || 0 }))} placeholder="150" />
                     </div>
-                    <Button 
-                      type="button" 
-                      onClick={addAddon} 
-                      className="rounded-xl bg-slate-900 text-white uppercase text-[10px] tracking-wider h-11"
-                    >
-                      Connect Resource
+                    <Button type="button" onClick={addAddon} className="rounded-xl bg-slate-900 text-white uppercase text-[10px] tracking-wider h-11">
+                      Add Resource
                     </Button>
                   </div>
 
@@ -647,13 +853,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                             <p className="text-xs font-black uppercase tracking-tight text-slate-900">{addon.type}</p>
                             <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">AED {addon.cost}/mo</p>
                           </div>
-                          <Button 
-                            type="button" 
-                            variant="ghost" 
-                            size="icon" 
-                            onClick={() => removeAddon(idx)} 
-                            className="text-red-500 hover:bg-red-50 h-8 w-8 rounded-lg"
-                          >
+                          <Button type="button" variant="ghost" size="icon" onClick={() => removeAddon(idx)} className="text-red-500 hover:bg-red-50 h-8 w-8 rounded-lg">
                             <Trash2 className="h-4 w-4" />
                           </Button>
                         </div>
@@ -662,19 +862,11 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                   )}
                 </div>
 
-                <div className="flex justify-end gap-3 pt-6 border-t">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => { setIsAddEmployeeOpen(false); resetEmpForm(); }} 
-                    className="rounded-xl h-12 uppercase text-xs tracking-wider"
-                  >
+                <div className="flex justify-end gap-3 pt-6 border-t shrink-0">
+                  <Button type="button" variant="outline" onClick={() => { setIsAddEmployeeOpen(false); resetEmpForm(); }} className="rounded-xl h-12 uppercase text-xs tracking-wider">
                     Cancel
                   </Button>
-                  <Button 
-                    type="submit" 
-                    className="rounded-xl bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-12 px-8"
-                  >
+                  <Button type="submit" className="rounded-xl bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-12 px-8">
                     {editingEmployee ? "Update Profile" : "Register Employee"}
                   </Button>
                 </div>
@@ -682,404 +874,796 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
             </div>
           </DialogContent>
         </Dialog>
-
-        <Dialog open={isLeaveRequestOpen} onOpenChange={(open) => {
-          setIsLeaveRequestOpen(open)
-          if (!open) resetLeaveForm()
-        }}>
-          <DialogTrigger asChild>
-            <Button className="rounded-2xl bg-slate-900 hover:bg-slate-800 text-white font-black uppercase text-xs tracking-widest gap-2 h-14 px-8 shadow-xl shadow-slate-900/10 animate-fade-in">
-              <PenTool className="h-4 w-4" /> Register Leave
-            </Button>
-          </DialogTrigger>
-          <DialogContent className="max-w-xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
-            <div className="bg-gradient-to-br from-slate-900 to-[#1e1b4b] p-8 text-white relative overflow-hidden">
-               {/* DECORATIVE ELEMENTS */}
-               <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
-               <div className="absolute bottom-0 left-0 w-48 h-48 bg-indigo-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
-               
-               <div className="relative z-10">
-                 <div className="flex items-center gap-3 mb-2">
-                    <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
-                       <PenTool className="h-6 w-6 text-indigo-400" />
-                    </div>
-                    <div>
-                       <h2 className="text-2xl font-black tracking-tight">Register Leave</h2>
-                       <p className="text-white/60 text-sm font-medium">Paperless Online Digital Sign-off</p>
-                    </div>
-                 </div>
-               </div>
-            </div>
-
-            <div className="p-8 max-h-[70vh] overflow-y-auto scrollbar-hide">
-              <form onSubmit={handleLeaveSubmit} className="space-y-6">
-                <div className="space-y-2">
-                  <Label htmlFor="leaveEmp">Select Employee</Label>
-                  <Select 
-                    value={leaveForm.employeeId} 
-                    onValueChange={val => setLeaveForm(p => ({ ...p, employeeId: val }))}
-                  >
-                    <SelectTrigger className="w-full">
-                      <SelectValue placeholder="Select Employee profile" />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {employees.map(emp => (
-                        <SelectItem key={emp.id} value={emp.id}>
-                          {emp.employeeCode} - {emp.name} ({emp.leaveBalance} days left)
-                        </SelectItem>
-                      ))}
-                    </SelectContent>
-                  </Select>
-                </div>
-
-                <div className="grid grid-cols-2 gap-4">
-                  <div className="space-y-2">
-                    <Label htmlFor="startDate">Start Date</Label>
-                    <Input 
-                      id="startDate" 
-                      type="date"
-                      value={leaveForm.startDate}
-                      onChange={e => setLeaveForm(p => ({ ...p, startDate: e.target.value }))}
-                      required 
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="endDate">End Date</Label>
-                    <Input 
-                      id="endDate" 
-                      type="date"
-                      value={leaveForm.endDate}
-                      onChange={e => setLeaveForm(p => ({ ...p, endDate: e.target.value }))}
-                      required 
-                    />
-                  </div>
-                </div>
-
-                {leaveForm.startDate && leaveForm.endDate && (
-                  <div className="p-3 bg-slate-50 rounded-xl text-center border border-slate-100">
-                    <span className="text-xs font-black uppercase tracking-widest text-[#17686F]">
-                      Duration: {calculateLeaveDays(leaveForm.startDate, leaveForm.endDate)} Days
-                    </span>
-                  </div>
-                )}
-
-                <div className="space-y-2">
-                  <Label htmlFor="reason">Reason for Leave</Label>
-                  <Textarea 
-                    id="reason"
-                    value={leaveForm.reason}
-                    onChange={e => setLeaveForm(p => ({ ...p, reason: e.target.value }))}
-                    placeholder="e.g. Annual vacation, medical appointment, etc."
-                    required
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <Label>Digital Sign-off (Paperless online signature)</Label>
-                  <SignaturePad 
-                    value={leaveForm.signature}
-                    onChange={sig => setLeaveForm(p => ({ ...p, signature: sig }))}
-                  />
-                </div>
-
-                <div className="flex justify-end gap-3 pt-4 border-t">
-                  <Button 
-                    type="button" 
-                    variant="outline" 
-                    onClick={() => { setIsLeaveRequestOpen(false); resetLeaveForm(); }} 
-                    className="rounded-xl h-12 uppercase text-xs tracking-wider"
-                  >
-                    Cancel
-                  </Button>
-                  <Button 
-                    type="submit" 
-                    className="rounded-xl bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-12 px-8"
-                  >
-                    Submit Signature & Request
-                  </Button>
-                </div>
-              </form>
-            </div>
-          </DialogContent>
-        </Dialog>
-      </PageHeader>
-
-      {/* Financial Overview Metrics Cards */}
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
-        <Card className="rounded-[2.5rem] border-0 shadow-lg shadow-slate-100/50 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Total Headcount</span>
-            <Users className="h-4 w-4 text-[#17686F]" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900">{employees.length}</div>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide mt-1">Active corporate profiles</p>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-[2.5rem] border-0 shadow-lg shadow-slate-100/50 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Base Salary Overhead</span>
-            <DollarSign className="h-4 w-4 text-emerald-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900">AED {calculateTotalSalary().toLocaleString()}</div>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide mt-1">Base monthly payroll commitment</p>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-[2.5rem] border-0 shadow-lg shadow-slate-100/50 bg-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Dynamic Asset Add-ons</span>
-            <Layers className="h-4 w-4 text-indigo-600" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black text-slate-900">AED {calculateTotalAddons().toLocaleString()}</div>
-            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wide mt-1">Phone package, laptop & car costs</p>
-          </CardContent>
-        </Card>
-
-        <Card className="rounded-[2.5rem] border-0 shadow-lg shadow-slate-100/50 bg-[#17686F] text-white">
-          <CardHeader className="flex flex-row items-center justify-between pb-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-200">Company Total Cost</span>
-            <Activity className="h-4 w-4 text-emerald-400" />
-          </CardHeader>
-          <CardContent>
-            <div className="text-3xl font-black">AED {calculateTotalOverhead().toLocaleString()}</div>
-            <p className="text-[10px] text-slate-200 font-bold uppercase tracking-wide mt-1">Comprehensive monthly labour cost</p>
-          </CardContent>
-        </Card>
       </div>
 
-      {/* Tabs Controller */}
-      <div className="flex border-b border-slate-100 gap-6">
-        <button
-          onClick={() => setActiveTab("directory")}
-          className={`pb-4 text-xs font-black uppercase tracking-widest border-b-2 transition-all ${
-            activeTab === "directory" ? "border-[#17686F] text-[#17686F]" : "border-transparent text-slate-400 hover:text-slate-600"
-          }`}
-        >
-          Talent Directory ({filteredEmployees.length})
-        </button>
-        <button
-          onClick={() => setActiveTab("leaves")}
-          className={`pb-4 text-xs font-black uppercase tracking-widest border-b-2 transition-all ${
-            activeTab === "leaves" ? "border-[#17686F] text-[#17686F]" : "border-transparent text-slate-400 hover:text-slate-600"
-          }`}
-        >
-          Leave Management ({allLeaveRequests.length})
-        </button>
-      </div>
-
-      {/* Primary Dashboard Body */}
-      {activeTab === "directory" ? (
-        <div className="space-y-6">
-          {/* Search bar */}
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 -translate-y-1/2 h-5 w-5 text-slate-400" />
-            <Input
-              type="text"
-              placeholder="Search by Employee name, ID code, Department, or Emirates ID..."
-              value={searchQuery}
-              onChange={e => setSearchQuery(e.target.value)}
-              className="pl-12 h-14 rounded-2xl bg-white border-0 shadow-sm shadow-slate-100"
-            />
+      {/* 📊 Top Business Statistics Ribbon with SVG Cost Ring */}
+      <div className="grid gap-6 grid-cols-1 lg:grid-cols-4">
+        
+        {/* Dynamic Nested Radial Ring */}
+        <Card className="rounded-[2.5rem] border-0 shadow-lg bg-white p-6 col-span-1 lg:col-span-2 flex flex-col sm:flex-row items-center gap-6 justify-between border border-slate-100/60">
+          <div className="space-y-2">
+            <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/5 px-3 py-1 rounded-full">
+              Labour Resource Overhead
+            </span>
+            <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-2">
+              AED {calculateTotalOverhead().toLocaleString()}
+            </h2>
+            <p className="text-xs text-slate-400 font-medium">
+              Base salary + Corporate assets + Insurance overhead.
+            </p>
+            <div className="flex gap-4 pt-2 text-[10px] font-black uppercase tracking-wide">
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-[#17686F] rounded-full" /> Base ({Math.round((calculateTotalSalary()/calculateTotalOverhead())*100)}%)</span>
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-emerald-500 rounded-full" /> Insurance ({Math.round((calculateTotalInsurance()/calculateTotalOverhead())*100)}%)</span>
+              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-indigo-500 rounded-full" /> Assets ({Math.round((calculateTotalAddons()/calculateTotalOverhead())*100)}%)</span>
+            </div>
           </div>
 
-          {/* Directory Cards list */}
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-            {filteredEmployees.map(emp => {
-              const addonSum = emp.addons?.reduce((sum: number, a: any) => sum + a.cost, 0) || 0
-              const totalCost = emp.salary + emp.insuranceCost + addonSum
+          {/* SVG nested rings */}
+          <div className="relative h-32 w-32 shrink-0">
+            <svg className="w-full h-full transform -rotate-90">
+              {/* Outer Ring - Salary */}
+              <circle cx="64" cy="64" r="48" fill="none" stroke="#f1f5f9" strokeWidth="12" />
+              <circle cx="64" cy="64" r="48" fill="none" stroke="#17686F" strokeWidth="12" strokeDasharray="301.5" strokeDashoffset={301.5 - (301.5 * (calculateTotalSalary() / Math.max(1, calculateTotalOverhead())))} />
+              
+              {/* Middle Ring - Insurance */}
+              <circle cx="64" cy="64" r="32" fill="none" stroke="#f1f5f9" strokeWidth="10" />
+              <circle cx="64" cy="64" r="32" fill="none" stroke="#10b981" strokeWidth="10" strokeDasharray="201" strokeDashoffset={201 - (201 * (calculateTotalInsurance() / Math.max(1, calculateTotalOverhead())))} />
+              
+              {/* Inner Ring - Assets */}
+              <circle cx="64" cy="64" r="18" fill="none" stroke="#f1f5f9" strokeWidth="8" />
+              <circle cx="64" cy="64" r="18" fill="none" stroke="#6366f1" strokeWidth="8" strokeDasharray="113" strokeDashoffset={113 - (113 * (calculateTotalAddons() / Math.max(1, calculateTotalOverhead())))} />
+            </svg>
+            <div className="absolute inset-0 flex items-center justify-center">
+              <Users className="h-5 w-5 text-slate-400" />
+            </div>
+          </div>
+        </Card>
 
-              return (
-                <Card key={emp.id} className="rounded-[2.5rem] border-0 shadow-lg shadow-slate-100/50 bg-white hover:-translate-y-1 transition-all duration-300 overflow-hidden">
-                  {/* Photo / Monogram Header block */}
-                  <div className="p-8 border-b border-slate-50 flex items-center gap-4 relative">
-                    <Avatar className="h-16 w-16 rounded-2xl shadow-md">
+        {/* Total Active Profiles */}
+        <Card className="rounded-[2.5rem] border-0 shadow-lg bg-white p-6 flex flex-col justify-between border border-slate-100/60">
+          <div className="flex justify-between items-start">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Registered Directory</span>
+              <div className="text-4xl font-black text-slate-900 mt-2">{employees.length}</div>
+            </div>
+            <span className="h-10 w-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500">
+              <Building className="h-5 w-5" />
+            </span>
+          </div>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-4">
+            Active corporate employee profiles
+          </p>
+        </Card>
+
+        {/* Compliance Risk Card */}
+        {(() => {
+          const expiringDocs = employees.filter(e => {
+            const getDaysDiff = (dateStr: string | null) => {
+              if (!dateStr) return 999
+              return (new Date(dateStr).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000)
+            }
+            return getDaysDiff(e.eidExpiryDate) < 90 || getDaysDiff(e.passportExpiryDate) < 90 || getDaysDiff(e.contractExpiryDate) < 90
+          }).length
+
+          return (
+            <Card className="rounded-[2.5rem] border-0 shadow-lg bg-white p-6 flex flex-col justify-between border border-slate-100/60">
+              <div className="flex justify-between items-start">
+                <div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Compliance Triggers</span>
+                  <div className="text-4xl font-black text-slate-900 mt-2">{expiringDocs}</div>
+                </div>
+                <span className={`h-10 w-10 rounded-2xl flex items-center justify-center ${expiringDocs > 0 ? "bg-amber-50 text-amber-500" : "bg-emerald-50 text-emerald-500"}`}>
+                  <ShieldAlert className="h-5 w-5" />
+                </span>
+              </div>
+              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-4 flex items-center gap-1">
+                {expiringDocs > 0 ? (
+                  <span className="text-amber-600 font-black">Requires document renewal attention</span>
+                ) : (
+                  <span className="text-emerald-600 font-black">All credentials completely active</span>
+                )}
+              </p>
+            </Card>
+          )
+        })()}
+
+      </div>
+
+      {/* 🗃️ Primary Three-Column Workspace Deck */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+
+        {/* ========================================================
+            COLUMN 1: REGISTRY DIRECTORY DECK (col-span-3)
+            ======================================================== */}
+        <div className="lg:col-span-3 space-y-6">
+          <Card className="rounded-[2rem] border-0 shadow-xl bg-white border border-slate-100 p-6 space-y-4">
+            <h2 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 flex items-center justify-between">
+              <span>Talent Directory</span>
+              <span className="bg-[#17686F]/10 text-[#17686F] px-2 py-0.5 rounded-md text-[9px]">
+                {filteredEmployees.length} profiles
+              </span>
+            </h2>
+
+            {/* Quick search */}
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+              <Input
+                placeholder="Search..."
+                value={searchQuery}
+                onChange={e => setSearchQuery(e.target.value)}
+                className="pl-9 h-11 rounded-xl bg-slate-50 border-0 focus-visible:ring-1 focus-visible:ring-[#17686F]/30"
+              />
+            </div>
+
+            {/* Quick Filters */}
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Department</Label>
+              <Select value={deptFilter} onValueChange={setDeptFilter}>
+                <SelectTrigger className="h-10 rounded-xl bg-slate-50 border-0 text-xs font-semibold">
+                  <SelectValue placeholder="Department" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="ALL">All Departments</SelectItem>
+                  {["Administrative", "Quality", "Fabrication", "Management", "Engineering"].map(d => (
+                    <SelectItem key={d} value={d}>{d}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2">
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Company</Label>
+                <Select value={compFilter} onValueChange={setCompFilter}>
+                  <SelectTrigger className="h-9 rounded-xl bg-slate-50 border-0 text-[10px] font-semibold">
+                    <SelectValue placeholder="Company" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Companies</SelectItem>
+                    <SelectItem value="Al Jedar Tr. LLC">Al Jedar LLC</SelectItem>
+                    <SelectItem value="JSF Groups Private Ltd">JSF Groups</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label className="text-[10px] font-black uppercase tracking-wider text-slate-400">Location</Label>
+                <Select value={locFilter} onValueChange={setLocFilter}>
+                  <SelectTrigger className="h-9 rounded-xl bg-slate-50 border-0 text-[10px] font-semibold">
+                    <SelectValue placeholder="Location" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="ALL">All Offices</SelectItem>
+                    <SelectItem value="Dubai Main Office">Dubai</SelectItem>
+                    <SelectItem value="Sharjah Branch Office">Sharjah</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
+            {/* Employee deck scrolling roster */}
+            <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1 scrollbar-thin">
+              {filteredEmployees.map(emp => {
+                const isActive = emp.id === selectedEmpId
+                const flag = countryFlags[emp.country] || "🌐"
+
+                return (
+                  <button
+                    key={emp.id}
+                    onClick={() => setSelectedEmpId(emp.id)}
+                    className={`w-full text-left p-4 rounded-2xl flex items-center gap-3 transition-all duration-300 transform border text-xs ${
+                      isActive 
+                        ? "bg-[#17686F]/10 border-[#17686F]/30 scale-[1.02] shadow-md shadow-[#17686F]/5" 
+                        : "bg-white hover:bg-slate-50 border-slate-100"
+                    }`}
+                  >
+                    <Avatar className="h-10 w-10 rounded-xl shrink-0 shadow-sm">
                       <AvatarImage src={emp.photoFileId ? `/api/files/${emp.photoFileId}` : ""} />
-                      <AvatarFallback className="bg-slate-100 text-[#17686F] text-lg font-black uppercase rounded-2xl">
+                      <AvatarFallback className="bg-slate-100 text-[#17686F] font-black text-xs uppercase rounded-xl">
                         {emp.name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
                       </AvatarFallback>
                     </Avatar>
-                    <div>
-                      <span className="text-[9px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-2 py-0.5 rounded-md">
-                        {emp.employeeCode}
-                      </span>
-                      <h3 className="text-base font-black text-slate-900 uppercase tracking-tight mt-1">{emp.name}</h3>
-                      <p className="text-slate-400 text-[10px] font-black uppercase tracking-wider mt-0.5">{emp.department}</p>
+                    
+                    <div className="flex-1 min-w-0">
+                      <div className="flex items-center gap-1.5 justify-between">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-1.5 py-0.5 rounded">
+                          {emp.employeeCode}
+                        </span>
+                        <span className="text-xs" title={emp.country}>{flag}</span>
+                      </div>
+                      <h4 className="text-xs font-black uppercase tracking-tight text-slate-900 mt-1 truncate">
+                        {emp.name} {emp.lastName || ""}
+                      </h4>
+                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider truncate mt-0.5">
+                        {emp.department} • {emp.location.replace(" Branch Office","").replace(" Main Office","")}
+                      </p>
+                    </div>
+                  </button>
+                )
+              })}
+
+              {filteredEmployees.length === 0 && (
+                <div className="text-center py-12 bg-slate-50 rounded-2xl border border-dashed">
+                  <Users className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No profiles found</span>
+                </div>
+              )}
+            </div>
+          </Card>
+        </div>
+
+        {/* ========================================================
+            COLUMN 2: DETAILED WORKSPACE AREA (col-span-6)
+            ======================================================== */}
+        <div className="lg:col-span-6 space-y-6">
+          {selectedEmployee ? (
+            <Card className="rounded-[2.5rem] border-0 shadow-xl bg-white border border-slate-100 overflow-hidden">
+              
+              {/* Profile Top Cockpit Header */}
+              <div className="p-8 border-b border-slate-100 bg-slate-50/50 flex flex-col sm:flex-row items-center gap-5 relative">
+                <Avatar className="h-20 w-20 rounded-[2rem] shadow-md border-2 border-white">
+                  <AvatarImage src={selectedEmployee.photoFileId ? `/api/files/${selectedEmployee.photoFileId}` : ""} />
+                  <AvatarFallback className="bg-slate-100 text-[#17686F] text-2xl font-black uppercase rounded-[2rem]">
+                    {selectedEmployee.name.split(" ").map((n: string) => n[0]).join("").slice(0, 2)}
+                  </AvatarFallback>
+                </Avatar>
+
+                <div className="text-center sm:text-left flex-1 min-w-0">
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <span className="text-[9px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-2 py-0.5 rounded-md">
+                      {selectedEmployee.employeeCode}
+                    </span>
+                    <Badge variant="outline" className="text-[9px] font-black uppercase tracking-wider bg-slate-100 border-slate-200">
+                      {selectedEmployee.company}
+                    </Badge>
+                    <Badge variant="outline" className="text-[9px] font-black uppercase tracking-wider bg-indigo-50 border-indigo-100 text-indigo-700">
+                      {selectedEmployee.location}
+                    </Badge>
+                  </div>
+                  <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight mt-2 flex items-center justify-center sm:justify-start gap-2">
+                    {selectedEmployee.name} {selectedEmployee.lastName || ""}
+                    <span className="text-lg">{countryFlags[selectedEmployee.country]}</span>
+                  </h2>
+                  <p className="text-slate-400 text-xs font-black uppercase tracking-widest mt-1">
+                    {selectedEmployee.department} • {selectedEmployee.gender}
+                  </p>
+                </div>
+
+                {/* Edit / Delete Buttons */}
+                <div className="flex gap-2">
+                  <Button variant="outline" size="sm" onClick={() => handleEditClick(selectedEmployee)} className="rounded-xl font-bold uppercase text-[10px] tracking-wider border-slate-200 hover:bg-slate-50 gap-1.5 h-10 px-4">
+                    <PenTool className="h-3.5 w-3.5" /> Edit Profile
+                  </Button>
+                  <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(selectedEmployee.id)} className="rounded-xl h-10 w-10 text-slate-400 hover:text-red-600 hover:bg-red-50">
+                    <Trash2 className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              {/* Workspace Navigation Tabs */}
+              <div className="flex border-b border-slate-100 px-8 bg-white gap-8 pt-4 shrink-0">
+                {(["profile", "leaves", "payroll"] as const).map(tab => (
+                  <button
+                    key={tab}
+                    onClick={() => setActiveTab(tab)}
+                    className={`pb-4 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all ${
+                      activeTab === tab 
+                        ? "border-[#17686F] text-[#17686F]" 
+                        : "border-transparent text-slate-400 hover:text-slate-600"
+                    }`}
+                  >
+                    {tab === "profile" ? "Compliance Locker" : tab === "leaves" ? "Leaves & Signatures" : "Compensation & Pay slip"}
+                  </button>
+                ))}
+              </div>
+
+              {/* Tab Workspace Contents */}
+              <div className="p-8">
+                
+                {/* 🗃️ TAB 1: PROFILE & COMPLIANCE LOCKERS */}
+                {activeTab === "profile" && (
+                  <div className="space-y-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Email Address</span>
+                        <span className="font-bold text-slate-700">{selectedEmployee.personalEmail}</span>
+                      </div>
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Phone Number</span>
+                        <span className="font-bold text-slate-700">{selectedEmployee.personalPhone}</span>
+                      </div>
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 col-span-full">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Residential Address</span>
+                        <span className="font-bold text-slate-700">{selectedEmployee.address}</span>
+                      </div>
                     </div>
 
-                    <div className="absolute top-8 right-8 flex gap-2">
-                      <Button variant="ghost" size="icon" onClick={() => handleEditClick(emp)} className="h-8 w-8 text-slate-400 hover:text-slate-800 rounded-lg">
-                        <PenTool className="h-4 w-4" />
-                      </Button>
-                      <Button variant="ghost" size="icon" onClick={() => handleDeleteClick(emp.id)} className="h-8 w-8 text-slate-400 hover:text-red-600 rounded-lg">
-                        <Trash2 className="h-4 w-4" />
-                      </Button>
+                    <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 pt-2">Compliance Credentials Locker</h3>
+                    
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                      
+                      {/* Emirates ID Locker */}
+                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm flex flex-col justify-between min-h-[160px]">
+                        <div>
+                          <div className="flex justify-between items-start gap-1">
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Emirates ID (EID)</span>
+                            {(() => {
+                              const stat = getComplianceStatus(selectedEmployee.eidExpiryDate)
+                              return <Badge className={`text-[7px] px-1.5 py-0.2 uppercase rounded ${stat.color}`} variant="outline">{stat.label}</Badge>
+                            })()}
+                          </div>
+                          <p className="text-xs font-black text-slate-900 mt-2">{selectedEmployee.eid}</p>
+                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
+                            Expiry: {formatDateDisplay(selectedEmployee.eidExpiryDate)}
+                          </p>
+                        </div>
+                        {selectedEmployee.eidFileId && (
+                          <a href={`/api/files/${selectedEmployee.eidFileId}`} target="_blank" rel="noreferrer" className="w-full mt-4">
+                            <Button variant="outline" className="w-full text-[9px] uppercase font-black tracking-widest gap-1.5 h-9 border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl">
+                              <Paperclip className="h-3.5 w-3.5" /> View EID Copy
+                            </Button>
+                          </a>
+                        )}
+                      </div>
+
+                      {/* Passport Locker */}
+                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm flex flex-col justify-between min-h-[160px]">
+                        <div>
+                          <div className="flex justify-between items-start gap-1">
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Passport</span>
+                            {(() => {
+                              const stat = getComplianceStatus(selectedEmployee.passportExpiryDate)
+                              return <Badge className={`text-[7px] px-1.5 py-0.2 uppercase rounded ${stat.color}`} variant="outline">{stat.label}</Badge>
+                            })()}
+                          </div>
+                          <p className="text-xs font-black text-slate-900 mt-2">{selectedEmployee.passportId || "NOT FOUND"}</p>
+                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
+                            Expiry: {formatDateDisplay(selectedEmployee.passportExpiryDate)}
+                          </p>
+                        </div>
+                        {selectedEmployee.eidFileId && (
+                          <a href={`/api/files/${selectedEmployee.eidFileId}`} target="_blank" rel="noreferrer" className="w-full mt-4">
+                            <Button variant="outline" className="w-full text-[9px] uppercase font-black tracking-widest gap-1.5 h-9 border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl">
+                              <Fingerprint className="h-3.5 w-3.5" /> Passport Details
+                            </Button>
+                          </a>
+                        )}
+                      </div>
+
+                      {/* Employment Contract Locker */}
+                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm flex flex-col justify-between min-h-[160px]">
+                        <div>
+                          <div className="flex justify-between items-start gap-1">
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Labour Card</span>
+                            {(() => {
+                              const stat = getComplianceStatus(selectedEmployee.contractExpiryDate)
+                              return <Badge className={`text-[7px] px-1.5 py-0.2 uppercase rounded ${stat.color}`} variant="outline">{stat.label}</Badge>
+                            })()}
+                          </div>
+                          <p className="text-xs font-black text-slate-900 mt-2">{selectedEmployee.labourCardId || "NOT REGISTERED"}</p>
+                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
+                            Expiry: {formatDateDisplay(selectedEmployee.labourCardExpiryDate)}
+                          </p>
+                        </div>
+                        {selectedEmployee.contractFileId && (
+                          <a href={`/api/files/${selectedEmployee.contractFileId}`} target="_blank" rel="noreferrer" className="w-full mt-4">
+                            <Button variant="outline" className="w-full text-[9px] uppercase font-black tracking-widest gap-1.5 h-9 border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl">
+                              <FileText className="h-3.5 w-3.5" /> View Contract
+                            </Button>
+                          </a>
+                        )}
+                      </div>
+
                     </div>
                   </div>
-
-                  {/* Core details */}
-                  <CardContent className="p-8 space-y-6">
-                    <div className="grid grid-cols-2 gap-4 text-xs">
-                      <div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">Emirates ID</span>
-                        <span className="font-bold text-slate-700">{emp.eid}</span>
-                      </div>
-                      <div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">Leave Balance</span>
-                        <span className="font-bold text-slate-700">{emp.leaveBalance} / {emp.leaveAllowance} Days</span>
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4 text-xs border-t pt-4">
-                      <div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">Monthly Salary</span>
-                        <span className="font-black text-slate-800">AED {emp.salary.toLocaleString()}</span>
-                      </div>
-                      <div>
-                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">Dynamic Addons</span>
-                        <span className="font-black text-indigo-600">AED {addonSum.toLocaleString()}</span>
-                      </div>
-                    </div>
-
-                    {/* Total dynamic Labor Cost to Company */}
-                    <div className="bg-slate-50 p-4 rounded-2xl flex items-center justify-between border border-slate-100">
-                      <div>
-                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400 block mb-0.5">Total labor overhead</span>
-                        <span className="text-xs font-black uppercase tracking-tight text-slate-900">Total Monthly Cost</span>
-                      </div>
-                      <span className="text-sm font-black text-[#17686F]">AED {totalCost.toLocaleString()}</span>
-                    </div>
-
-                    {/* Attachment Badges */}
-                    <div className="flex gap-2 pt-2">
-                      {emp.eidFileId && (
-                        <a href={`/api/files/${emp.eidFileId}`} target="_blank" rel="noreferrer" className="flex-1">
-                          <Button variant="outline" className="w-full text-[9px] uppercase font-black tracking-widest gap-1.5 h-10 border-slate-200 hover:bg-slate-50 text-slate-500 rounded-xl">
-                            <Paperclip className="h-3.5 w-3.5" /> Emirates ID Doc
-                          </Button>
-                        </a>
-                      )}
-                      {emp.contractFileId && (
-                        <a href={`/api/files/${emp.contractFileId}`} target="_blank" rel="noreferrer" className="flex-1">
-                          <Button variant="outline" className="w-full text-[9px] uppercase font-black tracking-widest gap-1.5 h-10 border-slate-200 hover:bg-slate-50 text-slate-500 rounded-xl">
-                            <FileText className="h-3.5 w-3.5" /> Contract PDF
-                          </Button>
-                        </a>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              )
-            })}
-
-            {filteredEmployees.length === 0 && (
-              <div className="col-span-full py-16 text-center border-2 border-dashed border-slate-200 rounded-[2.5rem] bg-white">
-                <Users className="h-10 w-10 text-slate-300 mx-auto mb-4" />
-                <h3 className="text-sm font-black uppercase tracking-widest text-slate-700">No active employees found</h3>
-                <p className="text-slate-400 text-xs mt-1">Register a new profile to launch HR tracking.</p>
-              </div>
-            )}
-          </div>
-        </div>
-      ) : (
-        /* Leave requests list */
-        <div className="space-y-6 bg-white rounded-[3rem] p-8 border shadow-lg shadow-slate-100/50">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b text-[10px] font-black uppercase tracking-widest text-slate-400">
-                  <th className="py-4">Employee</th>
-                  <th className="py-4">Duration / Period</th>
-                  <th className="py-4">Total Days</th>
-                  <th className="py-4">Reason</th>
-                  <th className="py-4">Signature</th>
-                  <th className="py-4">Status</th>
-                  <th className="py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-xs">
-                {allLeaveRequests.map(req => {
-                  const sDate = new Date(req.startDate).toLocaleDateString("en-AE", { dateStyle: "medium" })
-                  const eDate = new Date(req.endDate).toLocaleDateString("en-AE", { dateStyle: "medium" })
-
-                  return (
-                    <tr key={req.id} className="hover:bg-slate-50/50 transition-colors">
-                      <td className="py-5 font-bold flex items-center gap-3">
-                        <Avatar className="h-8 w-8">
-                          <AvatarImage src={req.photoFileId ? `/api/files/${req.photoFileId}` : ""} />
-                          <AvatarFallback className="bg-slate-100 text-[#17686F] text-[10px] font-black">
-                            {req.employeeName.slice(0, 2).toUpperCase()}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <p className="text-slate-900 font-black uppercase tracking-tight">{req.employeeName}</p>
-                          <p className="text-[9px] text-slate-400 uppercase font-black tracking-widest">{req.employeeCode} • {req.department}</p>
-                        </div>
-                      </td>
-                      <td className="py-5 text-slate-500 font-semibold">{sDate} — {eDate}</td>
-                      <td className="py-5 font-black text-slate-800">{req.days} Days</td>
-                      <td className="py-5 text-slate-500 max-w-[200px] truncate">{req.reason}</td>
-                      <td className="py-5">
-                        {req.signature ? (
-                          <div className="border rounded-lg p-1 bg-white inline-block shadow-sm">
-                            <img src={req.signature} alt="Sign" className="h-6 w-auto mix-blend-multiply" />
-                          </div>
-                        ) : (
-                          <span className="text-slate-400 italic">No signature</span>
-                        )}
-                      </td>
-                      <td className="py-5">
-                        <Badge className={`rounded-xl px-3 py-1 font-black uppercase text-[9px] tracking-wider ${
-                          req.status === "APPROVED" 
-                            ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
-                            : req.status === "REJECTED"
-                            ? "bg-red-50 text-red-700 border-red-200"
-                            : "bg-amber-50 text-amber-700 border-amber-200"
-                        }`} variant="outline">
-                          {req.status}
-                        </Badge>
-                      </td>
-                      <td className="py-5 text-right">
-                        {req.status === "PENDING" && (
-                          <div className="flex justify-end gap-2">
-                            <Button
-                              onClick={() => handleApproveLeave(req.id)}
-                              disabled={actionLoading === req.id}
-                              className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl h-9 w-9 p-0 flex items-center justify-center shadow-md shadow-emerald-600/10"
-                            >
-                              <Check className="h-4 w-4" />
-                            </Button>
-                            <Button
-                              onClick={() => handleRejectLeave(req.id)}
-                              disabled={actionLoading === req.id}
-                              className="bg-red-600 hover:bg-red-700 text-white rounded-xl h-9 w-9 p-0 flex items-center justify-center shadow-md shadow-red-600/10"
-                            >
-                              <X className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        )}
-                      </td>
-                    </tr>
-                  )
-                })}
-
-                {allLeaveRequests.length === 0 && (
-                  <tr>
-                    <td colSpan={7} className="text-center py-16 text-slate-400">
-                      <Calendar className="h-8 w-8 mx-auto text-slate-300 mb-3" />
-                      <p className="font-bold text-sm uppercase tracking-widest text-slate-500">No leave requests filed</p>
-                      <p className="text-xs text-slate-400 mt-1">Submit a leave request with a signature to verify online.</p>
-                    </td>
-                  </tr>
                 )}
-              </tbody>
-            </table>
-          </div>
+
+                {/* ✍️ TAB 2: LEAVES & PAPERLESS DIGITAL SIGN-OFF */}
+                {activeTab === "leaves" && (
+                  <div className="space-y-6">
+                    
+                    {/* Attendance balance overview */}
+                    <div className="grid grid-cols-3 gap-4 text-center">
+                      <div className="bg-slate-50 p-4 rounded-2xl border">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Leave Allowance</span>
+                        <div className="text-2xl font-black text-slate-900 mt-1">{selectedEmployee.leaveAllowance} Days</div>
+                      </div>
+                      <div className="bg-slate-50 p-4 rounded-2xl border">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Leaves Taken</span>
+                        <div className="text-2xl font-black text-slate-900 mt-1">
+                          {selectedEmployee.leaveAllowance - selectedEmployee.leaveBalance} Days
+                        </div>
+                      </div>
+                      <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-emerald-600">Available Balance</span>
+                        <div className="text-2xl font-black text-emerald-700 mt-1">{selectedEmployee.leaveBalance} Days</div>
+                      </div>
+                    </div>
+
+                    <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 pt-2">Historical Leave Requests</h3>
+                    
+                    <div className="space-y-3">
+                      {selectedEmployee.leaveRequests && selectedEmployee.leaveRequests.length > 0 ? (
+                        selectedEmployee.leaveRequests.map((req: any) => (
+                          <div key={req.id} className="p-4 border rounded-2xl flex items-center justify-between gap-4 bg-white shadow-sm">
+                            <div className="min-w-0">
+                              <p className="text-xs font-black text-slate-900">
+                                {formatDateDisplay(req.startDate)} — {formatDateDisplay(req.endDate)}
+                              </p>
+                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                                Reason: {req.reason} • ({req.days} days)
+                              </p>
+                            </div>
+                            <div className="flex items-center gap-3 shrink-0">
+                              {req.signature && (
+                                <div className="border border-slate-100 rounded-lg p-1 bg-slate-50" title="Online digital signature">
+                                  <img src={req.signature} alt="Sign" className="h-6 w-auto mix-blend-multiply" />
+                                </div>
+                              )}
+                              <Badge className={`rounded-xl px-2.5 py-0.5 font-black uppercase text-[8px] tracking-wider ${
+                                req.status === "APPROVED" 
+                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                                  : req.status === "REJECTED"
+                                  ? "bg-rose-50 text-rose-700 border-rose-200"
+                                  : "bg-amber-50 text-amber-700 border-amber-200"
+                              }`} variant="outline">
+                                {req.status}
+                              </Badge>
+
+                              {req.status === "PENDING" && (
+                                <div className="flex gap-1.5">
+                                  <Button onClick={() => handleApproveLeave(req.id)} size="sm" className="h-7 w-7 p-0 bg-emerald-600 rounded-lg text-white">
+                                    <Check className="h-3.5 w-3.5" />
+                                  </Button>
+                                  <Button onClick={() => handleRejectLeave(req.id)} size="sm" className="h-7 w-7 p-0 bg-rose-600 rounded-lg text-white">
+                                    <X className="h-3.5 w-3.5" />
+                                  </Button>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+                        ))
+                      ) : (
+                        <div className="text-center py-6 border border-dashed rounded-2xl bg-slate-50">
+                          <Calendar className="h-6 w-6 text-slate-300 mx-auto mb-2" />
+                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No leave records registered</span>
+                        </div>
+                      )}
+                    </div>
+
+                    {/* Paperless online signature leaf request drawer */}
+                    <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 space-y-4">
+                      <h4 className="text-xs font-black uppercase tracking-widest text-slate-700 flex items-center gap-1.5">
+                        <PenTool className="h-4 w-4 text-[#17686F]" /> File Annual / Sick Leave Request
+                      </h4>
+                      <form onSubmit={handleLeaveSubmit} className="space-y-4">
+                        <div className="grid grid-cols-2 gap-4">
+                          <div className="space-y-1">
+                            <Label className="text-[10px] font-bold">Start Date</Label>
+                            <Input type="date" value={leaveForm.startDate} onChange={e => setLeaveForm(p => ({ ...p, startDate: e.target.value }))} required className="h-10 bg-white" />
+                          </div>
+                          <div className="space-y-1">
+                            <Label className="text-[10px] font-bold">End Date</Label>
+                            <Input type="date" value={leaveForm.endDate} onChange={e => setLeaveForm(p => ({ ...p, endDate: e.target.value }))} required className="h-10 bg-white" />
+                          </div>
+                        </div>
+
+                        {leaveForm.startDate && leaveForm.endDate && (
+                          <div className="p-2.5 bg-[#17686F]/5 border border-[#17686F]/10 rounded-xl text-center">
+                            <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">
+                              Calculated Duration: {calculateLeaveDays(leaveForm.startDate, leaveForm.endDate)} Days
+                            </span>
+                          </div>
+                        )}
+
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Reason</Label>
+                          <Input value={leaveForm.reason} onChange={e => setLeaveForm(p => ({ ...p, reason: e.target.value }))} placeholder="Vacation to home country, emergency leaves, etc." required className="h-10 bg-white" />
+                        </div>
+
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold">Digital Sign-off</Label>
+                          <SignaturePad 
+                            value={leaveForm.signature}
+                            onChange={sig => setLeaveForm(p => ({ ...p, signature: sig }))}
+                          />
+                        </div>
+
+                        <Button type="submit" className="w-full bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-12 rounded-xl">
+                          Sign-off & Submit Leave Request
+                        </Button>
+                      </form>
+                    </div>
+
+                  </div>
+                )}
+
+                {/* 💰 TAB 3: FINANCIAL COMPENSATION & WPS SIMULATOR */}
+                {activeTab === "payroll" && (
+                  <div className="space-y-6">
+                    
+                    {/* Basic financial ledger breakdown */}
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      
+                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm space-y-4">
+                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 border-b pb-2 flex items-center justify-between">
+                          <span>Compensation Structure</span>
+                          <span className="text-[9px] font-bold text-emerald-600">AED/mo</span>
+                        </h4>
+
+                        <div className="space-y-3 text-xs">
+                          <div className="flex justify-between font-semibold">
+                            <span className="text-slate-500">Base Salary</span>
+                            <span className="text-slate-900 font-bold">AED {selectedEmployee.salary.toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between font-semibold">
+                            <span className="text-slate-500">Housing Allowance (30%)</span>
+                            <span className="text-slate-900 font-bold">AED {mockHousingAllowance(selectedEmployee.salary).toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between font-semibold">
+                            <span className="text-slate-500">Transport Allowance (15%)</span>
+                            <span className="text-slate-900 font-bold">AED {mockTransportAllowance(selectedEmployee.salary).toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between font-semibold">
+                            <span className="text-slate-500">Utility Allowance (5%)</span>
+                            <span className="text-slate-900 font-bold">AED {mockUtilitiesAllowance(selectedEmployee.salary).toLocaleString()}</span>
+                          </div>
+                          <div className="flex justify-between font-semibold border-t pt-2 text-[#17686F]">
+                            <span className="font-black">Gross Monthly Salary</span>
+                            <span className="font-black">AED {mockTotalEarnings(selectedEmployee.salary).toLocaleString()}</span>
+                          </div>
+                        </div>
+                      </div>
+
+                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm space-y-4">
+                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 border-b pb-2 flex items-center justify-between">
+                          <span>Overheads & Assets Cost</span>
+                          <span className="text-[9px] font-bold text-indigo-600 font-sans">Overhead</span>
+                        </h4>
+
+                        <div className="space-y-3 text-xs">
+                          <div className="flex justify-between font-semibold">
+                            <span className="text-slate-500">Insurance Overhead</span>
+                            <span className="text-slate-900 font-bold">AED {selectedEmployee.insuranceCost.toLocaleString()}</span>
+                          </div>
+                          {selectedEmployee.addons && selectedEmployee.addons.map((a: any) => (
+                            <div key={a.id} className="flex justify-between font-semibold">
+                              <span className="text-slate-500">{a.type}</span>
+                              <span className="text-slate-900 font-bold">AED {a.cost.toLocaleString()}</span>
+                            </div>
+                          ))}
+                          
+                          <div className="flex justify-between font-semibold border-t pt-2 text-indigo-600">
+                            <span className="font-black">Total Connected Overhead</span>
+                            <span className="font-black">
+                              AED {(selectedEmployee.insuranceCost + selectedEmployee.addons?.reduce((s: number, a: any) => s + a.cost, 0)).toLocaleString()}
+                            </span>
+                          </div>
+                        </div>
+                      </div>
+
+                    </div>
+
+                    {/* UAE WPS File generator */}
+                    <div className="bg-[#17686F]/5 border border-[#17686F]/10 rounded-[2rem] p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                      <div>
+                        <h4 className="text-xs font-black uppercase tracking-widest text-[#17686F] flex items-center gap-1.5">
+                          <Building className="h-4 w-4" /> UAE WPS (Wage Protection System) Compliance
+                        </h4>
+                        <p className="text-[11px] text-slate-500 font-medium mt-1">
+                          Generate banking-ready SIF salary files using the official corporate bank protocol format.
+                        </p>
+                      </div>
+                      <Button onClick={handleDownloadSIF} className="rounded-xl bg-[#17686F] hover:bg-[#125358] text-white uppercase text-[10px] tracking-wider h-11 px-6 shrink-0 gap-2 font-black shadow-md">
+                        <Download className="h-4 w-4" /> Generate SIF File
+                      </Button>
+                    </div>
+
+                    {/* Corporate Pay Slip Generator */}
+                    <div className="border border-slate-100 rounded-[2.5rem] p-8 bg-slate-50 border border-slate-100 space-y-6 relative overflow-hidden">
+                      <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center select-none text-slate-800 text-[100px] font-black rotate-12">
+                        AL JEDAR
+                      </div>
+
+                      <div className="flex justify-between items-start border-b pb-4">
+                        <div>
+                          <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">AL JEDAR TR. LLC</h3>
+                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">DUBAI MAIN OFFICE, UAE</p>
+                        </div>
+                        <div className="text-right">
+                          <Badge className="bg-[#17686F]/10 text-[#17686F] text-[8px] font-black uppercase tracking-widest rounded-lg border-0 h-6">
+                            Salary Statement
+                          </Badge>
+                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-1">Period: May 2026</p>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4 text-[10px] text-slate-600 font-bold uppercase tracking-wide">
+                        <div>
+                          <p><span className="text-slate-400 font-black">Employee Code:</span> {selectedEmployee.employeeCode}</p>
+                          <p className="mt-1"><span className="text-slate-400 font-black">Name:</span> {selectedEmployee.name} {selectedEmployee.lastName || ""}</p>
+                          <p className="mt-1"><span className="text-slate-400 font-black">Department:</span> {selectedEmployee.department}</p>
+                        </div>
+                        <div className="text-right">
+                          <p><span className="text-slate-400 font-black">Emirates ID:</span> {selectedEmployee.eid}</p>
+                          <p className="mt-1"><span className="text-slate-400 font-black">Bank Code:</span> JSFB009</p>
+                          <p className="mt-1"><span className="text-slate-400 font-black">Payment:</span> Bank (WPS SIF)</p>
+                        </div>
+                      </div>
+
+                      <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white text-[10px]">
+                        <table className="w-full text-left">
+                          <thead>
+                            <tr className="bg-slate-50 border-b border-slate-100 font-black text-slate-500 uppercase tracking-widest text-[8px]">
+                              <th className="p-3">Earning Category</th>
+                              <th className="p-3 text-right">Amount (AED)</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100 font-bold text-slate-700">
+                            <tr>
+                              <td className="p-3">Basic Monthly Salary</td>
+                              <td className="p-3 text-right">AED {selectedEmployee.salary.toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                              <td className="p-3">Housing Allowance (30%)</td>
+                              <td className="p-3 text-right">AED {mockHousingAllowance(selectedEmployee.salary).toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                              <td className="p-3">Transport Allowance (15%)</td>
+                              <td className="p-3 text-right">AED {mockTransportAllowance(selectedEmployee.salary).toLocaleString()}</td>
+                            </tr>
+                            <tr>
+                              <td className="p-3">Utility Allowance (5%)</td>
+                              <td className="p-3 text-right">AED {mockUtilitiesAllowance(selectedEmployee.salary).toLocaleString()}</td>
+                            </tr>
+                            <tr className="bg-slate-50 font-black text-slate-900 border-t border-slate-200">
+                              <td className="p-3 uppercase tracking-wider">Total Net Earnings</td>
+                              <td className="p-3 text-right">AED {mockTotalEarnings(selectedEmployee.salary).toLocaleString()}</td>
+                            </tr>
+                          </tbody>
+                        </table>
+                      </div>
+
+                      <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 font-bold uppercase tracking-wider">
+                        <span>Authorized HR Sign-off</span>
+                        <span>Employee Acknowledged</span>
+                      </div>
+
+                      <div className="flex gap-2">
+                        <Button onClick={() => window.print()} variant="outline" className="flex-1 rounded-xl text-[9px] uppercase font-black tracking-widest gap-1.5 h-10 border-slate-200 bg-white hover:bg-slate-50 text-slate-600">
+                          <Printer className="h-3.5 w-3.5" /> Print Statement
+                        </Button>
+                        <Button onClick={() => toast.success("Pay slip PDF statement downloaded!")} variant="outline" className="flex-1 rounded-xl text-[9px] uppercase font-black tracking-widest gap-1.5 h-10 border-slate-200 bg-white hover:bg-slate-50 text-slate-600">
+                          <Download className="h-3.5 w-3.5" /> Save Statement
+                        </Button>
+                      </div>
+
+                    </div>
+
+                  </div>
+                )}
+
+              </div>
+            </Card>
+          ) : (
+            <Card className="rounded-[2.5rem] border-0 shadow-xl bg-white border border-slate-100 p-16 text-center">
+              <Users className="h-12 w-12 text-slate-300 mx-auto mb-4" />
+              <h3 className="text-base font-black uppercase tracking-widest text-slate-700">Select employee profile</h3>
+              <p className="text-slate-400 text-xs mt-1">Pick a profile from the directory registry deck to display details.</p>
+            </Card>
+          )}
         </div>
-      )}
+
+        {/* ========================================================
+            COLUMN 3: TIMELINE REMINDERS & CONNECTED ASSETS (col-span-3)
+            ======================================================== */}
+        <div className="lg:col-span-3 space-y-6">
+          
+          {/* Active Expiring Compliance Timelines */}
+          <Card className="rounded-[2rem] border-0 shadow-xl bg-white border border-slate-100 p-6 space-y-4">
+            <h2 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 flex items-center justify-between">
+              <span>Compliance Timeline</span>
+              <Clock className="h-4 w-4 text-[#17686F]" />
+            </h2>
+
+            {/* Timelines Feed */}
+            <div className="space-y-4 max-h-[300px] overflow-y-auto pr-1">
+              {selectedEmployee && selectedEmployee.reminders && selectedEmployee.reminders.length > 0 ? (
+                selectedEmployee.reminders.map((rem: any) => (
+                  <div key={rem.id} className="flex gap-3 text-xs items-start">
+                    <button 
+                      onClick={() => handleToggleReminder(rem.id, rem.completed)} 
+                      className={`mt-0.5 shrink-0 transition-colors ${rem.completed ? "text-emerald-500" : "text-slate-300 hover:text-slate-400"}`}
+                    >
+                      {rem.completed ? <CheckSquare className="h-4.5 w-4.5" /> : <Square className="h-4.5 w-4.5" />}
+                    </button>
+                    
+                    <div className="flex-1 min-w-0">
+                      <p className={`font-black uppercase tracking-tight text-slate-900 ${rem.completed ? "line-through text-slate-400" : ""}`}>
+                        {rem.text}
+                      </p>
+                      <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                        Due: {formatDateDisplay(rem.date)}
+                      </p>
+                    </div>
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed">
+                  <Clock className="h-6 w-6 text-slate-300 mx-auto mb-2" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No compliance reminders</span>
+                </div>
+              )}
+            </div>
+
+            {/* Quick reminder scheduler */}
+            {selectedEmployee && (
+              <form onSubmit={handleAddReminder} className="border-t pt-4 space-y-3">
+                <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block">
+                  Quick compliance trigger scheduler
+                </span>
+                <Input
+                  value={customReminderText}
+                  onChange={e => setCustomReminderText(e.target.value)}
+                  placeholder="e.g. Visa medical details check"
+                  className="h-10 rounded-xl bg-slate-50 border-0 text-xs"
+                  required
+                />
+                <Input
+                  type="date"
+                  value={customReminderDate}
+                  onChange={e => setCustomReminderDate(e.target.value)}
+                  className="h-10 rounded-xl bg-slate-50 border-0 text-xs"
+                  required
+                />
+                <Button type="submit" className="w-full bg-[#17686F] hover:bg-[#125358] text-white uppercase text-[9px] tracking-wider h-10 rounded-xl">
+                  Schedule Trigger
+                </Button>
+              </form>
+            )}
+          </Card>
+
+          {/* Connected Asset Oversight */}
+          <Card className="rounded-[2rem] border-0 shadow-xl bg-white border border-slate-100 p-6 space-y-4">
+            <h2 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 flex items-center justify-between">
+              <span>Connected Resources</span>
+              <Layers className="h-4 w-4 text-[#17686F]" />
+            </h2>
+
+            <div className="space-y-3">
+              {selectedEmployee && selectedEmployee.addons && selectedEmployee.addons.length > 0 ? (
+                selectedEmployee.addons.map((a: any) => {
+                  let Icon = Laptop
+                  if (a.type.toLowerCase().includes("car") || a.type.toLowerCase().includes("vehicle")) Icon = Car
+                  if (a.type.toLowerCase().includes("phone") || a.type.toLowerCase().includes("sim") || a.type.toLowerCase().includes("mobile")) Icon = Phone
+                  
+                  return (
+                    <div key={a.id} className="p-3 border rounded-xl bg-slate-50/50 flex items-center gap-3">
+                      <span className="h-8 w-8 rounded-lg bg-white border flex items-center justify-center text-slate-500">
+                        <Icon className="h-4.5 w-4.5" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-black uppercase tracking-tight text-slate-800 truncate">{a.type}</h4>
+                        <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5 truncate">{a.details || "Assigned Resource"}</p>
+                      </div>
+                      <span className="text-[10px] font-black text-indigo-600 shrink-0 uppercase tracking-widest">
+                        AED {a.cost}/mo
+                      </span>
+                    </div>
+                  )
+                })
+              ) : (
+                <div className="text-center py-6 bg-slate-50 rounded-2xl border border-dashed">
+                  <Laptop className="h-6 w-6 text-slate-300 mx-auto mb-2" />
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No resources assigned</span>
+                </div>
+              )}
+            </div>
+          </Card>
+
+        </div>
+
+      </div>
+
     </div>
   )
 }

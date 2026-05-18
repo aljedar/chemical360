@@ -256,7 +256,7 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
                                    </SelectTrigger>
                                    <SelectContent>
                                       <SelectItem value="NEW">New Batch</SelectItem>
-                                      {item.batches.map((b: any) => (
+                                      {item.batches.filter((b: any) => b.batchNumber && b.batchNumber.trim() !== '').map((b: any) => (
                                          <SelectItem key={b.batchNumber} value={b.batchNumber}>{b.batchNumber}</SelectItem>
                                       ))}
                                    </SelectContent>

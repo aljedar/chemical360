@@ -543,34 +543,53 @@ model ChatMessage {
 }
 
 model Employee {
-  id               String          @id @default(cuid())
-  employeeCode     String          @unique // e.g. EMP-0001
-  name             String
-  personalPhone    String
-  personalEmail    String
-  address          String
-  department       String          // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
+  id                   String                @id @default(cuid())
+  employeeCode         String                @unique // e.g. EMP-0001
+  name                 String
+  lastName             String?               // Last Name / Family Name
+  personalPhone        String
+  personalEmail        String
+  address              String
+  department           String                // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
   
-  photoFileId      String?         // Reference to FileStorage
-  eid              String          // Emirates ID
-  eidFileId        String?         // Reference to FileStorage
-  contractFileId   String?         // Reference to FileStorage
+  // New High-Fidelity HR Portal Fields
+  company              String                @default("Al Jedar Tr. LLC")
+  location             String                @default("Dubai Main Office")
+  gender               String                @default("Male")
+  country              String                @default("India")
+  birthDate            DateTime?
   
-  salary           Float           // Base Monthly Salary
-  insuranceCost    Float           @default(0.0)
-  insuranceDetails String?
+  photoFileId          String?               // Reference to FileStorage
+  eid                  String                // Emirates ID
+  eidFileId            String?               // Reference to FileStorage
+  eidExpiryDate        DateTime?
+  contractFileId       String?               // Reference to FileStorage
+  contractExpiryDate   DateTime?
   
-  leaveAllowance   Float           @default(30.0)
-  leaveBalance     Float           @default(30.0)
+  passportId           String?
+  passportIssueDate    DateTime?
+  passportExpiryDate   DateTime?
   
-  createdAt        DateTime        @default(now())
-  updatedAt        DateTime        @updatedAt
+  labourCardId         String?
+  labourCardExpiryDate DateTime?
+  
+  reminders            EmployeeReminder[]
+  
+  salary               Float                 // Base Monthly Salary
+  insuranceCost        Float                 @default(0.0)
+  insuranceDetails     String?
+  
+  leaveAllowance       Float                 @default(30.0)
+  leaveBalance         Float                 @default(30.0)
+  
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
 
-  addons           EmployeeAddon[]
-  leaveRequests    LeaveRequest[]
-  jobOrders        JobOrder[]      @relation("EmployeeJobOrders")
-  minIssues        MaterialIssueNotice[] @relation("EmployeeMINIssues")
-  stockAdjustments StockAdjustment[] @relation("EmployeeAdjustments")
+  addons               EmployeeAddon[]
+  leaveRequests        LeaveRequest[]
+  jobOrders            JobOrder[]            @relation("EmployeeJobOrders")
+  minIssues            MaterialIssueNotice[] @relation("EmployeeMINIssues")
+  stockAdjustments     StockAdjustment[]     @relation("EmployeeAdjustments")
 }
 
 model EmployeeAddon {
@@ -592,6 +611,15 @@ model LeaveRequest {
   status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
   signature   String?  // Base64 Signature Data URI (paperless signing)
   createdAt   DateTime @default(now())
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeReminder {
+  id          String   @id @default(cuid())
+  employeeId  String
+  text        String
+  date        DateTime
+  completed   Boolean  @default(false)
   employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 

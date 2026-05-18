@@ -59,8 +59,9 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
       return
     }
     
-    // Default to the first batch with stock
-    const firstBatch = item.batches[0]
+    // Default to the first batch with a valid non-empty batchNumber
+    const validBatches = item.batches.filter((b: any) => b.batchNumber && b.batchNumber.trim() !== '')
+    const firstBatch = validBatches[0] || item.batches[0]
     
     setSelectedItems(prev => [
       ...prev,
@@ -68,8 +69,8 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
         id: item.id,
         code: item.code,
         description: item.description,
-        batchNumber: firstBatch.batchNumber,
-        available: firstBatch.quantityRemaining,
+        batchNumber: firstBatch?.batchNumber?.trim() || 'BATCH-1',
+        available: firstBatch?.quantityRemaining ?? 0,
         quantity: 1,
         batches: item.batches
       }
@@ -284,7 +285,7 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
                                       <SelectValue />
                                    </SelectTrigger>
                                    <SelectContent>
-                                      {item.batches.map((b: any) => (
+                                      {item.batches.filter((b: any) => b.batchNumber && b.batchNumber.trim() !== '').map((b: any) => (
                                          <SelectItem key={b.batchNumber} value={b.batchNumber}>
                                             {b.batchNumber} ({b.quantityRemaining} available)
                                          </SelectItem>

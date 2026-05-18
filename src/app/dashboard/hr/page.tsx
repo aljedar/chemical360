@@ -9,6 +9,9 @@ export default async function HRPage() {
     const employees = await prisma.employee.findMany({
       include: {
         addons: true,
+        reminders: {
+          orderBy: { date: "asc" }
+        },
         leaveRequests: {
           orderBy: { createdAt: "desc" }
         }
@@ -19,8 +22,18 @@ export default async function HRPage() {
     // Serialize dates for Client Component compliance
     const serializedEmployees = employees.map(emp => ({
       ...emp,
+      birthDate: emp.birthDate ? emp.birthDate.toISOString() : null,
+      eidExpiryDate: emp.eidExpiryDate ? emp.eidExpiryDate.toISOString() : null,
+      contractExpiryDate: emp.contractExpiryDate ? emp.contractExpiryDate.toISOString() : null,
+      passportIssueDate: emp.passportIssueDate ? emp.passportIssueDate.toISOString() : null,
+      passportExpiryDate: emp.passportExpiryDate ? emp.passportExpiryDate.toISOString() : null,
+      labourCardExpiryDate: emp.labourCardExpiryDate ? emp.labourCardExpiryDate.toISOString() : null,
       createdAt: emp.createdAt.toISOString(),
       updatedAt: emp.updatedAt.toISOString(),
+      reminders: emp.reminders.map(rem => ({
+        ...rem,
+        date: rem.date.toISOString()
+      })),
       leaveRequests: emp.leaveRequests.map(req => ({
         ...req,
         startDate: req.startDate.toISOString(),
