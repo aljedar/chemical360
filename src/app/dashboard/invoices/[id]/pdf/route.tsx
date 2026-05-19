@@ -43,14 +43,21 @@ export async function GET(
       })
     }
 
-    // Determine invoice type (TAX or PROFORMA)
     const type = invoice.type as "TAX" | "PROFORMA"
+
+    const path = await import("path")
+    const headerPath = path.join(process.cwd(), "public", "pdf-header.png")
+    const footerPath = path.join(process.cwd(), "public", "pdf-footer.png")
+    const logoPath = path.join(process.cwd(), "public", "logo-jsf.png")
 
     // Use renderToBuffer for reliable PDF delivery in Next.js App Router
     const buffer = await renderToBuffer(
       <InvoiceDocument 
         invoice={invoice} 
         type={type}
+        headerUrl={headerPath}
+        footerUrl={footerPath}
+        logoUrl={logoPath}
       />
     )
     

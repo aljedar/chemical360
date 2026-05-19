@@ -1,272 +1,298 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer"
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
 
 const styles = StyleSheet.create({
   page: {
-    padding: 40,
+    paddingTop: 110,
+    paddingBottom: 95,
+    paddingHorizontal: 40,
     fontFamily: "Helvetica",
-    fontSize: 9,
+    fontSize: 8,
     color: "#1e293b",
     backgroundColor: "#ffffff",
   },
-  header: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 30,
-    borderBottomWidth: 2,
-    borderBottomColor: "#17686F",
-    paddingBottom: 15,
+  headerImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 100,
+  },
+  footerImage: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 80,
   },
   titleSection: {
-    flexDirection: "column",
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+    marginTop: 5,
   },
   title: {
-    fontSize: 24,
+    fontSize: 22,
     fontWeight: "bold",
-    color: "#0f172a",
-    marginBottom: 2,
-    letterSpacing: -0.5,
+    color: "#0f5156",
+    letterSpacing: 0.5,
   },
-  subtitle: {
-    color: "#17686F",
-    textTransform: "uppercase",
-    letterSpacing: 2,
-    fontSize: 8,
-    fontWeight: "bold",
+  logo: {
+    width: 65,
+    height: 38,
+    objectFit: "contain",
   },
-  metaTable: {
-    width: "45%",
-    borderWidth: 1,
-    borderColor: "#e2e8f0",
-  },
-  metaHeader: {
-    backgroundColor: "#17686F",
+  metaContainer: {
     flexDirection: "row",
-    padding: 6,
+    justifyContent: "space-between",
+    marginBottom: 20,
   },
-  metaHeaderText: {
-    color: "#ffffff",
-    fontSize: 8,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    letterSpacing: 1,
+  metaTableLeft: {
+    width: "48%",
+    borderWidth: 1,
+    borderColor: "#1e293b",
+  },
+  metaTableRight: {
+    width: "48%",
+    borderWidth: 1,
+    borderColor: "#1e293b",
   },
   metaRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#f1f5f9",
-    padding: 5,
+    borderBottomColor: "#1e293b",
+    minHeight: 20,
   },
-  metaLabel: {
-    width: "40%",
-    color: "#64748b",
-    fontSize: 7,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-  },
-  metaValue: {
-    width: "60%",
-    textAlign: "right",
-    fontWeight: "bold",
-    fontSize: 8,
-  },
-  addressSection: {
+  metaRowLast: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 25,
+    minHeight: 20,
   },
-  addressBox: {
-    width: "45%",
-  },
-  addressLabel: {
+  metaLabelCell: {
     backgroundColor: "#17686F",
     color: "#ffffff",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    fontWeight: "bold",
     fontSize: 7,
-    fontWeight: "bold",
     textTransform: "uppercase",
-    marginBottom: 6,
-    alignSelf: "flex-start",
+    justifyContent: "center",
   },
-  addressName: {
-    fontSize: 11,
+  metaValueCell: {
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    color: "#1e293b",
+    fontSize: 7.5,
     fontWeight: "bold",
-    color: "#0f172a",
-    marginBottom: 2,
+    justifyContent: "center",
+    flex: 1,
   },
-  addressText: {
-    fontSize: 8,
-    color: "#64748b",
-    lineHeight: 1.4,
+  revCell: {
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    fontWeight: "bold",
+    fontSize: 7,
+    borderLeftWidth: 1,
+    borderLeftColor: "#1e293b",
+    justifyContent: "center",
+    textAlign: "center",
+    width: 45,
   },
   table: {
-    marginTop: 10,
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    marginBottom: 15,
   },
   tableHeader: {
     flexDirection: "row",
     backgroundColor: "#17686F",
     borderBottomWidth: 1,
-    borderBottomColor: "#0f5156",
-    paddingVertical: 8,
-    paddingHorizontal: 5,
+    borderBottomColor: "#1e293b",
+    paddingVertical: 6,
   },
   tableHeaderCol: {
     color: "#ffffff",
-    fontSize: 7,
+    fontSize: 7.5,
     fontWeight: "bold",
     textTransform: "uppercase",
-    letterSpacing: 1,
+    paddingHorizontal: 4,
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#f1f5f9",
-    paddingVertical: 8,
-    paddingHorizontal: 5,
-    minHeight: 30,
+    borderBottomColor: "#1e293b",
+    paddingVertical: 6,
+    minHeight: 22,
     alignItems: "center",
   },
   tableRowEven: {
     backgroundColor: "#fafafa",
   },
-  colNo: { width: "8%", textAlign: "center" },
-  colDesc: { width: "47%" },
-  colUnit: { width: "10%", textAlign: "center" },
-  colPrice: { width: "12%", textAlign: "right" },
-  colQty: { width: "10%", textAlign: "right" },
-  colAmount: { width: "13%", textAlign: "right" },
+  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6 },
+  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colPrice: { width: "13%", textAlign: "right", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6 },
+  colQty: { width: "12%", textAlign: "right", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6 },
+  colAmount: { width: "15%", textAlign: "right", paddingRight: 6 },
   
-  summarySection: {
-    marginTop: 20,
-    flexDirection: "row",
-    justifyContent: "flex-end",
-  },
-  summaryBox: {
-    width: "45%",
-  },
+  colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6 },
+  colUnitHeader: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colPriceHeader: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colQtyHeader: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colAmountHeader: { width: "15%", textAlign: "center" },
+
   summaryRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 5,
     borderBottomWidth: 1,
-    borderBottomColor: "#f1f5f9",
-  },
-  totalRow: {
+    borderBottomColor: "#1e293b",
     backgroundColor: "#17686F",
-    padding: 8,
-    marginTop: 5,
-    borderRadius: 4,
-  },
-  totalLabel: {
-    color: "#ffffff",
-    fontWeight: "bold",
-    fontSize: 9,
-  },
-  totalValue: {
-    color: "#ffffff",
-    fontWeight: "bold",
-    fontSize: 11,
-  },
-  wordsSection: {
-    marginTop: 10,
-    padding: 10,
-    backgroundColor: "#f8fafc",
-    borderLeftWidth: 3,
-    borderLeftColor: "#17686F",
-  },
-  wordsLabel: {
-    fontSize: 6,
-    color: "#94a3b8",
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    marginBottom: 2,
-  },
-  wordsText: {
-    fontSize: 8,
-    fontWeight: "bold",
-    color: "#334155",
-    fontStyle: "italic",
-  },
-  footer: {
-    marginTop: 40,
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  bankBox: {
-    width: "55%",
-  },
-  bankTitle: {
-    fontSize: 7,
-    fontWeight: "bold",
-    color: "#17686F",
-    textTransform: "uppercase",
-    marginBottom: 6,
-  },
-  bankItem: {
-    flexDirection: "row",
-    marginBottom: 2,
-  },
-  bankLabel: {
-    width: "25%",
-    fontSize: 7,
-    color: "#94a3b8",
-  },
-  bankValue: {
-    width: "75%",
-    fontSize: 7,
-    color: "#475569",
-    fontWeight: "bold",
-  },
-  signatureArea: {
-    width: "40%",
-    flexDirection: "row",
-    justifyContent: "space-between",
-  },
-  signatureBox: {
-    width: "48%",
-    height: 80,
-    borderWidth: 1,
-    borderColor: "#f1f5f9",
-    borderRadius: 8,
-    justifyContent: "flex-end",
-    padding: 8,
+    minHeight: 20,
     alignItems: "center",
   },
-  signatureLine: {
-    width: "100%",
-    height: 1,
-    backgroundColor: "#e2e8f0",
+  summaryLabelCell: {
+    width: "85%",
+    color: "#ffffff",
+    fontWeight: "bold",
+    fontSize: 7.5,
+    textAlign: "right",
+    paddingRight: 10,
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    textTransform: "uppercase",
+  },
+  summaryValueCell: {
+    width: "15%",
+    color: "#1e293b",
+    backgroundColor: "#ffffff",
+    fontWeight: "bold",
+    fontSize: 8,
+    textAlign: "right",
+    paddingRight: 6,
+  },
+  wordsRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    minHeight: 20,
+  },
+  wordsLabelCell: {
+    width: "25%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontWeight: "bold",
+    fontSize: 7.5,
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    textTransform: "uppercase",
+    paddingVertical: 4,
+    justifyContent: "center",
+  },
+  wordsValueCell: {
+    width: "75%",
+    backgroundColor: "#ffffff",
+    color: "#1e293b",
+    fontWeight: "bold",
+    fontSize: 7.5,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    justifyContent: "center",
+  },
+  beneficiarySection: {
+    marginTop: 5,
+  },
+  beneficiaryTitle: {
+    fontSize: 9,
+    fontWeight: "bold",
+    color: "#1e293b",
+    textTransform: "uppercase",
     marginBottom: 4,
   },
-  signatureLabel: {
-    fontSize: 6,
-    color: "#cbd5e1",
-    fontWeight: "bold",
-    textTransform: "uppercase",
+  beneficiaryItem: {
+    flexDirection: "row",
+    marginBottom: 2,
+    paddingLeft: 5,
   },
-  bottomNote: {
-    position: "absolute",
-    bottom: 30,
-    left: 40,
-    right: 40,
+  beneficiaryBullet: {
+    width: 10,
+    fontSize: 8,
+  },
+  beneficiaryLabel: {
+    width: 100,
+    fontSize: 7.5,
+    fontWeight: "bold",
+  },
+  beneficiaryValue: {
+    flex: 1,
+    fontSize: 7.5,
+    color: "#1e293b",
+  },
+  paymentTermsBox: {
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    padding: 6,
+    marginTop: 8,
+    minHeight: 45,
+  },
+  paymentTermsText: {
+    fontSize: 7.5,
+    fontStyle: "italic",
+  },
+  signatureContainer: {
+    flexDirection: "row",
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    marginTop: 15,
+  },
+  signatureHeaderCell: {
+    width: "50%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontWeight: "bold",
+    fontSize: 7.5,
     textAlign: "center",
-    color: "#cbd5e1",
+    paddingVertical: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: "#1e293b",
+  },
+  signatureLeftHeader: {
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+  },
+  signatureAreaRow: {
+    flexDirection: "row",
+    height: 55,
+  },
+  signatureBoxLeft: {
+    width: "50%",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+  },
+  signatureBoxRight: {
+    width: "50%",
+  },
+  pageNumber: {
+    position: "absolute",
+    bottom: 20,
+    right: 40,
     fontSize: 7,
-    textTransform: "uppercase",
-    letterSpacing: 1,
+    color: "#ffffff",
   }
 })
 
 interface InvoiceDocumentProps {
   invoice: any
   type: "TAX" | "PROFORMA"
+  headerUrl?: string
+  footerUrl?: string
+  logoUrl?: string
 }
 
-export const InvoiceDocument = ({ invoice, type }: InvoiceDocumentProps) => {
+export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }: InvoiceDocumentProps) => {
   const client = invoice.jobOrder?.quotation?.enquiry?.client || invoice.quotation?.enquiry?.client
   const items = invoice.deliveryOrder 
     ? invoice.deliveryOrder.items.map((i: any) => ({
@@ -290,141 +316,183 @@ export const InvoiceDocument = ({ invoice, type }: InvoiceDocumentProps) => {
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)
   const total = subtotal + invoice.vatAmount
 
+  const words = numberToWords(total)
+  const totalInWords = words.endsWith("Only") ? words : `${words} Only`
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.titleSection}>
-            <Text style={styles.title}>{type === "TAX" ? "TAX INVOICE" : "PROFORMA INVOICE"}</Text>
-            <Text style={styles.subtitle}>JEDAR STEEL FACTORY LLC</Text>
+        {/* BRANDED HEADER IMAGE */}
+        {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
+
+        {/* DOCUMENT TITLE AND LOGO */}
+        <View style={styles.titleSection}>
+          <Text style={styles.title}>{type === "TAX" ? "TAX INVOICE" : "PROFORMA INVOICE"}</Text>
+          {logoUrl && <Image src={logoUrl} style={styles.logo} />}
+        </View>
+
+        {/* META TABLES CONTAINER */}
+        <View style={styles.metaContainer}>
+          {/* LEFT TABLE: BILL TO */}
+          <View style={styles.metaTableLeft}>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Bill to</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.name}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>TRN N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.trn || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Address</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.address || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>E-mail</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.email || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRowLast}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Phone Number</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.phone || "N/A"}</Text></View>
+            </View>
           </View>
-          <View style={styles.metaTable}>
-            <View style={styles.metaHeader}>
-               <Text style={[styles.metaHeaderText, { width: "60%" }]}>Document Reference</Text>
-               <Text style={[styles.metaHeaderText, { width: "40%", textAlign: "right" }]}>{invoice.invoiceNumber}</Text>
+
+          {/* RIGHT TABLE: DOCUMENT INFO */}
+          <View style={styles.metaTableRight}>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Tax Invoice N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{invoice.invoiceNumber}</Text></View>
+              <View style={styles.revCell}><Text>REV0</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Date of Issue</Text>
-              <Text style={styles.metaValue}>{new Date(invoice.issuedAt).toLocaleDateString()}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Date of Issue</Text></View>
+              <View style={styles.metaValueCell}><Text>{new Date(invoice.issuedAt).toLocaleDateString()}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>LPO Reference</Text>
-              <Text style={styles.metaValue}>{invoice.jobOrder?.clientPurchaseOrder || "N/A"}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>LPO N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{invoice.jobOrder?.clientPurchaseOrder || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Due Date</Text>
-              <Text style={styles.metaValue}>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Delivery Order N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{invoice.deliveryOrder?.doNumber || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Due Date</Text></View>
+              <View style={styles.metaValueCell}><Text>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</Text></View>
+            </View>
+            <View style={styles.metaRowLast}>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Place of Delivery</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.address || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398"}</Text></View>
             </View>
           </View>
         </View>
 
-        {/* Addresses */}
-        <View style={styles.addressSection}>
-          <View style={styles.addressBox}>
-            <Text style={styles.addressLabel}>Bill To</Text>
-            <Text style={styles.addressName}>{client?.name}</Text>
-            <Text style={[styles.addressText, { fontWeight: "bold", color: "#475569" }]}>TRN N°: {client?.trn || "N/A"}</Text>
-            <Text style={styles.addressText}>{client?.address || "United Arab Emirates"}</Text>
-            <Text style={styles.addressText}>{client?.email}</Text>
-            <Text style={styles.addressText}>{client?.phone}</Text>
-          </View>
-          <View style={styles.addressBox}>
-            <Text style={styles.addressLabel}>Supplier Node</Text>
-            <Text style={styles.addressName}>JEDAR STEEL FACTORY LLC</Text>
-            <Text style={[styles.addressText, { fontWeight: "bold", color: "#475569" }]}>TRN N°: 100344668300003</Text>
-            <Text style={styles.addressText}>Umm Dera - Emirate of Umm Al Quwain</Text>
-            <Text style={styles.addressText}>PO BOX: 4398</Text>
-            <Text style={styles.addressText}>info@jedarsteel.com</Text>
-          </View>
-        </View>
-
-        {/* Table */}
+        {/* ITEMS TABLE */}
         <View style={styles.table}>
+          {/* TABLE HEADER */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCol, styles.colNo]}>#</Text>
-            <Text style={[styles.tableHeaderCol, styles.colDesc]}>Description</Text>
-            <Text style={[styles.tableHeaderCol, styles.colUnit]}>Unit</Text>
-            <Text style={[styles.tableHeaderCol, styles.colPrice]}>Rate</Text>
-            <Text style={[styles.tableHeaderCol, styles.colQty]}>Qty</Text>
-            <Text style={[styles.tableHeaderCol, styles.colAmount]}>Amount</Text>
+            <Text style={[styles.tableHeaderCol, styles.colNoHeader]}>Item N°</Text>
+            <Text style={[styles.tableHeaderCol, styles.colDescHeader]}>Item Description</Text>
+            <Text style={[styles.tableHeaderCol, styles.colUnitHeader]}>Unit</Text>
+            <Text style={[styles.tableHeaderCol, styles.colPriceHeader]}>Unit Price (AED)</Text>
+            <Text style={[styles.tableHeaderCol, styles.colQtyHeader]}>Quantity</Text>
+            <Text style={[styles.tableHeaderCol, styles.colAmountHeader]}>Amount (AED)</Text>
           </View>
 
+          {/* TABLE ROWS */}
           {items.map((item: any, idx: number) => (
-            <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven]}>
+            <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven]} wrap={false}>
               <Text style={styles.colNo}>{idx + 1}</Text>
               <Text style={styles.colDesc}>{item.description}</Text>
               <Text style={styles.colUnit}>{item.unit}</Text>
               <Text style={styles.colPrice}>{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
-              <Text style={styles.colQty}>{item.qty.toLocaleString()}</Text>
+              <Text style={styles.colQty}>{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
               <Text style={styles.colAmount}>{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
             </View>
           ))}
+
+          {/* TOTALS */}
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
+            <Text style={styles.summaryValueCell}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+          </View>
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
+            <Text style={styles.summaryValueCell}>{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+          </View>
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Total Amount After Tax</Text>
+            <Text style={styles.summaryValueCell}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+          </View>
+
+          {/* TOTAL IN WORDS */}
+          <View style={styles.wordsRow} wrap={false}>
+            <View style={styles.wordsLabelCell}><Text>Total in Words</Text></View>
+            <View style={styles.wordsValueCell}><Text>{totalInWords}</Text></View>
+          </View>
         </View>
 
-        {/* Summary */}
-        <View style={styles.summarySection}>
-          <View style={styles.summaryBox}>
-            <View style={styles.summaryRow}>
-              <Text style={styles.metaLabel}>Subtotal</Text>
-              <Text style={styles.metaValue}>AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+        {/* BENEFICIARY DETAILS */}
+        <View style={styles.beneficiarySection} wrap={false}>
+          <Text style={styles.beneficiaryTitle}>Beneficiary Details</Text>
+          <View style={styles.beneficiaryItem}>
+            <Text style={styles.beneficiaryBullet}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Beneficiary Name:</Text>
+            <Text style={styles.beneficiaryValue}>Jedar Steel Factory LLC</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={styles.beneficiaryBullet}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Bank Name:</Text>
+            <Text style={styles.beneficiaryValue}>National Bank of Umm Al Quwain</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={styles.beneficiaryBullet}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Account N°:</Text>
+            <Text style={styles.beneficiaryValue}>0186463292</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={styles.beneficiaryBullet}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Swift Code:</Text>
+            <Text style={styles.beneficiaryValue}>UMMQAEADXXX</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={styles.beneficiaryBullet}>o</Text>
+            <Text style={styles.beneficiaryLabel}>IBAN N°:</Text>
+            <Text style={styles.beneficiaryValue}>AE37042000000186463292</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={styles.beneficiaryBullet}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Remarks:</Text>
+            <Text style={styles.beneficiaryValue}></Text>
+          </View>
+        </View>
+
+        {/* PAYMENT TERMS BOX */}
+        <View style={styles.paymentTermsBox} wrap={false}>
+          <Text style={styles.paymentTermsText}>- CDC (100 % payment by cheque on delivery).</Text>
+        </View>
+
+        {/* SIGNATURE CONTAINER */}
+        <View style={styles.signatureContainer} wrap={false}>
+          <View style={{ flexDirection: "row", width: "100%" }}>
+            <View style={[styles.signatureBoxLeft]}>
+              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Beneficiary Signature</Text></View>
+              <View style={{ height: 50 }} />
             </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.metaLabel}>VAT (5%)</Text>
-              <Text style={styles.metaValue}>AED {invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
-            </View>
-            <View style={[styles.summaryRow, styles.totalRow]}>
-              <Text style={styles.totalLabel}>Grand Total</Text>
-              <Text style={styles.totalValue}>AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <View style={[styles.signatureBoxRight]}>
+              <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Client's Signature</Text></View>
+              <View style={{ height: 50 }} />
             </View>
           </View>
         </View>
 
-        {/* Words Section */}
-        <View style={styles.wordsSection}>
-          <Text style={styles.wordsLabel}>Amount in Words</Text>
-          <Text style={styles.wordsText}>{numberToWords(total).toUpperCase()}</Text>
-        </View>
+        {/* BRANDED FOOTER IMAGE */}
+        {footerUrl && <Image src={footerUrl} style={styles.footerImage} fixed />}
 
-        {/* Bank & Signatures */}
-        <View style={styles.footer}>
-          <View style={styles.bankBox}>
-            <Text style={styles.bankTitle}>Beneficiary Banking Credentials</Text>
-            <View style={styles.bankItem}>
-              <Text style={styles.bankLabel}>Beneficiary:</Text>
-              <Text style={styles.bankValue}>JEDAR STEEL FACTORY LLC</Text>
-            </View>
-            <View style={styles.bankItem}>
-              <Text style={styles.bankLabel}>Bank Name:</Text>
-              <Text style={styles.bankValue}>National Bank of Umm Al Quwain</Text>
-            </View>
-            <View style={styles.bankItem}>
-              <Text style={styles.bankLabel}>Account N°:</Text>
-              <Text style={styles.bankValue}>0186463292</Text>
-            </View>
-            <View style={styles.bankItem}>
-              <Text style={styles.bankLabel}>Swift Code:</Text>
-              <Text style={styles.bankValue}>UMMQAEADXXX</Text>
-            </View>
-            <View style={styles.bankItem}>
-              <Text style={styles.bankLabel}>IBAN:</Text>
-              <Text style={styles.bankValue}>AE37042000000186463292</Text>
-            </View>
-          </View>
-
-          <View style={styles.signatureArea}>
-            <View style={styles.signatureBox}>
-              <View style={styles.signatureLine} />
-              <Text style={styles.signatureLabel}>Authorized Signature</Text>
-            </View>
-            <View style={styles.signatureBox}>
-              <View style={styles.signatureLine} />
-              <Text style={styles.signatureLabel}>Client Acknowledgement</Text>
-            </View>
-          </View>
-        </View>
-
-        <Text style={styles.bottomNote}>Electronic Document Generated via Jedar ARC ERP System</Text>
+        {/* PAGE NUMBER */}
+        <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (
+          `Page ${pageNumber} of ${totalPages}`
+        )} />
       </Page>
     </Document>
   )
