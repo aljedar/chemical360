@@ -26,12 +26,20 @@ export async function GET(
       })
     }
 
+    const { origin } = new URL(req.url)
+    const headerUrl = `${origin}/pdf-header.png`
+    const footerUrl = `${origin}/pdf-footer.png`
+    const logoUrl = `${origin}/logo-jsf.png`
+
     // Use renderToBuffer for more reliable PDF delivery in Next.js App Router
     const buffer = await renderToBuffer(
       <QuotationDocument 
         quotation={quotation} 
         client={quotation.enquiry.client} 
         items={quotation.quotationItems} 
+        headerUrl={headerUrl}
+        footerUrl={footerUrl}
+        logoUrl={logoUrl}
       />
     )
     

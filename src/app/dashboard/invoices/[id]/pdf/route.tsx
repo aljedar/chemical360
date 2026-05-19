@@ -45,19 +45,19 @@ export async function GET(
 
     const type = invoice.type as "TAX" | "PROFORMA"
 
-    const path = await import("path")
-    const headerPath = path.join(process.cwd(), "public", "pdf-header.png")
-    const footerPath = path.join(process.cwd(), "public", "pdf-footer.png")
-    const logoPath = path.join(process.cwd(), "public", "logo-jsf.png")
+    const { origin } = new URL(req.url)
+    const headerUrl = `${origin}/pdf-header.png`
+    const footerUrl = `${origin}/pdf-footer.png`
+    const logoUrl = `${origin}/logo-jsf.png`
 
     // Use renderToBuffer for reliable PDF delivery in Next.js App Router
     const buffer = await renderToBuffer(
       <InvoiceDocument 
         invoice={invoice} 
         type={type}
-        headerUrl={headerPath}
-        footerUrl={footerPath}
-        logoUrl={logoPath}
+        headerUrl={headerUrl}
+        footerUrl={footerUrl}
+        logoUrl={logoUrl}
       />
     )
     

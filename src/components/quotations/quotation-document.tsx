@@ -1,237 +1,512 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
+import { numberToWords } from "@/lib/utils/number-to-words"
 
-// Swiss Industrial Layout - Helvetica (Native PDF Support)
+// CSS/Style Definitions for react-pdf (native PDF formatting)
 const styles = StyleSheet.create({
   page: {
-    padding: 40,
+    paddingTop: 110,
+    paddingBottom: 95,
+    paddingHorizontal: 40,
     fontFamily: "Helvetica",
-    fontSize: 10,
-    color: "#27272a",
+    fontSize: 8,
+    color: "#1e293b",
     backgroundColor: "#ffffff",
   },
-  header: {
+  headerImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 100,
+  },
+  footerImage: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 80,
+  },
+  docTitleContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 40,
+    alignItems: "center",
+    marginBottom: 15,
+  },
+  docTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+    color: "#0f5156",
+  },
+  docLogo: {
+    height: 45,
+    width: "auto",
+  },
+  metaContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 15,
+    gap: 15,
+  },
+  metaBox: {
+    flex: 1,
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    borderRadius: 0,
+  },
+  metaRow: {
+    flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#18181b",
-    paddingBottom: 20,
+    borderBottomColor: "#1e293b",
+    minHeight: 18,
+    alignItems: "center",
   },
-  logoSection: {
-    flexDirection: "column",
-  },
-  title: {
-    fontSize: 28,
-    fontWeight: "bold",
-    color: "#09090b",
-    marginBottom: 4,
-  },
-  subtitle: {
-    color: "#71717a",
-    textTransform: "uppercase",
-    letterSpacing: 2,
-    fontSize: 8,
-  },
-  infoSection: {
+  metaRowLast: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    marginBottom: 30,
+    minHeight: 18,
+    alignItems: "center",
   },
-  infoColumn: {
-    flexDirection: "column",
-    gap: 4,
-  },
-  label: {
-    fontSize: 7,
-    textTransform: "uppercase",
-    color: "#71717a",
+  metaLabel: {
+    width: "35%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontSize: 7.5,
     fontWeight: "bold",
+    padding: 3,
+    height: "100%",
+    justifyContent: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    textTransform: "uppercase",
+  },
+  metaValue: {
+    width: "65%",
+    padding: 3,
+    fontSize: 7.5,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  metaValueRightCol: {
+    width: "50%",
+    padding: 3,
+    fontSize: 7.5,
+    fontWeight: "bold",
+    color: "#0f172a",
+  },
+  metaLabelRightCol: {
+    width: "40%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontSize: 7.5,
+    fontWeight: "bold",
+    padding: 3,
+    height: "100%",
+    justifyContent: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    textTransform: "uppercase",
+  },
+  revCell: {
+    width: "10%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontSize: 7,
+    fontWeight: "bold",
+    textAlign: "center",
+    paddingVertical: 3,
+    borderLeftWidth: 1,
+    borderLeftColor: "#1e293b",
+    justifyContent: "center",
   },
   table: {
-    display: "flex",
-    width: "auto",
-    marginTop: 20,
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    marginBottom: 15,
+  },
+  tableHeader: {
+    flexDirection: "row",
+    backgroundColor: "#17686F",
+    borderBottomWidth: 1,
+    borderBottomColor: "#1e293b",
+    paddingVertical: 6,
+  },
+  tableHeaderCol: {
+    color: "#ffffff",
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textTransform: "uppercase",
+    paddingHorizontal: 4,
   },
   tableRow: {
     flexDirection: "row",
-    borderBottomColor: "#f4f4f5",
     borderBottomWidth: 1,
-    paddingVertical: 10,
+    borderBottomColor: "#1e293b",
+    paddingVertical: 6,
+    minHeight: 22,
     alignItems: "center",
   },
-  tableHead: {
+  tableRowEven: {
     backgroundColor: "#fafafa",
-    borderTopColor: "#18181b",
-    borderTopWidth: 2,
-    borderBottomColor: "#18181b",
-    borderBottomWidth: 1,
   },
-  col1: { width: "15%" },
-  col2: { width: "45%" },
-  col3: { width: "10%", textAlign: "right" },
-  col4: { width: "15%", textAlign: "right" },
-  col5: { width: "15%", textAlign: "right" },
-  summarySection: {
-    marginTop: 40,
-    flexDirection: "row",
-    justifyContent: "flex-end",
-  },
-  summaryBox: {
-    width: "40%",
-    paddingTop: 10,
-  },
+  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6 },
+  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colPrice: { width: "13%", textAlign: "right", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6 },
+  colQty: { width: "12%", textAlign: "right", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6 },
+  colAmount: { width: "15%", textAlign: "right", paddingRight: 6 },
+  
+  colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6 },
+  colUnitHeader: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colPriceHeader: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colQtyHeader: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
+  colAmountHeader: { width: "15%", textAlign: "center" },
+
   summaryRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
-    paddingVertical: 6,
-    borderBottomColor: "#f4f4f5",
     borderBottomWidth: 1,
-  },
-  totalRow: {
-    borderTopWidth: 2,
-    borderTopColor: "#09090b",
-    marginTop: 10,
-    paddingTop: 12,
-    fontSize: 14,
-    fontWeight: "bold",
-    borderBottomWidth: 0,
-  },
-  footer: {
-    position: "absolute",
-    bottom: 40,
-    left: 40,
-    right: 40,
-    borderTopWidth: 1,
-    borderTopColor: "#e4e4e7",
-    paddingTop: 10,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    color: "#a1a1aa",
-    fontSize: 7,
-    textTransform: "uppercase",
-    letterSpacing: 1,
-  },
-  signatureSection: {
-    marginTop: 60,
-    flexDirection: "row",
-    justifyContent: "space-between",
-    gap: 40,
-  },
-  signatureBox: {
-    width: "45%",
-    borderTopWidth: 1,
-    borderTopColor: "#e4e4e7",
-    paddingTop: 10,
+    borderBottomColor: "#1e293b",
+    backgroundColor: "#17686F",
+    minHeight: 18,
     alignItems: "center",
   },
-  signatureImage: {
-    height: 40,
-    marginBottom: 8,
+  summaryLabelCell: {
+    width: "85%",
+    color: "#ffffff",
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textAlign: "right",
+    paddingRight: 10,
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    textTransform: "uppercase",
+  },
+  summaryValueCell: {
+    width: "15%",
+    backgroundColor: "#ffffff",
+    color: "#0f172a",
+    fontSize: 8,
+    fontWeight: "bold",
+    textAlign: "right",
+    paddingRight: 6,
+  },
+  wordsRow: {
+    flexDirection: "row",
+    minHeight: 18,
+    alignItems: "center",
+  },
+  wordsLabelCell: {
+    width: "15%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontSize: 7.5,
+    fontWeight: "bold",
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    textTransform: "uppercase",
+  },
+  wordsValueCell: {
+    width: "85%",
+    backgroundColor: "#f8fafc",
+    color: "#0f172a",
+    fontSize: 7.5,
+    fontWeight: "bold",
+    fontStyle: "italic",
+    paddingLeft: 10,
+    textTransform: "uppercase",
+  },
+  bottomSection: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 10,
+    gap: 20,
+  },
+  leftBottomCol: {
+    width: "50%",
+  },
+  detailsTitle: {
+    fontSize: 8,
+    fontWeight: "bold",
+    color: "#0f172a",
+    textTransform: "uppercase",
+    marginBottom: 5,
+  },
+  detailsList: {
+    fontSize: 7.5,
+    color: "#475569",
+    lineHeight: 1.4,
+  },
+  detailsItem: {
+    flexDirection: "row",
+    marginBottom: 2,
+  },
+  bulletPoint: {
+    width: 10,
+    textAlign: "center",
+    fontWeight: "bold",
+  },
+  detailsTextLabel: {
+    color: "#64748b",
+    marginRight: 3,
+  },
+  detailsTextVal: {
+    color: "#0f172a",
+    fontWeight: "bold",
+  },
+  remarksBox: {
+    marginTop: 8,
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    padding: 6,
+    fontSize: 7,
+    fontWeight: "bold",
+    color: "#334155",
+  },
+  signatureContainer: {
+    width: "45%",
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    height: 90,
+  },
+  sigHeader: {
+    flexDirection: "row",
+    backgroundColor: "#17686F",
+    borderBottomWidth: 1,
+    borderBottomColor: "#1e293b",
+    minHeight: 16,
+    alignItems: "center",
+  },
+  sigHeaderCell: {
+    width: "50%",
+    color: "#ffffff",
+    fontSize: 7,
+    fontWeight: "bold",
+    textAlign: "center",
+    textTransform: "uppercase",
+  },
+  sigHeaderCellLeft: {
+    width: "50%",
+    color: "#ffffff",
+    fontSize: 7,
+    fontWeight: "bold",
+    textAlign: "center",
+    textTransform: "uppercase",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+  },
+  sigBody: {
+    flex: 1,
+    flexDirection: "row",
+  },
+  sigBodyColLeft: {
+    width: "50%",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+    height: "100%",
+  },
+  sigBodyColRight: {
+    width: "50%",
+    height: "100%",
   },
 })
 
-interface QuotationPDFProps {
+interface BrandedQuotationDocumentProps {
   quotation: any
   client: any
   items: any[]
+  headerUrl?: string
+  footerUrl?: string
+  logoUrl?: string
 }
 
-export const QuotationDocument = ({ quotation, client, items }: QuotationPDFProps) => {
-  const subtotal = items.reduce((acc, item) => acc + (item.qty * item.unitPrice), 0)
+export const QuotationDocument = ({
+  quotation,
+  client,
+  items,
+  headerUrl,
+  footerUrl,
+  logoUrl
+}: BrandedQuotationDocumentProps) => {
+  const subtotal = items.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
   const vat = subtotal * 0.05
   const total = subtotal + vat
+
+  const words = numberToWords(total)
+  const totalInWords = words.endsWith("Only") ? words : `${words} Only`
+
+  const mappedItems = items.map(i => ({
+    description: i.name + (i.spec ? ` (${i.spec})` : ""),
+    unit: "PCS", // Fallback standard
+    price: i.unitPrice,
+    qty: i.qty
+  }))
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Header */}
-        <View style={styles.header}>
-          <View style={styles.logoSection}>
-            <Text style={styles.title}>QUOTATION</Text>
-            <Text style={styles.subtitle}>JAF ARC MANUFACTURING</Text>
+        {/* Absolute Header Overlay */}
+        {headerUrl && <Image src={headerUrl} style={styles.headerImage} />}
+
+        {/* Absolute Footer Overlay */}
+        {footerUrl && <Image src={footerUrl} style={styles.footerImage} />}
+
+        {/* Document Title & Logo Row */}
+        <View style={styles.docTitleContainer}>
+          <Text style={styles.docTitle}>QUOTATION</Text>
+          {logoUrl && <Image src={logoUrl} style={styles.docLogo} />}
+        </View>
+
+        {/* Meta Tables */}
+        <View style={styles.metaContainer}>
+          {/* Bill To Info */}
+          <View style={styles.metaBox}>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabel}><Text>Bill to</Text></View>
+              <View style={styles.metaValue}><Text>{client?.name}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabel}><Text>TRN N°</Text></View>
+              <View style={styles.metaValue}><Text>{client?.trn || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabel}><Text>Address</Text></View>
+              <View style={styles.metaValue}><Text>{client?.address || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabel}><Text>E-mail</Text></View>
+              <View style={styles.metaValue}><Text>{client?.email || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRowLast}>
+              <View style={styles.metaLabel}><Text>Phone Number</Text></View>
+              <View style={styles.metaValue}><Text>{client?.phone || "N/A"}</Text></View>
+            </View>
           </View>
-          <View style={{ textAlign: "right", marginTop: 4 }}>
-            <Text style={{ fontWeight: "bold", fontSize: 12 }}>#{quotation.enquiry.enquiryNumber}</Text>
-            <Text style={{ color: "#71717a", fontSize: 9 }}>VERSION {quotation.version}</Text>
-            <Text style={{ color: "#71717a", fontSize: 9 }}>DATE {quotation.sentAt ? new Date(quotation.sentAt).toLocaleDateString() : "DRAFT"}</Text>
+
+          {/* Quotation Doc Info */}
+          <View style={styles.metaBox}>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabelRightCol}><Text>Quotation N°</Text></View>
+              <View style={styles.metaValueRightCol}><Text>{quotation.enquiry?.enquiryNumber || quotation.id.substring(0, 8).toUpperCase()}</Text></View>
+              <View style={styles.revCell}><Text>REV0</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabelRightCol}><Text>Date of Issue</Text></View>
+              <View style={styles.metaValueRightCol}><Text>{quotation.sentAt ? new Date(quotation.sentAt).toLocaleDateString() : new Date().toLocaleDateString()}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabelRightCol}><Text>Version</Text></View>
+              <View style={styles.metaValueRightCol}><Text>{`v${quotation.version}`}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={styles.metaLabelRightCol}><Text>Validity</Text></View>
+              <View style={styles.metaValueRightCol}><Text>30 Days</Text></View>
+            </View>
+            <View style={styles.metaRowLast}>
+              <View style={styles.metaLabelRightCol}><Text>Place of Delivery</Text></View>
+              <View style={styles.metaValueRightCol}><Text>{client?.address || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398"}</Text></View>
+            </View>
           </View>
         </View>
 
-        {/* Info Section */}
-        <View style={styles.infoSection}>
-          <View style={styles.infoColumn}>
-            <Text style={styles.label}>CLIENT INFORMATION</Text>
-            <Text style={{ fontWeight: "bold", fontSize: 11, marginBottom: 2 }}>{client.name}</Text>
-            <Text>{client.company || ""}</Text>
-            <Text>{client.email || ""}</Text>
-          </View>
-        </View>
-
-        {/* Table */}
+        {/* Items Table */}
         <View style={styles.table}>
-          <View style={[styles.tableRow, styles.tableHead]}>
-            <Text style={[styles.label, styles.col1]}>ITEM CODE</Text>
-            <Text style={[styles.label, styles.col2]}>DESCRIPTION</Text>
-            <Text style={[styles.label, styles.col3]}>QTY</Text>
-            <Text style={[styles.label, styles.col4]}>UNIT PRICE</Text>
-            <Text style={[styles.label, styles.col5]}>AMOUNT</Text>
+          {/* Header Row */}
+          <View style={styles.tableHeader}>
+            <Text style={[styles.tableHeaderCol, styles.colNoHeader]}>Item N°</Text>
+            <Text style={[styles.tableHeaderCol, styles.colDescHeader]}>Item Description</Text>
+            <Text style={[styles.tableHeaderCol, styles.colUnitHeader]}>Unit</Text>
+            <Text style={[styles.tableHeaderCol, styles.colPriceHeader]}>Unit Price (AED)</Text>
+            <Text style={[styles.tableHeaderCol, styles.colQtyHeader]}>Quantity</Text>
+            <Text style={[styles.tableHeaderCol, styles.colAmountHeader]}>Amount (AED)</Text>
           </View>
 
-          {items.map((item, idx) => (
-            <View key={idx} style={styles.tableRow}>
-              <Text style={styles.col1}>{item.itemCode}</Text>
-              <View style={styles.col2}>
-                <Text style={{ fontWeight: "bold" }}>{item.name}</Text>
-                <Text style={{ fontSize: 7, color: "#71717a", marginTop: 4 }}>{item.spec}</Text>
-              </View>
-              <Text style={styles.col3}>{item.qty}</Text>
-              <Text style={styles.col4}>AED {item.unitPrice.toFixed(2)}</Text>
-              <Text style={styles.col5}>AED {(item.qty * item.unitPrice).toFixed(2)}</Text>
+          {/* Rows */}
+          {mappedItems.map((item, idx) => (
+            <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven]} wrap={false}>
+              <Text style={styles.colNo}>{idx + 1}</Text>
+              <Text style={styles.colDesc}>{item.description}</Text>
+              <Text style={styles.colUnit}>{item.unit}</Text>
+              <Text style={styles.colPrice}>{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+              <Text style={styles.colQty}>{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+              <Text style={styles.colAmount}>{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
             </View>
           ))}
-        </View>
 
-        {/* Summary */}
-        <View style={styles.summarySection}>
-          <View style={styles.summaryBox}>
-            <View style={styles.summaryRow}>
-              <Text style={styles.label}>SUBTOTAL</Text>
-              <Text style={{ fontWeight: "bold" }}>AED {subtotal.toFixed(2)}</Text>
-            </View>
-            <View style={styles.summaryRow}>
-              <Text style={styles.label}>VAT (5%)</Text>
-              <Text style={{ fontWeight: "bold" }}>AED {vat.toFixed(2)}</Text>
-            </View>
-            <View style={[styles.summaryRow, styles.totalRow]}>
-              <Text style={{ color: "#000", fontWeight: "bold" }}>GRAND TOTAL</Text>
-              <Text style={{ color: "#000", fontWeight: "bold" }}>AED {total.toFixed(2)}</Text>
-            </View>
+          {/* Subtotal */}
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
+            <Text style={styles.summaryValueCell}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+          </View>
+
+          {/* VAT */}
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
+            <Text style={styles.summaryValueCell}>{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+          </View>
+
+          {/* Total */}
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Total Amount After Tax</Text>
+            <Text style={styles.summaryValueCell}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+          </View>
+
+          {/* Words */}
+          <View style={styles.wordsRow} wrap={false}>
+            <Text style={styles.wordsLabelCell}>Total in Words</Text>
+            <Text style={styles.wordsValueCell}>{totalInWords}</Text>
           </View>
         </View>
 
-        {/* Signatures */}
-        <View style={styles.signatureSection}>
-          <View style={styles.signatureBox}>
-            {quotation.preparedBySignature && (
-              /* eslint-disable-next-line jsx-a11y/alt-text */
-              <Image src={quotation.preparedBySignature} style={styles.signatureImage} />
-            )}
-            <Text style={styles.label}>PREPARED BY: {quotation.preparedBy || "—"}</Text>
+        {/* Bottom Details & Signatures Area */}
+        <View style={styles.bottomSection} wrap={false}>
+          {/* Details */}
+          <View style={styles.leftBottomCol}>
+            <Text style={styles.detailsTitle}>Beneficiary Details</Text>
+            <View style={styles.detailsList}>
+              <View style={styles.detailsItem}>
+                <Text style={styles.bulletPoint}>o</Text>
+                <Text style={styles.detailsTextLabel}>Beneficiary Name:</Text>
+                <Text style={styles.detailsTextVal}>Jedar Steel Factory LLC</Text>
+              </View>
+              <View style={styles.detailsItem}>
+                <Text style={styles.bulletPoint}>o</Text>
+                <Text style={styles.detailsTextLabel}>Bank Name:</Text>
+                <Text style={styles.detailsTextVal}>National Bank of Umm Al Quwain</Text>
+              </View>
+              <View style={styles.detailsItem}>
+                <Text style={styles.bulletPoint}>o</Text>
+                <Text style={styles.detailsTextLabel}>Account N°:</Text>
+                <Text style={styles.detailsTextVal}>0186463292</Text>
+              </View>
+              <View style={styles.detailsItem}>
+                <Text style={styles.bulletPoint}>o</Text>
+                <Text style={styles.detailsTextLabel}>Swift Code:</Text>
+                <Text style={styles.detailsTextVal}>UMMQAEADXXX</Text>
+              </View>
+              <View style={styles.detailsItem}>
+                <Text style={styles.bulletPoint}>o</Text>
+                <Text style={styles.detailsTextLabel}>IBAN N°:</Text>
+                <Text style={styles.detailsTextVal}>AE37042000000186463292</Text>
+              </View>
+            </View>
+            <View style={styles.remarksBox}>
+              <Text>- Quotation is valid for 30 days from date of issue.</Text>
+            </View>
           </View>
-          <View style={styles.signatureBox}>
-            {quotation.approvedBySignature && (
-              /* eslint-disable-next-line jsx-a11y/alt-text */
-              <Image src={quotation.approvedBySignature} style={styles.signatureImage} />
-            )}
-            <Text style={styles.label}>AUTHORIZED SIGNATORY: {quotation.approvedBy || "—"}</Text>
-          </View>
-        </View>
 
-        <View style={styles.footer}>
-          <Text>GENERATED VIA JSF CRM SYSTEM</Text>
-          <Text>PAGE 1 OF 1</Text>
+          {/* Signatures */}
+          <View style={styles.signatureContainer}>
+            <View style={styles.sigHeader}>
+              <Text style={styles.sigHeaderCellLeft}>Beneficiary Signature</Text>
+              <Text style={styles.sigHeaderCell}>Client's Signature</Text>
+            </View>
+            <View style={styles.sigBody}>
+              <View style={styles.sigBodyColLeft} />
+              <View style={styles.sigBodyColRight} />
+            </View>
+          </View>
         </View>
       </Page>
     </Document>
