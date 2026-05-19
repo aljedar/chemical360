@@ -6,8 +6,8 @@ import { numberToWords } from "@/lib/utils/number-to-words"
 // CSS/Style Definitions for react-pdf (native PDF formatting)
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 110,
-    paddingBottom: 95,
+    paddingTop: 85,
+    paddingBottom: 75,
     paddingHorizontal: 40,
     fontFamily: "Helvetica",
     fontSize: 8,
@@ -19,14 +19,14 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 100,
+    height: 71,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    height: 80,
+    height: 59,
   },
   docTitleContainer: {
     flexDirection: "row",
@@ -38,10 +38,6 @@ const styles = StyleSheet.create({
     fontSize: 22,
     fontWeight: "bold",
     color: "#0f5156",
-  },
-  docLogo: {
-    height: 45,
-    width: "auto",
   },
   metaContainer: {
     flexDirection: "row",
@@ -352,10 +348,9 @@ export const QuotationDocument = ({
         {/* Absolute Footer Overlay */}
         {footerUrl && <Image src={footerUrl} style={styles.footerImage} />}
 
-        {/* Document Title & Logo Row */}
+        {/* Document Title Row */}
         <View style={styles.docTitleContainer}>
           <Text style={styles.docTitle}>QUOTATION</Text>
-          {logoUrl && <Image src={logoUrl} style={styles.docLogo} />}
         </View>
 
         {/* Meta Tables */}

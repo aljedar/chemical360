@@ -27,10 +27,9 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
       </div>
 
       <div className="p-10 space-y-8">
-        {/* DOCUMENT TITLE AND LOGO */}
+        {/* DOCUMENT TITLE */}
         <div className="flex justify-between items-center">
           <h1 className="text-3xl font-black tracking-tight text-[#0f5156] uppercase">PROFORMA INVOICE</h1>
-          <img src="/logo-jsf.png" alt="JSF Logo" className="h-16 w-auto object-contain" />
         </div>
 
         {/* META TABLES CONTAINER */}

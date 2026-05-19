@@ -5,8 +5,8 @@ import { numberToWords } from "@/lib/utils/number-to-words"
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 110,
-    paddingBottom: 95,
+    paddingTop: 85,
+    paddingBottom: 75,
     paddingHorizontal: 40,
     fontFamily: "Helvetica",
     fontSize: 8,
@@ -18,14 +18,14 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     right: 0,
-    height: 100,
+    height: 71,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
     right: 0,
-    height: 80,
+    height: 59,
   },
   titleSection: {
     flexDirection: "row",
@@ -39,11 +39,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     color: "#0f5156",
     letterSpacing: 0.5,
-  },
-  logo: {
-    width: 65,
-    height: 38,
-    objectFit: "contain",
   },
   metaContainer: {
     flexDirection: "row",
@@ -325,10 +320,9 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
         {/* BRANDED HEADER IMAGE */}
         {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
 
-        {/* DOCUMENT TITLE AND LOGO */}
+        {/* DOCUMENT TITLE */}
         <View style={styles.titleSection}>
           <Text style={styles.title}>{type === "TAX" ? "TAX INVOICE" : "PROFORMA INVOICE"}</Text>
-          {logoUrl && <Image src={logoUrl} style={styles.logo} />}
         </View>
 
         {/* META TABLES CONTAINER */}
