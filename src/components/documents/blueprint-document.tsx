@@ -126,7 +126,7 @@ export const BlueprintDocument = () => {
       <Page size="A4" style={styles.page}>
         <View style={styles.header}>
           <Text style={styles.title}>System Manual</Text>
-          <Text style={styles.subtitle}>ARC CRM Operational Blueprint</Text>
+          <Text style={styles.subtitle}>Jedar Steel Factory - ARC Blueprint</Text>
         </View>
 
         <View style={styles.section}>
@@ -155,7 +155,7 @@ export const BlueprintDocument = () => {
         </View>
 
         <View style={styles.footer}>
-          <Text>ARC CRM OPERATIONAL MANUAL v1.0</Text>
+          <Text>Jedar Steel Factory - ARC Manual v1.0</Text>
           <Text>CONFIDENTIAL DOCUMENT</Text>
         </View>
       </Page>

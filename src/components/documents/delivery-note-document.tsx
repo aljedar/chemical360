@@ -291,7 +291,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
           </View>
         </View>
 
-        <Text style={styles.bottomNote}>Electronic Delivery Record Generated via Jedar ARC ERP System</Text>
+        <Text style={styles.bottomNote}>Electronic Delivery Record Generated via Jedar Steel Factory - ARC</Text>
       </Page>
     </Document>
   )
