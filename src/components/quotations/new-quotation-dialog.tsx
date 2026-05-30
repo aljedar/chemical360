@@ -202,17 +202,17 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
     setActiveSuggestion(null)
   }
 
-  const inputStyle = "rounded-xl h-11 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs w-full outline-none"
+  const inputStyle = "rounded-xl h-10 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-[11px] w-full outline-none"
 
   const thStyle: React.CSSProperties = {
     padding: "0 8px",
-    fontSize: "10px",
+    fontSize: "9px",
     fontWeight: 900,
     textTransform: "uppercase",
     letterSpacing: "0.1em",
     color: "#636E72",
     textAlign: "left",
-    height: "56px",
+    height: "48px",
     whiteSpace: "nowrap",
   }
 
@@ -226,11 +226,11 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
         )}
       </DialogTrigger>
 
-      <DialogContent className="p-0 border-0 max-w-[1240px] w-full md:w-[98vw] bg-white shadow-2xl rounded-[3rem] focus:outline-none flex flex-col overflow-hidden">
-        <div className="flex flex-col overflow-hidden">
+      <DialogContent className="p-0 border-0 max-w-[1240px] w-full md:w-[98vw] max-h-[90vh] bg-white shadow-2xl rounded-[3rem] focus:outline-none flex flex-col overflow-hidden">
+        <div className="flex flex-col overflow-hidden h-full">
 
           {/* HEADER */}
-          <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden shrink-0">
+          <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-6 text-white relative overflow-hidden shrink-0">
              {/* DECORATIVE ELEMENTS */}
              <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -mr-48 -mt-48 blur-3xl" />
              <div className="absolute bottom-0 left-0 w-64 h-64 bg-emerald-500/10 rounded-full -ml-32 -mb-32 blur-2xl" />
@@ -254,10 +254,10 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
           </div>
 
           {/* SCROLLABLE CONTENT */}
-          <div className="overflow-visible flex-1">
+          <div className="overflow-y-auto flex-1 custom-scrollbar">
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)}>
-                <div className="p-6 md:px-10 md:py-6 space-y-4">
+                <div className="p-5 md:px-8 md:py-5 space-y-4">
 
                   {/* TOP FIELDS */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -340,7 +340,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                               const drawSuggestions = drawVal ? itemMasters.filter(m => m.drawingNo && m.drawingNo.toLowerCase().includes(drawVal.toLowerCase())).slice(0, 6) : []
 
                               return (
-                                <tr key={field.id} style={{ borderBottom: "1px solid #f8fafc", height: "64px", overflow: "visible" }}>
+                                <tr key={field.id} style={{ borderBottom: "1px solid #f8fafc", height: "56px", overflow: "visible" }}>
                                   {/* ITEM CODE */}
                                   <td style={{ paddingLeft: "40px", paddingRight: "8px", overflow: "visible", position: "relative" }}>
                                     <FormField
@@ -565,14 +565,14 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                   </div>
 
                   {/* BOTTOM BAR */}
-                  <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-6">
+                  <div className="flex flex-col md:flex-row items-stretch md:items-start justify-between gap-4">
                     <Button type="button" variant="outline"
                       onClick={() => append({ itemCode: "", name: "", qty: 1, unitPrice: 0 })}
-                      className="rounded-xl h-12 border-slate-100 text-slate-400 font-bold uppercase text-[10px] tracking-widest px-8 gap-3 hover:text-[#17686F] hover:border-[#17686F]/30 hover:bg-white transition-all shadow-sm">
+                      className="rounded-xl h-10 border-slate-100 text-slate-400 font-bold uppercase text-[10px] tracking-widest px-8 gap-3 hover:text-[#17686F] hover:border-[#17686F]/30 hover:bg-white transition-all shadow-sm">
                       <PackagePlus className="h-4 w-4" /> Add Item Row
                     </Button>
 
-                    <div className="text-right bg-[#F8F9FA]/50 p-6 rounded-2xl border border-slate-50 space-y-3 flex-1 md:flex-none md:min-w-[300px]">
+                    <div className="text-right bg-[#F8F9FA]/50 p-5 rounded-2xl border border-slate-50 space-y-2 flex-1 md:flex-none md:min-w-[300px]">
                       <div className="flex justify-between items-center text-slate-400">
                         <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
                         <span className="text-sm font-black">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
@@ -589,7 +589,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                   </div>
 
                   {/* TERMS & CONDITIONS SECTION */}
-                  <div className="pt-8 border-t border-slate-50 space-y-4">
+                  <div className="pt-6 border-t border-slate-50 space-y-3">
                     <h3 className="text-[11px] font-black uppercase tracking-widest text-[#1D3534]">Terms & Conditions</h3>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField control={form.control} name="paymentTerms" render={({ field }) => (
@@ -609,14 +609,14 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                       <FormItem>
                         <FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks</FormLabel>
                         <FormControl>
-                          <textarea {...field} className={cn(inputStyle, "h-24 py-3 resize-none")} />
+                          <textarea {...field} className={cn(inputStyle, "h-20 py-3 resize-none")} />
                         </FormControl>
                       </FormItem>
                     )} />
                   </div>
 
                   {/* PREPARED BY SECTION */}
-                  <div className="pt-8 border-t border-slate-50">
+                  <div className="pt-6 border-t border-slate-50">
                     <FormField
                       control={form.control}
                       name="preparedBy"
@@ -669,7 +669,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                 </div>
 
                 {/* FOOTER */}
-                <div className="px-6 md:px-10 py-5 bg-white border-t border-slate-100 grid grid-cols-2 gap-4 sticky bottom-0">
+                <div className="px-6 md:px-8 py-4 bg-white border-t border-slate-100 grid grid-cols-2 gap-4 sticky bottom-0 z-10">
                   <Button type="button" variant="ghost" onClick={() => setOpen(false)}
                     className="h-12 font-bold uppercase text-[10px] tracking-widest text-slate-300 hover:text-[#2D3436] transition-all">
                     Discard
