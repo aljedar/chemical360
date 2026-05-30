@@ -60,7 +60,7 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
       const inv = await createProformaInvoice(quotation.id, {
         amount: values.amount,
         vatAmount: values.vatAmount,
-        paymentTerms: values.paymentTerms,
+        paymentTerms: values.paymentTerms || "100% Advance Payment",
         remarks: values.remarks,
         dueDate: new Date(values.dueDate)
       })
