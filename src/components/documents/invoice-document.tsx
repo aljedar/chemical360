@@ -233,6 +233,13 @@ const styles = StyleSheet.create({
     marginTop: 8,
     minHeight: 45,
   },
+  customPaymentTermsBox: {
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    padding: 6,
+    marginTop: 8,
+    marginBottom: 8,
+  },
   paymentTermsText: {
     fontSize: 7.5,
     fontStyle: "italic",
@@ -425,6 +432,16 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
             <View style={styles.wordsValueCell}><Text>{totalInWords}</Text></View>
           </View>
         </View>
+
+        {/* PAYMENT TERMS (Custom Installments / Rules) */}
+        {invoice.paymentTerms && (
+          <View style={styles.customPaymentTermsBox} wrap={false}>
+            <Text style={{ fontSize: 7.5, color: "#1e293b", marginBottom: 3 }}>Payment terms:</Text>
+            {invoice.paymentTerms.split('\n').map((line: string, i: number) => (
+              <Text key={i} style={{ fontSize: 7.5, color: "#1e293b", marginBottom: 1 }}>{line}</Text>
+            ))}
+          </View>
+        )}
 
         {/* BENEFICIARY DETAILS */}
         <View style={styles.beneficiarySection} wrap={false}>
