@@ -31,6 +31,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                {isTax ? "Tax Invoice Audit" : "Proforma Invoice Audit"}
             </h1>
             <div className="flex items-center gap-4">
+                <div className="h-[3px] w-12 bg-[#17686F]" />
                 <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
                    {invoice.invoiceNumber} {"//"} {invoice.type} RECORD
                 </p>

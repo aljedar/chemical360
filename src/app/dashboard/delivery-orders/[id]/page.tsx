@@ -29,6 +29,7 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
                Delivery Note Audit
             </h1>
             <div className="flex items-center gap-4">
+                <div className="h-[3px] w-12 bg-[#17686F]" />
                 <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
                    {deliveryOrder.doNumber} {"//"} DISPATCH RECORD
                 </p>
