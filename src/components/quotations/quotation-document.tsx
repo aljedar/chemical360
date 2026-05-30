@@ -486,8 +486,46 @@ export const QuotationDocument = ({
                 <Text style={styles.detailsTextVal}>AE37042000000186463292</Text>
               </View>
             </View>
-            <View style={styles.remarksBox}>
-              <Text>- Quotation is valid for 30 days from date of issue.</Text>
+            <View style={{ marginTop: 8, fontSize: 7, color: "#334155" }}>
+              <Text style={{ textAlign: 'center', marginBottom: 6, fontSize: 8, fontWeight: 'bold', textTransform: 'uppercase' }}>Terms and Conditions</Text>
+              
+              {quotation.paymentTerms && (
+                <View style={{ flexDirection: 'row', marginBottom: 2 }}>
+                  <Text style={{ width: 10, textAlign: 'center' }}>o</Text>
+                  <Text><Text style={{ fontWeight: "bold" }}>Payment Terms: </Text>{quotation.paymentTerms}</Text>
+                </View>
+              )}
+              {quotation.deliveryTerms && (
+                <View style={{ flexDirection: 'row', marginBottom: 2 }}>
+                  <Text style={{ width: 10, textAlign: 'center' }}>o</Text>
+                  <Text><Text style={{ fontWeight: "bold" }}>Delivery Terms: </Text>{quotation.deliveryTerms}</Text>
+                </View>
+              )}
+              {quotation.leadTime && (
+                <View style={{ flexDirection: 'row', marginBottom: 2 }}>
+                  <Text style={{ width: 10, textAlign: 'center' }}>o</Text>
+                  <Text><Text style={{ fontWeight: "bold" }}>Lead Time: </Text>{quotation.leadTime}</Text>
+                </View>
+              )}
+              {quotation.validity && (
+                <View style={{ flexDirection: 'row', marginBottom: 2 }}>
+                  <Text style={{ width: 10, textAlign: 'center' }}>o</Text>
+                  <Text><Text style={{ fontWeight: "bold" }}>Validity: </Text>{quotation.validity}</Text>
+                </View>
+              )}
+              {quotation.remarks && (
+                <View style={{ flexDirection: 'row', marginBottom: 2 }}>
+                  <Text style={{ width: 10, textAlign: 'center' }}>o</Text>
+                  <Text style={{ fontWeight: "bold" }}>Remarks:</Text>
+                </View>
+              )}
+              {quotation.remarks && (
+                <View style={{ borderWidth: 1, borderColor: "#1e293b", padding: 6, marginTop: 2 }}>
+                  {quotation.remarks.split('\n').map((rmk: string, i: number) => (
+                    <Text key={i} style={{ marginBottom: 2 }}>- {rmk.trim()}</Text>
+                  ))}
+                </View>
+              )}
             </View>
           </View>
 

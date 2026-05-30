@@ -122,6 +122,13 @@ model Quotation {
   finalStatus         String          @default("PENDING")
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @default(now()) @updatedAt
+
+  paymentTerms        String?
+  deliveryTerms       String?
+  leadTime            String?
+  validity            String?
+  remarks             String?
+
   jobOrders           JobOrder[]
   enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
   quotationItems      QuotationItem[]

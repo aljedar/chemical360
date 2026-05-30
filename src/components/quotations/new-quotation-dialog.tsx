@@ -126,6 +126,11 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
     status: z.string().min(1, "Required"),
     preparedBy: z.string().min(1, "Prepared by is required to submit for approval"),
     preparedBySignature: z.string().optional(),
+    paymentTerms: z.string().optional(),
+    deliveryTerms: z.string().optional(),
+    leadTime: z.string().optional(),
+    validity: z.string().optional(),
+    remarks: z.string().optional(),
     items: z.array(z.object({
       itemCode: z.string().min(1, "Required"),
       name: z.string().min(1, "Required"),
@@ -148,6 +153,11 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
       status: "DRAFT",
       preparedBy: "",
       preparedBySignature: "",
+      paymentTerms: "50 % in advance; 50 % upon delivery.",
+      deliveryTerms: "Delivered to client's site in UAE as per client instructions.",
+      leadTime: "7 to 10 days upon purchase order.",
+      validity: "10 days.",
+      remarks: "Manufacturing shall be done according to drawings sent by the client.\nAll tolerances are manufactured according to DIN ISO 2768 mk.\nAny deviation request from the agreed drawings shall be on client's expenses.",
       items: [{ itemCode: "", name: "", qty: 1, unitPrice: 0 }],
     },
   })
@@ -576,6 +586,33 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                         <span className="text-2xl md:text-3xl font-black text-[#17686F] tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                       </div>
                     </div>
+                  </div>
+
+                  {/* TERMS & CONDITIONS SECTION */}
+                  <div className="pt-8 border-t border-slate-50 space-y-4">
+                    <h3 className="text-[11px] font-black uppercase tracking-widest text-[#1D3534]">Terms & Conditions</h3>
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      <FormField control={form.control} name="paymentTerms" render={({ field }) => (
+                        <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Payment Terms</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                      )} />
+                      <FormField control={form.control} name="deliveryTerms" render={({ field }) => (
+                        <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Delivery Terms</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                      )} />
+                      <FormField control={form.control} name="leadTime" render={({ field }) => (
+                        <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Lead Time</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                      )} />
+                      <FormField control={form.control} name="validity" render={({ field }) => (
+                        <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Validity</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                      )} />
+                    </div>
+                    <FormField control={form.control} name="remarks" render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks</FormLabel>
+                        <FormControl>
+                          <textarea {...field} className={cn(inputStyle, "h-24 py-3 resize-none")} />
+                        </FormControl>
+                      </FormItem>
+                    )} />
                   </div>
 
                   {/* PREPARED BY SECTION */}

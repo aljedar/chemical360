@@ -27,6 +27,11 @@ export async function createQuotation(data: {
   preparedBy?: string
   preparedBySignature?: string
   approvedBySignature?: string
+  paymentTerms?: string
+  deliveryTerms?: string
+  leadTime?: string
+  validity?: string
+  remarks?: string
 }) {
   const session = await getServerSession(authOptions)
   
@@ -40,6 +45,11 @@ export async function createQuotation(data: {
         preparedBy: data.preparedBy,
         preparedBySignature: data.preparedBySignature,
         approvedBySignature: data.approvedBySignature,
+        paymentTerms: data.paymentTerms,
+        deliveryTerms: data.deliveryTerms,
+        leadTime: data.leadTime,
+        validity: data.validity,
+        remarks: data.remarks,
         quotationItems: {
           create: data.items
         }
