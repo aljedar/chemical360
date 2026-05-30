@@ -562,19 +562,12 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     <div className="space-y-8 py-6 max-w-[1600px] mx-auto px-4 font-sans antialiased text-slate-800">
       
       {/* 🚀 Header & Create Module Trigger */}
-      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-        <div>
-          <h1 className="text-3xl font-black tracking-tight text-slate-900 flex items-center gap-2">
-            <span className="bg-[#17686F] text-white p-2 rounded-2xl">
-              <Users className="h-7 w-7" />
-            </span>
-            AERO-LUX HR COCKPIT
-          </h1>
-          <p className="text-sm text-slate-500 font-medium mt-1">
-            Enterprise Management Workspace, Compliance Reminders Locker & Financial Ledger Control
-          </p>
-        </div>
-
+      <PageHeader
+        tagline="HUMAN RESOURCES MATRIX"
+        title="HR COCKPIT"
+        description="Enterprise Management Workspace, Compliance Reminders Locker & Financial Ledger Control"
+        icon={Users}
+      >
         <Dialog open={isAddEmployeeOpen} onOpenChange={(open) => {
           setIsAddEmployeeOpen(open)
           if (!open) resetEmpForm()
@@ -874,7 +867,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
             </div>
           </DialogContent>
         </Dialog>
-      </div>
+      </PageHeader>
 
       {/* 📊 Top Business Statistics Ribbon with SVG Cost Ring */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-4">
