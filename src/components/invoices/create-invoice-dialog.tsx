@@ -317,22 +317,19 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                     </FormLabel>
                     <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen} modal={true}>
                       <FormControl>
-                        <PopoverTrigger asChild>
-                          <Button 
-                            variant="outline"
-                            className={cn(
-                              inputStyle,
-                              "w-full text-left inline-flex items-center justify-start h-12 font-bold",
-                              !field.value && "text-slate-400"
-                            )}
-                          >
-                            <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
-                            {field.value instanceof Date && !isNaN(field.value.getTime()) ? (
-                              format(field.value, "PPP")
-                            ) : (
-                              <span className="uppercase tracking-widest text-[10px]">Set maturity date</span>
-                            )}
-                          </Button>
+                        <PopoverTrigger 
+                          className={cn(
+                            inputStyle,
+                            "w-full text-left inline-flex items-center justify-start h-12 font-bold",
+                            !field.value && "text-slate-400"
+                          )}
+                        >
+                          <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
+                          {field.value instanceof Date && !isNaN(field.value.getTime()) ? (
+                            format(field.value, "PPP")
+                          ) : (
+                            <span className="uppercase tracking-widest text-[10px]">Set maturity date</span>
+                          )}
                         </PopoverTrigger>
                       </FormControl>
                       <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-50 bg-white shadow-2xl z-[99999]" align="start">

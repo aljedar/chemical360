@@ -120,13 +120,9 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
                     <FormItem>
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Payment Due Date</FormLabel>
                       <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen} modal={true}>
-                        <PopoverTrigger asChild>
-                          <FormControl>
-                            <Button variant="outline" className={cn(inputStyle, "w-full flex items-center justify-start font-bold text-left px-4 h-12", !field.value && "text-slate-400")}>
-                              <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
-                              {field.value ? new Date(field.value).toLocaleDateString() : "Set maturity date"}
-                            </Button>
-                          </FormControl>
+                        <PopoverTrigger className={cn(inputStyle, "w-full flex items-center justify-start font-bold text-left px-4 h-12", !field.value && "text-slate-400")}>
+                          <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
+                          {field.value ? new Date(field.value).toLocaleDateString() : "Set maturity date"}
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-50 bg-white shadow-2xl z-[99999]" align="start">
                           <Calendar
