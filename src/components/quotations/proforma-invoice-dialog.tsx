@@ -7,7 +7,7 @@ import * as z from "zod"
 import { 
   FileText, 
   CreditCard, 
-  Calendar, 
+  Calendar as CalendarIcon, 
   Settings2,
   CheckCircle2,
   Loader2,
@@ -18,6 +18,8 @@ import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Calendar } from "@/components/ui/calendar"
 import { toast } from "sonner"
 import { createProformaInvoice } from "@/app/actions/invoice"
 import { useRouter } from "next/navigation"
