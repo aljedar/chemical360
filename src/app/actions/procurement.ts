@@ -20,6 +20,7 @@ export async function createPurchaseOrder(data: {
     itemMasterId?: string 
   }[]
   paymentTerms?: string
+  deliveryTerms?: string
   leadTime?: string
   generalRemarks?: string
   authorizedBy?: string
@@ -239,6 +240,7 @@ export async function updatePurchaseOrder(id: string, data: {
     itemMasterId?: string 
   }[]
   paymentTerms?: string
+  deliveryTerms?: string
   leadTime?: string
   generalRemarks?: string
   authorizedBy?: string
