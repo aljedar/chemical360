@@ -80,6 +80,7 @@ interface CreateInvoiceDialogProps {
 
 export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceDialogProps) {
   const [open, setOpen] = React.useState(false)
+  const [isCalendarOpen, setIsCalendarOpen] = React.useState(false)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -314,28 +315,34 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                     <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                       <CalendarLucide className="h-3 w-3 text-[#17686F]" /> Due Date
                     </FormLabel>
-                    <Popover>
+                    <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen} modal={true}>
                       <FormControl>
-                        <PopoverTrigger 
-                          className={cn(
-                            inputStyle,
-                            "w-full text-left inline-flex items-center justify-start h-12",
-                            !field.value && "text-slate-300"
-                          )}
-                        >
-                          <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
-                          {field.value instanceof Date && !isNaN(field.value.getTime()) ? (
-                            format(field.value, "PPP")
-                          ) : (
-                            <span className="uppercase tracking-widest text-[10px]">Set maturity date</span>
-                          )}
+                        <PopoverTrigger asChild>
+                          <Button 
+                            variant="outline"
+                            className={cn(
+                              inputStyle,
+                              "w-full text-left inline-flex items-center justify-start h-12 font-bold",
+                              !field.value && "text-slate-400"
+                            )}
+                          >
+                            <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
+                            {field.value instanceof Date && !isNaN(field.value.getTime()) ? (
+                              format(field.value, "PPP")
+                            ) : (
+                              <span className="uppercase tracking-widest text-[10px]">Set maturity date</span>
+                            )}
+                          </Button>
                         </PopoverTrigger>
                       </FormControl>
-                      <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-50 bg-white shadow-2xl" align="start">
+                      <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-50 bg-white shadow-2xl z-[99999]" align="start">
                         <Calendar
                           mode="single"
                           selected={field.value}
-                          onSelect={field.onChange}
+                          onSelect={(date) => {
+                            field.onChange(date)
+                            setIsCalendarOpen(false)
+                          }}
                           disabled={(date) =>
                             date < new Date(1900, 0, 1)
                           }

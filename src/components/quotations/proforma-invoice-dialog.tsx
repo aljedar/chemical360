@@ -36,6 +36,7 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
   customTrigger?: React.ReactNode 
 }) {
   const [open, setOpen] = React.useState(false)
+  const [isCalendarOpen, setIsCalendarOpen] = React.useState(false)
   const [isPending, setIsPending] = React.useState(false)
   const router = useRouter()
   const inputStyle = "h-12 rounded-xl border-slate-100 font-bold text-sm bg-slate-50/50"
@@ -118,12 +119,29 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Payment Due Date</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Calendar className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
-                          <Input type="date" {...field} className="pl-12 h-12 rounded-xl border-slate-100 font-bold" />
-                        </div>
-                      </FormControl>
+                      <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen} modal={true}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button variant="outline" className={cn(inputStyle, "w-full flex items-center justify-start font-bold text-left px-4 h-12", !field.value && "text-slate-400")}>
+                              <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
+                              {field.value ? new Date(field.value).toLocaleDateString() : "Set maturity date"}
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-50 bg-white shadow-2xl z-[99999]" align="start">
+                          <Calendar
+                            mode="single"
+                            selected={field.value ? new Date(field.value) : undefined}
+                            onSelect={(date) => {
+                              if (date) {
+                                field.onChange(date.toISOString().split('T')[0])
+                                setIsCalendarOpen(false)
+                              }
+                            }}
+                            initialFocus
+                          />
+                        </PopoverContent>
+                      </Popover>
                       <FormMessage />
                     </FormItem>
                   )}
