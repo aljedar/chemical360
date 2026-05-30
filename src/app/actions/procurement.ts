@@ -67,6 +67,7 @@ export async function createPurchaseOrder(data: {
           deliveryStatus: 'PENDING',
           totalCost,
           paymentTerms: data.paymentTerms || null,
+          deliveryTerms: data.deliveryTerms || null,
           leadTime: data.leadTime || null,
           generalRemarks: data.generalRemarks || null,
           authorizedBy: data.authorizedBy || null,

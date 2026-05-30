@@ -462,8 +462,10 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
         </View>
 
         {/* PAYMENT TERMS BOX */}
-        <View style={styles.paymentTermsBox} wrap={false}>
-          <Text style={styles.paymentTermsText}>- CDC (100 % payment by cheque on delivery).</Text>
+        <View style={styles.paymentTermsBox}>
+          {(invoice.remarks || "- CDC (100 % payment by cheque on delivery).").split('\n').map((line: string, i: number) => (
+            <Text key={i} style={styles.paymentTermsText}>{line}</Text>
+          ))}
         </View>
 
         {/* SIGNATURE CONTAINER */}

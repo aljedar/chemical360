@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { sendEmail, emailTemplates } from "@/lib/mail"
 
-export async function createInvoice(jobOrderId: string) {
+export async function createInvoice(jobOrderId: string, remarks?: string) {
   const jobOrder = await prisma.jobOrder.findUnique({
     where: { id: jobOrderId },
     include: {
@@ -36,7 +36,8 @@ export async function createInvoice(jobOrderId: string) {
       vatAmount,
       status: "DRAFT",
       issuedAt: new Date(),
-      dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000)
+      dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+      remarks: remarks || "- CDC (100 % payment by cheque on delivery)."
     }
   })
 
@@ -49,6 +50,7 @@ export async function createProformaInvoice(quotationId: string, data: {
   amount: number,
   vatAmount: number,
   paymentTerms: string,
+  remarks?: string,
   dueDate: Date
 }) {
   const year = new Date().getFullYear()
@@ -66,6 +68,7 @@ export async function createProformaInvoice(quotationId: string, data: {
       dueDate: data.dueDate,
       status: "DRAFT",
       issuedAt: new Date(),
+      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery)."
     }
   })
 
@@ -73,7 +76,7 @@ export async function createProformaInvoice(quotationId: string, data: {
   return invoice
 }
 
-export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId: string, amount: number) {
+export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId: string, amount: number, remarks?: string) {
   const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
   const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
@@ -92,6 +95,7 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
       dueDate,
       status: "DRAFT",
       issuedAt: new Date(),
+      remarks: remarks || "- CDC (100 % payment by cheque on delivery)."
     }
   })
 
@@ -136,6 +140,7 @@ export async function createManualInvoice(data: {
   vatAmount: number
   status: string
   dueDate: Date
+  remarks?: string
 }) {
   const invoice = await prisma.invoice.create({
     data: {
@@ -146,6 +151,7 @@ export async function createManualInvoice(data: {
       status: data.status,
       dueDate: data.dueDate,
       issuedAt: new Date(),
+      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery)."
     }
   })
 

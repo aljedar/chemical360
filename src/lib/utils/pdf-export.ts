@@ -445,6 +445,52 @@ export const exportPurchaseOrderPDF = (po: any) => {
 
   y += 20
 
+  // TERMS AND CONDITIONS
+  if (po.paymentTerms || po.deliveryTerms || po.leadTime || po.generalRemarks) {
+    doc.setTextColor(23, 104, 111)
+    doc.setFontSize(8)
+    doc.setFont('helvetica', 'bold')
+    doc.text('TERMS AND CONDITIONS', pageWidth / 2, y, { align: 'center' })
+    y += 5
+
+    doc.setTextColor(0, 0, 0)
+    
+    if (po.paymentTerms) {
+      doc.setFont('helvetica', 'bold')
+      doc.text('Payment Terms: ', 15, y)
+      doc.setFont('helvetica', 'normal')
+      doc.text(po.paymentTerms, 45, y)
+      y += 5
+    }
+
+    if (po.deliveryTerms) {
+      doc.setFont('helvetica', 'bold')
+      doc.text('Delivery Terms: ', 15, y)
+      doc.setFont('helvetica', 'normal')
+      doc.text(po.deliveryTerms, 45, y)
+      y += 5
+    }
+
+    if (po.leadTime) {
+      doc.setFont('helvetica', 'bold')
+      doc.text('Lead Time: ', 15, y)
+      doc.setFont('helvetica', 'normal')
+      doc.text(po.leadTime, 45, y)
+      y += 5
+    }
+
+    if (po.generalRemarks) {
+      doc.setFont('helvetica', 'bold')
+      doc.text('Remarks: ', 15, y)
+      doc.setFont('helvetica', 'normal')
+      const remarksLines = doc.splitTextToSize(po.generalRemarks, pageWidth - 60)
+      doc.text(remarksLines, 45, y)
+      y += remarksLines.length * 5
+    }
+
+    y += 10
+  }
+
   const signWidth = 60
   const signHeight = 25
 

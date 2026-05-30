@@ -49,6 +49,7 @@ const formSchema = z.object({
   vatAmount: z.number().min(0, "VAT must be positive"),
   status: z.string().min(1, "Please select a status"),
   dueDate: z.date(),
+  remarks: z.string().optional(),
 })
 
 type FormValues = z.infer<typeof formSchema>
@@ -90,6 +91,7 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
       vatAmount: 0,
       status: "DRAFT",
       dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+      remarks: "- CDC (100 % payment by cheque on delivery).",
     },
   })
 
@@ -278,6 +280,26 @@ export function CreateInvoiceDialog({ jobOrders, customTrigger }: CreateInvoiceD
                   )}
                 />
               </div>
+
+              <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                      <Receipt className="h-3 w-3 text-[#17686F]" /> Remarks (Beneficiary Details)
+                    </FormLabel>
+                    <FormControl>
+                      <textarea 
+                        placeholder="e.g. CDC (100 % payment by cheque on delivery)." 
+                        className={cn(inputStyle, "w-full min-h-[60px] py-3 resize-y")} 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
+                  </FormItem>
+                )}
+              />
 
               <div className="p-6 bg-slate-50 border border-slate-100 rounded-2xl flex items-center justify-between">
                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Calculated Yield (Total)</span>

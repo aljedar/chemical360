@@ -259,6 +259,7 @@ model PurchaseOrder {
   deliveryStatus        String               @default("PENDING")
   totalCost             Float
   paymentTerms          String?
+  deliveryTerms         String?
   leadTime              String?
   generalRemarks        String?
   authorizedBy          String?
@@ -405,6 +406,7 @@ model Invoice {
   dueDate         DateTime?
   paymentTerms    String?        // Custom terms/installments
   bankDetails     String?        // Snapshot of bank info used
+  remarks         String?        // Custom remarks for beneficiary details
   jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
   quotation       Quotation?     @relation(fields: [quotationId], references: [id])
   deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])

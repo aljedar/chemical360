@@ -21,9 +21,11 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "
 import { toast } from "sonner"
 import { createProformaInvoice } from "@/app/actions/invoice"
 import { useRouter } from "next/navigation"
+import { cn } from "@/lib/utils"
 
 const formSchema = z.object({
-  paymentTerms: z.string().min(1, "Required"),
+  paymentTerms: z.string().optional(),
+  remarks: z.string().optional(),
   dueDate: z.string(),
   amount: z.number(),
   vatAmount: z.number()
@@ -36,6 +38,7 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
   const [open, setOpen] = React.useState(false)
   const [isPending, setIsPending] = React.useState(false)
   const router = useRouter()
+  const inputStyle = "h-12 rounded-xl border-slate-100 font-bold text-sm bg-slate-50/50"
 
   const subtotal = (quotation.quotationItems || []).reduce((sum: number, item: any) => sum + (item.unitPrice * item.qty), 0)
   const vatAmount = subtotal * 0.05
@@ -43,8 +46,9 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      paymentTerms: "Four quarterly installments, payable every three months.\n- Payment N°1: 25% - due on acceptance\n- Payment N°2: 25% - due on shipment\n- Payment N°3: 25% - due after 3 months\n- Payment N°4: 25% - due after 6 months",
-      dueDate: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      paymentTerms: "100% Advance Payment",
+      remarks: "- CDC (100 % payment by cheque on delivery).",
+      dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
       amount: subtotal,
       vatAmount: vatAmount
     }
@@ -57,6 +61,7 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
         amount: values.amount,
         vatAmount: values.vatAmount,
         paymentTerms: values.paymentTerms,
+        remarks: values.remarks,
         dueDate: new Date(values.dueDate)
       })
       toast.success("Proforma Invoice issued")
@@ -139,7 +144,25 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
                         placeholder="Define payment milestones..." 
                       />
                     </FormControl>
-                    <FormMessage />
+                    <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
+                name="remarks"
+                render={({ field }) => (
+                  <FormItem className="space-y-2">
+                    <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks (Beneficiary Details)</FormLabel>
+                    <FormControl>
+                      <textarea 
+                        className={cn(inputStyle, "w-full min-h-[60px] py-3 resize-y p-4")} 
+                        placeholder="- CDC (100 % payment by cheque on delivery)." 
+                        {...field} 
+                      />
+                    </FormControl>
+                    <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
                   </FormItem>
                 )}
               />

@@ -65,6 +65,7 @@ const formSchema = z.object({
   jobOrderId: z.string().optional(),
   type: z.enum(["JOB_ORDER", "MRO", "STOCK"]),
   paymentTerms: z.string().optional(),
+  deliveryTerms: z.string().optional(),
   leadTime: z.string().optional(),
   generalRemarks: z.string().optional(),
   authorizedBy: z.string().optional(),
@@ -98,6 +99,7 @@ export function PurchaseOrderForm({
       jobOrderId: initialData?.jobOrderId || "",
       type: initialData?.type || "JOB_ORDER",
       paymentTerms: initialData?.paymentTerms || "",
+      deliveryTerms: initialData?.deliveryTerms || "",
       leadTime: initialData?.leadTime || "",
       generalRemarks: initialData?.generalRemarks || "",
       authorizedBy: initialData?.authorizedBy || "",
@@ -360,9 +362,9 @@ export function PurchaseOrderForm({
                 </div>
              </div>
 
-             {/* BOX 3: PAYMENT TERMS & LEADTIME */}
+             {/* BOX 3: PAYMENT TERMS, DELIVERY TERMS & LEADTIME */}
              <div className="bg-white p-10 rounded-[2.5rem] border-0 shadow-xl shadow-slate-200/50">
-                <div className="grid grid-cols-2 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                    <div className="space-y-4">
                       <div className="flex items-center gap-4">
                          <div className="h-8 w-8 rounded-lg bg-[#17686F]/5 flex items-center justify-center text-[#17686F]">
@@ -371,6 +373,15 @@ export function PurchaseOrderForm({
                          <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Payment Terms</span>
                       </div>
                       <input {...form.register("paymentTerms")} className={inputStyle + " w-full h-14 rounded-2xl bg-slate-50 border-0"} placeholder="e.g. 50% Advance..." />
+                   </div>
+                   <div className="space-y-4">
+                      <div className="flex items-center gap-4">
+                         <div className="h-8 w-8 rounded-lg bg-[#17686F]/5 flex items-center justify-center text-[#17686F]">
+                            <Activity className="h-4 w-4" />
+                         </div>
+                         <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">Delivery Terms</span>
+                      </div>
+                      <input {...form.register("deliveryTerms")} className={inputStyle + " w-full h-14 rounded-2xl bg-slate-50 border-0"} placeholder="e.g. Ex-Factory..." />
                    </div>
                    <div className="space-y-4">
                       <div className="flex items-center gap-4">
@@ -392,7 +403,7 @@ export function PurchaseOrderForm({
                    </div>
                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">General Remarks & Scope</span>
                 </div>
-                <input {...form.register("generalRemarks")} className={inputStyle + " w-full h-14 rounded-2xl bg-slate-50 border-0"} placeholder="Internal notes or special instructions..." />
+                <textarea {...form.register("generalRemarks")} className={cn(inputStyle, "w-full min-h-[100px] py-4 rounded-2xl bg-slate-50 border-0 resize-y")} placeholder="Internal notes or special instructions..." />
              </div>
           </div>
 
