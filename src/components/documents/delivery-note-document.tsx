@@ -146,7 +146,13 @@ const styles = StyleSheet.create({
   termBold: {
     fontWeight: "bold",
     color: "#334155",
-    textTransform: "uppercase",
+  },
+  remarksBox: {
+    borderWidth: 1,
+    borderColor: "#1e293b",
+    padding: 6,
+    marginTop: 4,
+    minHeight: 45,
   },
   footer: {
     marginTop: 30,
@@ -263,20 +269,33 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
         <View style={styles.termsSection}>
           <Text style={styles.termsTitle}>Terms and Conditions</Text>
           <View style={styles.termItem}>
-            <Text style={styles.termBullet}>•</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Report discrepancies within 48 hours.</Text>
+            <Text style={styles.termBullet}>o</Text>
+            <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</Text>
           </View>
           <View style={styles.termItem}>
-            <Text style={styles.termBullet}>•</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Retention of Title:</Text> Goods remain JSF property until full payment is received.</Text>
+            <Text style={styles.termBullet}>o</Text>
+            <Text style={styles.termText}><Text style={styles.termBold}>Retention of Title:</Text> All goods remain the property of JSF until full payment is received, notwithstanding delivery and acceptance by the client.</Text>
           </View>
           <View style={styles.termItem}>
-            <Text style={styles.termBullet}>•</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Packaging & Handling:</Text> JSF is not liable for damage during unloading or transit after handover.</Text>
+            <Text style={styles.termBullet}>o</Text>
+            <Text style={styles.termText}><Text style={styles.termBold}>Packaging and Handling:</Text> Goods are packed with due care. JSF is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</Text>
           </View>
           <View style={styles.termItem}>
-            <Text style={styles.termBullet}>•</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Acceptance:</Text> Signature confirms receipt in stated quantity and good condition.</Text>
+            <Text style={styles.termBullet}>o</Text>
+            <Text style={styles.termText}><Text style={styles.termBold}>Acceptance of Delivery:</Text> The recipient's signature confirms receipt of goods in stated quantity and apparent good condition.</Text>
+          </View>
+          <View style={styles.termItem}>
+            <Text style={styles.termBullet}>o</Text>
+            <Text style={styles.termText}><Text style={styles.termBold}>Jurisdiction:</Text> All deliveries are subject to the governing law and jurisdiction stated in the commercial contract or quotation.</Text>
+          </View>
+          <View style={styles.termItem}>
+            <Text style={styles.termBullet}>o</Text>
+            <Text style={styles.termText}><Text style={styles.termBold}>Remarks:</Text></Text>
+          </View>
+          <View style={styles.remarksBox}>
+            {(deliveryOrder.remarks || "").split('\n').map((line: string, i: number) => (
+              <Text key={i} style={{ fontSize: 7, color: "#1e293b", marginBottom: 1 }}>{line}</Text>
+            ))}
           </View>
         </View>
 

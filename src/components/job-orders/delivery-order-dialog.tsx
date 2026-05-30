@@ -17,6 +17,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { toast } from "sonner"
@@ -194,7 +195,7 @@ export function DeliveryOrderDialog({ joId, joItems, customTrigger }: {
                   <FormItem>
                     <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400">Shipment Remarks</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Container number, driver name, etc." className="h-12 rounded-xl border-slate-100 font-medium" />
+                      <Textarea {...field} placeholder="Container number, driver name, etc." className="min-h-[80px] rounded-xl border-slate-100 font-medium custom-scrollbar" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
