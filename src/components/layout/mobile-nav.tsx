@@ -39,7 +39,7 @@ export function MobileNav({ role, session }: any) {
 
       {/* DRAWER CONTENT */}
       <div className={`
-        fixed inset-y-0 left-0 z-[101] w-[300px] bg-gradient-to-b from-[#17686F] to-[#008F72] border-r border-[#17686F]/20 shadow-2xl flex flex-col transform transition-transform duration-500 ease-out
+        fixed inset-y-0 left-0 z-[101] w-[300px] h-[100dvh] bg-[#17686F] bg-gradient-to-b from-[#17686F] to-[#008F72] border-r border-[#17686F]/20 shadow-2xl flex flex-col transform transition-transform duration-500 ease-out
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}>
         <div className="h-24 flex items-center justify-between px-8 border-b border-white/10">
