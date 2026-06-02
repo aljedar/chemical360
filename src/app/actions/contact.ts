@@ -48,6 +48,15 @@ export async function createContact(formData: FormData) {
 
     const isExistingClient = validatedData.clientType === "EXISTING" && validatedData.clientId
 
+    if (!isExistingClient && validatedData.newCompanyName) {
+      const existingClient = await prisma.client.findUnique({
+        where: { name: validatedData.newCompanyName }
+      });
+      if (existingClient) {
+        return { success: false, message: "A client with this company name already exists. Please select them as an 'Existing Client' instead." };
+      }
+    }
+
     console.log("Creating contact...", {
        type: isExistingClient ? "CLIENT" : "LEAD",
        name: validatedData.name,
@@ -135,27 +144,47 @@ export async function convertLeadToClient(contactId: string) {
 
     // 2. Create a new Client record
     const clientCode = await generateUniqueCode(targetName)
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const newClient = await (prisma as any).client.create({
-      data: {
-        name: targetName,
-        clientCode,
-        email: contact.email || null,
-        phone: contact.phone || null,
-        address: contact.address || null,
+    let newClient;
+    try {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      newClient = await (prisma as any).client.create({
+        data: {
+          name: targetName,
+          clientCode,
+          email: contact.email || null,
+          phone: contact.phone || null,
+          address: contact.address || null,
+        }
+      })
+    } catch (error: any) {
+      if (error.code === 'P2002') {
+        return { success: false, message: "A client with this company name already exists." }
       }
-    })
+      throw error;
+    }
 
-    // 3. Update the contact: link to new client, clear companyName, flip type
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (prisma as any).contact.update({
-      where: { id: contactId },
-      data: {
-        type: "CLIENT",
-        companyName: null,
-        client: { connect: { id: newClient.id } }
-      }
-    })
+    // 3. Update all contacts with the same company name: link to new client, clear companyName, flip type
+    if (contact.companyName) {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (prisma as any).contact.updateMany({
+        where: { type: "LEAD", companyName: contact.companyName },
+        data: {
+          type: "CLIENT",
+          companyName: null,
+          clientId: newClient.id
+        }
+      })
+    } else {
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (prisma as any).contact.update({
+        where: { id: contactId },
+        data: {
+          type: "CLIENT",
+          companyName: null,
+          clientId: newClient.id
+        }
+      })
+    }
 
     revalidatePath("/dashboard/clients")
     revalidatePath("/dashboard/contacts")
@@ -182,6 +211,15 @@ export async function updateContact(id: string, formData: FormData) {
     
     const validatedData = contactSchema.parse(rawData)
     const isExistingClient = validatedData.clientType === "EXISTING" && validatedData.clientId
+
+    if (!isExistingClient && validatedData.newCompanyName) {
+      const existingClient = await prisma.client.findUnique({
+        where: { name: validatedData.newCompanyName }
+      });
+      if (existingClient) {
+        return { success: false, message: "A client with this company name already exists. Please select them as an 'Existing Client' instead." };
+      }
+    }
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const data: any = {

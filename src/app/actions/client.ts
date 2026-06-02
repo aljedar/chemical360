@@ -115,6 +115,7 @@ export async function createClient(formData: FormData) {
     // Catch Prisma unique constraint errors
     if (error.code === 'P2002') {
       const targets = error.meta?.target as string[] || [];
+      if (targets.includes('name')) return { success: false, message: "A client with this company name already exists." };
       if (targets.includes('email')) return { success: false, message: "A client with this email already exists." };
       if (targets.includes('clientCode')) return { success: false, message: "This Client ID is already in use. Please use a unique ID." };
       if (targets.includes('trn')) return { success: false, message: "This TRN number is already registered for another client." };
@@ -164,7 +165,15 @@ export async function updateClient(id: string, formData: FormData) {
     revalidatePath(`/dashboard/clients/${id}`)
     
     return { success: true }
-  } catch (error) {
+  } catch (error: any) {
+    if (error.code === 'P2002') {
+      const targets = error.meta?.target as string[] || [];
+      if (targets.includes('name')) return { success: false, message: "A client with this company name already exists." };
+      if (targets.includes('email')) return { success: false, message: "A client with this email already exists." };
+      if (targets.includes('clientCode')) return { success: false, message: "This Client ID is already in use." };
+      if (targets.includes('trn')) return { success: false, message: "This TRN number is already registered for another client." };
+      return { success: false, message: "A client with similar unique details already exists." };
+    }
     if (error instanceof z.ZodError) {
       return { success: false, errors: error.flatten().fieldErrors }
     }
