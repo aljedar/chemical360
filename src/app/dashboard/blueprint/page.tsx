@@ -89,7 +89,6 @@ export default function BlueprintPage() {
                    </div>
                  ))}
               </div>
-              <div className="hidden md:block absolute top-1/2 left-0 w-full h-1 bg-slate-100 -translate-y-1/2 z-0" />
            </div>
         </CardContent>
       </Card>
