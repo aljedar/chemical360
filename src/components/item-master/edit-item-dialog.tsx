@@ -473,7 +473,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                                   </Button>
                                                 </FormControl>
                                               </PopoverTrigger>
-                                              <PopoverContent className="w-[300px] p-0 rounded-xl shadow-2xl border-slate-100 z-[9999]" align="start">
+                                              <PopoverContent className="w-[300px] p-0 rounded-xl shadow-2xl border-slate-100 bg-white z-[9999]" align="start">
                                                 <Command>
                                                   <CommandInput placeholder="Search clients..." />
                                                   <CommandList>
