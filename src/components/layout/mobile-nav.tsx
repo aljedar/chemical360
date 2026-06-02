@@ -39,33 +39,26 @@ export function MobileNav({ role, session }: any) {
 
       {/* DRAWER CONTENT */}
       <div className={`
-        fixed inset-y-0 left-0 z-[101] w-[300px] bg-white border-r border-indigo-50 shadow-2xl flex flex-col transform transition-transform duration-500 ease-out
+        fixed inset-y-0 left-0 z-[101] w-[300px] bg-gradient-to-b from-[#17686F] to-[#008F72] border-r border-[#17686F]/20 shadow-2xl flex flex-col transform transition-transform duration-500 ease-out
         ${isOpen ? "translate-x-0" : "-translate-x-full"}
       `}>
-        <div className="h-20 flex items-center justify-between px-8 border-b border-indigo-50">
-          <Link 
-            href="/dashboard" 
-            className="flex items-center gap-2 group"
-            onClick={() => setIsOpen(false)}
-          >
-             <div className="h-8 w-8 rounded-lg bg-indigo-600 flex items-center justify-center">
-                <span className="font-bold text-white text-sm">J</span>
-             </div>
-             <div className="flex items-center gap-2 scale-90 origin-left">
-               <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] text-white p-1.5 px-2.5 rounded-lg shadow-md shadow-[#17686F]/30">
-                 <span className="font-black text-xl tracking-tighter leading-none">J</span>
+        <div className="h-24 flex items-center justify-between px-8 border-b border-white/10">
+          <Link href="/dashboard" className="flex items-center gap-2 group" onClick={() => setIsOpen(false)}>
+             <div className="flex items-center gap-2">
+               <div className="bg-white/10 text-white p-1 rounded-lg shadow-sm border border-white/20 flex items-center justify-center w-11 h-11">
+                 <img src="/logo-jsf.png" alt="JSF" className="w-8 h-8 object-contain brightness-0 invert" />
                </div>
                <div className="flex flex-col">
-                 <span className="font-black text-xl tracking-tighter text-slate-900 leading-none">
-                   JAF <span className="bg-gradient-to-r from-amber-400 to-orange-500 text-transparent bg-clip-text">ARC</span>
+                 <span className="font-black text-2xl tracking-tighter text-white leading-none">
+                   ARC
                  </span>
-                 <span className="text-[9px] font-bold tracking-[0.3em] text-[#17686F] uppercase leading-none mt-0.5">Systems</span>
+                 <span className="text-[8px] font-black tracking-[0.4em] text-white/50 uppercase leading-none mt-1">Systems</span>
                </div>
              </div>
           </Link>
           <button 
             onClick={() => setIsOpen(false)}
-            className="h-10 w-10 text-slate-400 hover:bg-slate-50 flex items-center justify-center rounded-xl transition-colors"
+            className="h-10 w-10 text-white/60 hover:bg-white/10 flex items-center justify-center rounded-xl transition-colors"
           >
             <X className="h-5 w-5" />
           </button>
@@ -75,20 +68,18 @@ export function MobileNav({ role, session }: any) {
           <SideNav role={role} onNavClick={() => setIsOpen(false)} />
         </div>
 
-        <div className="p-6 border-t border-indigo-50 space-y-4">
-          <div className="flex items-center gap-3">
-             <Avatar className="h-11 w-11 rounded-xl border border-slate-100">
+        <div className="p-6 mt-auto">
+          <div className="bg-white/10 backdrop-blur-md p-3 rounded-2xl border border-white/10 flex items-center gap-3">
+             <Avatar className="h-10 w-10 rounded-xl border border-white/20">
                 <AvatarImage src={session.user?.image || ""} alt="User Avatar" />
-                <AvatarFallback className="rounded-xl bg-[#17686F]/5 text-[#17686F] font-bold">{getInitials(session.user?.name || session.user?.email)}</AvatarFallback>
+                <AvatarFallback className="rounded-xl bg-white/10 text-white font-bold text-xs">{getInitials(session.user?.name || session.user?.email)}</AvatarFallback>
              </Avatar>
-             <div className="flex flex-col min-w-0">
-                <span className="text-sm font-bold text-slate-900 truncate">{session.user?.name}</span>
-                <Badge className="text-[10px] w-fit rounded-lg px-2 h-5 bg-[#17686F]/5 text-[#17686F] border-0 mt-1 font-bold">
-                   {role}
-                </Badge>
+             <div className="flex flex-col min-w-0 text-white flex-1">
+                <span className="text-xs font-bold truncate leading-none">{session.user?.name}</span>
+                <span className="text-[10px] opacity-60 font-medium mt-1 truncate">{role}</span>
              </div>
+             <SignOutButton />
           </div>
-          <SignOutButton variant="full" />
         </div>
       </div>
     </div>
