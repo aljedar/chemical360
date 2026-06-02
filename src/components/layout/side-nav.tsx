@@ -51,7 +51,7 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                     "group flex items-center gap-3 rounded-xl px-3 py-2 text-sm font-medium transition-all duration-300 ease-out",
                     isActive 
                       ? "bg-white/10 text-white shadow-lg shadow-black/5 border border-white/10" 
-                      : "text-white/60 hover:bg-white/5 hover:text-white"
+                      : "text-white/60 hover:bg-white/5 hover:text-white border border-transparent"
                   )}
                 >
                   <div className={cn(
