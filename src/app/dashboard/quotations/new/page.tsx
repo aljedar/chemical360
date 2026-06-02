@@ -38,6 +38,7 @@ export default async function NewQuotationPage({
   }
 
   const itemMasters = await prisma.itemMaster.findMany({
+    where: { isNonSellable: false },
     orderBy: { itemCode: 'asc' },
     select: { itemCode: true, description: true, drawingNo: true, revision: true, sellingPrice: true }
   })

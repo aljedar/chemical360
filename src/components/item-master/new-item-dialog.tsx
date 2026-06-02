@@ -47,6 +47,7 @@ const formSchema = z.object({
   constructionCode: z.string().optional(),
   totalCost: z.coerce.number().default(0),
   sellingPrice: z.coerce.number().default(0),
+  isNonSellable: z.boolean().default(false),
   pdfUrl: z.string().optional(),
   leadTime: z.string().optional(),
   additionalInfo: z.any().optional(),
@@ -90,6 +91,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
       description: "",
       totalCost: 0,
       sellingPrice: 0,
+      isNonSellable: false,
       leadTime: "",
       overhead: 0,
       revision: 0,
@@ -382,8 +384,8 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                 </Button>
                              </div>
 
-                             <div className="col-span-3 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Measurement Unit</label>
+                             <div className="col-span-2 space-y-2">
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Unit</label>
                                 <FormField control={form.control} name="unit" render={({ field }) => (
                                     <Select onValueChange={field.onChange} value={field.value}>
                                         <FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Unit..." /></SelectTrigger></FormControl>
@@ -392,16 +394,26 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                 )} />
                              </div>
 
-                             <div className="col-span-4 space-y-2">
+                             <div className="col-span-3 space-y-2">
                                 <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Avg Purchase Cost (AED)</label>
                                 <FormField control={form.control} name="totalCost" render={({ field }) => (
                                     <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
                                 )} />
                              </div>
-                             <div className="col-span-5 space-y-2">
-                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Target Selling Price (AED)</label>
+                             
+                             <div className="col-span-3 space-y-2 mt-6">
+                                <FormField control={form.control} name="isNonSellable" render={({ field }) => (
+                                    <div className="flex items-center space-x-2 p-2 px-3 rounded-xl border border-slate-200 bg-white h-11 shadow-sm">
+                                      <input type="checkbox" id="non-sellable" className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600" checked={field.value} onChange={field.onChange} />
+                                      <label htmlFor="non-sellable" className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer">Non Sellable</label>
+                                    </div>
+                                )} />
+                             </div>
+
+                             <div className="col-span-4 space-y-2">
+                                <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Target Selling Price</label>
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
-                                    <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
+                                    <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-100 opacity-50 cursor-not-allowed' : ''}`} onChange={e => field.onChange(Number(e.target.value))} />
                                 )} />
                              </div>
 

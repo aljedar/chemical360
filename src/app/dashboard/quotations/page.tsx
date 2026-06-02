@@ -27,6 +27,7 @@ export default async function QuotationsPage() {
       orderBy: { createdAt: 'desc' }
     }),
     prisma.itemMaster.findMany({
+      where: { isNonSellable: false },
       orderBy: { itemCode: 'asc' },
       select: { itemCode: true, description: true, drawingNo: true, revision: true, sellingPrice: true, pdfUrl: true }
     })
