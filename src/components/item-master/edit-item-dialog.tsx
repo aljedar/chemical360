@@ -317,32 +317,14 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                           <FormField control={form.control} name="category" render={({ field }) => (
                               <FormItem>
                                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Category</label>
-                                  <Select onValueChange={field.onChange} value={field.value} disabled={!watched.family}>
-                                      <FormControl>
-                                          <SelectTrigger className={inputStyle}>
-                                              <SelectValue placeholder="Component Category..." />
-                                          </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">
-                                          {categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}
-                                      </SelectContent>
-                                  </Select>
+                                  <FormItem><Select onValueChange={field.onChange} value={field.value} disabled={!watched.family}><FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Component Category..." /></SelectTrigger></FormControl><SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">{categories.map(c => <SelectItem key={c} value={c}>{c}</SelectItem>)}</SelectContent></Select><FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" /></FormItem>
                               </FormItem>
                           )} />
 
                           <FormField control={form.control} name="type" render={({ field }) => (
                               <FormItem>
                                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Type</label>
-                                  <Select onValueChange={field.onChange} value={field.value} disabled={!watched.category}>
-                                      <FormControl>
-                                          <SelectTrigger className={inputStyle}>
-                                              <SelectValue placeholder="Technical Type..." />
-                                          </SelectTrigger>
-                                      </FormControl>
-                                      <SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">
-                                          {types.map((t: any) => <SelectItem key={t} value={t}>{t}</SelectItem>)}
-                                      </SelectContent>
-                                  </Select>
+                                  <FormItem><Select onValueChange={field.onChange} value={field.value} disabled={!watched.category}><FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Technical Type..." /></SelectTrigger></FormControl><SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">{types.map((t: any) => <SelectItem key={t} value={t}>{t}</SelectItem>)}</SelectContent></Select><FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" /></FormItem>
                               </FormItem>
                           )} />
                       </div>
@@ -368,25 +350,29 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                                   else if (watched.type === 'Additive') options = GRADES.COATING_ADD
                                                   
                                                   return (
-                                                      <Select onValueChange={field.onChange} value={field.value || undefined}>
-                                                          <FormControl>
-                                                              <SelectTrigger className={inputStyle}>
-                                                                  <SelectValue placeholder="Select Grade..." />
-                                                              </SelectTrigger>
-                                                          </FormControl>
-                                                          <SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">
-                                                              {options.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
-                                                          </SelectContent>
-                                                      </Select>
+                                                    <FormItem>
+                                                        <Select onValueChange={field.onChange} value={field.value}>
+                                                            <FormControl>
+                                                                <SelectTrigger className={inputStyle}>
+                                                                    <SelectValue placeholder="Grade..." />
+                                                                </SelectTrigger>
+                                                            </FormControl>
+                                                            <SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">
+                                                                {options.map((o: any) => <SelectItem key={o.value} value={o.value}>{o.label}</SelectItem>)}
+                                                            </SelectContent>
+                                                        </Select>
+                                                        <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                                    </FormItem>
                                                   )
                                               }
                                               return (
-                                                  <>
-                                                    <Input {...field} list="edit-grades-list" className={inputStyle} placeholder="e.g. AISI 304..." value={field.value || ''} />
+                                                  <FormItem>
+                                                    <FormControl><Input {...field} list="edit-grades-list" className={inputStyle} placeholder="e.g. AISI 304..." value={field.value || ''} /></FormControl>
                                                     <datalist id="edit-grades-list">
                                                       {GRADES.MAT.map(g => <option key={g} value={g} />)}
                                                     </datalist>
-                                                  </>
+                                                    <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                                  </FormItem>
                                               )
                                           }} />
                                       </div>
@@ -394,15 +380,21 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                           <div className="col-span-4 space-y-2">
                                               <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Thickness / Dim</label>
                                               <FormField control={form.control} name="thickness" render={({ field }) => (
-                                                  <Input {...field} className={inputStyle} placeholder="e.g. 2mm, M20..." value={field.value || ''} />
+                                                <FormItem>
+                                                    <FormControl><Input {...field} className={inputStyle} placeholder="e.g. 2mm, M20..." value={field.value || ''} /></FormControl>
+                                                    <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                                </FormItem>
                                               )} />
                                           </div>
                                       )}
                                       <div className="col-span-4 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Ref Standard</label>
                                           <FormField control={form.control} name="standard" render={({ field }) => (
-                                              <Input {...field} className={inputStyle} placeholder="EN 10025-2, etc." />
-                                          )} />
+                                            <FormItem>
+                                                <FormControl><Input {...field} className={inputStyle} placeholder="e.g. ASTM, DIN, ISO..." /></FormControl>
+                                                <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                            </FormItem>
+                                        )} />
                                       </div>
                                   </>
                                )}
@@ -412,20 +404,29 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                       <div className="col-span-4 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Drawing Number</label>
                                           <FormField control={form.control} name="drawingNo" render={({ field }) => (
-                                              <Input {...field} className={inputStyle} placeholder="DWG-..." />
+                                            <FormItem>
+                                                <FormControl><Input {...field} className={inputStyle} placeholder="DWG-..." /></FormControl>
+                                                <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                            </FormItem>
                                           )} />
                                       </div>
                                       <div className="col-span-2 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">REV</label>
                                           <FormField control={form.control} name="revision" render={({ field }) => (
-                                              <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
+                                              <FormItem>
+                                                <FormControl><Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} /></FormControl>
+                                                <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                              </FormItem>
                                           )} />
                                       </div>
                                       <div className="col-span-6 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Construction Code</label>
                                           <FormField control={form.control} name="constructionCode" render={({ field }) => (
-                                              <Input {...field} className={inputStyle} placeholder="EN, ISO, JIS, etc." />
-                                          )} />
+                                            <FormItem>
+                                                <FormControl><Input {...field} className={inputStyle} placeholder="EN, ISO, JIS, etc." /></FormControl>
+                                                <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                            </FormItem>
+                                        )} />
                                       </div>
                                       <div className="col-span-8 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Client / Company Name</label>
@@ -479,20 +480,25 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                       <div className="col-span-4 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-emerald-600 ml-1">Overhead (%)</label>
                                         <FormField control={form.control} name="overhead" render={({ field }) => (
-                                            <div className="relative">
-                                                <TrendingUp className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500" />
-                                                <Input type="number" {...field} className={`${inputStyle} pl-12 text-emerald-700`} onChange={e => {
-                                                    const newOverhead = Number(e.target.value)
-                                                    field.onChange(newOverhead)
-                                                    if (watched.family === 'MAP') {
-                                                        const currentCost = form.getValues('totalCost') || 0
-                                                        if (currentCost > 0) {
-                                                            const newPrice = currentCost * (1 + (newOverhead / 100))
-                                                            form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
-                                                        }
-                                                    }
-                                                }} />
-                                            </div>
+                                            <FormItem>
+                                                <FormControl>
+                                                    <div className="relative">
+                                                        <TrendingUp className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500" />
+                                                        <Input type="number" {...field} className={`${inputStyle} pl-12 text-emerald-700`} onChange={e => {
+                                                            const newOverhead = Number(e.target.value)
+                                                            field.onChange(newOverhead)
+                                                            if (watched.family === 'MAP') {
+                                                                const currentCost = form.getValues('totalCost') || 0
+                                                                if (currentCost > 0) {
+                                                                    const newPrice = currentCost * (1 + (newOverhead / 100))
+                                                                    form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
+                                                                }
+                                                            }
+                                                        }} />
+                                                    </div>
+                                                </FormControl>
+                                                <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                            </FormItem>
                                         )} />
                                       </div>
                                   </>
@@ -501,7 +507,10 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                <div className="col-span-11 space-y-2">
                                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Technical Item Description</label>
                                   <FormField control={form.control} name="description" render={({ field }) => (
-                                      <Input {...field} className={`${inputStyle} h-14 text-sm`} placeholder="Detailed technical nomenclature..." />
+                                      <FormItem>
+                                          <FormControl><input {...field} className={`${inputStyle} h-14 text-sm`} placeholder="Detailed technical nomenclature..." /></FormControl>
+                                          <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                      </FormItem>
                                   )} />
                                </div>
 
@@ -525,31 +534,39 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                <div className="col-span-2 space-y-2">
                                   <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Unit</label>
                                   <FormField control={form.control} name="unit" render={({ field }) => (
-                                      <Select onValueChange={field.onChange} value={field.value}>
-                                          <FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Unit..." /></SelectTrigger></FormControl>
-                                          <SelectContent className="bg-white rounded-xl shadow-2xl">{UNITS.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
-                                      </Select>
+                                    <FormItem>
+                                        <Select onValueChange={field.onChange} value={field.value}>
+                                            <FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Unit..." /></SelectTrigger></FormControl>
+                                            <SelectContent className="bg-white rounded-xl shadow-2xl">{UNITS.map(u => <SelectItem key={u} value={u}>{u}</SelectItem>)}</SelectContent>
+                                        </Select>
+                                        <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                    </FormItem>
                                   )} />
                                </div>
 
                                <div className="col-span-3 space-y-2">
                                   <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">AVG PURCHASE COST (AED)</label>
                                 <FormField control={form.control} name="totalCost" render={({ field }) => (
-                                    <Input type="number" {...field} className={inputStyle} onChange={e => {
-                                        const newCost = Number(e.target.value)
-                                        field.onChange(newCost)
-                                        if (watched.family === 'MAP' && newCost > 0) {
-                                            const currentOverhead = form.getValues('overhead') || 0
-                                            const currentPrice = form.getValues('sellingPrice') || 0
-                                            if (currentOverhead !== 0) {
-                                                const newPrice = newCost * (1 + (currentOverhead / 100))
-                                                form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
-                                            } else if (currentPrice > 0) {
-                                                const newOverhead = ((currentPrice - newCost) / newCost) * 100
-                                                form.setValue('overhead', Number(newOverhead.toFixed(2)))
-                                            }
-                                        }
-                                    }} />
+                                    <FormItem>
+                                        <FormControl>
+                                            <Input type="number" {...field} className={inputStyle} onChange={e => {
+                                                const newCost = Number(e.target.value)
+                                                field.onChange(newCost)
+                                                if (watched.family === 'MAP' && newCost > 0) {
+                                                    const currentOverhead = form.getValues('overhead') || 0
+                                                    const currentPrice = form.getValues('sellingPrice') || 0
+                                                    if (currentOverhead !== 0) {
+                                                        const newPrice = newCost * (1 + (currentOverhead / 100))
+                                                        form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
+                                                    } else if (currentPrice > 0) {
+                                                        const newOverhead = ((currentPrice - newCost) / newCost) * 100
+                                                        form.setValue('overhead', Number(newOverhead.toFixed(2)))
+                                                    }
+                                                }
+                                            }} />
+                                        </FormControl>
+                                        <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                    </FormItem>
                                 )} />
                                </div>
                                
@@ -565,24 +582,32 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                <div className="col-span-4 space-y-2">
                                   <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
-                                    <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => {
-                                        const newPrice = Number(e.target.value)
-                                        field.onChange(newPrice)
-                                        if (watched.family === 'MAP') {
-                                            const currentCost = form.getValues('totalCost') || 0
-                                            if (currentCost > 0) {
-                                                const newOverhead = ((newPrice - currentCost) / currentCost) * 100
-                                                form.setValue('overhead', Number(newOverhead.toFixed(2)))
-                                            }
-                                        }
-                                    }} />
+                                    <FormItem>
+                                        <FormControl>
+                                            <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => {
+                                                const newPrice = Number(e.target.value)
+                                                field.onChange(newPrice)
+                                                if (watched.family === 'MAP') {
+                                                    const currentCost = form.getValues('totalCost') || 0
+                                                    if (currentCost > 0) {
+                                                        const newOverhead = ((newPrice - currentCost) / currentCost) * 100
+                                                        form.setValue('overhead', Number(newOverhead.toFixed(2)))
+                                                    }
+                                                }
+                                            }} />
+                                        </FormControl>
+                                        <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                    </FormItem>
                                 )} />
                                </div>
 
                                <div className="col-span-12 space-y-2">
                                   <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Estimated Lead Time</label>
                                   <FormField control={form.control} name="leadTime" render={({ field }) => (
-                                      <Input {...field} className={inputStyle} placeholder="e.g. 2-3 weeks, 10 working days..." />
+                                    <FormItem>
+                                        <FormControl><Input {...field} className={inputStyle} placeholder="e.g. 2-3 weeks, 10 working days..." /></FormControl>
+                                        <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                    </FormItem>
                                   )} />
                                </div>
                           </div>
