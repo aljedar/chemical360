@@ -56,7 +56,7 @@ model VerificationToken {
 
 model Client {
   id         String    @id @default(cuid())
-  name       String    @unique
+  name       String
   email      String?   @unique
   phone      String?
   createdAt  DateTime  @default(now())
