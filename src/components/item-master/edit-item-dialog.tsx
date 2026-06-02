@@ -461,9 +461,9 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                </div>
 
                                <div className="col-span-3 space-y-2">
-                                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Avg Purchase Cost (AED)</label>
+                                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">AVG PURCHASE COST (AED)</label>
                                   <FormField control={form.control} name="totalCost" render={({ field }) => (
-                                      <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
+                                      <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
                                   )} />
                                </div>
                                

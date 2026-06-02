@@ -87,6 +87,24 @@ export async function createPurchaseOrder(data: {
         }
       })
 
+      // Update ItemMaster totalCost (Avg Purchase Cost)
+      for (const item of data.items) {
+        if (item.itemMasterId) {
+          const allItems = await tx.purchaseOrderItem.findMany({
+            where: { itemMasterId: item.itemMasterId },
+            select: { unitCost: true }
+          })
+          if (allItems.length > 0) {
+            const sum = allItems.reduce((acc, curr) => acc + curr.unitCost, 0)
+            const avg = sum / allItems.length
+            await tx.itemMaster.update({
+              where: { id: item.itemMasterId },
+              data: { totalCost: avg }
+            })
+          }
+        }
+      }
+
       return { success: true, id: po.id }
     })
   } catch (error) {
