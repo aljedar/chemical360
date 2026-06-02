@@ -32,7 +32,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { COUNTRIES } from "@/lib/countries"
+import { COUNTRIES, getFlagUrl } from "@/lib/countries"
 
 const INDUSTRIES = [
   "Construction",
@@ -295,7 +295,10 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                         <SelectContent className="bg-white">
                           {COUNTRIES.map((country) => (
                             <SelectItem key={country.code} value={country.name}>
-                              {country.name}
+                              <div className="flex items-center gap-3">
+                                <img src={getFlagUrl(country.name)} alt={country.name} className="h-3 w-4 object-cover rounded-[1px] shadow-sm" />
+                                {country.name}
+                              </div>
                             </SelectItem>
                           ))}
                         </SelectContent>
