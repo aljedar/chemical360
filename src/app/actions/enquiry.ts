@@ -9,31 +9,29 @@ const enquirySchema = z.object({
   description: z.string().min(10, "Description must be at least 10 characters"),
 })
 
-async function generateEnquiryNumber() {
-  const dateStr = new Date().toISOString().split("T")[0].replace(/-/g, "")
-  const prefix = `ENQ-${dateStr}`
+async function generateEnquiryNumber(clientCode: string) {
+  const yearStr = new Date().getFullYear().toString().substring(2)
+  const startOfYear = new Date(new Date().getFullYear(), 0, 1)
   
-  // Find the last enquiry for today to increment
   const lastEnquiry = await prisma.enquiry.findFirst({
     where: {
-      enquiryNumber: {
-        startsWith: prefix
-      }
+      createdAt: { gte: startOfYear }
     },
     orderBy: {
-      enquiryNumber: 'desc'
+      createdAt: 'desc'
     }
   })
 
   let nextNum = 1
-  if (lastEnquiry) {
-    const lastNumStr = lastEnquiry.enquiryNumber.split("-").pop()
-    if (lastNumStr) {
+  if (lastEnquiry && lastEnquiry.enquiryNumber.includes(`/${yearStr}/`)) {
+    const parts = lastEnquiry.enquiryNumber.split("/")
+    const lastNumStr = parts[parts.length - 1]
+    if (lastNumStr && !isNaN(parseInt(lastNumStr, 10))) {
       nextNum = parseInt(lastNumStr, 10) + 1
     }
   }
 
-  return `${prefix}-${nextNum.toString().padStart(3, '0')}`
+  return `ENQ/${clientCode}/${yearStr}/${nextNum.toString().padStart(3, '0')}`
 }
 
 export async function createEnquiry(formData: FormData) {
@@ -44,7 +42,10 @@ export async function createEnquiry(formData: FormData) {
     }
     
     const validatedData = enquirySchema.parse(rawData)
-    const enquiryNumber = await generateEnquiryNumber()
+    
+    const client = await prisma.client.findUnique({ where: { id: validatedData.clientId } })
+    const clientCode = client?.clientCode || "UNK"
+    const enquiryNumber = await generateEnquiryNumber(clientCode)
 
     await prisma.enquiry.create({
       data: {
