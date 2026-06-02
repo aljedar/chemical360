@@ -451,7 +451,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                </div>
 
                                <div className="col-span-2 space-y-2">
-                                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Unit</label>
+                                  <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Unit</label>
                                   <FormField control={form.control} name="unit" render={({ field }) => (
                                       <Select onValueChange={field.onChange} value={field.value}>
                                           <FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Unit..." /></SelectTrigger></FormControl>
@@ -461,7 +461,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                </div>
 
                                <div className="col-span-3 space-y-2">
-                                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">AVG PURCHASE COST (AED)</label>
+                                  <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">AVG PURCHASE COST (AED)</label>
                                   <FormField control={form.control} name="totalCost" render={({ field }) => (
                                       <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
                                   )} />
@@ -471,13 +471,13 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                   <FormField control={form.control} name="isNonSellable" render={({ field }) => (
                                       <div className="flex items-center space-x-2 p-2 px-3 rounded-xl border border-slate-200 bg-white h-11 shadow-sm">
                                         <input type="checkbox" id="edit-non-sellable" className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-600" checked={field.value} onChange={field.onChange} />
-                                        <label htmlFor="edit-non-sellable" className="text-[9px] font-black uppercase tracking-widest text-slate-500 cursor-pointer">Non Sellable</label>
+                                        <label htmlFor="edit-non-sellable" className="text-[8px] font-black uppercase tracking-wider text-slate-500 cursor-pointer whitespace-nowrap">Non Sellable</label>
                                       </div>
                                   )} />
                                </div>
 
                                <div className="col-span-4 space-y-2">
-                                  <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Target Selling Price</label>
+                                  <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
                                   <FormField control={form.control} name="sellingPrice" render={({ field }) => (
                                       <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-100 opacity-50 cursor-not-allowed' : ''}`} onChange={e => field.onChange(Number(e.target.value))} />
                                   )} />
