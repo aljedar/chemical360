@@ -121,29 +121,10 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
     loadClients()
   }, [])
 
-  // Auto calculate overhead for MAP items
+  // Auto calculation logic will be handled by onChange events
   const totalCost = watched.totalCost || 0
   const sellingPrice = watched.sellingPrice || 0
   const overhead = watched.overhead || 0
-
-  React.useEffect(() => {
-    if (watched.family === 'MAP' && totalCost > 0 && sellingPrice > 0) {
-      // If user edits totalCost or sellingPrice, calculate overhead automatically
-      const calculatedOverhead = ((sellingPrice - totalCost) / totalCost) * 100
-      form.setValue('overhead', Math.round(calculatedOverhead * 100) / 100)
-    }
-  }, [totalCost, sellingPrice, watched.family, form])
-
-  // Recalculate selling price if overhead changes manually
-  React.useEffect(() => {
-    if (watched.family === 'MAP' && totalCost > 0 && overhead !== undefined) {
-      const calculatedPrice = totalCost * (1 + (overhead / 100))
-      // Only set if diff is significant to avoid cyclic loops
-      if (Math.abs(calculatedPrice - sellingPrice) > 0.01) {
-        form.setValue('sellingPrice', Math.round(calculatedPrice * 100) / 100)
-      }
-    }
-  }, [overhead, totalCost, watched.family, form])
 
   // Code Preview Logic
   React.useEffect(() => {
@@ -457,7 +438,17 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                         <FormField control={form.control} name="overhead" render={({ field }) => (
                                             <div className="relative">
                                                 <TrendingUp className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-emerald-500" />
-                                                <Input type="number" {...field} className={`${inputStyle} pl-12 text-emerald-700`} onChange={e => field.onChange(Number(e.target.value))} />
+                                                <Input type="number" {...field} className={`${inputStyle} pl-12 text-emerald-700`} onChange={e => {
+                                                    const newOverhead = Number(e.target.value)
+                                                    field.onChange(newOverhead)
+                                                    if (watched.family === 'MAP') {
+                                                        const currentCost = form.getValues('totalCost') || 0
+                                                        if (currentCost > 0) {
+                                                            const newPrice = currentCost * (1 + (newOverhead / 100))
+                                                            form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
+                                                        }
+                                                    }
+                                                }} />
                                             </div>
                                         )} />
                                     </div>
@@ -501,7 +492,15 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                              <div className="col-span-3 space-y-2">
                                 <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">AVG PURCHASE COST (AED)</label>
                                 <FormField control={form.control} name="totalCost" render={({ field }) => (
-                                    <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
+                                    <Input type="number" {...field} className={inputStyle} onChange={e => {
+                                        const newCost = Number(e.target.value)
+                                        field.onChange(newCost)
+                                        if (watched.family === 'MAP' && newCost > 0) {
+                                            const currentOverhead = form.getValues('overhead') || 0
+                                            const newPrice = newCost * (1 + (currentOverhead / 100))
+                                            form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
+                                        }
+                                    }} />
                                 )} />
                              </div>
                              
@@ -517,7 +516,17 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                              <div className="col-span-4 space-y-2">
                                 <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
-                                    <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => field.onChange(Number(e.target.value))} />
+                                    <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => {
+                                        const newPrice = Number(e.target.value)
+                                        field.onChange(newPrice)
+                                        if (watched.family === 'MAP') {
+                                            const currentCost = form.getValues('totalCost') || 0
+                                            if (currentCost > 0) {
+                                                const newOverhead = ((newPrice - currentCost) / currentCost) * 100
+                                                form.setValue('overhead', Number(newOverhead.toFixed(2)))
+                                            }
+                                        }
+                                    }} />
                                 )} />
                              </div>
 
