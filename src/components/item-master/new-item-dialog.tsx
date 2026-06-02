@@ -497,8 +497,14 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                         field.onChange(newCost)
                                         if (watched.family === 'MAP' && newCost > 0) {
                                             const currentOverhead = form.getValues('overhead') || 0
-                                            const newPrice = newCost * (1 + (currentOverhead / 100))
-                                            form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
+                                            const currentPrice = form.getValues('sellingPrice') || 0
+                                            if (currentOverhead !== 0) {
+                                                const newPrice = newCost * (1 + (currentOverhead / 100))
+                                                form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
+                                            } else if (currentPrice > 0) {
+                                                const newOverhead = ((currentPrice - newCost) / newCost) * 100
+                                                form.setValue('overhead', Number(newOverhead.toFixed(2)))
+                                            }
                                         }
                                     }} />
                                 )} />
