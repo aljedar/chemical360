@@ -363,10 +363,12 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                       <div className="col-span-4 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Grade</label>
                                           <FormField control={form.control} name="grade" render={({ field }) => (
-                                              <Select onValueChange={field.onChange} value={field.value}>
-                                                  <FormControl><SelectTrigger className={inputStyle}><SelectValue placeholder="Material Grade..." /></SelectTrigger></FormControl>
-                                                  <SelectContent className="bg-white rounded-xl shadow-2xl">{GRADES.MAT.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}</SelectContent>
-                                              </Select>
+                                              <>
+                                                <Input {...field} list="edit-grades-list" className={inputStyle} placeholder="e.g. AISI 304..." />
+                                                <datalist id="edit-grades-list">
+                                                  {GRADES.MAT.map(g => <option key={g} value={g} />)}
+                                                </datalist>
+                                              </>
                                           )} />
                                       </div>
                                       <div className="col-span-4 space-y-2">
