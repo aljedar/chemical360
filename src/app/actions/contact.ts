@@ -13,6 +13,7 @@ const contactSchema = z.object({
   clientType: z.enum(["EXISTING", "NEW_LEAD"]),
   clientId: z.string().optional().or(z.literal("")),
   newCompanyName: z.string().optional().or(z.literal("")),
+  address: z.string().optional().or(z.literal("")),
 }).superRefine((data, ctx) => {
   if (data.clientType === "EXISTING" && !data.clientId) {
     ctx.addIssue({
@@ -40,6 +41,7 @@ export async function createContact(formData: FormData) {
       clientType: (formData.get("clientType") as string) || "EXISTING",
       clientId: (formData.get("clientId") as string) || "",
       newCompanyName: (formData.get("newCompanyName") as string) || "",
+      address: (formData.get("address") as string) || "",
     }
     
     const validatedData = contactSchema.parse(rawData)
@@ -61,6 +63,7 @@ export async function createContact(formData: FormData) {
       designation: validatedData.designation || null,
       type: isExistingClient ? "CLIENT" : "LEAD",
       companyName: !isExistingClient ? validatedData.newCompanyName : null,
+      address: validatedData.address || null,
     }
 
     if (isExistingClient) {
@@ -139,6 +142,7 @@ export async function convertLeadToClient(contactId: string) {
         clientCode,
         email: contact.email || null,
         phone: contact.phone || null,
+        address: contact.address || null,
       }
     })
 
@@ -173,6 +177,7 @@ export async function updateContact(id: string, formData: FormData) {
       clientType: (formData.get("clientType") as string) || "EXISTING",
       clientId: (formData.get("clientId") as string) || "",
       newCompanyName: (formData.get("newCompanyName") as string) || "",
+      address: (formData.get("address") as string) || "",
     }
     
     const validatedData = contactSchema.parse(rawData)
@@ -186,6 +191,7 @@ export async function updateContact(id: string, formData: FormData) {
       designation: validatedData.designation || null,
       type: isExistingClient ? "CLIENT" : "LEAD",
       companyName: !isExistingClient ? validatedData.newCompanyName : null,
+      address: validatedData.address || null,
     }
 
     if (isExistingClient) {

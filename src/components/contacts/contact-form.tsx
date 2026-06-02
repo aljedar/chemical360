@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Briefcase, Building2, User, Loader2 } from "lucide-react"
+import { Briefcase, Building2, User, Loader2, MapPin } from "lucide-react"
 
 const formSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -35,6 +35,7 @@ const formSchema = z.object({
   clientType: z.enum(["EXISTING", "NEW_LEAD"]),
   clientId: z.string().optional().or(z.literal("")),
   newCompanyName: z.string().optional().or(z.literal("")),
+  address: z.string().optional().or(z.literal("")),
 }).superRefine((data, ctx) => {
   if (data.clientType === "EXISTING" && !data.clientId) {
     ctx.addIssue({
@@ -70,6 +71,7 @@ export function ContactForm({ clients }: ContactFormProps) {
       clientType: "EXISTING",
       clientId: "",
       newCompanyName: "",
+      address: "",
     },
   })
 
@@ -86,6 +88,7 @@ export function ContactForm({ clients }: ContactFormProps) {
       if (values.email) formData.append("email", values.email)
       if (values.phone) formData.append("phone", values.phone)
       if (values.designation) formData.append("designation", values.designation)
+      if (values.address) formData.append("address", values.address)
       formData.append("clientType", values.clientType)
       
       if (values.clientType === "EXISTING" && values.clientId) {
@@ -267,6 +270,23 @@ export function ContactForm({ clients }: ContactFormProps) {
                     )}
                 />
             </div>
+
+            <FormField
+              control={form.control}
+              name="address"
+              render={({ field }) => (
+                <FormItem className="space-y-3">
+                  <FormLabel className={labelClass}>Registered Address</FormLabel>
+                  <FormControl>
+                    <div className="relative">
+                      <MapPin className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300" />
+                      <Input placeholder="e.g. Office 123, Building, City, Country" className={`${inputClass} pl-11`} {...field} />
+                    </div>
+                  </FormControl>
+                  <FormMessage />
+                </FormItem>
+              )}
+            />
         </div>
 
         <div className="flex gap-4 pt-4 border-t border-slate-100">

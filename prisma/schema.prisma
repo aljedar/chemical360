@@ -80,6 +80,7 @@ model Contact {
   companyName String?
   type        String   @default("LEAD")
   createdAt   DateTime @default(now())
+  address     String?
   client      Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
 }
 
