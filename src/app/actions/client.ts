@@ -210,3 +210,16 @@ export async function deleteClient(id: string) {
     return { success: false, message: "Failed to delete client." }
   }
 }
+
+export async function getAllClients() {
+  try {
+    const clients = await prisma.client.findMany({
+      orderBy: { name: 'asc' },
+      select: { id: true, name: true }
+    })
+    return clients
+  } catch (error) {
+    console.error("Failed to get all clients:", error)
+    return []
+  }
+}

@@ -20,13 +20,19 @@ import {
   Package,
   Box,
   Layers
+  Layers,
+  Check, 
+  ChevronsUpDown
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { updateItemMaster, getItemMaster, getPreviewCode } from "@/app/actions/item-master"
+import { getAllClients } from "@/app/actions/client"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { ITEM_HIERARCHY, UNITS, GRADES } from "@/lib/constants/item-definitions"
@@ -154,10 +160,38 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
   }, [open, itemId, form])
 
   const watched = useWatch({ control: form.control })
+  const [clients, setClients] = React.useState<{id: string, name: string}[]>([])
+  const [clientOpen, setClientOpen] = React.useState(false)
 
-  // Code Preview Logic (Only update if it's a new generation requested or if fields changed)
-  // But for Edit, we usually want to KEEP the existing code unless family/category changed.
-  // Actually, let's just show the current code as preview.
+  React.useEffect(() => {
+    async function loadClients() {
+      const data = await getAllClients()
+      setClients(data)
+    }
+    loadClients()
+  }, [])
+
+  const totalCost = watched.totalCost || 0
+  const sellingPrice = watched.sellingPrice || 0
+  const overhead = watched.overhead || 0
+
+  React.useEffect(() => {
+    if (watched.family === 'MAP' && totalCost > 0 && sellingPrice > 0) {
+      const calculatedOverhead = ((sellingPrice - totalCost) / totalCost) * 100
+      form.setValue('overhead', Math.round(calculatedOverhead * 100) / 100)
+    }
+  }, [totalCost, sellingPrice, watched.family, form])
+
+  React.useEffect(() => {
+    if (watched.family === 'MAP' && totalCost > 0 && overhead !== undefined) {
+      const calculatedPrice = totalCost * (1 + (overhead / 100))
+      if (Math.abs(calculatedPrice - sellingPrice) > 0.01) {
+        form.setValue('sellingPrice', Math.round(calculatedPrice * 100) / 100)
+      }
+    }
+  }, [overhead, totalCost, watched.family, form])
+
+  // Code Preview Logic
   React.useEffect(() => {
     const { family, category, type, grade, thickness, drawingNo } = watched
     if (family && category && open && !isLoading) {
@@ -169,12 +203,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
         thickness, 
         drawingNo 
       }).then(code => {
-        // Only update if the user is changing classification fields that affect code
-        // For editing, we might want to prevent accidental code changes, 
-        // but the user might WANT to re-generate it.
         setPreviewCode(code)
-        // In Edit mode, if the user changes technical fields, we should update the itemCode 
-        // to reflect the new specifications, otherwise the list won't show the change.
         if (code !== watched.itemCode) {
           form.setValue("itemCode", code)
         }
@@ -203,8 +232,10 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
   const totalCalculated = materialCost + opCost
 
   React.useEffect(() => {
-    form.setValue("totalCost", totalCalculated)
-  }, [totalCalculated, form])
+    if (watched.family === 'MAP') {
+        form.setValue("totalCost", totalCalculated)
+    }
+  }, [totalCalculated, form, watched.family])
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -261,7 +292,6 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
         ) : (
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col h-[90vh] max-h-[900px]">
-               {/* TOP BAR / PREVIEW */}
                <div className="pl-12 pr-24 py-8 bg-white border-b border-slate-100 flex items-center justify-between z-30">
                   <div className="flex items-center gap-5">
                       <div className="h-14 w-14 rounded-2xl bg-[#17686F] text-white flex items-center justify-center shadow-xl shadow-[#17686F]/20">
@@ -279,7 +309,6 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                       </div>
                   </div>
 
-                  {/* GENERATED CODE PREVIEW */}
                    <div className="bg-gradient-to-r from-[#17686F] to-[#008F72] px-6 py-2.5 rounded-2xl border border-white/10 text-right shadow-lg">
                        <div className="flex flex-col">
                            <span className="text-[9px] font-black uppercase tracking-widest text-white/70">System Code Preview</span>
@@ -288,10 +317,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                    </div>
                </div>
 
-               {/* MAIN CONTENT AREA */}
                <div className="flex-1 overflow-y-auto custom-scrollbar p-12 space-y-12">
-                  
-                  {/* STEP 1: CLASSIFICATION */}
                   <div className="space-y-6">
                       <div className="flex items-center gap-3">
                           <div className="h-8 w-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-400 font-black text-sm">01</div>
@@ -350,7 +376,6 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                       </div>
                   </div>
 
-                  {/* STEP 2: TECHNICAL SPECS */}
                   {watched.family && (
                       <div className="space-y-8 animate-in fade-in slide-in-from-top-4 duration-500">
                           <div className="flex items-center gap-3">
@@ -359,7 +384,6 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                           </div>
 
                           <div className="bg-white p-10 rounded-[2.5rem] border border-slate-100 shadow-sm grid grid-cols-12 gap-8">
-                               {/* DYNAMIC FIELDS PER FAMILY */}
                                {watched.family === 'MAT' && (
                                   <>
                                       <div className="col-span-4 space-y-2">
@@ -433,9 +457,52 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                       </div>
                                       <div className="col-span-8 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Client / Company Name</label>
-                                          <FormField control={form.control} name="clientName" render={({ field }) => (
-                                              <Input {...field} className={inputStyle} placeholder="Commercial Client Name..." />
-                                          )} />
+                                        <FormField control={form.control} name="clientName" render={({ field }) => (
+                                            <Popover open={clientOpen} onOpenChange={setClientOpen}>
+                                              <PopoverTrigger asChild>
+                                                <FormControl>
+                                                  <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    aria-expanded={clientOpen}
+                                                    className={`${inputStyle} justify-between font-normal`}
+                                                  >
+                                                    {field.value
+                                                      ? clients.find((client) => client.name === field.value)?.name || field.value
+                                                      : "Select client..."}
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                  </Button>
+                                                </FormControl>
+                                              </PopoverTrigger>
+                                              <PopoverContent className="w-[300px] p-0 rounded-xl shadow-2xl border-slate-100 z-[9999]" align="start">
+                                                <Command>
+                                                  <CommandInput placeholder="Search clients..." />
+                                                  <CommandList>
+                                                    <CommandEmpty>No client found.</CommandEmpty>
+                                                    <CommandGroup>
+                                                      {clients.map((client) => (
+                                                        <CommandItem
+                                                          key={client.id}
+                                                          value={client.name}
+                                                          onSelect={(currentValue) => {
+                                                            field.onChange(currentValue)
+                                                            setClientOpen(false)
+                                                          }}
+                                                        >
+                                                          <Check
+                                                            className={`mr-2 h-4 w-4 ${
+                                                              field.value === client.name ? "opacity-100" : "opacity-0"
+                                                            }`}
+                                                          />
+                                                          {client.name}
+                                                        </CommandItem>
+                                                      ))}
+                                                    </CommandGroup>
+                                                  </CommandList>
+                                                </Command>
+                                              </PopoverContent>
+                                            </Popover>
+                                        )} />
                                       </div>
                                       <div className="col-span-4 space-y-2">
                                           <label className="text-[10px] font-black uppercase tracking-widest text-emerald-600 ml-1">Overhead (%)</label>
@@ -485,9 +552,9 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
 
                                <div className="col-span-3 space-y-2">
                                   <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">AVG PURCHASE COST (AED)</label>
-                                  <FormField control={form.control} name="totalCost" render={({ field }) => (
-                                      <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
-                                  )} />
+                                <FormField control={form.control} name="totalCost" render={({ field }) => (
+                                    <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
+                                )} />
                                </div>
                                
                                <div className="col-span-3 space-y-2 mt-6">
@@ -501,9 +568,9 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
 
                                <div className="col-span-4 space-y-2">
                                   <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
-                                  <FormField control={form.control} name="sellingPrice" render={({ field }) => (
-                                      <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
-                                  )} />
+                                <FormField control={form.control} name="sellingPrice" render={({ field }) => (
+                                    <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => field.onChange(Number(e.target.value))} />
+                                )} />
                                </div>
 
                                <div className="col-span-12 space-y-2">

@@ -24,7 +24,10 @@ import { Dialog, DialogContent, DialogTitle, DialogTrigger, DialogHeader } from 
 import { Form, FormControl, FormField, FormItem, FormMessage, FormLabel } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createItemMaster, getPreviewCode } from "@/app/actions/item-master"
-import { Check } from "lucide-react"
+import { getAllClients } from "@/app/actions/client"
+import { Check, ChevronsUpDown } from "lucide-react"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import { ITEM_HIERARCHY, UNITS, GRADES } from "@/lib/constants/item-definitions"
@@ -106,6 +109,41 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
   }, [defaultFamily, form])
 
   const watched = useWatch({ control: form.control })
+  
+  const [clients, setClients] = React.useState<{id: string, name: string}[]>([])
+  const [clientOpen, setClientOpen] = React.useState(false)
+
+  React.useEffect(() => {
+    async function loadClients() {
+      const data = await getAllClients()
+      setClients(data)
+    }
+    loadClients()
+  }, [])
+
+  // Auto calculate overhead for MAP items
+  const totalCost = watched.totalCost || 0
+  const sellingPrice = watched.sellingPrice || 0
+  const overhead = watched.overhead || 0
+
+  React.useEffect(() => {
+    if (watched.family === 'MAP' && totalCost > 0 && sellingPrice > 0) {
+      // If user edits totalCost or sellingPrice, calculate overhead automatically
+      const calculatedOverhead = ((sellingPrice - totalCost) / totalCost) * 100
+      form.setValue('overhead', Math.round(calculatedOverhead * 100) / 100)
+    }
+  }, [totalCost, sellingPrice, watched.family, form])
+
+  // Recalculate selling price if overhead changes manually
+  React.useEffect(() => {
+    if (watched.family === 'MAP' && totalCost > 0 && overhead !== undefined) {
+      const calculatedPrice = totalCost * (1 + (overhead / 100))
+      // Only set if diff is significant to avoid cyclic loops
+      if (Math.abs(calculatedPrice - sellingPrice) > 0.01) {
+        form.setValue('sellingPrice', Math.round(calculatedPrice * 100) / 100)
+      }
+    }
+  }, [overhead, totalCost, watched.family, form])
 
   // Code Preview Logic
   React.useEffect(() => {
@@ -368,7 +406,50 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                     <div className="col-span-8 space-y-2">
                                         <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Client / Company Name</label>
                                         <FormField control={form.control} name="clientName" render={({ field }) => (
-                                            <Input {...field} className={inputStyle} placeholder="Commercial Client Name..." />
+                                            <Popover open={clientOpen} onOpenChange={setClientOpen}>
+                                              <PopoverTrigger asChild>
+                                                <FormControl>
+                                                  <Button
+                                                    variant="outline"
+                                                    role="combobox"
+                                                    aria-expanded={clientOpen}
+                                                    className={`${inputStyle} justify-between font-normal`}
+                                                  >
+                                                    {field.value
+                                                      ? clients.find((client) => client.name === field.value)?.name || field.value
+                                                      : "Select client..."}
+                                                    <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                                  </Button>
+                                                </FormControl>
+                                              </PopoverTrigger>
+                                              <PopoverContent className="w-[300px] p-0 rounded-xl shadow-2xl border-slate-100 z-[9999]" align="start">
+                                                <Command>
+                                                  <CommandInput placeholder="Search clients..." />
+                                                  <CommandList>
+                                                    <CommandEmpty>No client found.</CommandEmpty>
+                                                    <CommandGroup>
+                                                      {clients.map((client) => (
+                                                        <CommandItem
+                                                          key={client.id}
+                                                          value={client.name}
+                                                          onSelect={(currentValue) => {
+                                                            field.onChange(currentValue)
+                                                            setClientOpen(false)
+                                                          }}
+                                                        >
+                                                          <Check
+                                                            className={`mr-2 h-4 w-4 ${
+                                                              field.value === client.name ? "opacity-100" : "opacity-0"
+                                                            }`}
+                                                          />
+                                                          {client.name}
+                                                        </CommandItem>
+                                                      ))}
+                                                    </CommandGroup>
+                                                  </CommandList>
+                                                </Command>
+                                              </PopoverContent>
+                                            </Popover>
                                         )} />
                                     </div>
                                     <div className="col-span-4 space-y-2">
@@ -420,7 +501,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                              <div className="col-span-3 space-y-2">
                                 <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">AVG PURCHASE COST (AED)</label>
                                 <FormField control={form.control} name="totalCost" render={({ field }) => (
-                                    <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
+                                    <Input type="number" {...field} className={inputStyle} onChange={e => field.onChange(Number(e.target.value))} />
                                 )} />
                              </div>
                              
@@ -436,7 +517,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                              <div className="col-span-4 space-y-2">
                                 <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
-                                    <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
+                                    <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => field.onChange(Number(e.target.value))} />
                                 )} />
                              </div>
 
