@@ -29,7 +29,7 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
   const session = await getServerSession(authOptions)
   const isAdmin = (session?.user as any)?.role === "ADMIN"
   const isApproved = enquiry.status === "APPROVED"
-  const isLocked = enquiry.status === "REJECTED"
+  const isLocked = enquiry.status === "REJECTED" || enquiry.status === "APPROVED"
 
 
   return (
@@ -155,6 +155,7 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
                     placeholder="Enter decision rationale..." 
                     className="min-h-[160px] rounded-3xl border-slate-100 focus:border-[#17686F] focus:ring-4 focus:ring-[#17686F]/5 transition-all p-6 text-sm"
                     required
+                    disabled={isLocked}
                   />
                 </div>
 
