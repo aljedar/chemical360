@@ -24,6 +24,7 @@ interface ItemMaster {
   clientName: string | null
   overhead: number | null
   createdAt: Date
+  updatedAt: Date
 }
 
 interface ItemsTableProps {
@@ -129,6 +130,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Code</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Description</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Status</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Last Modified</th>
           </>
         )
       case 'MAP':
@@ -201,6 +203,11 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
                 </div>
             </td>
             <td><StatusBadge type="Added" /></td>
+            <td>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                {new Date(item.updatedAt || item.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+              </span>
+            </td>
           </>
         )
       case 'MAP':
