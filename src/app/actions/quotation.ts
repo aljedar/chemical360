@@ -74,6 +74,23 @@ export async function createQuotation(data: {
       }
     })
 
+    for (const item of data.items) {
+      if (item.itemCode) {
+        const allItems = await tx.quotationItem.findMany({
+          where: { itemCode: item.itemCode },
+          select: { unitPrice: true }
+        })
+        if (allItems.length > 0) {
+          const sum = allItems.reduce((acc, curr) => acc + curr.unitPrice, 0)
+          const avg = sum / allItems.length
+          await tx.itemMaster.update({
+            where: { itemCode: item.itemCode },
+            data: { sellingPrice: avg }
+          })
+        }
+      }
+    }
+
     return quote
   })
 
@@ -130,6 +147,23 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
         comments: `Revised from version ${oldQuotation.version}`
       }
     })
+
+    for (const item of items) {
+      if (item.itemCode) {
+        const allItems = await tx.quotationItem.findMany({
+          where: { itemCode: item.itemCode },
+          select: { unitPrice: true }
+        })
+        if (allItems.length > 0) {
+          const sum = allItems.reduce((acc, curr) => acc + curr.unitPrice, 0)
+          const avg = sum / allItems.length
+          await tx.itemMaster.update({
+            where: { itemCode: item.itemCode },
+            data: { sellingPrice: avg }
+          })
+        }
+      }
+    }
 
     return newQuote
   })

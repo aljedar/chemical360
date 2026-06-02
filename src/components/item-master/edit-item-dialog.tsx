@@ -479,7 +479,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                <div className="col-span-4 space-y-2">
                                   <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
                                   <FormField control={form.control} name="sellingPrice" render={({ field }) => (
-                                      <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-100 opacity-50 cursor-not-allowed' : ''}`} onChange={e => field.onChange(Number(e.target.value))} />
+                                      <Input type="number" {...field} disabled className={`${inputStyle} bg-slate-50 cursor-not-allowed`} onChange={e => field.onChange(Number(e.target.value))} />
                                   )} />
                                </div>
 
