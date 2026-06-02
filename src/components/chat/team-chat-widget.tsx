@@ -267,7 +267,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
 
       <div 
         className={cn(
-          "fixed bottom-6 right-6 w-[400px] h-[640px] max-h-[85vh] bg-white rounded-[2.5rem] shadow-2xl shadow-[#17686F]/20 border border-slate-100 flex flex-col z-50 overflow-hidden transition-all duration-300 origin-bottom-right",
+          "fixed bottom-6 right-6 w-[calc(100vw-3rem)] sm:w-[400px] h-[640px] max-h-[85vh] bg-white rounded-[2.5rem] shadow-2xl shadow-[#17686F]/20 border border-slate-100 flex flex-col z-50 overflow-hidden transition-all duration-300 origin-bottom-right",
           isOpen ? "scale-100 opacity-100 translate-y-0" : "scale-95 opacity-0 translate-y-8 pointer-events-none"
         )}
       >
