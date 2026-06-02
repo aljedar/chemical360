@@ -52,6 +52,7 @@ const formSchema = z.object({
   country: z.string().min(1, "Country is required"),
   category: z.string().nullish().or(z.literal("")),
   website: z.string().nullish().or(z.literal("")),
+  address: z.string().nullish().or(z.literal("")),
 })
 
 interface ClientFormProps {
@@ -72,6 +73,7 @@ export function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
       email: initialData?.email || "",
       phone: initialData?.phone || "",
       website: initialData?.website || "",
+      address: initialData?.address || "",
     },
   })
 
@@ -84,6 +86,7 @@ export function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
     if (values.category) formData.append("category", values.category)
     if (values.email) formData.append("email", values.email)
     if (values.phone) formData.append("phone", values.phone)
+    if (values.address) formData.append("address", values.address)
 
     const result = isEdit 
       ? await updateClient(initialData.id, formData)
@@ -270,6 +273,21 @@ export function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
             )}
           />
         </div>
+
+        {/* ROW 5: Address */}
+        <FormField
+          control={form.control}
+          name="address"
+          render={({ field }) => (
+            <FormItem>
+              <FormLabel className={labelClass}>Registered Address</FormLabel>
+              <FormControl>
+                <Input placeholder="e.g. Office 123, Building, City, Country" className={inputClass} {...field} value={field.value ?? ""} />
+              </FormControl>
+              <FormMessage />
+            </FormItem>
+          )}
+        />
 
         {/* SUBMIT */}
         <div className="flex gap-4 pt-4 border-t border-slate-50">

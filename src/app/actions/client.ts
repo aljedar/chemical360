@@ -17,6 +17,7 @@ const clientSchema = z.object({
   ),
   phone: z.string().nullish().or(z.literal("")),
   website: z.string().nullish().or(z.literal("")),
+  address: z.string().nullish().or(z.literal("")),
 })
 
 export async function generateUniqueCode(name: string): Promise<string> {
@@ -74,6 +75,7 @@ export async function createClient(formData: FormData) {
       email: formData.get("email") as string,
       phone: formData.get("phone") as string,
       website: formData.get("website") as string,
+      address: formData.get("address") as string,
     }
     
     const validatedData = clientSchema.parse(rawData)
@@ -94,6 +96,7 @@ export async function createClient(formData: FormData) {
         email: validatedData.email || null,
         phone: validatedData.phone || null,
         website: validatedData.website || null,
+        address: validatedData.address || null,
       },
       select: {
         id: true,
@@ -136,6 +139,7 @@ export async function updateClient(id: string, formData: FormData) {
       email: formData.get("email") as string,
       phone: formData.get("phone") as string,
       website: formData.get("website") as string,
+      address: formData.get("address") as string,
     }
     
     const validatedData = clientSchema.parse(rawData)
@@ -151,6 +155,7 @@ export async function updateClient(id: string, formData: FormData) {
         email: validatedData.email || null,
         phone: validatedData.phone || null,
         website: validatedData.website || null,
+        address: validatedData.address || null,
       },
       select: { id: true }
     })

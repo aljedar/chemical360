@@ -59,6 +59,7 @@ const clientSchema = z.object({
   country: z.string().min(1, "Country is required"),
   category: z.string().nullish().or(z.literal("")),
   website: z.string().nullish().or(z.literal("")),
+  address: z.string().nullish().or(z.literal("")),
 })
 
 type FormValues = z.infer<typeof clientSchema>
@@ -74,6 +75,7 @@ interface EditClientDialogProps {
     country?: string | null
     category?: string | null
     website?: string | null
+    address?: string | null
   }
 }
 
@@ -92,6 +94,7 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
       country: client.country || "",
       category: client.category || "Construction",
       website: client.website || "",
+      address: client.address || "",
     },
   })
 
@@ -349,6 +352,27 @@ export function EditClientDialog({ client, customTrigger }: EditClientDialogProp
                       <FormControl>
                         <Input 
                           placeholder="www.company.com" 
+                          className="rounded-xl h-12 bg-white border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534] placeholder:text-slate-300" 
+                          {...field} 
+                          value={field.value ?? ""}
+                        />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="address"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2">
+                      <FormLabel className="text-[10px] uppercase font-black tracking-widest text-slate-400 flex items-center gap-2">
+                        <Building2 className="h-3 w-3 text-[#17686F]" /> Registered Address
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="e.g. Office 123, Building, City, Country" 
                           className="rounded-xl h-12 bg-white border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534] placeholder:text-slate-300" 
                           {...field} 
                           value={field.value ?? ""}
