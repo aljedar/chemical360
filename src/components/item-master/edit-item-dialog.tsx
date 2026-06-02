@@ -25,6 +25,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -508,7 +509,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                   <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Technical Item Description</label>
                                   <FormField control={form.control} name="description" render={({ field }) => (
                                       <FormItem>
-                                          <FormControl><input {...field} className={`${inputStyle} h-14 text-sm`} placeholder="Detailed technical nomenclature..." /></FormControl>
+                                          <FormControl><Textarea {...field} className={`${inputStyle} h-14 text-sm resize-none pt-4`} placeholder="Detailed technical nomenclature..." /></FormControl>
                                           <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
                                       </FormItem>
                                   )} />
