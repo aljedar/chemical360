@@ -298,21 +298,44 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                 <>
                                     <div className="col-span-4 space-y-2">
                                         <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Grade</label>
-                                        <FormField control={form.control} name="grade" render={({ field }) => (
-                                            <>
-                                                <Input {...field} list="new-grades-list" className={inputStyle} placeholder="e.g. AISI 304..." />
-                                                <datalist id="new-grades-list">
-                                                    {GRADES.MAT.map(g => <option key={g} value={g} />)}
-                                                </datalist>
-                                            </>
-                                        )} />
+                                        <FormField control={form.control} name="grade" render={({ field }) => {
+                                            if (watched.category === 'Coating') {
+                                                let options: string[] = []
+                                                if (watched.type === 'Primer' || watched.type === 'Paint') options = GRADES.COATING_PRM_PNT
+                                                else if (watched.type === 'Abrasive') options = GRADES.COATING_ABR
+                                                else if (watched.type === 'Additive') options = GRADES.COATING_ADD
+                                                
+                                                return (
+                                                    <Select onValueChange={field.onChange} value={field.value || ""}>
+                                                        <FormControl>
+                                                            <SelectTrigger className={inputStyle}>
+                                                                <SelectValue placeholder="Select Grade..." />
+                                                            </SelectTrigger>
+                                                        </FormControl>
+                                                        <SelectContent className="bg-white border-slate-100 rounded-xl shadow-2xl">
+                                                            {options.map(g => <SelectItem key={g} value={g}>{g}</SelectItem>)}
+                                                        </SelectContent>
+                                                    </Select>
+                                                )
+                                            }
+                                            return (
+                                                <>
+                                                    <Input {...field} list="new-grades-list" className={inputStyle} placeholder="e.g. AISI 304..." value={field.value || ''} />
+                                                    <datalist id="new-grades-list">
+                                                        {GRADES.MAT.map(g => <option key={g} value={g} />)}
+                                                    </datalist>
+                                                </>
+                                            )
+                                        }} />
                                     </div>
-                                    <div className="col-span-4 space-y-2">
-                                        <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Thickness / Dim</label>
-                                        <FormField control={form.control} name="thickness" render={({ field }) => (
-                                            <Input {...field} className={inputStyle} placeholder="e.g. 2mm, M20..." />
-                                        )} />
-                                    </div>
+                                    {watched.category !== 'Coating' && (
+                                        <div className="col-span-4 space-y-2">
+                                            <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Thickness / Dim</label>
+                                            <FormField control={form.control} name="thickness" render={({ field }) => (
+                                                <Input {...field} className={inputStyle} placeholder="e.g. 2mm, M20..." value={field.value || ''} />
+                                            )} />
+                                        </div>
+                                    )}
                                     <div className="col-span-4 space-y-2">
                                         <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Ref Standard</label>
                                         <FormField control={form.control} name="standard" render={({ field }) => (

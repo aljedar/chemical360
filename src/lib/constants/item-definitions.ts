@@ -58,6 +58,7 @@ export const UNITS = ['PCS', 'KG', 'TON', 'SET', 'L', 'ML', 'M3', 'M', 'G', 'ROL
 
 export const GRADES = {
   MAT: ['S235JR', 'S355JR', 'S275JR', 'AISI 304', 'AISI 316', 'Aluminum 6061', 'Aluminum 5083'],
-  COATING: ['Epoxy', 'Polyurethane', 'Zinc Rich Epoxy', 'Acrylic', 'Alkyd'],
-  ABRASIVE: ['Garnet', 'Steel Grit', 'Steel Shot', 'Copper Slag', 'Silica Sand']
+  COATING_PRM_PNT: ['Epoxy', 'Polyurethane', 'Zinc Rich Epoxy', 'Acrylic', 'Alkyd'],
+  COATING_ABR: ['Garnet', 'Steel Grit', 'Steel Shot', 'Copper Slag', 'Silica Sand'],
+  COATING_ADD: ['Thinners', 'Reactive Component', 'Auxiliary']
 }
