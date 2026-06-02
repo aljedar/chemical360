@@ -199,7 +199,6 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <td>
                 <div className="flex flex-col gap-0.5">
                     <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.description}</span>
-                    <span className="text-[9px] font-black text-slate-400 uppercase">Specs: {item.grade} | {item.thickness}</span>
                 </div>
             </td>
             <td><StatusBadge type="Added" /></td>
