@@ -25,7 +25,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { COUNTRIES } from "@/lib/countries"
+import { COUNTRIES, getFlagUrl } from "@/lib/countries"
 
 const INDUSTRIES = [
   "Construction",
@@ -216,7 +216,7 @@ export function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
                   <SelectContent className="bg-white">
                     {COUNTRIES.map((country) => (
                       <SelectItem key={country.code} value={country.name}>
-                        <span className="mr-2">{country.flag}</span>
+                        <img src={getFlagUrl(country.name)} alt={country.code} className="h-3 w-4 inline-block mr-2 rounded-[1px] object-cover shadow-sm" />
                         {country.name}
                       </SelectItem>
                     ))}

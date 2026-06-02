@@ -70,21 +70,13 @@ import {
 } from "@/app/actions/hr"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { PageHeader } from "@/components/layout/page-header"
+import { COUNTRIES, getFlagUrl } from "@/lib/countries"
 
 interface HRDashboardProps {
   initialEmployees: any[]
 }
 
-const countryFlags: { [key: string]: string } = {
-  "India": "🇮🇳",
-  "Pakistan": "🇵🇰",
-  "United Arab Emirates": "🇦🇪",
-  "United Kingdom": "🇬🇧",
-  "United States": "🇺🇸",
-  "Philippines": "🇵🇭",
-  "Egypt": "🇪🇬",
-  "Jordan": "🇯🇴"
-}
+
 
 export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [employees, setEmployees] = useState(initialEmployees)
@@ -636,8 +628,13 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         <Select value={empForm.country} onValueChange={(val: any) => setEmpForm(p => ({ ...p, country: val }))}>
                           <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
                           <SelectContent>
-                            {Object.keys(countryFlags).map(c => (
-                              <SelectItem key={c} value={c}>{countryFlags[c]} {c}</SelectItem>
+                            {COUNTRIES.map(c => (
+                              <SelectItem key={c.code} value={c.name}>
+                                <div className="flex items-center">
+                                  <img src={getFlagUrl(c.name)} alt={c.name} className="h-3 w-4 mr-2 object-cover rounded-[1px] shadow-sm" />
+                                  {c.name}
+                                </div>
+                              </SelectItem>
                             ))}
                           </SelectContent>
                         </Select>
@@ -1037,7 +1034,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
             <div className="space-y-3 max-h-[480px] overflow-y-auto pr-1 scrollbar-thin">
               {filteredEmployees.map(emp => {
                 const isActive = emp.id === selectedEmpId
-                const flag = countryFlags[emp.country] || "🌐"
+                const flagUrl = getFlagUrl(emp.country || "")
 
                 return (
                   <button
@@ -1061,7 +1058,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         <span className="text-[8px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-1.5 py-0.5 rounded">
                           {emp.employeeCode}
                         </span>
-                        <span className="text-xs" title={emp.country}>{flag}</span>
+                        <img src={flagUrl} alt={emp.country} title={emp.country} className="h-3 w-4 rounded-[1px] shadow-sm object-cover" />
                       </div>
                       <h4 className="text-xs font-black uppercase tracking-tight text-slate-900 mt-1 truncate">
                         {emp.name} {emp.lastName || ""}
@@ -1114,7 +1111,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                   </div>
                   <h2 className="text-2xl font-black text-slate-900 uppercase tracking-tight mt-2 flex items-center justify-center sm:justify-start gap-2">
                     {selectedEmployee.name} {selectedEmployee.lastName || ""}
-                    <span className="text-lg">{countryFlags[selectedEmployee.country]}</span>
+                    <img src={getFlagUrl(selectedEmployee.country || "")} alt={selectedEmployee.country} className="h-4 w-5 rounded-[2px] shadow-sm object-cover" />
                   </h2>
                   <p className="text-slate-400 text-xs font-black uppercase tracking-widest mt-1">
                     {selectedEmployee.department} • {selectedEmployee.gender}
