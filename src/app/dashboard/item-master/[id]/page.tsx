@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
-import { ArrowLeft, Box, FileText, Settings, Cpu, Printer, Download } from "lucide-react"
+import { ArrowLeft, FileText, ShoppingCart, Tag, Activity } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintSpecsButton } from "@/components/item-master/print-specs-button"
@@ -9,15 +9,36 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
   const item = await prisma.itemMaster.findUnique({
     where: { id: params.id },
     include: {
-      boqItems: { orderBy: { id: 'asc' } },
-      operations: { orderBy: { stepNo: 'asc' } }
+      purchaseOrderItems: {
+        include: { purchaseOrder: { include: { supplier: true } } },
+        orderBy: { purchaseOrder: { createdAt: 'desc' } },
+        take: 10
+      }
     }
   })
 
   if (!item) notFound()
 
-  const materialCost = item.boqItems.reduce((acc, b) => acc + b.cost, 0)
-  const operationCost = item.operations.reduce((acc, o) => acc + o.cost, 0)
+  const quotationItems = await prisma.quotationItem.findMany({
+    where: { itemCode: item.itemCode },
+    include: {
+      quotation: {
+        include: { enquiry: { include: { client: true } } }
+      }
+    },
+    orderBy: { quotation: { createdAt: 'desc' } },
+    take: 10
+  })
+
+  const totalPurchasedQty = await prisma.purchaseOrderItem.aggregate({
+    where: { itemMasterId: item.id },
+    _sum: { qty: true }
+  })
+
+  const totalSoldQty = await prisma.quotationItem.aggregate({
+    where: { itemCode: item.itemCode },
+    _sum: { qty: true }
+  })
 
   return (
     <div className="space-y-10 py-8 px-10 bg-slate-50/30 min-h-screen">
@@ -42,119 +63,182 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
                rel="noopener noreferrer"
                className="inline-flex items-center justify-center h-12 rounded-2xl bg-white border border-slate-100 shadow-sm text-[10px] font-black uppercase tracking-widest text-[#17686F] hover:bg-slate-50 gap-3 px-6 transition-all"
              >
-               <FileText className="h-4 w-4" /> View Blueprint
+               <FileText className="h-4 w-4" /> View PDF
              </a>
            )}
            <PrintSpecsButton />
         </div>
       </div>
 
-      {/* ITEM MASTER DISPLAY (REF FIGURE 2) */}
-      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl shadow-slate-200/40 overflow-hidden">
-         {/* HEADER TABLE */}
-         <div className="grid grid-cols-4 border-b border-slate-100">
-            <div className="p-8 border-r border-slate-100">
-               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Item Code</span>
-               <div className="flex items-center gap-3">
-                  <span className="text-xl font-black text-[#1D3534] bg-[#17686F]/5 px-3 py-1 rounded-lg">{item.itemCode}</span>
-                  {item.pdfUrl && <span className="text-[8px] font-black uppercase tracking-tighter bg-emerald-500 text-white px-2 py-0.5 rounded-md shadow-sm">PDF</span>}
-               </div>
+      {/* ANALYTICS SECTION */}
+      <div className="grid grid-cols-3 gap-6">
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/20 flex items-center justify-between">
+            <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Avg Purchase Cost</span>
+                <span className="text-2xl font-black text-[#1D3534]">{(item.totalCost || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} <span className="text-sm text-slate-400">AED</span></span>
             </div>
-            <div className="p-8 border-r border-slate-100">
-               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Drawing N°</span>
-               <span className="text-xl font-black text-[#1D3534]">{item.drawingNo || "—"}</span>
+            <div className="h-12 w-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-500">
+                <ShoppingCart className="h-5 w-5" />
             </div>
-            <div className="p-8 border-r border-slate-100">
-               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">REV</span>
-               <span className="text-xl font-black text-[#1D3534]">{item.revision}</span>
+        </div>
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/20 flex items-center justify-between">
+            <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Target Selling Price</span>
+                <span className="text-2xl font-black text-[#1D3534]">{(item.sellingPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} <span className="text-sm text-slate-400">AED</span></span>
             </div>
-            <div className="p-8">
-               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Description</span>
-               <span className="text-xl font-black text-[#1D3534]">{item.description || "—"}</span>
+            <div className="h-12 w-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
+                <Tag className="h-5 w-5" />
             </div>
-         </div>
+        </div>
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/20 flex items-center justify-between">
+            <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Market Margin</span>
+                <span className="text-2xl font-black text-[#1D3534]">
+                    {item.totalCost && item.sellingPrice ? (((item.sellingPrice - item.totalCost) / item.sellingPrice) * 100).toFixed(1) : 0}%
+                </span>
+            </div>
+            <div className="h-12 w-12 rounded-2xl bg-[#17686F]/10 flex items-center justify-center text-[#17686F]">
+                <Activity className="h-5 w-5" />
+            </div>
+        </div>
+      </div>
 
-         {/* BILL OF QUANTITY SECTION */}
-         <div className="bg-[#F8F9FA]/50 px-10 py-8 border-b border-slate-100">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534] mb-6 flex items-center gap-3">
-               <Box className="h-4 w-4 text-[#17686F]" /> Bill of Quantity
-            </h3>
-            <div className="rounded-2xl border border-slate-100 overflow-hidden bg-white shadow-sm">
-               <table className="w-full text-sm">
-                  <thead>
-                     <tr className="bg-slate-50 h-14 border-b border-slate-100">
-                        <th className="text-left pl-8 text-[10px] font-black uppercase tracking-widest text-slate-400 w-24 text-center">Qty</th>
-                        <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400">Raw Material Description</th>
-                        <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400">Raw Material Cost (AED)</th>
-                        <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400">Stock code</th>
-                        <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pr-8">Additional Information</th>
-                     </tr>
-                  </thead>
-                  <tbody>
-                     {item.boqItems.map((boq) => (
-                        <tr key={boq.id} className="h-16 border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
-                           <td className="pl-8 font-black text-[#17686F] text-center">{boq.qty}</td>
-                           <td className="font-bold text-[#1D3534]">{boq.materialDescription}</td>
-                           <td className="font-bold text-[#1D3534]">{(boq.cost).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                           <td className="font-black text-xs text-slate-400 uppercase tracking-widest">{boq.stockCode || "—"}</td>
-                           <td className="text-slate-500 pr-8 uppercase font-bold text-[9px] tracking-tight">{boq.additionalInfo || "—"}</td>
-                        </tr>
-                     ))}
-                  </tbody>
-               </table>
+      <div className="grid grid-cols-12 gap-8">
+        {/* INPUT DETAILS SECTION */}
+        <div className="col-span-4 space-y-6">
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 p-8">
+                <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534] mb-8">Input Details</h3>
+                <div className="space-y-6">
+                    <div>
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Family / Category</span>
+                        <span className="text-sm font-bold text-[#1D3534]">{item.family || "—"} / {item.category || "—"}</span>
+                    </div>
+                    <div>
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Description</span>
+                        <span className="text-sm font-bold text-[#1D3534]">{item.description || "—"}</span>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Unit</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{item.unit || "—"}</span>
+                        </div>
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Type</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{item.type || "—"}</span>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Grade</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{item.grade || "—"}</span>
+                        </div>
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Thickness</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{item.thickness || "—"}</span>
+                        </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Standard</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{item.standard || "—"}</span>
+                        </div>
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Sellable</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{item.isNonSellable ? "No" : "Yes"}</span>
+                        </div>
+                    </div>
+                    <div className="pt-4 border-t border-slate-100 flex justify-between items-center">
+                        <div>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Total Purchased</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{totalPurchasedQty._sum.qty || 0}</span>
+                        </div>
+                        <div className="text-right">
+                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Total Sold</span>
+                            <span className="text-sm font-bold text-[#1D3534]">{totalSoldQty._sum.qty || 0}</span>
+                        </div>
+                    </div>
+                </div>
             </div>
-            <div className="mt-6 flex justify-end">
-               <div className="bg-[#17686F] text-white px-8 py-4 rounded-2xl flex items-center gap-6 shadow-xl shadow-[#17686F]/20">
-                  <span className="text-[10px] font-black uppercase tracking-widest opacity-70">Material Cost (AED)</span>
-                  <span className="text-2xl font-black tracking-tighter">{materialCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-               </div>
-            </div>
-         </div>
+        </div>
 
-         {/* OPERATION LIST SECTION */}
-         <div className="px-10 py-12">
-            <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534] mb-6 flex items-center gap-3">
-               <Settings className="h-4 w-4 text-[#17686F]" /> Item Operation List
-            </h3>
-            <div className="rounded-2xl border border-slate-100 overflow-hidden bg-white shadow-sm">
-               <table className="w-full text-sm">
-                  <thead>
-                     <tr className="bg-slate-50 h-14 border-b border-slate-100">
-                        <th className="text-left pl-8 text-[10px] font-black uppercase tracking-widest text-slate-400 w-24 text-center">Step N°</th>
-                        <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400">Process</th>
-                        <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pr-8">Process Details</th>
-                     </tr>
-                  </thead>
-                  <tbody>
-                     {item.operations.map((op) => (
-                        <tr key={op.id} className="h-16 border-b border-slate-50 last:border-0 hover:bg-slate-50/50 transition-colors">
-                           <td className="pl-8 font-black text-slate-400 text-center">{op.stepNo}</td>
-                           <td className="font-black text-[#1D3534] uppercase tracking-tight">{op.process}</td>
-                           <td className="text-[#1D3534] pr-8 font-medium">{op.processDetails || "—"}</td>
-                        </tr>
-                     ))}
-                  </tbody>
-               </table>
+        {/* RECENT PURCHASES & SELLING SECTION */}
+        <div className="col-span-8 space-y-8">
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden">
+                <div className="p-8 border-b border-slate-100 flex items-center justify-between">
+                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534] flex items-center gap-3">
+                        <ShoppingCart className="h-4 w-4 text-[#17686F]" /> Recent Purchases
+                    </h3>
+                </div>
+                <div className="px-8 pb-8">
+                    {item.purchaseOrderItems.length > 0 ? (
+                        <table className="w-full text-sm mt-4">
+                            <thead>
+                                <tr className="border-b border-slate-100">
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Date</th>
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">PO Number</th>
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Supplier</th>
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Qty</th>
+                                    <th className="text-right text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Unit Cost</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {item.purchaseOrderItems.map(poi => (
+                                    <tr key={poi.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50">
+                                        <td className="py-4 font-bold text-slate-500">{poi.purchaseOrder.createdAt.toLocaleDateString()}</td>
+                                        <td className="py-4 font-black text-[#17686F]">{poi.purchaseOrder.poNumber}</td>
+                                        <td className="py-4 font-bold text-[#1D3534]">{poi.purchaseOrder.supplier?.name || "—"}</td>
+                                        <td className="py-4 font-bold text-[#1D3534]">{poi.qty}</td>
+                                        <td className="py-4 font-bold text-[#1D3534] text-right">{poi.unitCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : (
+                        <div className="py-12 text-center">
+                            <p className="text-sm font-bold text-slate-400">No recent purchases found.</p>
+                        </div>
+                    )}
+                </div>
             </div>
-         </div>
 
-         {/* FINAL TOTAL SECTION */}
-         <div className="px-10 py-8 bg-[#1D3534] flex items-center justify-between">
-            <div className="flex gap-4">
-               <a href={`/dashboard/item-master/${params.id}/operation-list`} download className="inline-flex items-center justify-center whitespace-nowrap bg-white/5 border border-white/10 text-white hover:bg-white/10 h-12 rounded-xl text-[10px] font-black uppercase tracking-widest px-8 transition-colors">
-                  <Download className="h-4 w-4 mr-3" /> Operation List (PDF)
-               </a>
-               <a href={`/dashboard/item-master/${params.id}/product-spec`} download className="inline-flex items-center justify-center whitespace-nowrap bg-white/5 border border-white/10 text-white hover:bg-white/10 h-12 rounded-xl text-[10px] font-black uppercase tracking-widest px-8 transition-colors">
-                  <Download className="h-4 w-4 mr-3" /> Product Spec (PDF)
-               </a>
+            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 overflow-hidden">
+                <div className="p-8 border-b border-slate-100 flex items-center justify-between">
+                    <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534] flex items-center gap-3">
+                        <Tag className="h-4 w-4 text-[#17686F]" /> Recent Selling
+                    </h3>
+                </div>
+                <div className="px-8 pb-8">
+                    {quotationItems.length > 0 ? (
+                        <table className="w-full text-sm mt-4">
+                            <thead>
+                                <tr className="border-b border-slate-100">
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Date</th>
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Enquiry Ref</th>
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Client</th>
+                                    <th className="text-left text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Qty</th>
+                                    <th className="text-right text-[10px] font-black uppercase tracking-widest text-slate-400 pb-4">Unit Price</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {quotationItems.map(qi => (
+                                    <tr key={qi.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/50">
+                                        <td className="py-4 font-bold text-slate-500">{qi.quotation.createdAt.toLocaleDateString()}</td>
+                                        <td className="py-4 font-black text-[#17686F]">{qi.quotation.enquiry.enquiryNumber}</td>
+                                        <td className="py-4 font-bold text-[#1D3534]">{qi.quotation.enquiry.client.name}</td>
+                                        <td className="py-4 font-bold text-[#1D3534]">{qi.qty}</td>
+                                        <td className="py-4 font-bold text-[#1D3534] text-right">{qi.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    ) : (
+                        <div className="py-12 text-center">
+                            <p className="text-sm font-bold text-slate-400">No recent sales found.</p>
+                        </div>
+                    )}
+                </div>
             </div>
-            <div className="flex items-center gap-10">
-               <div className="text-right">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-white/40 block">Total Manufacturing Valuation</span>
-                  <div className="text-4xl font-black text-[#00E676] tracking-tighter leading-none mt-1">AED {(materialCost + operationCost).toLocaleString(undefined, { minimumFractionDigits: 2 })}</div>
-               </div>
-            </div>
-         </div>
+        </div>
       </div>
     </div>
   )
