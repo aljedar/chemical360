@@ -77,6 +77,22 @@ export const TYPE_CODES: Record<string, string> = {
   'Machine Accessory': 'MCHN',
 }
 
+export const GRADE_CODES: Record<string, string> = {
+  'Epoxy': 'EPO',
+  'Polyurethane': 'POL',
+  'Zinc Rich Epoxy': 'ZRE',
+  'Acrylic': 'ACR',
+  'Alkyd': 'ALK',
+  'Garnet': 'GRN',
+  'Steel Grit': 'STG',
+  'Steel Shot': 'STS',
+  'Copper Slag': 'COP',
+  'Silica Sand': 'SSD',
+  'Thinners': 'THN',
+  'Reactive Component': 'REA',
+  'Auxiliary': 'AUX',
+}
+
 export async function generateItemCode(data: {
   family: ItemFamily
   category: string
@@ -131,7 +147,8 @@ export async function generateItemCode(data: {
       // [FAMILY] – [CATEGORY] – [TYPE] – [GRADE] – [THICKNESS] – [SEQ]
       // Note: for CT it's slightly different in image but we can generalize or branch
       if (catCode === 'CT') {
-        return `MAT-CT-${typeCode}-${data.grade?.toUpperCase() || 'NA'}-${seqStr}`
+        const gradeCode = data.grade ? (GRADE_CODES[data.grade] || data.grade.toUpperCase()) : 'NA'
+        return `MAT-CT-${typeCode}-${gradeCode}-${seqStr}`
       }
       return `MAT-${catCode}-${typeCode}-${data.grade?.toUpperCase() || 'NA'}-${data.thickness || 'NA'}-${seqStr}`
     
