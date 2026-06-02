@@ -205,8 +205,8 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
     name: "operations"
   })
 
-  const materialCost = (watched.boqItems || []).reduce((acc: number, item: any) => acc + ((Number(item.cost) || 0) * (Number(item.qty) || 1)), 0)
-  const opCost = (watched.operations || []).reduce((acc: number, item: any) => acc + (Number(item.cost) || 0), 0)
+  const materialCost = (watched.boqItems || []).reduce((acc: number, item: any) => acc + ((Number(item?.cost) || 0) * (Number(item?.qty) || 1)), 0)
+  const opCost = (watched.operations || []).reduce((acc: number, item: any) => acc + (Number(item?.cost) || 0), 0)
   const totalCalculated = materialCost + opCost
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
