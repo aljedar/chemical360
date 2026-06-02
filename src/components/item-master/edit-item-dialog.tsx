@@ -372,7 +372,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                                   else if (watched.type === 'Additive') options = GRADES.COATING_ADD
                                                   
                                                   return (
-                                                      <Select onValueChange={field.onChange} value={field.value || ""}>
+                                                      <Select onValueChange={field.onChange} value={field.value || undefined}>
                                                           <FormControl>
                                                               <SelectTrigger className={inputStyle}>
                                                                   <SelectValue placeholder="Select Grade..." />
