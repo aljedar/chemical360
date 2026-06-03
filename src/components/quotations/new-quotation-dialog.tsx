@@ -263,7 +263,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], cu
                 <div className="p-5 md:px-8 md:py-5 space-y-4">
 
                   {/* TOP FIELDS */}
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <FormField
                         control={form.control}
                         name="clientId"
@@ -316,28 +316,6 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], cu
                                     </div>
                                   </SelectItem>
                                 ))}
-                              </SelectContent>
-                            </Select>
-                            <FormMessage className="text-[10px] uppercase font-bold tracking-widest text-rose-500" />
-                          </FormItem>
-                        )}
-                      />
-                      <FormField
-                        control={form.control}
-                        name="status"
-                        render={({ field }) => (
-                          <FormItem className="space-y-1">
-                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Initial Audit Status</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className={inputStyle}>
-                                  <SelectValue placeholder="SET STATUS..." />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl">
-                                <SelectItem value="DRAFT" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">DRAFT (INTERNAL)</SelectItem>
-                                <SelectItem value="SENT" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">SENT (DISPATCHED)</SelectItem>
-                                <SelectItem value="APPROVED" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">APPROVED (READY)</SelectItem>
                               </SelectContent>
                             </Select>
                             <FormMessage className="text-[10px] uppercase font-bold tracking-widest text-rose-500" />
