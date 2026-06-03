@@ -147,33 +147,106 @@ export function BOQManagement({ joId, initialItems }: { joId: string, initialIte
   )
 }
 
+// Inline dropdown for suggestions
+function SuggestionDropdown({
+  items,
+  onSelect,
+  visible,
+}: {
+  items: { primary: string; secondary: string; accent?: string }[]
+  onSelect: (i: number) => void
+  visible: boolean
+}) {
+  if (!visible || items.length === 0) return null
+
+  return (
+    <div
+      style={{
+        position: "absolute",
+        top: "calc(100% + 4px)",
+        left: 0,
+        minWidth: "260px",
+        zIndex: 9999,
+        background: "#fff",
+        border: "1px solid #e2e8f0",
+        borderRadius: "12px",
+        boxShadow: "0 20px 40px rgba(0,0,0,0.12)",
+        overflow: "hidden",
+      }}
+    >
+      {items.map((item, i) => (
+        <div
+          key={i}
+          onMouseDown={(e) => e.preventDefault()}
+          onClick={() => onSelect(i)}
+          style={{
+            padding: "10px 16px",
+            cursor: "pointer",
+            borderBottom: i < items.length - 1 ? "1px solid #f8fafc" : "none",
+            display: "flex",
+            flexDirection: "column",
+            gap: "2px",
+          }}
+          onMouseEnter={(e) => { (e.currentTarget as HTMLDivElement).style.background = "rgba(23,104,111,0.08)" }}
+          onMouseLeave={(e) => { (e.currentTarget as HTMLDivElement).style.background = "#fff" }}
+        >
+          <span style={{ fontSize: "11px", fontWeight: 900, color: "#1D3534", fontFamily: "monospace" }}>
+            {item.primary}
+            {item.accent && <span style={{ color: "#17686F", marginLeft: "8px" }}>{item.accent}</span>}
+          </span>
+          <span style={{ fontSize: "9px", fontWeight: 700, color: "#94a3b8", textTransform: "uppercase", letterSpacing: "0.1em" }}>
+            {item.secondary}
+          </span>
+        </div>
+      ))}
+    </div>
+  )
+}
+
 // --- Items to Manufacture Component ---
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { joId: string, initialItems: any[], availableItems: any[] }) {
   const router = useRouter()
   const [isPending, setIsPending] = React.useState(false)
-  const [selectedItemId, setSelectedItemId] = React.useState<string>("")
+  
+  const [selectedItemCode, setSelectedItemCode] = React.useState("")
+  const [description, setDescription] = React.useState("")
+  const [unit, setUnit] = React.useState("PCS")
+  const [unitPrice, setUnitPrice] = React.useState(0)
   const [quantity, setQuantity] = React.useState<number>(1)
-  const [searchTerm, setSearchTerm] = React.useState("")
+  
+  const [activeSuggestion, setActiveSuggestion] = React.useState(false)
 
-  const filteredItems = availableItems.filter(item => 
-    item.itemCode.toLowerCase().includes(searchTerm.toLowerCase()) || 
-    item.description.toLowerCase().includes(searchTerm.toLowerCase())
-  ).slice(0, 50) // Limit to 50 for performance
+  const searchVal = selectedItemCode.toLowerCase()
+  const filteredItems = selectedItemCode ? availableItems.filter(m => 
+    (m.description || "").toLowerCase().includes(searchVal) || 
+    m.itemCode.toLowerCase().includes(searchVal)
+  ).slice(0, 5) : []
+
+  function fillFromMaster(item: any) {
+    setSelectedItemCode(item.itemCode)
+    setDescription(item.description || "")
+    setUnit(item.unit || "PCS")
+    setUnitPrice(item.sellingPrice || 0)
+    setActiveSuggestion(false)
+  }
 
   async function handleAdd() {
-    if (!selectedItemId) {
-      toast.error("Please select an item")
-      return
+    const itemMaster = availableItems.find(i => i.itemCode === selectedItemCode)
+    if (!itemMaster) {
+       toast.error("Please select a valid item from the suggestions.")
+       return
     }
 
     setIsPending(true)
     try {
-      await addJobOrderItem(joId, { itemMasterId: selectedItemId, quantity: Math.max(0.1, quantity) })
+      await addJobOrderItem(joId, { itemMasterId: itemMaster.id, quantity: Math.max(0.1, quantity) })
       toast.success("Item added successfully")
-      setSelectedItemId("")
+      setSelectedItemCode("")
+      setDescription("")
+      setUnit("PCS")
+      setUnitPrice(0)
       setQuantity(1)
-      setSearchTerm("")
       router.refresh()
     } catch (error) {
       console.error("Add error:", error)
@@ -196,110 +269,87 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
     }
   }
 
+  const inputStyle = "w-full bg-white border border-slate-100 rounded-xl px-4 py-2 text-[11px] font-black text-slate-900 focus:outline-none focus:ring-2 focus:ring-[#17686F]/20 focus:border-[#17686F]/30 transition-all placeholder:text-slate-300 placeholder:font-bold"
+
   return (
-    <div className="space-y-4">
-      <Table className="border-border">
-        <TableHeader>
-          <TableRow className="bg-muted/5 h-12">
-            <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 pl-6">Code / Description</TableHead>
-            <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 w-[100px]">Family</TableHead>
-            <TableHead className="text-[9px] uppercase font-bold tracking-wider text-muted-foreground/40 w-[80px]">Qty</TableHead>
-            <TableHead className="w-[120px] text-right pr-6">Action</TableHead>
-          </TableRow>
-        </TableHeader>
-        <TableBody>
-          {initialItems.map((item) => (
-            <TableRow key={item.id} className="h-14 border-b border-border/20">
-              <TableCell className="pl-6">
-                <div className="flex flex-col">
-                  <span className="font-bold text-xs text-[#17686F]">{item.itemMaster.itemCode}</span>
-                  <span className="text-[10px] text-muted-foreground/60 truncate max-w-[300px]">{item.itemMaster.description}</span>
-                </div>
-              </TableCell>
-              <TableCell>
-                <span className="text-[9px] font-bold px-2 py-1 bg-slate-100 rounded-md text-slate-500 uppercase">
-                  {item.itemMaster.family}
-                </span>
-              </TableCell>
-              <TableCell className="text-xs font-bold">{item.quantity}</TableCell>
-              <TableCell className="text-right pr-6">
-                <div className="flex items-center justify-end gap-2">
-                  <Link href={`/dashboard/item-master/${item.itemMaster.id}`}>
-                    <Button 
-                      variant="outline" 
-                      size="sm" 
-                      className="h-8 px-3 rounded-md text-[9px] font-bold uppercase tracking-widest text-[#17686F] hover:bg-[#17686F]/5 border-slate-200"
-                    >
-                      View Production Sheet
-                    </Button>
-                  </Link>
-                  <Button 
-                    variant="ghost" 
-                    size="sm" 
-                    className="h-8 w-8 p-0 hover:bg-red-500/10 hover:text-red-600 rounded-md" 
-                    disabled={isPending}
-                    onClick={() => handleRemove(item.id)}
-                  >
-                     <Trash2 className="h-3.5 w-3.5" />
+    <div className="space-y-4 overflow-visible p-2">
+      <div className="overflow-visible w-full">
+        <table className="w-full text-left" style={{ borderCollapse: "collapse" }}>
+          <thead>
+            <tr className="bg-slate-50/50" style={{ borderBottom: "1px solid #f1f5f9" }}>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-6 w-[20%]">ITEM N°</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4">ITEM DESCRIPTION</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-center w-[10%]">UNIT</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-right w-[15%]">UNIT PRICE (AED)</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-center w-[12%]">QUANTITY</th>
+              <th className="w-[50px] pr-6"></th>
+            </tr>
+          </thead>
+          <tbody>
+            {initialItems.map((item) => (
+              <tr key={item.id} style={{ borderBottom: "1px solid #f8fafc", height: "56px" }}>
+                <td className="px-6 py-2">
+                  <span className="font-bold text-xs text-[#17686F] block">{item.itemMaster.itemCode}</span>
+                </td>
+                <td className="px-4 py-2">
+                  <span className="text-[11px] font-medium text-slate-600 block">{item.itemMaster.description || "-"}</span>
+                </td>
+                <td className="px-4 py-2 text-center">
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">{item.itemMaster.unit || "PCS"}</span>
+                </td>
+                <td className="px-4 py-2 text-right">
+                  <span className="text-[11px] font-bold text-slate-700">{(item.unitPrice || item.itemMaster.sellingPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                </td>
+                <td className="px-4 py-2 text-center">
+                  <span className="text-[12px] font-black text-slate-800">{item.quantity}</span>
+                </td>
+                <td className="px-4 py-2 text-right pr-6">
+                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-red-500/10 hover:text-red-600 rounded-md" disabled={isPending} onClick={() => handleRemove(item.id)}>
+                    <Trash2 className="h-3.5 w-3.5" />
                   </Button>
-                </div>
-              </TableCell>
-            </TableRow>
-          ))}
-          <TableRow className="bg-muted/5 h-14">
-            <TableCell colSpan={2} className="pl-6 space-y-2 py-2">
-              <div className="flex flex-col gap-2">
-                <div className="relative">
-                  <Search className="absolute left-2.5 top-2.5 h-3.5 w-3.5 text-muted-foreground/50" />
-                  <Input 
-                    placeholder="Search by code or description..." 
-                    value={searchTerm}
-                    onChange={(e) => setSearchTerm(e.target.value)}
-                    className="h-8 pl-8 text-[11px] bg-background border-border/50 w-full rounded-md" 
+                </td>
+              </tr>
+            ))}
+            <tr style={{ height: "64px", overflow: "visible" }}>
+              <td style={{ paddingLeft: "24px", paddingRight: "8px", overflow: "visible", position: "relative" }}>
+                <div style={{ position: "relative" }}>
+                  <input 
+                    type="text"
+                    className={inputStyle} 
+                    placeholder="CODE..." 
+                    autoComplete="off"
+                    value={selectedItemCode}
+                    onChange={(e) => { setSelectedItemCode(e.target.value); setActiveSuggestion(e.target.value.length > 0) }}
+                    onBlur={() => setTimeout(() => setActiveSuggestion(false), 200)}
+                  />
+                  <SuggestionDropdown
+                    visible={activeSuggestion}
+                    items={filteredItems.map(m => ({ primary: m.itemCode, secondary: `${m.description || m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
+                    onSelect={(i) => fillFromMaster(filteredItems[i])}
                   />
                 </div>
-                <Select value={selectedItemId} onValueChange={setSelectedItemId}>
-                  <SelectTrigger className="h-8 text-[11px] bg-background border-border/50">
-                    <SelectValue placeholder="Select Item to Manufacture" />
-                  </SelectTrigger>
-                  <SelectContent className="max-h-[200px]">
-                    {filteredItems.length === 0 ? (
-                       <div className="p-2 text-xs text-muted-foreground">No items found</div>
-                    ) : (
-                      filteredItems.map(item => (
-                        <SelectItem key={item.id} value={item.id} className="text-xs font-medium">
-                          {item.itemCode} - <span className="text-muted-foreground text-[10px]">{item.description.slice(0,40)}...</span>
-                        </SelectItem>
-                      ))
-                    )}
-                  </SelectContent>
-                </Select>
-              </div>
-            </TableCell>
-            <TableCell className="align-bottom pb-3">
-              <Input 
-                type="number" 
-                className="h-8 rounded-md text-[11px] bg-background border-border/50" 
-                value={quantity}
-                onChange={e => setQuantity(parseFloat(e.target.value))}
-                min={0.1}
-                step={0.1}
-              />
-            </TableCell>
-            <TableCell className="align-bottom pb-3 pr-6">
-              <Button 
-                size="sm" 
-                className="w-full h-8 rounded-xl text-[9px] font-bold uppercase tracking-widest bg-gradient-to-r from-[#17686F] to-[#008F72] text-white transition-all duration-200 ease-out hover:from-[#008F72] hover:to-[#17686F] shadow-md shadow-[#17686F]/20 disabled:opacity-70 border-0" 
-                onClick={handleAdd}
-                disabled={isPending || !selectedItemId}
-              >
-                 {isPending ? <Loader2 className="h-3 w-3 animate-spin mr-1" /> : <Plus className="h-3 w-3 mr-1" />} 
-                 Add
-              </Button>
-            </TableCell>
-          </TableRow>
-        </TableBody>
-      </Table>
+              </td>
+              <td style={{ padding: "0 8px" }}>
+                <input type="text" className={inputStyle} placeholder="DESCRIPTION..." readOnly value={description} />
+              </td>
+              <td style={{ padding: "0 8px", textAlign: "center" }}>
+                <input type="text" className={`${inputStyle} text-center`} placeholder="PCS" readOnly value={unit} />
+              </td>
+              <td style={{ padding: "0 8px", textAlign: "right" }}>
+                <input type="text" className={`${inputStyle} text-right`} placeholder="0.00" readOnly value={unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} />
+              </td>
+              <td style={{ padding: "0 8px", textAlign: "center" }}>
+                <input type="number" className={`${inputStyle} text-center`} min={0.1} step={0.1} value={quantity} onChange={e => setQuantity(e.target.value === "" ? 1 : Number(e.target.value))} />
+              </td>
+              <td style={{ paddingRight: "24px", textAlign: "center" }}>
+                <Button size="sm" onClick={handleAdd} disabled={isPending || !selectedItemCode} className="h-9 w-full rounded-xl text-[9px] font-bold uppercase tracking-widest bg-[#17686F] text-white hover:bg-[#125358] shadow-sm">
+                  {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
+                </Button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }
