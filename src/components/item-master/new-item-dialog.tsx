@@ -526,7 +526,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                 <FormField control={form.control} name="totalCost" render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
-                                            <Input type="number" {...field} className={inputStyle} onChange={e => {
+                                            <Input type="number" {...field} disabled={['PSI', 'CON', 'SRV'].includes(watched.family)} className={`${inputStyle} ${['PSI', 'CON', 'SRV'].includes(watched.family) ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => {
                                                 const newCost = Number(e.target.value)
                                                 field.onChange(newCost)
                                                 if (watched.family === 'MAP' && newCost > 0) {
@@ -561,7 +561,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
-                                            <Input type="number" {...field} disabled={watched.isNonSellable} className={`${inputStyle} ${watched.isNonSellable ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => {
+                                            <Input type="number" {...field} disabled={watched.isNonSellable || ['PSI', 'CON', 'SRV'].includes(watched.family)} className={`${inputStyle} ${(watched.isNonSellable || ['PSI', 'CON', 'SRV'].includes(watched.family)) ? 'bg-slate-50 cursor-not-allowed' : ''}`} onChange={e => {
                                                 const newPrice = Number(e.target.value)
                                                 field.onChange(newPrice)
                                                 if (watched.family === 'MAP') {

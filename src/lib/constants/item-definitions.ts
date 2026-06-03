@@ -54,7 +54,7 @@ export const ITEM_HIERARCHY = {
   }
 }
 
-export const UNITS = ['PCS', 'KG', 'TON', 'SET', 'L', 'ML', 'M3', 'M', 'G', 'ROLL', 'PACK', 'HOUR', 'DAY', 'JOB', 'ITEM', 'LOT', 'M2', 'LS', 'CONTRACT', 'KM', 'TRIP', 'LOAD']
+export const UNITS = ['PCS', 'KG', 'TON', 'SET', 'L', 'ML', 'M3', 'M', 'G', 'ROLL', 'PACK', 'HOUR', 'DAY', 'DAYS', 'WEEK', 'MONTH', 'YEAR', 'JOB', 'ITEM', 'LOT', 'M2', 'LS', 'CONTRACT', 'KM', 'TRIP', 'LOAD']
 
 export const GRADES = {
   MAT: ['S235JR', 'S355JR', 'S275JR', 'AISI 304', 'AISI 316', 'Aluminum 6061', 'Aluminum 5083'],
