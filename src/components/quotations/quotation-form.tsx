@@ -212,31 +212,33 @@ export function QuotationForm({
                 </thead>
                 <tbody className="divide-y divide-slate-50">
                   {fields.map((field, index) => {
-                    const nameVal = watchedItems?.[index]?.name ?? ""
-                    const searchVal = nameVal.toLowerCase()
-                    const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(searchVal) || m.itemCode.toLowerCase().includes(searchVal)).slice(0, 6) : []
+                    const codeVal = watchedItems?.[index]?.itemCode ?? ""
+                    const searchVal = codeVal.toLowerCase()
+                    const nameSuggestions = codeVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(searchVal) || m.itemCode.toLowerCase().includes(searchVal)).slice(0, 6) : []
 
                     return (
                       <tr key={field.id} className="hover:bg-[#F8F9FA]/30 transition-colors group">
-                        {/* NO */}
-                        <td className="pl-10 pr-2 py-4 text-center font-bold text-slate-400 text-xs relative">
-                          {index + 1}
+                        {/* ITEM N° (CODE SEARCH) */}
+                        <td className="pl-10 pr-2 py-4 relative">
+                          <FormField control={form.control} name={`items.${index}.itemCode`} render={({ field: f }) => (
+                            <div className="relative">
+                              <input {...f} className={inputStyle} placeholder="CODE..." autoComplete="off"
+                                onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'code' } : null) }}
+                                onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
+                              />
+                              <SuggestionDropdown 
+                                visible={activeSuggestion?.index === index && activeSuggestion?.type === 'code'}
+                                items={nameSuggestions.map(m => ({ primary: m.itemCode, secondary: `${m.description || m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
+                                onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
+                              />
+                            </div>
+                          )} />
                         </td>
 
                         {/* DESCRIPTION */}
                         <td className="px-2 py-4 relative">
                           <FormField control={form.control} name={`items.${index}.name`} render={({ field: f }) => (
-                            <div className="relative">
-                              <input {...f} className={inputStyle} placeholder="SEARCH DESCRIPTION OR CODE..." autoComplete="off"
-                                onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'name' } : null) }}
-                                onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
-                              />
-                              <SuggestionDropdown 
-                                visible={activeSuggestion?.index === index && activeSuggestion?.type === 'name'}
-                                items={nameSuggestions.map(m => ({ primary: m.description || m.itemCode, secondary: `${m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
-                                onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
-                              />
-                            </div>
+                            <input {...f} className={inputStyle} placeholder="DESCRIPTION..." autoComplete="off" />
                           )} />
                         </td>
 
@@ -295,24 +297,24 @@ export function QuotationForm({
            {/* MOBILE LIST */}
            <div className="md:hidden divide-y divide-slate-50 border-t border-slate-50" style={{ overflow: "visible" }}>
               {fields.map((field, index) => {
-                const nameVal = watchedItems?.[index]?.name ?? ""
-                const searchVal = nameVal.toLowerCase()
-                const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(searchVal) || m.itemCode.toLowerCase().includes(searchVal)).slice(0, 6) : []
+                const codeVal = watchedItems?.[index]?.itemCode ?? ""
+                const searchVal = codeVal.toLowerCase()
+                const nameSuggestions = codeVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(searchVal) || m.itemCode.toLowerCase().includes(searchVal)).slice(0, 6) : []
 
                 return (
                   <div key={field.id} className="p-6 space-y-6 bg-white relative">
                     <div className="flex justify-between items-start gap-4">
                       <div className="space-y-1 flex-1 relative">
-                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Description</label>
-                        <FormField control={form.control} name={`items.${index}.name`} render={({ field: f }) => (
+                        <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Item N° / Code</label>
+                        <FormField control={form.control} name={`items.${index}.itemCode`} render={({ field: f }) => (
                           <div className="relative">
-                            <input {...f} className={inputStyle} placeholder="SEARCH DESCRIPTION OR CODE..." autoComplete="off"
-                              onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'name' } : null) }}
+                            <input {...f} className={inputStyle} placeholder="SEARCH CODE..." autoComplete="off"
+                              onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'code' } : null) }}
                               onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
                             />
                             <SuggestionDropdown 
-                              visible={activeSuggestion?.index === index && activeSuggestion?.type === 'name'}
-                              items={nameSuggestions.map(m => ({ primary: m.description || m.itemCode, secondary: `${m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
+                              visible={activeSuggestion?.index === index && activeSuggestion?.type === 'code'}
+                              items={nameSuggestions.map(m => ({ primary: m.itemCode, secondary: `${m.description || m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
                               onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
                             />
                           </div>
@@ -321,6 +323,13 @@ export function QuotationForm({
                       <button type="button" onClick={() => remove(index)} className="mt-6 h-11 w-11 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center">
                         <Trash2 className="h-4 w-4" />
                       </button>
+                    </div>
+
+                    <div className="space-y-1 relative">
+                      <label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Description</label>
+                      <FormField control={form.control} name={`items.${index}.name`} render={({ field: f }) => (
+                        <input {...f} className={inputStyle} placeholder="DESCRIPTION..." autoComplete="off" />
+                      )} />
                     </div>
 
                     <div className="space-y-1 relative">
