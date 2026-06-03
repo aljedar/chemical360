@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useForm, useFieldArray, useWatch } from "react-hook-form"
+import { useForm, useWatch } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { 
@@ -196,19 +196,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
     }
   }, [watched.family, watched.category, watched.type, watched.grade, watched.thickness, watched.drawingNo, form, open, isLoading])
 
-  const { fields: boqFields, append: appendBOQ, remove: removeBOQ } = useFieldArray({
-    control: form.control,
-    name: "boqItems"
-  })
 
-  const { fields: opFields, append: appendOP, remove: removeOP } = useFieldArray({
-    control: form.control,
-    name: "operations"
-  })
-
-  const materialCost = (watched.boqItems || []).reduce((acc: number, item: any) => acc + ((Number(item?.cost) || 0) * (Number(item?.qty) || 1)), 0)
-  const opCost = (watched.operations || []).reduce((acc: number, item: any) => acc + (Number(item?.cost) || 0), 0)
-  const totalCalculated = materialCost + opCost
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -613,88 +601,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                </div>
                           </div>
 
-                          {/* BOQ & OPERATIONS FOR COMPLEX ITEMS */}
-                          {['MAP', 'PSI', 'SRV', 'EQP'].includes(watched.family as string) && (
-                            <div className="space-y-12 pt-8 border-t border-slate-100">
-                                {/* BOQ */}
-                                <div className="space-y-6">
-                                  <div className="flex items-center justify-between px-2">
-                                    <div className="flex items-center gap-3">
-                                      <Box className="h-5 w-5 text-[#17686F]" />
-                                      <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534]">Bill of Quantity</h3>
-                                    </div>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => appendBOQ({ qty: 1, materialDescription: "", cost: 0, stockCode: "", additionalInfo: "" })} className="rounded-xl h-10 border-slate-200 text-[#17686F] font-bold uppercase text-[9px] tracking-widest px-5 gap-2 hover:bg-[#17686F]/5">
-                                      <Plus className="h-3.5 w-3.5" /> Add Material
-                                    </Button>
-                                  </div>
-                                  <div className="grid grid-cols-1 gap-4">
-                                    {boqFields.map((field, index) => (
-                                      <div key={field.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-12 gap-6 items-end group relative overflow-hidden">
-                                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-[#17686F]/10 group-hover:bg-[#17686F] transition-colors" />
-                                        <div className="col-span-1 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Qty</label>
-                                          <input type="number" {...form.register(`boqItems.${index}.qty`, { valueAsNumber: true })} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-5 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Material Description</label>
-                                          <input {...form.register(`boqItems.${index}.materialDescription`)} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-2 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Cost (AED)</label>
-                                          <input type="number" step="0.01" {...form.register(`boqItems.${index}.cost`, { valueAsNumber: true })} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-3 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Stock Code / Info</label>
-                                          <input {...form.register(`boqItems.${index}.stockCode`)} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-1 text-right">
-                                          <Button type="button" variant="ghost" size="icon" onClick={() => removeBOQ(index)} className="h-11 w-11 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
-                                            <Trash2 className="h-4 w-4" />
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
 
-                                {/* OPERATIONS */}
-                                <div className="space-y-6">
-                                   <div className="flex items-center justify-between px-2">
-                                    <div className="flex items-center gap-3">
-                                      <Layers className="h-5 w-5 text-[#17686F]" />
-                                      <h3 className="text-xs font-black uppercase tracking-[0.2em] text-[#1D3534]">Operation List</h3>
-                                    </div>
-                                    <Button type="button" variant="outline" size="sm" onClick={() => appendOP({ stepNo: opFields.length + 1, process: "", cost: 0 })} className="rounded-xl h-10 border-slate-200 text-[#17686F] font-bold uppercase text-[9px] tracking-widest px-5 gap-2 hover:bg-[#17686F]/5">
-                                      <Plus className="h-3.5 w-3.5" /> Add Step
-                                    </Button>
-                                  </div>
-                                  <div className="grid grid-cols-1 gap-4">
-                                    {opFields.map((field, index) => (
-                                      <div key={field.id} className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm grid grid-cols-12 gap-6 items-end group relative overflow-hidden">
-                                        <div className="absolute left-0 top-0 bottom-0 w-1 bg-emerald-500/10 group-hover:bg-emerald-500 transition-colors" />
-                                        <div className="col-span-1 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Step</label>
-                                          <input type="number" {...form.register(`operations.${index}.stepNo`, { valueAsNumber: true })} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-8 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Process Description</label>
-                                          <input {...form.register(`operations.${index}.process`)} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-2 space-y-1.5">
-                                          <label className="text-[9px] font-black uppercase text-slate-400">Process Cost</label>
-                                          <input type="number" step="0.01" {...form.register(`operations.${index}.cost`, { valueAsNumber: true })} className={inputStyle} />
-                                        </div>
-                                        <div className="col-span-1 text-right">
-                                          <Button type="button" variant="ghost" size="icon" onClick={() => removeOP(index)} className="h-11 w-11 text-slate-300 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
-                                            <Trash2 className="h-4 w-4" />
-                                          </Button>
-                                        </div>
-                                      </div>
-                                    ))}
-                                  </div>
-                                </div>
-                            </div>
-                          )}
                       </div>
                   )}
                </div>
