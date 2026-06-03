@@ -15,7 +15,8 @@ export interface QuotationItem {
 }
 
 export async function createQuotation(data: {
-  enquiryId: string
+  enquiryId?: string
+  clientId?: string
   status?: string
   items: {
     itemCode: string
@@ -36,6 +37,35 @@ export async function createQuotation(data: {
   const session = await getServerSession(authOptions)
   
   const quotation = await prisma.$transaction(async (tx) => {
+    let resolvedEnquiryId = data.enquiryId;
+    if (!resolvedEnquiryId && data.clientId) {
+      // Auto-generate an enquiry to link the quotation to the client
+      const client = await tx.client.findUnique({ where: { id: data.clientId } });
+      if (!client) throw new Error("Client not found");
+
+      const lastEnq = await tx.enquiry.findFirst({ orderBy: { createdAt: 'desc' } });
+      let newNumber = "JSF/ENQ/001";
+      if (lastEnq && lastEnq.enquiryNumber) {
+         const parts = lastEnq.enquiryNumber.split("/");
+         if (parts.length > 2) {
+            const num = parseInt(parts[2], 10);
+            if (!isNaN(num)) {
+               newNumber = `JSF/ENQ/${String(num + 1).padStart(3, "0")}`;
+            }
+         }
+      }
+      const newEnquiry = await tx.enquiry.create({
+        data: {
+          clientId: data.clientId,
+          enquiryNumber: newNumber,
+          status: "APPROVED",
+          description: "Auto-generated for Direct Quotation",
+        }
+      });
+      resolvedEnquiryId = newEnquiry.id;
+    }
+    
+    if (!resolvedEnquiryId) throw new Error("enquiryId or clientId is required");
     const yearString = new Date().getFullYear().toString().slice(-2)
     const latestQuote = await tx.quotation.findFirst({
       where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
@@ -55,7 +85,7 @@ export async function createQuotation(data: {
 
     const quote = await tx.quotation.create({
       data: {
-        enquiryId: data.enquiryId,
+        enquiryId: resolvedEnquiryId,
         quotationNumber,
         version: 1,
         status: data.preparedBy ? "SENT_FOR_APPROVAL" : (data.status || "DRAFT"),
