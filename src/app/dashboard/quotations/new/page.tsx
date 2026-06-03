@@ -30,7 +30,7 @@ export default async function NewQuotationPage({
       initialItems = baseQuotation.quotationItems.map(item => ({
         itemCode: item.itemCode,
         name: item.name,
-        spec: item.spec || "",
+        unit: item.unit || "PCS",
         qty: item.qty,
         unitPrice: item.unitPrice
       }))
@@ -40,7 +40,7 @@ export default async function NewQuotationPage({
   const itemMasters = await prisma.itemMaster.findMany({
     where: { isNonSellable: false },
     orderBy: { itemCode: 'asc' },
-    select: { itemCode: true, description: true, drawingNo: true, revision: true, sellingPrice: true }
+    select: { itemCode: true, description: true, drawingNo: true, revision: true, unit: true, sellingPrice: true }
   })
 
   return (

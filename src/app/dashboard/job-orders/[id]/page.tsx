@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { ArrowLeft, Briefcase, FileText, Settings, Truck, Activity, Box, ArrowRight } from "lucide-react"
 import Link from "next/link"
-import { BOQManagement, OperationsChecklist, ProductionStatusActions } from "@/components/job-orders/production-controls"
+import { BOQManagement, OperationsChecklist, ProductionStatusActions, JobOrderItemsRegistry } from "@/components/job-orders/production-controls"
 import { GenerateInvoiceButton } from "@/components/job-orders/invoice-button"
 import { DeliveryOrderDialog } from "@/components/job-orders/delivery-order-dialog"
 
@@ -15,6 +15,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
   const jobOrder = await prisma.jobOrder.findUnique({
     where: { id: params.id },
     include: {
+      client: true,
       quotation: {
         include: {
           enquiry: {
@@ -49,6 +50,21 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
     notFound()
   }
 
+  const availableItems = await prisma.itemMaster.findMany({
+    select: {
+      id: true,
+      itemCode: true,
+      description: true,
+      family: true,
+    },
+    orderBy: { itemCode: 'asc' }
+  })
+
+  const mins = await prisma.materialIssueNotice.findMany({
+    where: { linkType: "JOB_ORDER", linkId: jobOrder.id },
+    orderBy: { date: 'desc' }
+  })
+
   const existingInvoice = jobOrder.invoices[0]
 
   // Handle default operations if empty
@@ -77,9 +93,16 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
             </h1>
             <div className="flex items-center gap-4">
                <div className="h-[3px] w-12 bg-[#17686F]" />
-               <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
-                  JO-{jobOrder.id.slice(0, 8).toUpperCase()} {"//"} {jobOrder.quotation?.enquiry?.client?.name || "DIRECT ORDER"}
-               </p>
+               <div className="flex flex-col gap-1">
+                 <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
+                    {jobOrder.jobOrderNumber || `JO-${jobOrder.id.slice(0, 8).toUpperCase()}`} {"//"} {jobOrder.quotation?.enquiry?.client?.name || jobOrder.client?.name || "DIRECT ORDER"}
+                 </p>
+                 {jobOrder.clientPurchaseOrder && (
+                   <p className="text-emerald-600/80 text-[9px] font-bold uppercase tracking-widest">
+                     PO Ref: {jobOrder.clientPurchaseOrder}
+                   </p>
+                 )}
+               </div>
             </div>
           </div>
         </div>
@@ -92,6 +115,17 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
 
       <div className="grid gap-12 md:grid-cols-3">
         <div className="md:col-span-2 space-y-12">
+          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
+            <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
+              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
+                 <Box className="h-4 w-4" /> Items to Manufacture
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="p-0">
+              <JobOrderItemsRegistry joId={jobOrder.id} initialItems={jobOrder.items} availableItems={availableItems} />
+            </CardContent>
+          </Card>
+
           <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
             <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
               <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
@@ -145,6 +179,26 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                       ))}
                       {jobOrder.deliveryOrders.length === 0 && (
                         <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center py-4">No shipments issued yet.</p>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block underline decoration-slate-200 underline-offset-8">Material Dispatches</label>
+                    <div className="space-y-3">
+                      {mins.map((min) => (
+                        <Link key={min.id} href={`/dashboard/stock/audit?min=${min.minNumber}`} className="block">
+                           <div className="p-4 bg-slate-50 border border-slate-100 hover:border-amber-500/30 hover:bg-white transition-all group rounded-xl flex items-center justify-between">
+                               <div className="flex flex-col">
+                                   <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">{new Date(min.date).toLocaleDateString()}</span>
+                                   <span className="text-xs font-black text-slate-900 mt-1 tracking-widest group-hover:text-amber-600">{min.minNumber}</span>
+                               </div>
+                               <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-amber-500 group-hover:translate-x-1 transition-all" />
+                           </div>
+                        </Link>
+                      ))}
+                      {mins.length === 0 && (
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest text-center py-4">No materials issued.</p>
                       )}
                     </div>
                   </div>

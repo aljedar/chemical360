@@ -5,13 +5,27 @@ import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function ProformaInvoiceView({ invoice }: { invoice: any }) {
-  const client = invoice.quotation?.enquiry?.client || invoice.jobOrder?.quotation?.enquiry?.client
-  const items = (invoice.quotation?.quotationItems || invoice.jobOrder?.quotation?.quotationItems || []).map((i: any) => ({
-    description: i.name + (i.spec ? ` (${i.spec})` : ""),
-    unit: "PCS", // Fallback
-    price: i.unitPrice,
-    qty: i.qty
-  }))
+  const client = {
+    name: invoice.clientName || invoice.quotation?.enquiry?.client?.name,
+    trn: invoice.clientTrn || invoice.quotation?.enquiry?.client?.trn,
+    address: invoice.clientAddress || invoice.quotation?.enquiry?.client?.address,
+    email: invoice.clientEmail || invoice.quotation?.enquiry?.client?.email,
+    phone: invoice.clientPhone || invoice.quotation?.enquiry?.client?.phone,
+  }
+  
+  const items = invoice.items && invoice.items.length > 0 
+    ? invoice.items.map((i: any) => ({
+        description: i.description,
+        unit: i.unit,
+        price: i.unitPrice,
+        qty: i.quantity
+      }))
+    : invoice.quotation?.quotationItems?.map((i: any) => ({
+        description: i.name + (i.spec ? ` (${i.spec})` : ""),
+        unit: "PCS",
+        price: i.unitPrice,
+        qty: i.qty
+      })) || []
 
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)
   const total = subtotal + invoice.vatAmount
@@ -77,7 +91,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
                 </tr>
                 <tr className="border-b border-slate-800">
                   <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">LPO N°</td>
-                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">N/A</td>
+                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.lpoNumber || "N/A"}</td>
                 </tr>
                 <tr className="border-b border-slate-800">
                   <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Quotation N°</td>

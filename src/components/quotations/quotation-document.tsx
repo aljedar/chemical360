@@ -334,7 +334,7 @@ export const QuotationDocument = ({
 
   const mappedItems = items.map(i => ({
     description: i.name + (i.spec ? ` (${i.spec})` : ""),
-    unit: "PCS", // Fallback standard
+    unit: i.unit || "PCS",
     price: i.unitPrice,
     qty: i.qty
   }))
@@ -383,8 +383,8 @@ export const QuotationDocument = ({
           <View style={styles.metaBox}>
             <View style={styles.metaRow}>
               <View style={styles.metaLabelRightCol}><Text>Quotation N°</Text></View>
-              <View style={styles.metaValueRightCol}><Text>{quotation.enquiry?.enquiryNumber || quotation.id.substring(0, 8).toUpperCase()}</Text></View>
-              <View style={styles.revCell}><Text>REV0</Text></View>
+              <View style={styles.metaValueRightCol}><Text>{quotation.quotationNumber || quotation.enquiry?.enquiryNumber || quotation.id.substring(0, 8).toUpperCase()}</Text></View>
+              <View style={styles.revCell}><Text>{`REV${Math.max(0, quotation.version - 1)}`}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={styles.metaLabelRightCol}><Text>Date of Issue</Text></View>

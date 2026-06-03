@@ -9,6 +9,7 @@ import { format } from "date-fns"
 
 export type JobOrderRow = {
   id: string
+  jobOrderNumber: string | null
   status: string
   startDate: Date | null
   quotation: {
@@ -18,7 +19,10 @@ export type JobOrderRow = {
         name: string
       }
     }
-  }
+  } | null
+  client: {
+    name: string
+  } | null
   boqItems: {
     inStock: boolean
   }[]
@@ -41,7 +45,7 @@ export const columns: ColumnDef<JobOrderRow>[] = [
                 href={`/dashboard/job-orders/${jo.id}`}
                 className="text-[12px] font-bold text-[#1D3534] tracking-tight hover:text-[#17686F] transition-colors leading-none"
               >
-                JO-{jo.id.slice(0, 8).toUpperCase()}
+                {jo.jobOrderNumber || `JO-${jo.id.slice(0, 8).toUpperCase()}`}
               </Link>
               <Link href={`/dashboard/job-orders/${jo.id}`} title="View">
                 <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
@@ -51,7 +55,7 @@ export const columns: ColumnDef<JobOrderRow>[] = [
               </Link>
             </div>
             <span className="text-[9px] font-bold text-[#17686F] uppercase tracking-wide mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-              {jo.quotation.enquiry.enquiryNumber}
+              {jo.quotation?.enquiry?.enquiryNumber || "DIRECT ORDER"}
             </span>
           </div>
         </div>
@@ -59,10 +63,10 @@ export const columns: ColumnDef<JobOrderRow>[] = [
     },
   },
   {
-    accessorKey: "quotation.enquiry.client.name",
+    id: "clientName",
     header: "Client",
     cell: ({ row }) => {
-      const name = row.original.quotation.enquiry.client.name
+      const name = row.original.quotation?.enquiry?.client?.name || row.original.client?.name || "Unknown Client"
       return (
         <div className="flex items-center gap-3 py-1">
           <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-[#17686F] border border-slate-100 shrink-0">

@@ -9,7 +9,7 @@ export interface QuotationItem {
   id?: string
   itemCode: string
   name: string
-  spec?: string
+  unit?: string
   unitPrice: number
   qty: number
 }
@@ -20,7 +20,7 @@ export async function createQuotation(data: {
   items: {
     itemCode: string
     name: string
-    spec?: string
+    unit?: string
     unitPrice: number
     qty: number
   }[]
@@ -36,9 +36,27 @@ export async function createQuotation(data: {
   const session = await getServerSession(authOptions)
   
   const quotation = await prisma.$transaction(async (tx) => {
+    const yearString = new Date().getFullYear().toString().slice(-2)
+    const latestQuote = await tx.quotation.findFirst({
+      where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
+      orderBy: { createdAt: 'desc' }
+    })
+    
+    let nextSeq = 101
+    if (latestQuote && latestQuote.quotationNumber) {
+      const parts = latestQuote.quotationNumber.split('/')
+      if (parts.length === 4) {
+        const lastSeqStr = parts[3].split('-')[0] // handle -V2
+        const lastSeq = parseInt(lastSeqStr, 10)
+        if (!isNaN(lastSeq)) nextSeq = lastSeq + 1
+      }
+    }
+    const quotationNumber = `JSF/QTN/${yearString}/${nextSeq}`
+
     const quote = await tx.quotation.create({
       data: {
         enquiryId: data.enquiryId,
+        quotationNumber,
         version: 1,
         status: data.preparedBy ? "SENT_FOR_APPROVAL" : (data.status || "DRAFT"),
         submittedBy: session?.user?.email,
@@ -116,11 +134,12 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
         version: oldQuotation.version + 1,
         status: "DRAFT",
         submittedBy: session?.user?.email,
+        quotationNumber: oldQuotation.quotationNumber ? `${oldQuotation.quotationNumber.split('-V')[0]}-V${oldQuotation.version + 1}` : undefined,
         quotationItems: {
           create: items.map(item => ({
             itemCode: item.itemCode,
             name: item.name,
-            spec: item.spec,
+            unit: item.unit,
             unitPrice: item.unitPrice,
             qty: item.qty
           }))
@@ -365,28 +384,68 @@ export async function updateQuotationFinalStatus(quotationId: string, finalStatu
   return { success: true }
 }
 
-export async function updateQuotationClientResponse(quotationId: string, clientResponse: string) {
+export async function updateQuotationClientResponse(quotationId: string, clientResponse: string, poNumber?: string) {
+  const session = await getServerSession(authOptions)
+  
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const dataToUpdate: any = { clientResponse }
+  if (poNumber !== undefined && poNumber.trim() !== '') {
+    dataToUpdate.clientPurchaseOrder = poNumber.trim()
+  }
+
   await prisma.quotation.update({
     where: { id: quotationId },
-    data: { clientResponse }
+    data: dataToUpdate
+  })
+
+  await prisma.auditLog.create({
+    data: {
+      entityType: "QUOTATION",
+      entityId: quotationId,
+      action: "UPDATE_RESPONSE",
+      newState: `CLIENT_${clientResponse}`,
+      userId: session?.user?.id,
+      userName: session?.user?.name,
+      comments: `Client response updated to ${clientResponse}${poNumber ? ' with PO: ' + poNumber : ''}`
+    }
   })
 
   revalidatePath(`/dashboard/quotations`)
+  revalidatePath(`/dashboard/quotations/${quotationId}`)
   return { success: true }
 }
 
 export async function createJobOrderFromQuotation(quotationId: string) {
   const session = await getServerSession(authOptions)
   
+  const quotation = await prisma.quotation.findUnique({
+    where: { id: quotationId },
+    include: { enquiry: true }
+  })
+  
+  if (!quotation) throw new Error("Quotation not found")
+
   const existing = await prisma.jobOrder.findFirst({
     where: { quotationId }
   })
   
   if (existing) throw new Error("Job Order already exists for this quotation")
 
+  // Generate a basic sequence for the job order number based on client code
+  const client = await prisma.client.findUnique({
+    where: { id: quotation.enquiry.clientId }
+  })
+  const clientCode = client?.clientCode || "GEN"
+  const count = await prisma.jobOrder.count()
+  const nextSeq = String(count + 1).padStart(3, '0')
+  const jobOrderNumber = `JO/${clientCode}/${nextSeq}`
+
   await prisma.jobOrder.create({
     data: {
       quotationId,
+      jobOrderNumber,
+      clientId: quotation.enquiry.clientId,
+      clientPurchaseOrder: quotation.clientPurchaseOrder,
       status: "OPEN",
     }
   })

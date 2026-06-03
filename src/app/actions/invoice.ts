@@ -135,23 +135,65 @@ export async function getInvoice(id: string) {
 
 export async function createManualInvoice(data: {
   jobOrderId: string
-  invoiceNumber: string
   amount: number
   vatAmount: number
   status: string
   dueDate: Date
   remarks?: string
+  clientName?: string
+  clientTrn?: string
+  clientAddress?: string
+  clientEmail?: string
+  clientPhone?: string
+  lpoNumber?: string
+  items: {
+    jobOrderItemId?: string
+    description: string
+    unit: string
+    unitPrice: number
+    quantity: number
+    total: number
+  }[]
 }) {
+  const yearStr = new Date().getFullYear().toString().slice(-2)
+  const count = await prisma.invoice.count({
+    where: {
+      type: "TAX",
+      issuedAt: {
+        gte: new Date(new Date().getFullYear(), 0, 1),
+        lt: new Date(new Date().getFullYear() + 1, 0, 1)
+      }
+    }
+  })
+  const sequence = (count + 1).toString().padStart(2, '0')
+  const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
+
   const invoice = await prisma.invoice.create({
     data: {
-      invoiceNumber: data.invoiceNumber,
+      invoiceNumber,
       jobOrderId: data.jobOrderId,
       amount: data.amount,
       vatAmount: data.vatAmount,
       status: data.status,
       dueDate: data.dueDate,
       issuedAt: new Date(),
-      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery)."
+      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
+      clientName: data.clientName,
+      clientTrn: data.clientTrn,
+      clientAddress: data.clientAddress,
+      clientEmail: data.clientEmail,
+      clientPhone: data.clientPhone,
+      lpoNumber: data.lpoNumber,
+      items: {
+        create: data.items.map(i => ({
+          jobOrderItemId: i.jobOrderItemId,
+          description: i.description,
+          unit: i.unit,
+          unitPrice: i.unitPrice,
+          quantity: i.quantity,
+          total: i.total
+        }))
+      }
     }
   })
 

@@ -68,6 +68,7 @@ model Client {
   address    String?
   contacts   Contact[]
   enquiries  Enquiry[]
+  jobOrders  JobOrder[]
 }
 
 model Contact {
@@ -104,12 +105,14 @@ model QuotationItem {
   spec        String?
   unitPrice   Float
   qty         Int
+  unit        String?   @default("PCS")
   quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
 }
 
 model Quotation {
   id                  String          @id @default(cuid())
   enquiryId           String
+  quotationNumber     String?         @unique
   version             Int             @default(1)
   status              String          @default("DRAFT")
   approvalComments    String?
@@ -121,6 +124,7 @@ model Quotation {
   sentAt              DateTime?
   expiresAt           DateTime?
   clientResponse      String?         @default("PENDING")
+  clientPurchaseOrder String?         // Added for PO on approval
   finalStatus         String          @default("PENDING")
   createdAt           DateTime        @default(now())
   updatedAt           DateTime        @default(now()) @updatedAt
@@ -152,6 +156,9 @@ model AuditLog {
 
 model JobOrder {
   id                  String          @id @default(cuid())
+  jobOrderNumber      String?         @unique
+  clientId            String?
+  client              Client?         @relation(fields: [clientId], references: [id])
   quotationId         String?
   clientPurchaseOrder String?         // Added as per doc Image 4
   status              String          @default("OPEN")
@@ -182,6 +189,7 @@ model JobOrderItem {
   itemMaster     ItemMaster          @relation(fields: [itemMasterId], references: [id])
   jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
   deliveryItems  DeliveryOrderItem[]
+  invoiceItems   InvoiceItem[]
 }
 
 model DeliveryOrder {
@@ -409,9 +417,31 @@ model Invoice {
   paymentTerms    String?        // Custom terms/installments
   bankDetails     String?        // Snapshot of bank info used
   remarks         String?        // Custom remarks for beneficiary details
+  
+  clientName      String?
+  clientTrn       String?
+  clientAddress   String?
+  clientEmail     String?
+  clientPhone     String?
+  lpoNumber       String?
+
   jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
   quotation       Quotation?     @relation(fields: [quotationId], references: [id])
   deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])
+  items           InvoiceItem[]
+}
+
+model InvoiceItem {
+  id             String        @id @default(cuid())
+  invoiceId      String
+  jobOrderItemId String?       
+  description    String        
+  unit           String        @default("PCS")
+  unitPrice      Float
+  quantity       Float
+  total          Float
+  invoice        Invoice       @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  jobOrderItem   JobOrderItem? @relation(fields: [jobOrderItemId], references: [id], onDelete: SetNull)
 }
 
 model ItemMaster {

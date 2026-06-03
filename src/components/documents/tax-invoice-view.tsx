@@ -5,25 +5,39 @@ import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function TaxInvoiceView({ invoice }: { invoice: any }) {
-  const client = invoice.jobOrder?.quotation?.enquiry?.client || invoice.quotation?.enquiry?.client
-  const items = invoice.deliveryOrder 
-    ? invoice.deliveryOrder.items.map((i: any) => ({
-        description: i.jobOrderItem.itemMaster.description,
-        unit: i.jobOrderItem.itemMaster.unit || "PCS",
-        price: i.jobOrderItem.unitPrice,
-        qty: i.qtyDelivered
-      }))
-    : invoice.jobOrder?.items?.map((i: any) => ({
-        description: i.itemMaster.description,
-        unit: i.itemMaster.unit || "PCS",
+  const client = {
+    name: invoice.clientName || invoice.jobOrder?.quotation?.enquiry?.client?.name || invoice.quotation?.enquiry?.client?.name,
+    trn: invoice.clientTrn || invoice.jobOrder?.quotation?.enquiry?.client?.trn || invoice.quotation?.enquiry?.client?.trn,
+    address: invoice.clientAddress || invoice.jobOrder?.quotation?.enquiry?.client?.address || invoice.quotation?.enquiry?.client?.address,
+    email: invoice.clientEmail || invoice.jobOrder?.quotation?.enquiry?.client?.email || invoice.quotation?.enquiry?.client?.email,
+    phone: invoice.clientPhone || invoice.jobOrder?.quotation?.enquiry?.client?.phone || invoice.quotation?.enquiry?.client?.phone,
+  }
+
+  const items = invoice.items && invoice.items.length > 0 
+    ? invoice.items.map((i: any) => ({
+        description: i.description,
+        unit: i.unit,
         price: i.unitPrice,
         qty: i.quantity
-      })) || invoice.quotation?.quotationItems?.map((i: any) => ({
-        description: i.name + (i.spec ? ` (${i.spec})` : ""),
-        unit: "PCS",
-        price: i.unitPrice,
-        qty: i.qty
-      })) || []
+      }))
+    : invoice.deliveryOrder 
+      ? invoice.deliveryOrder.items.map((i: any) => ({
+          description: i.jobOrderItem.itemMaster.description,
+          unit: i.jobOrderItem.itemMaster.unit || "PCS",
+          price: i.jobOrderItem.unitPrice,
+          qty: i.qtyDelivered
+        }))
+      : invoice.jobOrder?.items?.map((i: any) => ({
+          description: i.itemMaster.description,
+          unit: i.itemMaster.unit || "PCS",
+          price: i.unitPrice,
+          qty: i.quantity
+        })) || invoice.quotation?.quotationItems?.map((i: any) => ({
+          description: i.name + (i.spec ? ` (${i.spec})` : ""),
+          unit: "PCS",
+          price: i.unitPrice,
+          qty: i.qty
+        })) || []
 
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)
   const total = subtotal + invoice.vatAmount
@@ -89,7 +103,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
                 </tr>
                 <tr className="border-b border-slate-800">
                   <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">LPO N°</td>
-                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.jobOrder?.clientPurchaseOrder || "N/A"}</td>
+                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.lpoNumber || invoice.jobOrder?.clientPurchaseOrder || "N/A"}</td>
                 </tr>
                 <tr className="border-b border-slate-800">
                   <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Delivery Order N°</td>

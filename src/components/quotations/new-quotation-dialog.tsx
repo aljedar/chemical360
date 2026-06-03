@@ -46,6 +46,7 @@ interface ItemMaster {
   description: string | null
   drawingNo: string | null
   revision: number
+  unit: string | null
   sellingPrice: number
 }
 
@@ -116,7 +117,7 @@ function SuggestionDropdown({
   )
 }
 
-export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger }: { enquiries: Enquiry[], itemMasters?: ItemMaster[], customTrigger?: React.ReactNode }) {
+export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], customTrigger }: { enquiries: Enquiry[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null }[], customTrigger?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false)
   const [activeSuggestion, setActiveSuggestion] = React.useState<{index: number, type: 'code' | 'name' | 'drawing'} | null>(null)
   const router = useRouter()
@@ -134,7 +135,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
     items: z.array(z.object({
       itemCode: z.string().min(1, "Required"),
       name: z.string().min(1, "Required"),
-      spec: z.string().optional(),
+      unit: z.string().optional(),
       qty: z.number().min(1, "Qty must be at least 1"),
       unitPrice: z.number().min(0, "Price must be positive"),
     })).min(1, "Add at least one item")
@@ -158,7 +159,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
       leadTime: "7 to 10 days upon purchase order.",
       validity: "10 days.",
       remarks: "Manufacturing shall be done according to drawings sent by the client.\nAll tolerances are manufactured according to DIN ISO 2768 mk.\nAny deviation request from the agreed drawings shall be on client's expenses.",
-      items: [{ itemCode: "", name: "", qty: 1, unitPrice: 0 }],
+      items: [{ itemCode: "", name: "", unit: "PCS", qty: 1, unitPrice: 0 }],
     },
   })
 
@@ -196,8 +197,8 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
 
   function fillFromMaster(index: number, m: ItemMaster) {
     form.setValue(`items.${index}.itemCode`, m.itemCode, { shouldValidate: true, shouldDirty: true })
-    form.setValue(`items.${index}.name`, m.description || "", { shouldValidate: true, shouldDirty: true })
-    form.setValue(`items.${index}.spec`, m.drawingNo ? `${m.drawingNo} REV ${m.revision}` : "", { shouldValidate: true, shouldDirty: true })
+    form.setValue(`items.${index}.name`, m.description || m.itemCode, { shouldValidate: true, shouldDirty: true })
+    form.setValue(`items.${index}.unit`, m.unit || "PCS", { shouldValidate: true, shouldDirty: true })
     form.setValue(`items.${index}.unitPrice`, m.sellingPrice || 0, { shouldValidate: true, shouldDirty: true })
     setActiveSuggestion(null)
   }
@@ -322,60 +323,42 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                         <table style={{ width: "100%", borderCollapse: "collapse", overflow: "visible" }}>
                           <thead style={{ background: "#F8F9FA" }}>
                             <tr>
-                              <th style={{ ...thStyle, paddingLeft: "40px", width: "160px" }}>Item Code</th>
-                              <th style={thStyle}>Description</th>
-                              <th style={thStyle}>Drawing & REV</th>
-                              <th style={{ ...thStyle, textAlign: "center", width: "80px" }}>Qty</th>
-                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Unit Price</th>
+                              <th style={{ ...thStyle, paddingLeft: "40px", width: "60px", textAlign: "center" }}>Item N°</th>
+                              <th style={{ ...thStyle, width: "300px" }}>Item Description</th>
+                              <th style={{ ...thStyle, textAlign: "center", width: "80px" }}>Unit</th>
+                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Unit Price (AED)</th>
+                              <th style={{ ...thStyle, textAlign: "center", width: "100px" }}>Quantity</th>
+                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Amount (AED)</th>
                               <th style={{ ...thStyle, width: "56px" }}></th>
                             </tr>
                           </thead>
                           <tbody>
                             {fields.map((field, index) => {
-                              const codeVal = watchedItems?.[index]?.itemCode ?? ""
                               const nameVal = watchedItems?.[index]?.name ?? ""
-                              const drawVal = watchedItems?.[index]?.spec ?? ""
-                              const codeSuggestions = codeVal ? itemMasters.filter(m => m.itemCode.toLowerCase().includes(codeVal.toLowerCase())).slice(0, 6) : []
-                              const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(nameVal.toLowerCase())).slice(0, 6) : []
-                              const drawSuggestions = drawVal ? itemMasters.filter(m => m.drawingNo && m.drawingNo.toLowerCase().includes(drawVal.toLowerCase())).slice(0, 6) : []
+                              const searchVal = nameVal.toLowerCase()
+                              const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(searchVal) || m.itemCode.toLowerCase().includes(searchVal)).slice(0, 6) : []
 
                               return (
                                 <tr key={field.id} style={{ borderBottom: "1px solid #f8fafc", height: "56px", overflow: "visible" }}>
-                                  {/* ITEM CODE */}
-                                  <td style={{ paddingLeft: "40px", paddingRight: "8px", overflow: "visible", position: "relative" }}>
-                                    <FormField
-                                      control={form.control}
-                                      name={`items.${index}.itemCode`}
-                                      render={({ field: f }) => (
-                                        <div style={{ position: "relative" }}>
-                                          <input {...f} className={inputStyle} placeholder="CODE..." autoComplete="off"
-                                            onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'code' } : null) }}
-                                            onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
-                                          />
-                                          <SuggestionDropdown
-                                            visible={activeSuggestion?.index === index && activeSuggestion?.type === 'code'}
-                                            items={codeSuggestions.map(m => ({ primary: m.itemCode, secondary: m.description ?? "" }))}
-                                            onSelect={(i) => fillFromMaster(index, codeSuggestions[i])}
-                                          />
-                                        </div>
-                                      )}
-                                    />
+                                  {/* ROW NO */}
+                                  <td style={{ paddingLeft: "40px", paddingRight: "8px", fontWeight: "bold", color: "#64748b", fontSize: "12px", textAlign: "center" }}>
+                                    {index + 1}
                                   </td>
 
-                                  {/* DESCRIPTION */}
+                                  {/* DESCRIPTION (SEARCH) */}
                                   <td style={{ padding: "0 8px", overflow: "visible", position: "relative" }}>
                                     <FormField
                                       control={form.control}
                                       name={`items.${index}.name`}
                                       render={({ field: f }) => (
                                         <div style={{ position: "relative" }}>
-                                          <input {...f} className={inputStyle} placeholder="NAME..." autoComplete="off"
+                                          <input {...f} className={inputStyle} placeholder="SEARCH DESCRIPTION OR CODE..." autoComplete="off"
                                             onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'name' } : null) }}
                                             onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
                                           />
                                           <SuggestionDropdown
                                             visible={activeSuggestion?.index === index && activeSuggestion?.type === 'name'}
-                                            items={nameSuggestions.map(m => ({ primary: m.description ?? "", secondary: `${m.itemCode} // DWG: ${m.drawingNo ?? "—"}` }))}
+                                            items={nameSuggestions.map(m => ({ primary: m.description || m.itemCode, secondary: `${m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
                                             onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
                                           />
                                         </div>
@@ -383,36 +366,13 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                                     />
                                   </td>
 
-                                  {/* DRAWING & REV */}
-                                  <td style={{ padding: "0 8px", overflow: "visible", position: "relative" }}>
-                                    <FormField
-                                      control={form.control}
-                                      name={`items.${index}.spec`}
-                                      render={({ field: f }) => (
-                                        <div style={{ position: "relative" }}>
-                                          <input {...f} className={inputStyle} placeholder="DRAWING & REV..." autoComplete="off"
-                                            onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'drawing' } : null) }}
-                                            onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
-                                          />
-                                          <SuggestionDropdown
-                                            visible={activeSuggestion?.index === index && activeSuggestion?.type === 'drawing'}
-                                            items={drawSuggestions.map(m => ({ primary: m.drawingNo ?? "", accent: `REV ${m.revision}`, secondary: `${m.itemCode} // ${m.description ?? ""}` }))}
-                                            onSelect={(i) => fillFromMaster(index, drawSuggestions[i])}
-                                          />
-                                        </div>
-                                      )}
-                                    />
-                                  </td>
-
-                                  {/* QTY */}
+                                  {/* UNIT */}
                                   <td style={{ padding: "0 8px", textAlign: "center" }}>
                                     <FormField
                                       control={form.control}
-                                      name={`items.${index}.qty`}
+                                      name={`items.${index}.unit`}
                                       render={({ field: f }) => (
-                                        <input type="number" {...f} className={cn(inputStyle, "text-center")}
-                                          onChange={(e) => f.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
-                                        />
+                                        <input type="text" {...f} className={cn(inputStyle, "text-center")} placeholder="PCS" />
                                       )}
                                     />
                                   </td>
@@ -435,6 +395,26 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                                     />
                                   </td>
 
+                                  {/* QTY */}
+                                  <td style={{ padding: "0 8px", textAlign: "center" }}>
+                                    <FormField
+                                      control={form.control}
+                                      name={`items.${index}.qty`}
+                                      render={({ field: f }) => (
+                                        <input type="number" {...f} className={cn(inputStyle, "text-center")}
+                                          onChange={(e) => f.onChange(e.target.value === "" ? 0 : Number(e.target.value))}
+                                        />
+                                      )}
+                                    />
+                                  </td>
+
+                                  {/* AMOUNT */}
+                                  <td style={{ padding: "0 8px", textAlign: "right" }}>
+                                    <div className="text-[12px] font-black text-[#17686F] tracking-tighter">
+                                      {((watchedItems?.[index]?.qty || 0) * (watchedItems?.[index]?.unitPrice || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                                    </div>
+                                  </td>
+
                                   {/* DELETE */}
                                   <td style={{ padding: "0 16px 0 8px", textAlign: "center" }}>
                                     <button type="button" onClick={() => remove(index)}
@@ -453,12 +433,9 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                     {/* MOBILE: Card layout per item */}
                     <div className="md:hidden space-y-4">
                       {fields.map((field, index) => {
-                        const codeVal = watchedItems?.[index]?.itemCode ?? ""
                         const nameVal = watchedItems?.[index]?.name ?? ""
-                        const drawVal = watchedItems?.[index]?.spec ?? ""
-                        const codeSuggestions = codeVal ? itemMasters.filter(m => m.itemCode.toLowerCase().includes(codeVal.toLowerCase())).slice(0, 5) : []
-                        const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(nameVal.toLowerCase())).slice(0, 5) : []
-                        const drawSuggestions = drawVal ? itemMasters.filter(m => m.drawingNo && m.drawingNo.toLowerCase().includes(drawVal.toLowerCase())).slice(0, 5) : []
+                        const searchVal = nameVal.toLowerCase()
+                        const nameSuggestions = nameVal ? itemMasters.filter(m => (m.description || "").toLowerCase().includes(searchVal) || m.itemCode.toLowerCase().includes(searchVal)).slice(0, 5) : []
 
                         return (
                           <div key={field.id} className="bg-white rounded-2xl border border-slate-100 shadow-sm p-4 space-y-3">
@@ -470,39 +447,19 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                               </button>
                             </div>
 
-                            {/* Item Code */}
-                            <div className="space-y-1">
-                              <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Item Code</label>
-                              <FormField control={form.control} name={`items.${index}.itemCode`}
-                                render={({ field: f }) => (
-                                  <div style={{ position: "relative" }}>
-                                    <input {...f} className={inputStyle} placeholder="CODE..." autoComplete="off"
-                                      onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'code' } : null) }}
-                                      onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
-                                    />
-                                    <SuggestionDropdown
-                                      visible={activeSuggestion?.index === index && activeSuggestion?.type === 'code'}
-                                      items={codeSuggestions.map(m => ({ primary: m.itemCode, secondary: m.description ?? "" }))}
-                                      onSelect={(i) => fillFromMaster(index, codeSuggestions[i])}
-                                    />
-                                  </div>
-                                )}
-                              />
-                            </div>
-
                             {/* Description */}
                             <div className="space-y-1">
                               <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Description</label>
                               <FormField control={form.control} name={`items.${index}.name`}
                                 render={({ field: f }) => (
                                   <div style={{ position: "relative" }}>
-                                    <input {...f} className={inputStyle} placeholder="NAME..." autoComplete="off"
+                                    <input {...f} className={inputStyle} placeholder="SEARCH DESCRIPTION OR CODE..." autoComplete="off"
                                       onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'name' } : null) }}
                                       onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
                                     />
                                     <SuggestionDropdown
                                       visible={activeSuggestion?.index === index && activeSuggestion?.type === 'name'}
-                                      items={nameSuggestions.map(m => ({ primary: m.description ?? "", secondary: `${m.itemCode} // DWG: ${m.drawingNo ?? "—"}` }))}
+                                      items={nameSuggestions.map(m => ({ primary: m.description || m.itemCode, secondary: `${m.itemCode} // UNIT: ${m.unit || "PCS"}` }))}
                                       onSelect={(i) => fillFromMaster(index, nameSuggestions[i])}
                                     />
                                   </div>
@@ -510,22 +467,12 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                               />
                             </div>
 
-                            {/* Drawing & REV */}
+                            {/* Unit */}
                             <div className="space-y-1">
-                              <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Drawing & REV</label>
-                              <FormField control={form.control} name={`items.${index}.spec`}
+                              <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Unit</label>
+                              <FormField control={form.control} name={`items.${index}.unit`}
                                 render={({ field: f }) => (
-                                  <div style={{ position: "relative" }}>
-                                    <input {...f} className={inputStyle} placeholder="DRAWING & REV..." autoComplete="off"
-                                      onChange={(e) => { f.onChange(e); setActiveSuggestion(e.target.value.length > 0 ? { index, type: 'drawing' } : null) }}
-                                      onBlur={() => setTimeout(() => setActiveSuggestion(null), 200)}
-                                    />
-                                    <SuggestionDropdown
-                                      visible={activeSuggestion?.index === index && activeSuggestion?.type === 'drawing'}
-                                      items={drawSuggestions.map(m => ({ primary: m.drawingNo ?? "", accent: `REV ${m.revision}`, secondary: `${m.itemCode} // ${m.description ?? ""}` }))}
-                                      onSelect={(i) => fillFromMaster(index, drawSuggestions[i])}
-                                    />
-                                  </div>
+                                  <input type="text" {...f} className={inputStyle} placeholder="PCS" />
                                 )}
                               />
                             </div>
@@ -650,9 +597,13 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], customTrigger 
                             <div className="relative group">
                               <input 
                                 {...field} 
+                                list="users-list"
                                 className={cn(inputStyle, "bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]")} 
                                 placeholder="TYPE NAME TO SIGN..." 
                               />
+                              <datalist id="users-list">
+                                {users.map(u => u.name ? <option key={u.id} value={u.name} /> : null)}
+                              </datalist>
                               {form.watch('preparedBySignature') && (
                                 <div className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center gap-1.5 px-2 py-1 bg-[#17686F]/5 rounded-lg border border-[#17686F]/10">
                                   {/* eslint-disable-next-line @next/next/no-img-element */}

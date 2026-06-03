@@ -30,6 +30,7 @@ export async function updateJobOrderStatus(id: string, status: string) {
 
 export async function createJobOrder(data: {
   quotationId?: string
+  clientId?: string
   clientPurchaseOrder?: string
   assignedTo?: string
   assignedToId?: string
@@ -80,8 +81,33 @@ export async function createJobOrder(data: {
     }
   }
 
+  let resolvedClientId = data.clientId
+  let clientCode = "GEN"
+  if (data.quotationId) {
+    const q = await prisma.quotation.findUnique({ where: { id: data.quotationId }, include: { enquiry: { include: { client: true } } } })
+    if (q) {
+      resolvedClientId = q.enquiry.clientId
+      if (q.enquiry.client.clientCode) clientCode = q.enquiry.client.clientCode
+      if (!data.clientPurchaseOrder && q.clientPurchaseOrder) data.clientPurchaseOrder = q.clientPurchaseOrder
+    }
+  } else if (data.clientId) {
+    const c = await prisma.client.findUnique({ where: { id: data.clientId } })
+    if (c?.clientCode) clientCode = c.clientCode
+  }
+
+  let jobOrderNumber = ""
+  if (resolvedClientId) {
+    const count = await prisma.jobOrder.count({ where: { OR: [{ clientId: resolvedClientId }, { quotation: { enquiry: { clientId: resolvedClientId } } }] } })
+    jobOrderNumber = `JO/${clientCode}/${(count + 1).toString().padStart(3, '0')}`
+  } else {
+    const count = await prisma.jobOrder.count()
+    jobOrderNumber = `JO/GEN/${(count + 1).toString().padStart(3, '0')}`
+  }
+
   const jobOrder = await prisma.jobOrder.create({
     data: {
+      jobOrderNumber,
+      clientId: resolvedClientId,
       quotationId: data.quotationId,
       clientPurchaseOrder: data.clientPurchaseOrder,
       assignedTo: resolvedAssignedToName,
@@ -168,6 +194,31 @@ export async function addJobOrderItem(joId: string, data: {
   })
   
   // Update Job Order Totals
+  const items = await prisma.jobOrderItem.findMany({
+    where: { jobOrderId: joId },
+    include: { itemMaster: true }
+  })
+  
+  const totalCost = items.reduce((sum, i) => sum + (i.itemMaster.totalCost * i.quantity), 0)
+  const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
+  
+  await prisma.jobOrder.update({
+    where: { id: joId },
+    data: { 
+      totalCost,
+      totalPrice: totalPriceSum
+    }
+  })
+  
+  revalidatePath(`/dashboard/job-orders/${joId}`)
+  return { success: true }
+}
+
+export async function removeJobOrderItem(joId: string, itemId: string) {
+  await prisma.jobOrderItem.delete({
+    where: { id: itemId }
+  })
+  
   const items = await prisma.jobOrderItem.findMany({
     where: { jobOrderId: joId },
     include: { itemMaster: true }
