@@ -12,6 +12,7 @@ export type JobOrderRow = {
   jobOrderNumber: string | null
   status: string
   startDate: Date | null
+  assignedTo: string | null
   quotation: {
     id: string
     quotationNumber: string | null
@@ -143,6 +144,27 @@ export const columns: ColumnDef<JobOrderRow>[] = [
         </div>
       )
     },
+  },
+  {
+    accessorKey: "assignedTo",
+    header: "Assigned To",
+    cell: ({ row }) => {
+      const assigned = row.getValue("assignedTo") as string | null
+      return (
+        <div className="flex items-center gap-2 text-[#636E72] font-medium py-1 min-w-[120px]">
+          {assigned ? (
+            <>
+              <div className="h-6 w-6 rounded-full bg-slate-100 flex items-center justify-center shrink-0">
+                <User className="h-3 w-3 text-[#17686F]" />
+              </div>
+              <span className="text-[12px] font-bold text-slate-700 truncate">{assigned}</span>
+            </>
+          ) : (
+            <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Unassigned</span>
+          )}
+        </div>
+      )
+    }
   },
   {
     id: "actions",
