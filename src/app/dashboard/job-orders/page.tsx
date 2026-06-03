@@ -11,7 +11,9 @@ export default async function JobOrdersPage() {
     orderBy: { startDate: 'desc' },
     include: {
       quotation: {
-        include: {
+        select: {
+          id: true,
+          quotationNumber: true,
           enquiry: {
             include: { client: { select: { id: true, name: true, clientCode: true, country: true } } }
           }

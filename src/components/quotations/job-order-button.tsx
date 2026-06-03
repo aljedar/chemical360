@@ -4,14 +4,15 @@ import { Button } from "@/components/ui/button"
 import { createJobOrderFromQuotation } from "@/app/actions/quotation"
 import { Briefcase, Loader2, CheckCircle2 } from "lucide-react"
 import { toast } from "sonner"
+import Link from "next/link"
 
 export function JobOrderButton({ 
   quotationId, 
-  hasJobOrder, 
+  jobOrder, 
   isClientApproved 
 }: { 
   quotationId: string; 
-  hasJobOrder: boolean;
+  jobOrder: { id: string, jobOrderNumber?: string | null } | null;
   isClientApproved: boolean 
 }) {
   const [isPending, startTransition] = useTransition()
@@ -27,12 +28,13 @@ export function JobOrderButton({
     })
   }
 
-  if (hasJobOrder) {
+  if (jobOrder) {
+    const joNumber = jobOrder.jobOrderNumber || `JO-${jobOrder.id.slice(0, 8).toUpperCase()}`
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-[9px] font-black uppercase tracking-widest">
+      <Link href={`/dashboard/job-orders/${jobOrder.id}`} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-[9px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-colors cursor-pointer">
         <CheckCircle2 className="h-3 w-3" />
-        JO Created
-      </div>
+        {joNumber}
+      </Link>
     )
   }
 

@@ -13,6 +13,8 @@ export type JobOrderRow = {
   status: string
   startDate: Date | null
   quotation: {
+    id: string
+    quotationNumber: string | null
     enquiry: {
       enquiryNumber: string
       client: {
@@ -54,9 +56,19 @@ export const columns: ColumnDef<JobOrderRow>[] = [
                 <Edit3 className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
               </Link>
             </div>
-            <span className="text-[9px] font-bold text-[#17686F] uppercase tracking-wide mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-              {jo.quotation?.enquiry?.enquiryNumber || "DIRECT ORDER"}
-            </span>
+            <div className="flex flex-col mt-1.5">
+              {jo.quotation ? (
+                <Link 
+                  href={`/dashboard/quotations/${jo.quotation.id}`}
+                  className="text-[9px] font-bold text-[#17686F] uppercase tracking-wide hover:underline"
+                >
+                  {jo.quotation.quotationNumber || `QUT-${jo.quotation.id.slice(0, 8).toUpperCase()}`}
+                  <span className="opacity-60 ml-1">({jo.quotation.enquiry.enquiryNumber})</span>
+                </Link>
+              ) : (
+                <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">DIRECT ORDER</span>
+              )}
+            </div>
           </div>
         </div>
       )

@@ -21,7 +21,7 @@ export default async function QuotationsPage() {
           include: { client: { select: { id: true, name: true, clientCode: true, country: true, website: true } } }
         },
         quotationItems: true,
-        jobOrders: { select: { id: true } }
+        jobOrders: { select: { id: true, jobOrderNumber: true } }
       }
     }),
     prisma.enquiry.findMany({

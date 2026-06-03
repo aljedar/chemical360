@@ -19,7 +19,7 @@ type QuotationRow = {
   finalStatus: string
   clientResponse: string | null
   createdAt: Date
-  jobOrders: { id: string }[]
+  jobOrders: { id: string, jobOrderNumber?: string | null }[]
   enquiry: {
     enquiryNumber: string
     client: {
@@ -185,11 +185,12 @@ export const columns: ColumnDef<QuotationRow>[] = [
     header: "Production",
     cell: ({ row }) => {
       const q = row.original
+      const jobOrder = q.jobOrders && q.jobOrders.length > 0 ? q.jobOrders[0] : null;
       return (
         <div className="scale-[0.82] origin-left pr-4">
           <JobOrderButton 
             quotationId={q.id} 
-            hasJobOrder={q.jobOrders && q.jobOrders.length > 0} 
+            jobOrder={jobOrder} 
             isClientApproved={q.clientResponse === "APPROVED"} 
           />
         </div>
