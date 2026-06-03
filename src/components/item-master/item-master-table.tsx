@@ -241,6 +241,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
         )
       case 'PSI':
       case 'CON':
+      case 'SRV':
         return (
           <>
             <td className="pl-12 h-24">
