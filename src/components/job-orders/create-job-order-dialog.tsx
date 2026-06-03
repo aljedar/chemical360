@@ -60,6 +60,7 @@ const formSchema = z.object({
 interface CreateJobOrderDialogProps {
   quotations: { 
     id: string; 
+    clientPurchaseOrder?: string | null;
     enquiry: { 
       enquiryNumber: string;
       client: { name: string };
@@ -158,7 +159,20 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <Info className="h-3 w-3 text-[#17686F]" /> Reference Quote (Optional)
                       </FormLabel>
-                      <Select onValueChange={(val) => { field.onChange(val); if(val) form.setValue('clientId', ''); }} value={field.value}>
+                      <Select onValueChange={(val) => { 
+                          field.onChange(val); 
+                          if(val && val !== "none") {
+                            form.setValue('clientId', '');
+                            const selectedQuote = quotations.find(q => q.id === val);
+                            if (selectedQuote && selectedQuote.clientPurchaseOrder) {
+                              form.setValue('clientPurchaseOrder', selectedQuote.clientPurchaseOrder);
+                            } else {
+                              form.setValue('clientPurchaseOrder', '');
+                            }
+                          } else {
+                            form.setValue('clientPurchaseOrder', '');
+                          }
+                        }} value={field.value}>
                         <FormControl>
                           <SelectTrigger className={inputStyle}>
                             <SelectValue placeholder="DIRECT ORDER (NO QUOTE)" />
@@ -208,50 +222,31 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                     )}
                   />
                 ) : (
-                  <FormField
-                    control={form.control}
-                    name="clientPurchaseOrder"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                          <Activity className="h-3 w-3 text-[#17686F]" /> Client PO Number
-                        </FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="ENTER PO REFERENCE..." 
-                            className={inputStyle} 
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
-                      </FormItem>
-                    )}
-                  />
+                  <div />
                 )}
               </div>
 
               <div className="grid grid-cols-2 gap-10">
-                {(!form.watch("quotationId") || form.watch("quotationId") === "none") && (
-                  <FormField
-                    control={form.control}
-                    name="clientPurchaseOrder"
-                    render={({ field }) => (
-                      <FormItem className="space-y-2">
-                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                          <Activity className="h-3 w-3 text-[#17686F]" /> Client PO Number
-                        </FormLabel>
-                        <FormControl>
-                          <Input 
-                            placeholder="ENTER PO REFERENCE..." 
-                            className={inputStyle} 
-                            {...field} 
-                          />
-                        </FormControl>
-                        <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
-                      </FormItem>
-                    )}
-                  />
-                )}
+                <FormField
+                  control={form.control}
+                  name="clientPurchaseOrder"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Activity className="h-3 w-3 text-[#17686F]" /> Client PO Number
+                      </FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="ENTER PO REFERENCE..." 
+                          className={inputStyle} 
+                          {...field} 
+                          disabled={!!(form.watch("quotationId") && form.watch("quotationId") !== "none")}
+                        />
+                      </FormControl>
+                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )}
+                />
                 <FormField
                   control={form.control}
                   name="assignedToId"
@@ -278,32 +273,6 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                               </SelectItem>
                             ))
                           )}
-                        </SelectContent>
-                      </Select>
-                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="status"
-                  render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                        <Activity className="h-3 w-3 text-[#17686F]" /> Lifecycle Status
-                      </FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger className={inputStyle}>
-                            <SelectValue placeholder="STATUS..." />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl">
-                          <SelectItem value="OPEN" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">OPEN PROTOCOL</SelectItem>
-                          <SelectItem value="IN_PROGRESS" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">PRODUCTION ACTIVE</SelectItem>
-                          <SelectItem value="QC_REVIEW" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">QUALITY AUDIT</SelectItem>
-                          <SelectItem value="COMPLETED" className="p-3 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">COMPLETED</SelectItem>
                         </SelectContent>
                       </Select>
                       <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
