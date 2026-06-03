@@ -212,7 +212,6 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
   const [selectedItemCode, setSelectedItemCode] = React.useState("")
   const [description, setDescription] = React.useState("")
   const [unit, setUnit] = React.useState("PCS")
-  const [unitPrice, setUnitPrice] = React.useState(0)
   const [quantity, setQuantity] = React.useState<number>(1)
   
   const [activeSuggestion, setActiveSuggestion] = React.useState(false)
@@ -227,7 +226,7 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
     setSelectedItemCode(item.itemCode)
     setDescription(item.description || "")
     setUnit(item.unit || "PCS")
-    setUnitPrice(item.sellingPrice || 0)
+
     setActiveSuggestion(false)
   }
 
@@ -245,7 +244,6 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
       setSelectedItemCode("")
       setDescription("")
       setUnit("PCS")
-      setUnitPrice(0)
       setQuantity(1)
       router.refresh()
     } catch (error) {
@@ -277,11 +275,10 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
         <table className="w-full text-left" style={{ borderCollapse: "collapse" }}>
           <thead>
             <tr className="bg-slate-50/50" style={{ borderBottom: "1px solid #f1f5f9" }}>
-              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-6 w-[20%]">ITEM N°</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-6 w-[25%]">ITEM N°</th>
               <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4">ITEM DESCRIPTION</th>
-              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-center w-[10%]">UNIT</th>
-              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-right w-[15%]">UNIT PRICE (AED)</th>
-              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-center w-[12%]">QUANTITY</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-center w-[15%]">UNIT</th>
+              <th className="text-[10px] uppercase font-black tracking-widest text-slate-400 py-4 px-4 text-center w-[15%]">QUANTITY</th>
               <th className="w-[50px] pr-6"></th>
             </tr>
           </thead>
@@ -296,9 +293,6 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
                 </td>
                 <td className="px-4 py-2 text-center">
                   <span className="text-[11px] font-bold text-slate-500 uppercase">{item.itemMaster.unit || "PCS"}</span>
-                </td>
-                <td className="px-4 py-2 text-right">
-                  <span className="text-[11px] font-bold text-slate-700">{(item.unitPrice || item.itemMaster.sellingPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
                 </td>
                 <td className="px-4 py-2 text-center">
                   <span className="text-[12px] font-black text-slate-800">{item.quantity}</span>
@@ -334,9 +328,6 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
               </td>
               <td style={{ padding: "0 8px", textAlign: "center" }}>
                 <input type="text" className={`${inputStyle} text-center`} placeholder="PCS" readOnly value={unit} />
-              </td>
-              <td style={{ padding: "0 8px", textAlign: "right" }}>
-                <input type="text" className={`${inputStyle} text-right`} placeholder="0.00" readOnly value={unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })} />
               </td>
               <td style={{ padding: "0 8px", textAlign: "center" }}>
                 <input type="number" className={`${inputStyle} text-center`} min={0.1} step={0.1} value={quantity} onChange={e => setQuantity(e.target.value === "" ? 1 : Number(e.target.value))} />

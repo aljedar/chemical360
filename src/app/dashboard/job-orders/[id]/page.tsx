@@ -102,7 +102,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
 
       <div className="grid gap-12 md:grid-cols-3">
         <div className="md:col-span-2 space-y-12">
-          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
+          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-visible">
             <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
               <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
                  <Box className="h-4 w-4" /> Items to Manufacture
