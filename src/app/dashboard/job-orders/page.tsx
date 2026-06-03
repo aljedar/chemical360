@@ -8,7 +8,7 @@ import { PageHeader } from "@/components/layout/page-header"
 
 export default async function JobOrdersPage() {
   const jobOrders = await prisma.jobOrder.findMany({
-    orderBy: { startDate: 'desc' },
+    orderBy: { id: 'desc' },
     include: {
       quotation: {
         select: {
