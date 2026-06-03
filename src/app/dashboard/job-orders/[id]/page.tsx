@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { Separator } from "@/components/ui/separator"
 import { ArrowLeft, Briefcase, FileText, Settings, Truck, Activity, Box, ArrowRight } from "lucide-react"
 import Link from "next/link"
-import { BOQManagement, OperationsChecklist, ProductionStatusActions, JobOrderItemsRegistry } from "@/components/job-orders/production-controls"
+import { ProductionStatusActions, JobOrderItemsRegistry } from "@/components/job-orders/production-controls"
 import { GenerateInvoiceButton } from "@/components/job-orders/invoice-button"
 import { DeliveryOrderDialog } from "@/components/job-orders/delivery-order-dialog"
 
@@ -67,19 +67,6 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
 
   const existingInvoice = jobOrder.invoices[0]
 
-  // Handle default operations if empty
-  let ops = jobOrder.operations
-  if (!ops || ops === "[]") {
-    const defaultOps = [
-      { name: "Material Preparation", status: "PENDING" },
-      { name: "Primary Fabrication", status: "PENDING" },
-      { name: "Surface Treatment", status: "PENDING" },
-      { name: "Quality Assurance Review", status: "PENDING" },
-      { name: "Packaging & Dispatch Ready", status: "PENDING" }
-    ]
-    ops = JSON.stringify(defaultOps)
-  }
-
   return (
     <div className="space-y-12 py-4">
       <div className="flex items-center justify-between">
@@ -126,27 +113,6 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
             </CardContent>
           </Card>
 
-          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
-                 <Settings className="h-4 w-4" /> Bill of Materials (BOQ) Registry
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-0">
-              <BOQManagement joId={jobOrder.id} initialItems={jobOrder.boqItems} />
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/40 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-100 bg-slate-50/50 py-6 px-10">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
-                 <Activity className="h-4 w-4" /> Strategic Production Checklist
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-10">
-              <OperationsChecklist joId={jobOrder.id} initialOps={ops} />
-            </CardContent>
-          </Card>
         </div>
 
         <div className="space-y-12">
