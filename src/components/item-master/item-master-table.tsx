@@ -174,10 +174,11 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
       default:
         return (
           <>
-            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Component Code</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Family / Category</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Code</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Description</th>
-            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Drawing & REV</th>
-            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Production Cost</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Status</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Last Modified</th>
           </>
         )
     }
@@ -273,24 +274,23 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
         return (
           <>
             <td className="pl-12 h-24">
-              <div className="flex items-center gap-5">
-                <div className="h-12 w-12 rounded-2xl bg-gradient-to-br from-[#17686F]/5 to-[#17686F]/10 text-[#17686F] flex items-center justify-center border border-[#17686F]/10 shadow-sm font-black text-[10px] tracking-tighter">
-                  {(item.itemCode || "???").substring(0, 3).toUpperCase()}
-                </div>
-                <div className="flex flex-col">
-                  <span className="font-bold text-[15px] text-[#1D3534] tracking-tight">{item.itemCode}</span>
-                  <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">Legacy Entry</span>
-                </div>
+              <div className="flex flex-col">
+                <span className="font-bold text-[14px] text-[#1D3534] tracking-tight">{item.family || "GENERAL"}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.category || "N/A"}</span>
               </div>
             </td>
-            <td className="text-slate-500 font-medium text-sm leading-relaxed max-w-xs">{item.description || "—"}</td>
+            <td><span className="font-black text-xs text-[#17686F] tracking-tight">{item.itemCode || "N/A"}</span></td>
             <td>
-               <div className="flex flex-col gap-1">
-                  <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.drawingNo || "N/A"}</span>
-                  <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">REV {(item.revision || 0).toString().padStart(2, '0')}</span>
-               </div>
+                <div className="flex flex-col gap-0.5">
+                    <span className="text-sm font-bold text-[#1D3534] tracking-tight">{item.description || "—"}</span>
+                </div>
             </td>
-            <td><RapidCostEdit item={item} /></td>
+            <td><StatusBadge type="Added" /></td>
+            <td>
+              <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+                {new Date(item.updatedAt || item.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric'})}
+              </span>
+            </td>
           </>
         )
     }
