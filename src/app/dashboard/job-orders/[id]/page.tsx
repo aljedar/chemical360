@@ -8,6 +8,7 @@ import { Separator } from "@/components/ui/separator"
 import { ArrowLeft, Briefcase, FileText, Settings, Truck, Activity, Box, ArrowRight } from "lucide-react"
 import Link from "next/link"
 import { ProductionStatusActions, JobOrderItemsRegistry } from "@/components/job-orders/production-controls"
+import { AssignLeadDropdown } from "@/components/job-orders/assign-lead-dropdown"
 import { GenerateInvoiceButton } from "@/components/job-orders/invoice-button"
 import { DeliveryOrderDialog } from "@/components/job-orders/delivery-order-dialog"
 
@@ -49,6 +50,10 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
   if (!jobOrder) {
     notFound()
   }
+
+  const employees = await prisma.employee.findMany({
+    orderBy: { name: 'asc' }
+  })
 
   const availableItems = await prisma.itemMaster.findMany({
     select: {
@@ -223,13 +228,12 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                 </div>
               </div>
 
-              <div className="p-6 bg-slate-900 text-white space-y-2 rounded-[2rem] shadow-xl">
-                 <label className="text-[9px] text-slate-400 font-black uppercase tracking-[0.4em] block">Assigned Lead</label>
-                 <div className="flex items-center gap-4">
-                    <Box className="h-5 w-5 text-[#17686F]" />
-                    <p className="text-lg font-black uppercase tracking-tighter text-white">{jobOrder.assignedTo || "UNASSIGNED"}</p>
-                 </div>
-              </div>
+              <AssignLeadDropdown
+                joId={jobOrder.id}
+                currentAssignedId={jobOrder.assignedToId}
+                currentAssignedName={jobOrder.assignedTo}
+                employees={employees}
+              />
             </CardContent>
           </Card>
         </div>

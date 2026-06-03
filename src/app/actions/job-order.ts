@@ -285,3 +285,27 @@ export async function updateOperations(id: string, operations: any[]) {
   revalidatePath(`/dashboard/job-orders/${id}`)
   return { success: true }
 }
+
+export async function assignJobOrderLead(id: string, employeeId: string) {
+  let assignedTo = null
+  let assignedToId = null
+
+  if (employeeId) {
+    const employee = await prisma.employee.findUnique({ where: { id: employeeId } })
+    if (employee) {
+      assignedTo = employee.name
+      assignedToId = employee.id
+    }
+  }
+
+  await prisma.jobOrder.update({
+    where: { id },
+    data: {
+      assignedTo,
+      assignedToId
+    }
+  })
+  
+  revalidatePath(`/dashboard/job-orders/${id}`)
+  return { success: true }
+}
