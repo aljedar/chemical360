@@ -117,7 +117,7 @@ function SuggestionDropdown({
   )
 }
 
-export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], customTrigger }: { enquiries: Enquiry[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null }[], customTrigger?: React.ReactNode }) {
+export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], customTrigger, loggedInUser = "" }: { enquiries: Enquiry[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null, lastName?: string | null }[], customTrigger?: React.ReactNode, loggedInUser?: string }) {
   const [open, setOpen] = React.useState(false)
   const [activeSuggestion, setActiveSuggestion] = React.useState<{index: number, type: 'code' | 'name' | 'drawing'} | null>(null)
   const router = useRouter()
@@ -152,7 +152,7 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], cu
     defaultValues: {
       enquiryId: "",
       status: "DRAFT",
-      preparedBy: "",
+      preparedBy: loggedInUser,
       preparedBySignature: "",
       paymentTerms: "50 % in advance; 50 % upon delivery.",
       deliveryTerms: "Delivered to client's site in UAE as per client instructions.",
@@ -619,7 +619,10 @@ export function NewQuotationDialog({ enquiries, itemMasters = [], users = [], cu
                                 placeholder="TYPE NAME TO SIGN..." 
                               />
                               <datalist id="users-list">
-                                {users.map(u => u.name ? <option key={u.id} value={u.name} /> : null)}
+                                {users.map(u => {
+                                  const fullName = [u.name, u.lastName].filter(Boolean).join(" ")
+                                  return fullName ? <option key={u.id} value={fullName} /> : null
+                                })}
                               </datalist>
                               {form.watch('preparedBySignature') && (
                                 <div className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center gap-1.5 px-2 py-1 bg-[#17686F]/5 rounded-lg border border-[#17686F]/10">

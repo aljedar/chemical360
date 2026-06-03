@@ -4,11 +4,16 @@ import { DataTable } from "../enquiries/data-table"
 import { columns } from "./columns"
 import { NewQuotationDialog } from "@/components/quotations/new-quotation-dialog"
 import { Plus } from "lucide-react"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
 import { PageHeader } from "@/components/layout/page-header"
 
 export default async function QuotationsPage() {
-  const [quotations, approvedEnquiries, itemMasters, users] = await Promise.all([
+  const session = await getServerSession(authOptions)
+  const loggedInUserName = session?.user?.name || ""
+
+  const [quotations, approvedEnquiries, itemMasters, employees] = await Promise.all([
     prisma.quotation.findMany({
       orderBy: { createdAt: 'desc' },
       include: {
@@ -31,8 +36,9 @@ export default async function QuotationsPage() {
       orderBy: { itemCode: 'asc' },
       select: { itemCode: true, description: true, drawingNo: true, revision: true, unit: true, sellingPrice: true, pdfUrl: true }
     }),
-    prisma.user.findMany({
-      select: { id: true, name: true }
+    prisma.employee.findMany({
+      select: { id: true, name: true, lastName: true },
+      orderBy: { name: 'asc' }
     })
   ])
 
@@ -57,7 +63,7 @@ export default async function QuotationsPage() {
         description="Detailed financial modeling and official proposal generation matrix."
         icon={Plus}
       >
-        <NewQuotationDialog enquiries={approvedEnquiries} itemMasters={itemMasters as any} users={users} customTrigger={
+        <NewQuotationDialog enquiries={approvedEnquiries} itemMasters={itemMasters as any} users={employees} loggedInUser={loggedInUserName} customTrigger={
           <div className="rounded-2xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] shadow-xl shadow-[#17686F]/20 text-white font-bold text-xs px-8 flex items-center gap-3 cursor-pointer transition-all active:scale-95 group">
             <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Quotation
           </div>
