@@ -287,7 +287,7 @@ export function QuotationForm({
 
                         {/* TRASH */}
                         <td className="pr-6 py-4">
-                           <Button type="button" variant="ghost" onClick={() => remove(index)} className="h-10 w-10 text-slate-200 hover:text-rose-500 hover:bg-rose-50 rounded-xl transition-all">
+                           <Button type="button" variant="ghost" onClick={() => remove(index)} className="h-10 w-10 text-rose-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all">
                              <Trash2 className="h-4 w-4" />
                            </Button>
                         </td>
