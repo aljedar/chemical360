@@ -37,6 +37,7 @@ interface QuotationWorkflowActionsProps {
   quotationId: string
   currentStatus: string
   finalStatus: string
+  clientResponseStatus: string | null
   enquiryId: string
   version: number
   isAdmin?: boolean
@@ -48,6 +49,7 @@ export function QuotationWorkflowActions({
   quotationId, 
   currentStatus, 
   finalStatus,
+  clientResponseStatus,
   enquiryId, 
   version,
   isAdmin,
@@ -414,14 +416,15 @@ export function QuotationWorkflowActions({
             Protocol Successfully Transmitted
           </div>
 
-          <Dialog open={isClientResponseDialogOpen} onOpenChange={setIsClientResponseDialogOpen}>
-            <DialogTrigger asChild>
-              <Button 
-                className="w-full h-14 bg-[#1D3534] hover:bg-[#2A4B4A] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#1D3534]/30 border-0"
-              >
-                Update Client Response
-              </Button>
-            </DialogTrigger>
+          {clientResponseStatus !== "APPROVED" && (
+            <Dialog open={isClientResponseDialogOpen} onOpenChange={setIsClientResponseDialogOpen}>
+              <DialogTrigger asChild>
+                <Button 
+                  className="w-full h-14 bg-[#1D3534] hover:bg-[#2A4B4A] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#1D3534]/30 border-0"
+                >
+                  Update Client Response
+                </Button>
+              </DialogTrigger>
             <DialogContent className="sm:max-w-[400px] rounded-[2.5rem] border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
               <div className="p-10">
                 <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
@@ -465,7 +468,8 @@ export function QuotationWorkflowActions({
                 </div>
               </div>
             </DialogContent>
-          </Dialog>
+            </Dialog>
+          )}
 
           <Link href={`/dashboard/quotations/new?enquiryId=${enquiryId}&version=${version + 1}&baseQuotationId=${quotationId}`} className="w-full">
             <Button 
