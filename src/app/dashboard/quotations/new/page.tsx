@@ -59,6 +59,7 @@ export default async function NewQuotationPage({
         enquiryId={enquiry.id} 
         initialItems={initialItems}
         itemMasters={itemMasters as ItemMaster[]}
+        baseQuotationId={searchParams.baseQuotationId}
       />
     </div>
   )

@@ -17,6 +17,7 @@ export interface QuotationItem {
 export async function createQuotation(data: {
   enquiryId?: string
   clientId?: string
+  baseQuotationId?: string
   status?: string
   items: {
     itemCode: string
@@ -79,35 +80,58 @@ export async function createQuotation(data: {
     }
     
     if (!resolvedEnquiryId) throw new Error("enquiryId or clientId is required");
-    const yearString = new Date().getFullYear().toString().slice(-2)
-    const latestQuote = await tx.quotation.findFirst({
-      where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
-      orderBy: { createdAt: 'desc' }
-    })
-    
-    let nextSeq = 100
-    if (latestQuote && latestQuote.quotationNumber) {
-      const parts = latestQuote.quotationNumber.split('/')
-      if (parts.length >= 4) {
-        const lastSeqStr = parts[3].split(' ')[0] // handle REV0
-        const lastSeq = parseInt(lastSeqStr, 10)
-        if (!isNaN(lastSeq)) nextSeq = Math.max(100, lastSeq + 1)
+
+    let quotationNumber: string | undefined = undefined;
+    let version = 1;
+    let initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : (data.status || "DRAFT");
+
+    if (data.baseQuotationId) {
+      const baseQuote = await tx.quotation.findUnique({ where: { id: data.baseQuotationId } });
+      if (baseQuote && baseQuote.quotationNumber) {
+        version = baseQuote.version + 1;
+        const baseStr = baseQuote.quotationNumber.split(' REV')[0];
+        quotationNumber = `${baseStr} REV${version}`;
+        initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : "PENDING"; // Revisions default to PENDING
+        
+        // Also update the old quotation status if needed
+        await tx.quotation.update({
+          where: { id: baseQuote.id },
+          data: { status: "MODIFIED", finalStatus: "PENDING" }
+        });
       }
     }
-    let quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
-    let qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
-    while (qExisting) {
-        nextSeq++;
-        quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`;
-        qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+
+    if (!quotationNumber) {
+      const yearString = new Date().getFullYear().toString().slice(-2)
+      const latestQuote = await tx.quotation.findFirst({
+        where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
+        orderBy: { createdAt: 'desc' }
+      })
+      
+      let nextSeq = 100
+      if (latestQuote && latestQuote.quotationNumber) {
+        const parts = latestQuote.quotationNumber.split('/')
+        if (parts.length >= 4) {
+          const lastSeqStr = parts[3].split(' ')[0] // handle REV0
+          const lastSeq = parseInt(lastSeqStr, 10)
+          if (!isNaN(lastSeq)) nextSeq = Math.max(100, lastSeq + 1)
+        }
+      }
+      quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
+      let qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+      while (qExisting) {
+          nextSeq++;
+          quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`;
+          qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+      }
     }
 
     const quote = await tx.quotation.create({
       data: {
         enquiryId: resolvedEnquiryId,
         quotationNumber,
-        version: 1,
-        status: data.preparedBy ? "SENT_FOR_APPROVAL" : (data.status || "DRAFT"),
+        version,
+        status: initialStatus,
         submittedBy: session?.user?.email,
         preparedBy: data.preparedBy,
         preparedBySignature: data.preparedBySignature,
@@ -181,7 +205,7 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
       data: {
         enquiryId: oldQuotation.enquiryId,
         version: oldQuotation.version + 1,
-        status: "DRAFT",
+        status: "PENDING",
         submittedBy: session?.user?.email,
         quotationNumber: oldQuotation.quotationNumber ? `${oldQuotation.quotationNumber.split(' REV')[0]} REV${oldQuotation.version}` : undefined,
         quotationItems: {
@@ -240,6 +264,34 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
   return newQuotation
 }
 
+export async function signQuotationRevision(quotationId: string, signatureData: string) {
+  const session = await getServerSession(authOptions)
+  
+  await prisma.$transaction(async (tx) => {
+    await tx.quotation.update({
+      where: { id: quotationId },
+      data: { 
+        status: "AWAITING_APPROVAL",
+        preparedBySignature: signatureData
+      }
+    })
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "QUOTATION",
+        entityId: quotationId,
+        action: "SIGN_REVISION",
+        previousState: "PENDING",
+        newState: "AWAITING_APPROVAL",
+        userId: session?.user?.id,
+        userName: session?.user?.name
+      }
+    })
+  })
+  revalidatePath(`/dashboard/quotations/${quotationId}`)
+  return { success: true }
+}
+
 export async function submitQuotationForApproval(quotationId: string) {
   const session = await getServerSession(authOptions)
   
@@ -247,7 +299,7 @@ export async function submitQuotationForApproval(quotationId: string) {
     const quote = await tx.quotation.update({
       where: { id: quotationId },
       data: { 
-        status: "SENT_FOR_APPROVAL",
+        status: "AWAITING_APPROVAL",
         finalStatus: "PENDING"
       }
     })
@@ -258,7 +310,7 @@ export async function submitQuotationForApproval(quotationId: string) {
         entityId: quotationId,
         action: "SUBMIT_FOR_APPROVAL",
         previousState: "DRAFT",
-        newState: "SENT_FOR_APPROVAL",
+        newState: "AWAITING_APPROVAL",
         userId: session?.user?.id,
         userName: session?.user?.name
       }
@@ -305,7 +357,7 @@ export async function approveQuotation(quotationId: string, comments?: string, a
         entityType: "QUOTATION",
         entityId: quotationId,
         action: "APPROVE",
-        previousState: "SENT_FOR_APPROVAL",
+        previousState: "AWAITING_APPROVAL",
         newState: "APPROVED",
         userId: session?.user?.id,
         userName: session?.user?.name,
@@ -342,7 +394,7 @@ export async function rejectQuotation(quotationId: string, comments: string) {
         entityType: "QUOTATION",
         entityId: quotationId,
         action: "REJECT",
-        previousState: "SENT_FOR_APPROVAL",
+        previousState: "AWAITING_APPROVAL",
         newState: "REJECTED",
         userId: session?.user?.id,
         userName: session?.user?.name,

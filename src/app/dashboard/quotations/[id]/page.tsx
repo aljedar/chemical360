@@ -34,6 +34,12 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
 
   const session = await getServerSession(authOptions)
   const isAdmin = (session?.user as any)?.role === "ADMIN"
+  const isEditor = (session?.user as any)?.role === "ADMIN" || (session?.user as any)?.role === "MANAGER" || (session?.user as any)?.role === "ESTIMATOR"
+
+  const admins = await prisma.user.findMany({
+    where: { role: "ADMIN" },
+    select: { id: true, name: true, email: true }
+  })
 
   return (
     <div className="space-y-10 py-4">
@@ -229,6 +235,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
                 enquiryId={quotation.enquiryId}
                 version={quotation.version}
                 isAdmin={isAdmin}
+                admins={admins}
               />
               
               {quotation.approvalComments && (

@@ -99,17 +99,20 @@ function SuggestionDropdown({
 export function QuotationForm({ 
   enquiryId, 
   initialItems,
-  itemMasters = []
+  itemMasters = [],
+  baseQuotationId
 }: { 
   enquiryId: string, 
   initialItems?: any[],
-  itemMasters?: ItemMaster[]
+  itemMasters?: ItemMaster[],
+  baseQuotationId?: string
 }) {
   const router = useRouter()
   const [activeSuggestion, setActiveSuggestion] = React.useState<{index: number, type: 'code' | 'name' | 'drawing'} | null>(null)
   
   const formSchema = React.useMemo(() => z.object({
     enquiryId: z.string(),
+    baseQuotationId: z.string().optional(),
     items: z.array(z.object({
       itemCode: z.string().min(1, "Required"),
       name: z.string().min(1, "Required"),
@@ -127,6 +130,7 @@ export function QuotationForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       enquiryId,
+      baseQuotationId,
       items: initialItems || [{ itemCode: "", name: "", unit: "PCS", qty: 1, unitPrice: 0 }],
     },
   })

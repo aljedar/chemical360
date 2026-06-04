@@ -12,12 +12,21 @@ import {
   DialogTitle, 
   DialogTrigger 
 } from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { 
   submitQuotationForApproval, 
   approveQuotation, 
   rejectQuotation, 
-  sendQuotationToClient 
+  sendQuotationToClient,
+  signQuotationRevision,
+  updateQuotationClientResponse
 } from "@/app/actions/quotation"
 import { toast } from "sonner"
 import Link from "next/link"
@@ -28,6 +37,7 @@ interface QuotationWorkflowActionsProps {
   enquiryId: string
   version: number
   isAdmin: boolean
+  admins: { id: string; name: string | null; email: string | null }[]
 }
 
 export function QuotationWorkflowActions({ 
@@ -35,7 +45,8 @@ export function QuotationWorkflowActions({
   currentStatus, 
   enquiryId, 
   version,
-  isAdmin 
+  isAdmin,
+  admins = []
 }: QuotationWorkflowActionsProps) {
   const [isPending, startTransition] = useTransition()
   const [rejectReason, setRejectReason] = useState("")
@@ -44,6 +55,9 @@ export function QuotationWorkflowActions({
   const [approveComments, setApproveComments] = useState("")
   const [authorizedName, setAuthorizedName] = useState("")
   const [signatureImage, setSignatureImage] = useState<string | null>(null)
+  const [isClientResponseDialogOpen, setIsClientResponseDialogOpen] = useState(false)
+  const [clientResponse, setClientResponse] = useState<"APPROVED" | "REJECTED">("APPROVED")
+  const [clientPoNumber, setClientPoNumber] = useState("")
 
   const handleAction = (action: () => Promise<unknown>, successMsg: string) => {
     startTransition(async () => {
@@ -86,6 +100,15 @@ export function QuotationWorkflowActions({
     setIsRejectDialogOpen(false)
   }
 
+  const handleClientResponse = () => {
+    if (clientResponse === "APPROVED" && !clientPoNumber) {
+      toast.error("Purchase Order number is required for approval")
+      return
+    }
+    handleAction(() => updateQuotationClientResponse(quotationId, clientResponse, clientPoNumber), `Client Response Updated to ${clientResponse}`)
+    setIsClientResponseDialogOpen(false)
+  }
+
   const handleSendToClient = () => {
     handleAction(() => sendQuotationToClient(quotationId), "Quotation sent to client")
   }
@@ -116,8 +139,71 @@ export function QuotationWorkflowActions({
         </div>
       )}
 
+      {/* Pending Revision Stage */}
+      {currentStatus === "PENDING" && (
+        <div className="flex flex-col gap-3">
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button 
+                className="w-full h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#17686F]/30 border-0"
+              >
+                <Edit className="h-4 w-4 mr-2" />
+                Sign Revision
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[400px] rounded-[2.5rem] border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
+              <div className="p-10">
+                <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
+                  <DialogTitle className="text-2xl font-extrabold text-[#1D3534] tracking-tight">Sign Revision</DialogTitle>
+                  <p className="text-[10px] text-[#17686F] uppercase font-bold tracking-[0.2em] mt-2">Verify & Send for Approval</p>
+                </DialogHeader>
+                
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Your Signature</Label>
+                    <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden relative">
+                       <input 
+                         type="file" 
+                         className="absolute inset-0 opacity-0 cursor-pointer" 
+                         accept="image/*"
+                         onChange={(e) => {
+                           const file = e.target.files?.[0];
+                           if (file) {
+                             const reader = new FileReader();
+                             reader.onloadend = () => {
+                               setSignatureImage(reader.result as string);
+                             };
+                             reader.readAsDataURL(file);
+                           }
+                         }}
+                       />
+                       {signatureImage ? (
+                         <img src={signatureImage} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
+                       ) : (
+                         <div className="text-center space-y-2 opacity-30">
+                           <Plus className="h-6 w-6 mx-auto text-[#17686F]" />
+                           <p className="text-[9px] font-black uppercase tracking-widest">Upload Signature</p>
+                         </div>
+                       )}
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={() => handleAction(() => signQuotationRevision(quotationId, signatureImage!), "Revision Signed & Sent")} 
+                    disabled={isPending || !signatureImage} 
+                    className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl"
+                  >
+                    {isPending ? "Syncing..." : "Sign & Send"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+        </div>
+      )}
+
       {/* Approval Stage - For Admins/Management */}
-      {currentStatus === "SENT_FOR_APPROVAL" && (
+      {currentStatus === "AWAITING_APPROVAL" && (
         <div className="flex flex-col gap-3">
           {isAdmin ? (
             <>
@@ -140,12 +226,18 @@ export function QuotationWorkflowActions({
                     <div className="space-y-8">
                        <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Authorized Person Name</Label>
-                          <Input 
-                           placeholder="ENTER FULL LEGAL NAME..."
-                           value={authorizedName}
-                           onChange={(e) => setAuthorizedName(e.target.value)}
-                           className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
-                          />
+                           <Select value={authorizedName} onValueChange={setAuthorizedName}>
+                             <SelectTrigger className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
+                               <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
+                             </SelectTrigger>
+                             <SelectContent>
+                               {admins.map(admin => (
+                                 <SelectItem key={admin.id} value={admin.name || admin.email || admin.id}>
+                                   {admin.name || admin.email}
+                                 </SelectItem>
+                               ))}
+                             </SelectContent>
+                           </Select>
                        </div>
 
                        <div className="space-y-4">
@@ -300,6 +392,60 @@ export function QuotationWorkflowActions({
             <Send className="h-6 w-6" />
             Protocol Successfully Transmitted
           </div>
+
+          <Dialog open={isClientResponseDialogOpen} onOpenChange={setIsClientResponseDialogOpen}>
+            <DialogTrigger asChild>
+              <Button 
+                className="w-full h-14 bg-[#1D3534] hover:bg-[#2A4B4A] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#1D3534]/30 border-0"
+              >
+                Update Client Response
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[400px] rounded-[2.5rem] border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
+              <div className="p-10">
+                <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
+                  <DialogTitle className="text-2xl font-extrabold text-[#1D3534] tracking-tight">Client Response</DialogTitle>
+                  <p className="text-[10px] text-[#17686F] uppercase font-bold tracking-[0.2em] mt-2">Update Quotation Status</p>
+                </DialogHeader>
+                
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Response</Label>
+                    <Select value={clientResponse} onValueChange={(val: "APPROVED" | "REJECTED") => setClientResponse(val)}>
+                      <SelectTrigger className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="APPROVED">APPROVED</SelectItem>
+                        <SelectItem value="REJECTED">REJECTED</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  </div>
+
+                  {clientResponse === "APPROVED" && (
+                    <div className="space-y-2">
+                      <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Client PO Number <span className="text-rose-500">*</span></Label>
+                      <Input 
+                        placeholder="Enter PO Number"
+                        value={clientPoNumber}
+                        onChange={(e) => setClientPoNumber(e.target.value)}
+                        className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs"
+                      />
+                    </div>
+                  )}
+
+                  <Button 
+                    onClick={handleClientResponse}
+                    disabled={isPending || (clientResponse === "APPROVED" && !clientPoNumber)}
+                    className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl"
+                  >
+                    {isPending ? "Syncing..." : "Update Status"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
+
           <Link href={`/dashboard/quotations/new?enquiryId=${enquiryId}&version=${version + 1}&baseQuotationId=${quotationId}`} className="w-full">
             <Button 
                 variant="outline"

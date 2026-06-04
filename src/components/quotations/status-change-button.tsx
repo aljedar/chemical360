@@ -5,13 +5,13 @@ const statusIcons: Record<string, LucideIcon> = {
   APPROVED: CheckCircle2,
   REJECTED: XCircle,
   MODIFIED: RefreshCw,
-  SENT_FOR_APPROVAL: Clock,
+  AWAITING_APPROVAL: Clock,
   DRAFT: Clock,
 }
 
 const statusStyle: Record<string, string> = {
   DRAFT: "text-slate-500 border-slate-200 bg-slate-50",
-  SENT_FOR_APPROVAL: "text-amber-600 border-amber-200 bg-amber-50",
+  AWAITING_APPROVAL: "text-amber-600 border-amber-200 bg-amber-50",
   APPROVED: "text-emerald-700 border-emerald-200 bg-emerald-50",
   REJECTED: "text-rose-600 border-rose-200 bg-rose-50",
   SENT: "text-indigo-600 border-indigo-200 bg-indigo-50",
@@ -19,7 +19,7 @@ const statusStyle: Record<string, string> = {
 
 const statusLabels: Record<string, string> = {
   DRAFT: "Draft",
-  SENT_FOR_APPROVAL: "Awaiting Approval",
+  AWAITING_APPROVAL: "Awaiting Approval",
   APPROVED: "Approved",
   REJECTED: "Rejected",
   SENT: "Transmitted",

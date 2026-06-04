@@ -16,7 +16,7 @@ export async function GET(request: Request) {
   try {
     const pendingQuotations = await prisma.quotation.findMany({
       where: {
-        status: "SENT_FOR_APPROVAL",
+        status: "AWAITING_APPROVAL",
         updatedAt: {
           lt: twentyFourHoursAgo
         }
