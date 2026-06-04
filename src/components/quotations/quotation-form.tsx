@@ -415,27 +415,27 @@ export function QuotationForm({
            </div>
 
            {/* TERMS & CONDITIONS SECTION */}
-           <div className="pt-8 space-y-4">
+           <div className="px-10 pb-10 pt-8 space-y-5 bg-[#F8F9FA]/50 border-t border-slate-50 rounded-b-[2.5rem]">
              <h3 className="text-[11px] font-black uppercase tracking-widest text-[#1D3534]">Terms & Conditions</h3>
-             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                <FormField control={form.control} name="paymentTerms" render={({ field }) => (
-                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Payment Terms</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Payment Terms</FormLabel><FormControl><input {...field} className={cn(inputStyle, "bg-white")} /></FormControl></FormItem>
                )} />
                <FormField control={form.control} name="deliveryTerms" render={({ field }) => (
-                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Delivery Terms</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Delivery Terms</FormLabel><FormControl><input {...field} className={cn(inputStyle, "bg-white")} /></FormControl></FormItem>
                )} />
                <FormField control={form.control} name="leadTime" render={({ field }) => (
-                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Lead Time</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Lead Time</FormLabel><FormControl><input {...field} className={cn(inputStyle, "bg-white")} /></FormControl></FormItem>
                )} />
                <FormField control={form.control} name="validity" render={({ field }) => (
-                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Validity</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Validity</FormLabel><FormControl><input {...field} className={cn(inputStyle, "bg-white")} /></FormControl></FormItem>
                )} />
              </div>
              <FormField control={form.control} name="remarks" render={({ field }) => (
                <FormItem>
                  <FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks</FormLabel>
                  <FormControl>
-                   <textarea {...field} className={cn(inputStyle, "h-24 py-4 resize-none")} />
+                   <textarea {...field} className={cn(inputStyle, "bg-white h-24 py-4 resize-none")} />
                  </FormControl>
                </FormItem>
              )} />
