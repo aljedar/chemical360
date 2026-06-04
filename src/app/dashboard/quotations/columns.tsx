@@ -12,6 +12,7 @@ import { JobOrderButton } from "@/components/quotations/job-order-button"
 
 type QuotationRow = {
   id: string
+  quotationNumber: string | null
   version: number
   status: string
   enquiryId: string
@@ -40,7 +41,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
     header: "Quotation",
     cell: ({ row }) => {
       const q = row.original
-      const quotationNumber = `QUT-${q.id.slice(0, 8).toUpperCase()}`
+      const quotationNumber = q.quotationNumber || `QUT-${q.id.slice(0, 8).toUpperCase()}`
       return (
         <div className="flex items-center gap-2 py-1 pr-2 min-w-[150px] whitespace-nowrap">
           {/* QUT icon */}
