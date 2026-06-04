@@ -46,8 +46,19 @@ export default async function QuotationsPage() {
     })
   ])
 
+  // Only keep the latest revision per enquiry
+  const latestQuotationsMap = new Map<string, typeof quotations[0]>()
+  quotations.forEach(q => {
+    const existing = latestQuotationsMap.get(q.enquiryId)
+    if (!existing || q.version > existing.version) {
+      latestQuotationsMap.set(q.enquiryId, q)
+    }
+  })
+  const latestQuotations = Array.from(latestQuotationsMap.values())
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+
   // Enrich quotations with drawing info from item masters
-  const enrichedQuotations = quotations.map(q => {
+  const enrichedQuotations = latestQuotations.map(q => {
     const drawings = q.quotationItems
       .map(qi => itemMasters.find(im => im.itemCode === qi.itemCode))
       .filter(im => im && im.pdfUrl)
