@@ -40,6 +40,8 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
     where: { role: "ADMIN" },
     select: { id: true, name: true, email: true }
   })
+  
+  const employees = await prisma.employee.findMany({ select: { id: true, name: true, employeeCode: true, department: true } })
 
   return (
     <div className="space-y-10 py-4">
@@ -237,6 +239,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
                 version={quotation.version}
                 isAdmin={isAdmin}
                 admins={admins}
+                employees={employees}
               />
               
               {quotation.approvalComments && (

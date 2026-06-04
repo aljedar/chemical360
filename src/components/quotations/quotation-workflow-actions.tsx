@@ -18,6 +18,8 @@ import {
   SelectItem,
   SelectTrigger,
   SelectValue,
+  SelectGroup,
+  SelectLabel,
 } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { 
@@ -36,8 +38,9 @@ interface QuotationWorkflowActionsProps {
   currentStatus: string
   enquiryId: string
   version: number
-  isAdmin: boolean
-  admins: { id: string; name: string | null; email: string | null }[]
+  isAdmin?: boolean
+  admins?: { id: string; name: string | null; email: string | null }[]
+  employees?: any[]
 }
 
 export function QuotationWorkflowActions({ 
@@ -46,7 +49,8 @@ export function QuotationWorkflowActions({
   enquiryId, 
   version,
   isAdmin,
-  admins = []
+  admins = [],
+  employees = []
 }: QuotationWorkflowActionsProps) {
   const [isPending, startTransition] = useTransition()
   const [rejectReason, setRejectReason] = useState("")
@@ -231,11 +235,26 @@ export function QuotationWorkflowActions({
                                <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
                              </SelectTrigger>
                              <SelectContent>
-                               {admins.map(admin => (
-                                 <SelectItem key={admin.id} value={admin.name || admin.email || admin.id}>
-                                   {admin.name || admin.email}
-                                 </SelectItem>
-                               ))}
+                               {admins && admins.length > 0 && (
+                                 <SelectGroup>
+                                   <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
+                                   {admins.map(admin => (
+                                     <SelectItem key={admin.id} value={admin.name || admin.email || admin.id}>
+                                       {admin.name || admin.email}
+                                     </SelectItem>
+                                   ))}
+                                 </SelectGroup>
+                               )}
+                               {employees && employees.length > 0 && (
+                                 <SelectGroup>
+                                   <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest mt-2 border-t pt-2">HR Employees</SelectLabel>
+                                   {employees.map(employee => (
+                                     <SelectItem key={employee.id} value={employee.name}>
+                                       {employee.name} {employee.department ? `(${employee.department})` : ""}
+                                     </SelectItem>
+                                   ))}
+                                 </SelectGroup>
+                               )}
                              </SelectContent>
                            </Select>
                        </div>
