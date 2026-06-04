@@ -21,6 +21,7 @@ export default async function NewQuotationPage({
   }
 
   let initialItems: QuotationItem[] | undefined = undefined
+  let initialData: any = undefined
   if (searchParams.baseQuotationId) {
     const baseQuotation = await prisma.quotation.findUnique({
       where: { id: searchParams.baseQuotationId },
@@ -34,6 +35,13 @@ export default async function NewQuotationPage({
         qty: item.qty,
         unitPrice: item.unitPrice
       }))
+      initialData = {
+        paymentTerms: baseQuotation.paymentTerms,
+        deliveryTerms: baseQuotation.deliveryTerms,
+        leadTime: baseQuotation.leadTime,
+        validity: baseQuotation.validity,
+        remarks: baseQuotation.remarks
+      }
     }
   }
 
@@ -58,6 +66,7 @@ export default async function NewQuotationPage({
       <QuotationForm 
         enquiryId={enquiry.id} 
         initialItems={initialItems}
+        initialData={initialData}
         itemMasters={itemMasters as ItemMaster[]}
         baseQuotationId={searchParams.baseQuotationId}
       />

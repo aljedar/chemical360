@@ -10,7 +10,7 @@ import { createQuotation } from "@/app/actions/quotation"
 import { Plus, Trash2, CheckCircle2, PackagePlus, Info } from "lucide-react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
-import { Form, FormField } from "@/components/ui/form"
+import { Form, FormField, FormItem, FormLabel, FormControl } from "@/components/ui/form"
 
 export interface ItemMaster {
   itemCode: string
@@ -99,11 +99,13 @@ function SuggestionDropdown({
 export function QuotationForm({ 
   enquiryId, 
   initialItems,
+  initialData,
   itemMasters = [],
   baseQuotationId
 }: { 
   enquiryId: string, 
   initialItems?: any[],
+  initialData?: any,
   itemMasters?: ItemMaster[],
   baseQuotationId?: string
 }) {
@@ -113,6 +115,11 @@ export function QuotationForm({
   const formSchema = React.useMemo(() => z.object({
     enquiryId: z.string(),
     baseQuotationId: z.string().optional(),
+    paymentTerms: z.string().optional(),
+    deliveryTerms: z.string().optional(),
+    leadTime: z.string().optional(),
+    validity: z.string().optional(),
+    remarks: z.string().optional(),
     items: z.array(z.object({
       itemCode: z.string().min(1, "Required"),
       name: z.string().min(1, "Required"),
@@ -132,6 +139,11 @@ export function QuotationForm({
       enquiryId,
       baseQuotationId,
       items: initialItems || [{ itemCode: "", name: "", unit: "PCS", qty: 1, unitPrice: 0 }],
+      paymentTerms: initialData?.paymentTerms || "",
+      deliveryTerms: initialData?.deliveryTerms || "",
+      leadTime: initialData?.leadTime || "",
+      validity: initialData?.validity || "",
+      remarks: initialData?.remarks || "Manufacturing shall be done according to drawings sent by the client.\nAll tolerances are manufactured according to DIN ISO 2768 mk.\nAny deviation request from the agreed drawings shall be on client's expenses.",
     },
   })
 
@@ -400,6 +412,33 @@ export function QuotationForm({
                   <span className="text-3xl font-black text-[#17686F] tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                 </div>
               </div>
+           </div>
+
+           {/* TERMS & CONDITIONS SECTION */}
+           <div className="pt-8 space-y-4">
+             <h3 className="text-[11px] font-black uppercase tracking-widest text-[#1D3534]">Terms & Conditions</h3>
+             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+               <FormField control={form.control} name="paymentTerms" render={({ field }) => (
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Payment Terms</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+               )} />
+               <FormField control={form.control} name="deliveryTerms" render={({ field }) => (
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Delivery Terms</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+               )} />
+               <FormField control={form.control} name="leadTime" render={({ field }) => (
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Lead Time</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+               )} />
+               <FormField control={form.control} name="validity" render={({ field }) => (
+                 <FormItem><FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Validity</FormLabel><FormControl><input {...field} className={inputStyle} /></FormControl></FormItem>
+               )} />
+             </div>
+             <FormField control={form.control} name="remarks" render={({ field }) => (
+               <FormItem>
+                 <FormLabel className="text-[9px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks</FormLabel>
+                 <FormControl>
+                   <textarea {...field} className={cn(inputStyle, "h-24 py-4 resize-none")} />
+                 </FormControl>
+               </FormItem>
+             )} />
            </div>
         </div>
 
