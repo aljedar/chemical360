@@ -6,7 +6,7 @@ import { Clock, Send, ChevronDown } from "lucide-react"
 
 const FINAL_STATUSES = [
   { value: "PENDING", label: "Pending", icon: Clock, color: "text-rose-600 border-rose-200 bg-rose-50" },
-  { value: "SENT", label: "Sent", icon: Send, color: "text-emerald-600 border-emerald-200 bg-emerald-50" },
+  { value: "SENT", label: "Sent to Client", icon: Send, color: "text-emerald-600 border-emerald-200 bg-emerald-50" },
 ]
 
 export function FinalStatusBadge({ quotationId, currentStatus, isEditable }: { quotationId: string; currentStatus: string; isEditable: boolean }) {

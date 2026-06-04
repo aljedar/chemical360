@@ -36,6 +36,7 @@ import Link from "next/link"
 interface QuotationWorkflowActionsProps {
   quotationId: string
   currentStatus: string
+  finalStatus: string
   enquiryId: string
   version: number
   isAdmin?: boolean
@@ -46,6 +47,7 @@ interface QuotationWorkflowActionsProps {
 export function QuotationWorkflowActions({ 
   quotationId, 
   currentStatus, 
+  finalStatus,
   enquiryId, 
   version,
   isAdmin,
@@ -387,7 +389,7 @@ export function QuotationWorkflowActions({
       )}
 
       {/* Send to Client Stage */}
-      {currentStatus === "APPROVED" && (
+      {currentStatus === "APPROVED" && finalStatus !== "SENT" && (
         <div className="flex flex-col gap-3">
           <Button 
             onClick={handleSendToClient}
@@ -405,7 +407,7 @@ export function QuotationWorkflowActions({
       )}
 
       {/* Sent Stage */}
-      {currentStatus === "SENT" && (
+      {currentStatus === "APPROVED" && finalStatus === "SENT" && (
         <div className="flex flex-col gap-3">
           <div className="p-8 bg-blue-50 rounded-2xl border border-blue-100 text-blue-700 text-[11px] font-black uppercase tracking-[0.3em] flex flex-col items-center justify-center gap-4">
             <Send className="h-6 w-6" />

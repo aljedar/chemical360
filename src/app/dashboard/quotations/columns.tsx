@@ -127,7 +127,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
     },
   },
   {
-    header: "Status",
+    header: "Internal Status",
     cell: ({ row }) => {
       const q = row.original
       return (
@@ -138,7 +138,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
     },
   },
   {
-    header: "Final Status",
+    header: "Status",
     cell: ({ row }) => {
       const q = row.original
       return (

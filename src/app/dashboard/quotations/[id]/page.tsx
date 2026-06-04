@@ -235,6 +235,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
               <QuotationWorkflowActions 
                 quotationId={quotation.id}
                 currentStatus={quotation.status}
+                finalStatus={quotation.finalStatus}
                 enquiryId={quotation.enquiryId}
                 version={quotation.version}
                 isAdmin={isAdmin}

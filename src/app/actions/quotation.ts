@@ -428,7 +428,7 @@ export async function sendQuotationToClient(quotationId: string) {
     await tx.quotation.update({
       where: { id: quotationId },
       data: { 
-        status: "SENT",
+        finalStatus: "SENT",
         sentAt: new Date()
       }
     })
