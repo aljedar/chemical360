@@ -43,16 +43,29 @@ export async function createQuotation(data: {
       const client = await tx.client.findUnique({ where: { id: data.clientId } });
       if (!client) throw new Error("Client not found");
 
-      const lastEnq = await tx.enquiry.findFirst({ orderBy: { createdAt: 'desc' } });
+      const lastEnq = await tx.enquiry.findFirst({ 
+        where: { enquiryNumber: { startsWith: 'JSF/ENQ/' } },
+        orderBy: { createdAt: 'desc' } 
+      });
       let newNumber = "JSF/ENQ/001";
       if (lastEnq && lastEnq.enquiryNumber) {
          const parts = lastEnq.enquiryNumber.split("/");
-         if (parts.length > 2) {
+         if (parts.length >= 3) {
             const num = parseInt(parts[2], 10);
             if (!isNaN(num)) {
                newNumber = `JSF/ENQ/${String(num + 1).padStart(3, "0")}`;
             }
          }
+      }
+      // Extra safety to avoid conflicts
+      let existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
+      let counter = 1;
+      while (existing) {
+         const parts = lastEnq?.enquiryNumber?.split("/") || [];
+         const baseNum = parts.length >= 3 ? parseInt(parts[2], 10) : 0;
+         newNumber = `JSF/ENQ/${String(baseNum + counter).padStart(3, "0")}`;
+         existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
+         counter++;
       }
       const newEnquiry = await tx.enquiry.create({
         data: {
@@ -78,10 +91,16 @@ export async function createQuotation(data: {
       if (parts.length >= 4) {
         const lastSeqStr = parts[3].split(' ')[0] // handle REV0
         const lastSeq = parseInt(lastSeqStr, 10)
-        if (!isNaN(lastSeq)) nextSeq = lastSeq + 1
+        if (!isNaN(lastSeq)) nextSeq = Math.max(100, lastSeq + 1)
       }
     }
-    const quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
+    let quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
+    let qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+    while (qExisting) {
+        nextSeq++;
+        quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`;
+        qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+    }
 
     const quote = await tx.quotation.create({
       data: {
