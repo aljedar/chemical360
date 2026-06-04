@@ -117,6 +117,51 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
               </div>
             </CardContent>
           </Card>
+
+          {/* Remarks Box */}
+          {(quotation.remarks || quotation.paymentTerms || quotation.deliveryTerms || quotation.leadTime || quotation.validity) && (
+            <Card className="rounded-[2rem] border-0 shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
+              <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-6 px-10">
+                <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
+                  <FileText className="h-4 w-4 text-[#17686F]" /> Terms & Remarks
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="p-10 space-y-6">
+                {quotation.remarks && (
+                  <div className="space-y-2">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Remarks</h4>
+                    <p className="text-[12px] font-medium text-[#1D3534] whitespace-pre-wrap leading-relaxed">{quotation.remarks}</p>
+                  </div>
+                )}
+                {quotation.paymentTerms && (
+                  <div className="space-y-2">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Payment Terms</h4>
+                    <p className="text-[12px] font-medium text-[#1D3534] whitespace-pre-wrap leading-relaxed">{quotation.paymentTerms}</p>
+                  </div>
+                )}
+                {quotation.deliveryTerms && (
+                  <div className="space-y-2">
+                    <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Delivery Terms</h4>
+                    <p className="text-[12px] font-medium text-[#1D3534] whitespace-pre-wrap leading-relaxed">{quotation.deliveryTerms}</p>
+                  </div>
+                )}
+                <div className="grid grid-cols-2 gap-6">
+                  {quotation.leadTime && (
+                    <div className="space-y-2">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Lead Time</h4>
+                      <p className="text-[12px] font-medium text-[#1D3534]">{quotation.leadTime}</p>
+                    </div>
+                  )}
+                  {quotation.validity && (
+                    <div className="space-y-2">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-slate-400">Validity</h4>
+                      <p className="text-[12px] font-medium text-[#1D3534]">{quotation.validity}</p>
+                    </div>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Sidebar */}

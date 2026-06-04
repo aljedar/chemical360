@@ -72,16 +72,16 @@ export async function createQuotation(data: {
       orderBy: { createdAt: 'desc' }
     })
     
-    let nextSeq = 101
+    let nextSeq = 100
     if (latestQuote && latestQuote.quotationNumber) {
       const parts = latestQuote.quotationNumber.split('/')
-      if (parts.length === 4) {
-        const lastSeqStr = parts[3].split('-')[0] // handle -V2
+      if (parts.length >= 4) {
+        const lastSeqStr = parts[3].split(' ')[0] // handle REV0
         const lastSeq = parseInt(lastSeqStr, 10)
         if (!isNaN(lastSeq)) nextSeq = lastSeq + 1
       }
     }
-    const quotationNumber = `JSF/QTN/${yearString}/${nextSeq}`
+    const quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
 
     const quote = await tx.quotation.create({
       data: {
@@ -164,7 +164,7 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
         version: oldQuotation.version + 1,
         status: "DRAFT",
         submittedBy: session?.user?.email,
-        quotationNumber: oldQuotation.quotationNumber ? `${oldQuotation.quotationNumber.split('-V')[0]}-V${oldQuotation.version + 1}` : undefined,
+        quotationNumber: oldQuotation.quotationNumber ? `${oldQuotation.quotationNumber.split(' REV')[0]} REV${oldQuotation.version}` : undefined,
         quotationItems: {
           create: items.map(item => ({
             itemCode: item.itemCode,

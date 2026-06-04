@@ -113,29 +113,15 @@ export const columns: ColumnDef<QuotationRow>[] = [
     },
   },
   {
-    id: "drawings",
-    header: "Drawings",
+    id: "revision",
+    header: "Revision",
     cell: ({ row }) => {
-      const q = row.original as any
-      const drawings = q.drawings || []
-      
-      if (drawings.length === 0) return <span className="text-[10px] font-bold text-slate-200">NONE</span>
-
+      const q = row.original
+      const revNumber = Math.max(0, q.version - 1)
       return (
-        <div className="flex items-center gap-1 flex-wrap max-w-[100px]">
-          {drawings.map((d: any, i: number) => (
-            <a 
-              key={i}
-              href={d.pdfUrl.startsWith('http') || d.pdfUrl.startsWith('/api') ? d.pdfUrl : `/uploads/${d.pdfUrl}`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="h-8 w-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center hover:bg-emerald-100 transition-all shadow-sm border border-emerald-100"
-              title={`View Drawing: ${d.itemCode}`}
-            >
-              <FileText className="h-4 w-4" />
-            </a>
-          ))}
-        </div>
+        <span className="text-[10px] font-black text-slate-500 bg-slate-100 px-2 py-1 rounded-md tracking-widest">
+          REV{revNumber}
+        </span>
       )
     },
   },
