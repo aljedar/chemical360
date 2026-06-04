@@ -203,7 +203,7 @@ export function QuotationWorkflowActions({
       )}
 
       {/* Approval Stage - For Admins/Management */}
-      {currentStatus === "AWAITING_APPROVAL" && (
+      {(currentStatus === "AWAITING_APPROVAL" || currentStatus === "SENT_FOR_APPROVAL") && (
         <div className="flex flex-col gap-3">
           {isAdmin ? (
             <>

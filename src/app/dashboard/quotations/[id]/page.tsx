@@ -229,6 +229,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
               </CardTitle>
             </CardHeader>
             <CardContent className="p-10">
+              <div className="text-red-500 font-bold mb-4">DEBUG STATUS: '{quotation.status}'</div>
               <QuotationWorkflowActions 
                 quotationId={quotation.id}
                 currentStatus={quotation.status}
