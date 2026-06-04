@@ -60,7 +60,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
               <Link href={`/dashboard/quotations/${q.id}`} title="View">
                 <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
               </Link>
-              <Link href={`/dashboard/quotations/${q.id}`} title="Edit">
+              <Link href={`/dashboard/quotations/new?enquiryId=${q.enquiryId}&version=${q.version + 1}&baseQuotationId=${q.id}`} title="Edit / Revise">
                 <Edit3 className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
               </Link>
             </div>
