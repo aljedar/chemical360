@@ -86,6 +86,7 @@ export function ClientForm({ initialData, isEdit = false }: ClientFormProps) {
     if (values.category) formData.append("category", values.category)
     if (values.email) formData.append("email", values.email)
     if (values.phone) formData.append("phone", values.phone)
+    if (values.website) formData.append("website", values.website)
     if (values.address) formData.append("address", values.address)
 
     const result = isEdit 

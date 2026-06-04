@@ -111,6 +111,14 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
                         <span className="text-[11px] font-medium text-slate-500">Corporate Email</span>
                         <span className="text-[11px] font-bold text-[#1D3534]">{client.email || "N/A"}</span>
                      </div>
+                     <div className="flex items-center justify-between">
+                        <span className="text-[11px] font-medium text-slate-500">Phone Number</span>
+                        <span className="text-[11px] font-bold text-[#1D3534]">{client.phone || "N/A"}</span>
+                     </div>
+                     <div className="flex items-start justify-between">
+                        <span className="text-[11px] font-medium text-slate-500 min-w-max">Registered Address</span>
+                        <span className="text-[11px] font-bold text-[#1D3534] text-right ml-4">{client.address || "N/A"}</span>
+                     </div>
                   </div>
                </div>
 
