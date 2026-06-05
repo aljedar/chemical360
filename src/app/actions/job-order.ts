@@ -150,21 +150,30 @@ export async function createJobOrder(data: {
     if (quoteItems.length > 0) {
       // Find matching item masters or handle missing links
       for (const qi of quoteItems) {
-        const itemMaster = await prisma.itemMaster.findUnique({
+        let itemMaster = await prisma.itemMaster.findUnique({
           where: { itemCode: qi.itemCode }
         })
 
-        if (itemMaster) {
-          await prisma.jobOrderItem.create({
+        if (!itemMaster) {
+          itemMaster = await prisma.itemMaster.create({
             data: {
-              jobOrderId: jobOrder.id,
-              itemMasterId: itemMaster.id,
-              quantity: qi.qty,
-              unitPrice: qi.unitPrice,
-              totalPrice: qi.unitPrice * qi.qty
+              itemCode: qi.itemCode,
+              description: qi.name + (qi.spec ? ` - ${qi.spec}` : ''),
+              sellingPrice: qi.unitPrice,
+              unit: qi.unit || "PCS",
             }
           })
         }
+
+        await prisma.jobOrderItem.create({
+          data: {
+            jobOrderId: jobOrder.id,
+            itemMasterId: itemMaster.id,
+            quantity: qi.qty,
+            unitPrice: qi.unitPrice,
+            totalPrice: qi.unitPrice * qi.qty
+          }
+        })
       }
 
       // Update Job Order Totals

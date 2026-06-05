@@ -541,7 +541,7 @@ export async function createJobOrderFromQuotation(quotationId: string) {
   const nextSeq = String(count + 1).padStart(3, '0')
   const jobOrderNumber = `JO/${clientCode}/${nextSeq}`
 
-  await prisma.jobOrder.create({
+  const jobOrder = await prisma.jobOrder.create({
     data: {
       quotationId,
       jobOrderNumber,
@@ -550,6 +550,55 @@ export async function createJobOrderFromQuotation(quotationId: string) {
       status: "OPEN",
     }
   })
+
+  const quoteItems = await prisma.quotationItem.findMany({
+    where: { quotationId }
+  })
+
+  if (quoteItems.length > 0) {
+    for (const qi of quoteItems) {
+      let itemMaster = await prisma.itemMaster.findUnique({
+        where: { itemCode: qi.itemCode }
+      })
+
+      if (!itemMaster) {
+        itemMaster = await prisma.itemMaster.create({
+          data: {
+            itemCode: qi.itemCode,
+            description: qi.name + (qi.spec ? ` - ${qi.spec}` : ''),
+            sellingPrice: qi.unitPrice,
+            unit: qi.unit || "PCS",
+          }
+        })
+      }
+
+      await prisma.jobOrderItem.create({
+        data: {
+          jobOrderId: jobOrder.id,
+          itemMasterId: itemMaster.id,
+          quantity: qi.qty,
+          unitPrice: qi.unitPrice,
+          totalPrice: qi.unitPrice * qi.qty
+        }
+      })
+    }
+
+    const items = await prisma.jobOrderItem.findMany({
+      where: { jobOrderId: jobOrder.id },
+      include: { itemMaster: true }
+    })
+    
+    const totalCost = items.reduce((sum, i) => sum + (i.itemMaster.totalCost * i.quantity), 0)
+    const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
+    
+    await prisma.jobOrder.update({
+      where: { id: jobOrder.id },
+      data: { 
+        totalCost,
+        totalPrice: totalPriceSum
+      }
+    })
+  }
 
   await prisma.auditLog.create({
     data: {

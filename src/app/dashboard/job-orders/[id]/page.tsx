@@ -114,7 +114,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
-              <JobOrderItemsRegistry joId={jobOrder.id} initialItems={jobOrder.items} availableItems={availableItems} />
+              <JobOrderItemsRegistry joId={jobOrder.id} initialItems={jobOrder.items} availableItems={availableItems} status={jobOrder.status} />
             </CardContent>
           </Card>
 

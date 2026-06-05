@@ -205,9 +205,10 @@ function SuggestionDropdown({
 
 // --- Items to Manufacture Component ---
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { joId: string, initialItems: any[], availableItems: any[] }) {
+export function JobOrderItemsRegistry({ joId, initialItems, availableItems, status }: { joId: string, initialItems: any[], availableItems: any[], status?: string }) {
   const router = useRouter()
   const [isPending, setIsPending] = React.useState(false)
+  const isLocked = status && status !== "OPEN"
   
   const [selectedItemCode, setSelectedItemCode] = React.useState("")
   const [description, setDescription] = React.useState("")
@@ -298,13 +299,16 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
                   <span className="text-[12px] font-black text-slate-800">{item.quantity}</span>
                 </td>
                 <td className="px-4 py-2 text-right pr-6">
-                  <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-red-500/10 hover:text-red-600 rounded-md" disabled={isPending} onClick={() => handleRemove(item.id)}>
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </Button>
+                  {!isLocked && (
+                    <Button variant="ghost" size="sm" className="h-8 w-8 p-0 hover:bg-red-500/10 hover:text-red-600 rounded-md" disabled={isPending} onClick={() => handleRemove(item.id)}>
+                      <Trash2 className="h-3.5 w-3.5" />
+                    </Button>
+                  )}
                 </td>
               </tr>
             ))}
-            <tr style={{ height: "64px", overflow: "visible" }}>
+            {!isLocked && (
+              <tr style={{ height: "64px", overflow: "visible" }}>
               <td style={{ paddingLeft: "24px", paddingRight: "8px", overflow: "visible", position: "relative" }}>
                 <div style={{ position: "relative" }}>
                   <input 
@@ -338,6 +342,7 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems }: { 
                 </Button>
               </td>
             </tr>
+            )}
           </tbody>
         </table>
       </div>
