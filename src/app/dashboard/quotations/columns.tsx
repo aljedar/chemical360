@@ -42,6 +42,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
     cell: ({ row }) => {
       const q = row.original
       const quotationNumber = q.quotationNumber || `QUT-${q.id.slice(0, 8).toUpperCase()}`
+      const displayQuotationNumber = quotationNumber.split(" // REV")[0].split(" REV")[0]
       return (
         <div className="flex items-center gap-2 py-1 pr-2 min-w-[150px] whitespace-nowrap">
           {/* QUT icon */}
@@ -55,7 +56,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
                 href={`/dashboard/quotations/${q.id}`}
                 className="text-[12px] font-bold text-[#1D3534] tracking-tight leading-none hover:text-[#17686F] transition-colors"
               >
-                {quotationNumber}
+                {displayQuotationNumber}
               </Link>
               <Link href={`/dashboard/quotations/${q.id}`} title="View">
                 <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
