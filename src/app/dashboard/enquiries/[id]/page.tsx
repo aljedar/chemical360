@@ -19,6 +19,9 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
     where: { id: params.id },
     include: {
       client: true,
+      quotations: {
+        orderBy: { version: 'desc' }
+      }
     }
   })
 
@@ -182,6 +185,24 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
               </form>
             </CardContent>
           </Card>
+
+          {enquiry.quotations && enquiry.quotations.length > 0 && (
+            <div className="space-y-4">
+              <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block underline decoration-slate-200 underline-offset-8">Generated Quotations</label>
+              <div className="space-y-3">
+                {enquiry.quotations.map((quotation: any) => (
+                  <Link key={quotation.id} href={`/dashboard/quotations/${quotation.id}`} className="block">
+                     <div className="p-4 bg-slate-50 border border-slate-100 hover:border-[#17686F]/30 hover:bg-white transition-all group rounded-xl flex items-center justify-between">
+                         <div className="flex flex-col">
+                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">REV v{quotation.version}</span>
+                             <span className="text-xs font-black text-slate-900 mt-1 tracking-widest group-hover:text-[#17686F]">{quotation.quotationNumber || `QUT-${quotation.id.slice(0,8).toUpperCase()}`}</span>
+                         </div>
+                     </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </div>
     </div>

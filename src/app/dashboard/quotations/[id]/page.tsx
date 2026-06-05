@@ -55,9 +55,13 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
             <h1 className="text-3xl font-black tracking-tighter text-[#1D3534]">
                Quotation Audit
             </h1>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">
-               Protocol: <span className="text-slate-600 ml-1">{quotation.enquiry.enquiryNumber}</span> {"//"} REV v{quotation.version}
-            </p>
+             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-1">
+                Protocol: 
+                <Link href={`/dashboard/enquiries/${quotation.enquiry.id}`} className="text-slate-600 ml-1 hover:text-[#17686F] underline decoration-slate-300 hover:decoration-[#17686F] transition-all">
+                  {quotation.enquiry.enquiryNumber}
+                </Link> 
+                <span className="ml-1">{"//"} REV v{quotation.version}</span>
+             </p>
           </div>
         </div>
 
