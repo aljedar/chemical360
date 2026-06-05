@@ -381,11 +381,22 @@ export function OperationsChecklist({ joId, initialOps }: { joId: string, initia
     }
   }
 
-  async function addOp() {
-    if (!newOp.trim()) return
+  const STANDARD_CHECKPOINTS = [
+    "Material Preparation",
+    "Primary Fabrication",
+    "Finishing & Assembly",
+    "Surface Treatment",
+    "Sub-Contracting",
+    "Quality Assurance Review",
+    "Packaging & Dispatch Ready"
+  ]
+
+  async function addOp(opName?: string) {
+    const nameToAdd = opName || newOp
+    if (!nameToAdd.trim()) return
     setIsPending(true)
     try {
-      const newOps = [...ops, { name: newOp, status: "PENDING" }]
+      const newOps = [...ops, { name: nameToAdd, status: "PENDING" }]
       await updateOperations(joId, newOps)
       setNewOp("")
       router.refresh()
@@ -438,11 +449,30 @@ export function OperationsChecklist({ joId, initialOps }: { joId: string, initia
         <Button 
           size="sm" 
           className="h-8 px-4 text-[9px] font-bold uppercase tracking-widest bg-gradient-to-r from-[#17686F] to-[#008F72] text-white hover:from-[#008F72] hover:to-[#17686F] disabled:opacity-70 border-0 rounded-md"
-          onClick={addOp}
+          onClick={() => addOp()}
           disabled={isPending || !newOp.trim()}
         >
           {isPending ? <Loader2 className="h-3 w-3 animate-spin" /> : <Plus className="h-3 w-3" />}
         </Button>
+      </div>
+      <div className="flex flex-wrap gap-2 pt-2">
+        {STANDARD_CHECKPOINTS.map((checkpoint, idx) => {
+          // eslint-disable-next-line @typescript-eslint/no-explicit-any
+          const isAdded = ops.some((o: any) => o.name === checkpoint)
+          if (isAdded) return null
+          return (
+            <Button
+              key={idx}
+              variant="outline"
+              size="sm"
+              className="h-6 text-[9px] font-bold uppercase tracking-widest text-slate-500 hover:text-[#17686F] hover:bg-[#17686F]/5 border-slate-200 rounded-full px-3 py-0"
+              onClick={() => addOp(checkpoint)}
+              disabled={isPending}
+            >
+              + {checkpoint}
+            </Button>
+          )
+        })}
       </div>
     </div>
   )
