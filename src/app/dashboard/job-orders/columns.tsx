@@ -29,6 +29,7 @@ export type JobOrderRow = {
   boqItems: {
     inStock: boolean
   }[]
+  operations: string | null
 }
 
 export const columns: ColumnDef<JobOrderRow>[] = [
@@ -108,18 +109,25 @@ export const columns: ColumnDef<JobOrderRow>[] = [
     },
   },
   {
-    accessorKey: "boqReadiness",
-    header: "BOQ Readiness",
+    accessorKey: "operations",
+    header: "Progress",
     cell: ({ row }) => {
-      const boqItems = row.original.boqItems || []
-      const total = boqItems.length
-      const inStock = boqItems.filter(i => i.inStock).length
-      const percentage = total > 0 ? Math.round((inStock / total) * 100) : 0
+      const opsStr = row.original.operations || "[]"
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      let ops: any[] = []
+      try {
+        ops = JSON.parse(opsStr)
+      } catch (e) {
+        console.error(e)
+      }
+      const total = ops.length
+      const completed = ops.filter(o => o.status === "DONE").length
+      const percentage = total > 0 ? Math.round((completed / total) * 100) : 0
       
       return (
         <div className="flex flex-col gap-2 max-w-[140px] py-1">
           <div className="flex items-center justify-between text-[10px] font-bold text-[#636E72] uppercase tracking-widest">
-            <span>Progress</span>
+            <span>Checkpoints</span>
             <span className="text-[#17686F]">{percentage}%</span>
           </div>
           <div className="w-full h-1.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
