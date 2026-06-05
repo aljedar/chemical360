@@ -29,6 +29,7 @@ export async function updateJobOrderStatus(id: string, status: string) {
 }
 
 export async function createJobOrder(data: {
+  isInternal?: boolean
   quotationId?: string
   clientId?: string
   clientPurchaseOrder?: string
@@ -83,12 +84,34 @@ export async function createJobOrder(data: {
 
   let resolvedClientId = data.clientId
   let clientCode = "GEN"
-  if (data.quotationId) {
+  let finalPurchaseOrder = data.clientPurchaseOrder
+
+  if (data.isInternal) {
+    // Ensure JSF client exists
+    let jsfClient = await prisma.client.findFirst({ where: { OR: [{ name: "JSF" }, { clientCode: "JSF" }] } })
+    if (!jsfClient) {
+      jsfClient = await prisma.client.create({
+        data: {
+          name: "JSF",
+          clientCode: "JSF",
+          country: "UAE",
+          phone: "",
+          email: "",
+          address: ""
+        }
+      })
+    }
+    resolvedClientId = jsfClient.id
+    clientCode = "JSF"
+    // Generate internal reference replacing the client's PO
+    const count = await prisma.jobOrder.count({ where: { clientId: jsfClient.id } })
+    finalPurchaseOrder = `INT-REF-${new Date().getFullYear()}-${(count + 1).toString().padStart(3, '0')}`
+  } else if (data.quotationId) {
     const q = await prisma.quotation.findUnique({ where: { id: data.quotationId }, include: { enquiry: { include: { client: true } } } })
     if (q) {
       resolvedClientId = q.enquiry.clientId
       if (q.enquiry.client.clientCode) clientCode = q.enquiry.client.clientCode
-      if (!data.clientPurchaseOrder && q.clientPurchaseOrder) data.clientPurchaseOrder = q.clientPurchaseOrder
+      if (!finalPurchaseOrder && q.clientPurchaseOrder) finalPurchaseOrder = q.clientPurchaseOrder
     }
   } else if (data.clientId) {
     const c = await prisma.client.findUnique({ where: { id: data.clientId } })
@@ -109,7 +132,7 @@ export async function createJobOrder(data: {
       jobOrderNumber,
       clientId: resolvedClientId,
       quotationId: data.quotationId,
-      clientPurchaseOrder: data.clientPurchaseOrder,
+      clientPurchaseOrder: finalPurchaseOrder,
       assignedTo: resolvedAssignedToName,
       assignedToId: data.assignedToId,
       startDate: data.startDate,
