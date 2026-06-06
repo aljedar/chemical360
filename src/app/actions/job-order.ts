@@ -35,9 +35,10 @@ export async function createJobOrder(data: {
   clientPurchaseOrder?: string
   assignedTo?: string
   assignedToId?: string
-  startDate?: Date
-  dueDate?: Date
-  status: string
+  startDate?: Date;
+  dueDate?: Date;
+  status: string;
+  checkpoints?: string[];
 }) {
   let resolvedAssignedToName = data.assignedTo
   
@@ -138,6 +139,7 @@ export async function createJobOrder(data: {
       startDate: data.startDate,
       dueDate: data.dueDate,
       status: data.status,
+      operations: JSON.stringify((data.checkpoints || []).map(cp => ({ name: cp, status: "PENDING" }))),
     }
   })
 

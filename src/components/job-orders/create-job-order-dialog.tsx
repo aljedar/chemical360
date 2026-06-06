@@ -50,6 +50,7 @@ const formSchema = z.object({
   startDate: z.date().optional(),
   dueDate: z.date().optional(),
   status: z.string().min(1, "Please select a status"),
+  checkpoints: z.array(z.string()).default([]),
 }).refine((data) => {
   if (!data.isInternal && !data.quotationId && !data.clientId) return false;
   return true;
@@ -90,7 +91,7 @@ interface CreateJobOrderDialogProps {
 export function CreateJobOrderDialog({ quotations, employees, clients, customTrigger }: CreateJobOrderDialogProps) {
   const [open, setOpen] = React.useState(false)
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       isInternal: false,
@@ -98,7 +99,10 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
       clientId: "",
       clientPurchaseOrder: "",
       assignedToId: "",
+      startDate: undefined,
+      dueDate: undefined,
       status: "OPEN",
+      checkpoints: [] as string[],
     },
   })
 
@@ -113,6 +117,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
         startDate: values.startDate,
         dueDate: values.dueDate,
         status: values.status,
+        checkpoints: values.checkpoints,
       })
       toast.success("Job Order initialized")
       setOpen(false)
@@ -342,6 +347,57 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                   )}
                 />
               </div>
+
+              {/* Checkpoints Selection */}
+              <FormField
+                control={form.control}
+                name="checkpoints"
+                render={({ field }) => {
+                  const STANDARD_CHECKPOINTS = [
+                    "Material Preparation",
+                    "Primary Fabrication",
+                    "Finishing & Assembly",
+                    "Surface Treatment",
+                    "Sub-Contracting",
+                    "Quality Assurance Review",
+                    "Packaging & Dispatch Ready"
+                  ]
+                  return (
+                    <FormItem className="space-y-4 pt-4 border-t border-slate-100">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Check className="h-3 w-3 text-[#17686F]" /> Production Checkpoints
+                      </FormLabel>
+                      <div className="flex flex-wrap gap-2">
+                        {STANDARD_CHECKPOINTS.map((checkpoint) => {
+                          const currentValues = field.value || []
+                          const isSelected = currentValues.includes(checkpoint)
+                          return (
+                            <button
+                              type="button"
+                              key={checkpoint}
+                              onClick={() => {
+                                const newValue = isSelected
+                                  ? currentValues.filter(c => c !== checkpoint)
+                                  : [...currentValues, checkpoint]
+                                field.onChange(newValue)
+                              }}
+                              className={cn(
+                                "h-8 px-4 text-[9px] font-bold uppercase tracking-widest rounded-full transition-all border",
+                                isSelected 
+                                  ? "bg-[#17686F] text-white border-[#17686F] shadow-md shadow-[#17686F]/20"
+                                  : "bg-white text-slate-500 border-slate-200 hover:border-[#17686F]/30 hover:bg-[#17686F]/5"
+                              )}
+                            >
+                              {checkpoint}
+                            </button>
+                          )
+                        })}
+                      </div>
+                      <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )
+                }}
+              />
 
               <div className="grid grid-cols-2 gap-10">
                 <FormField

@@ -516,38 +516,43 @@ export async function updateQuotationClientResponse(quotationId: string, clientR
   return { success: true }
 }
 
-export async function createJobOrderFromQuotation(quotationId: string) {
+export async function createJobOrderFromQuotation(quotationId: string, checkpoints?: string[]) {
   const session = await getServerSession(authOptions)
-  
+  if (!session) throw new Error("Unauthorized")
+
   const quotation = await prisma.quotation.findUnique({
     where: { id: quotationId },
-    include: { enquiry: true }
+    include: {
+      enquiry: {
+        include: {
+          client: true
+        }
+      }
+    }
   })
-  
-  if (!quotation) throw new Error("Quotation not found")
 
-  const existing = await prisma.jobOrder.findFirst({
+  if (!quotation) throw new Error("Quotation not found")
+  if (quotation.status !== "APPROVED") throw new Error("Quotation must be approved to create a job order")
+  if (quotation.finalStatus !== "WON") throw new Error("Quotation must be WON to create a job order")
+
+  // Check if JO already exists
+  const existingJo = await prisma.jobOrder.findFirst({
     where: { quotationId }
   })
-  
-  if (existing) throw new Error("Job Order already exists for this quotation")
+  if (existingJo) throw new Error("Job order already exists for this quotation")
 
-  // Generate a basic sequence for the job order number based on client code
-  const client = await prisma.client.findUnique({
-    where: { id: quotation.enquiry.clientId }
-  })
-  const clientCode = client?.clientCode || "GEN"
-  const count = await prisma.jobOrder.count()
-  const nextSeq = String(count + 1).padStart(3, '0')
-  const jobOrderNumber = `JO/${clientCode}/${nextSeq}`
+  let clientCode = quotation.enquiry.client.clientCode || "GEN"
+  const count = await prisma.jobOrder.count({ where: { clientId: quotation.enquiry.clientId } })
+  const jobOrderNumber = `JO/${clientCode}/${(count + 1).toString().padStart(3, '0')}`
 
-  const jobOrder = await prisma.jobOrder.create({
+  const jo = await prisma.jobOrder.create({
     data: {
-      quotationId,
       jobOrderNumber,
       clientId: quotation.enquiry.clientId,
+      quotationId: quotation.id,
       clientPurchaseOrder: quotation.clientPurchaseOrder,
       status: "OPEN",
+      operations: JSON.stringify((checkpoints || []).map(cp => ({ name: cp, status: "PENDING" }))),
     }
   })
 
@@ -574,7 +579,7 @@ export async function createJobOrderFromQuotation(quotationId: string) {
 
       await prisma.jobOrderItem.create({
         data: {
-          jobOrderId: jobOrder.id,
+          jobOrderId: jo.id,
           itemMasterId: itemMaster.id,
           quantity: qi.qty,
           unitPrice: qi.unitPrice,
@@ -584,7 +589,7 @@ export async function createJobOrderFromQuotation(quotationId: string) {
     }
 
     const items = await prisma.jobOrderItem.findMany({
-      where: { jobOrderId: jobOrder.id },
+      where: { jobOrderId: jo.id },
       include: { itemMaster: true }
     })
     
@@ -592,7 +597,7 @@ export async function createJobOrderFromQuotation(quotationId: string) {
     const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
     
     await prisma.jobOrder.update({
-      where: { id: jobOrder.id },
+      where: { id: jo.id },
       data: { 
         totalCost,
         totalPrice: totalPriceSum
