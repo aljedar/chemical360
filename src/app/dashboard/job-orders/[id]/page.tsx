@@ -135,7 +135,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
 
               <Separator className="opacity-50" />
 
-              <ProductionStatusActions joId={jobOrder.id} currentStatus={jobOrder.status} />
+              <ProductionStatusActions joId={jobOrder.id} currentStatus={jobOrder.status} initialOps={jobOrder.operations || "[]"} />
 
               <Separator className="opacity-50" />
 

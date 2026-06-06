@@ -479,7 +479,7 @@ export function OperationsChecklist({ joId, initialOps }: { joId: string, initia
 }
 
 // --- Status Actions ---
-export function ProductionStatusActions({ joId, currentStatus }: { joId: string, currentStatus: string }) {
+export function ProductionStatusActions({ joId, currentStatus, initialOps = "[]" }: { joId: string, currentStatus: string, initialOps?: string }) {
   const router = useRouter()
   const [isPending, setIsPending] = React.useState(false)
   const nextStatusMap: Record<string, string> = {
@@ -491,13 +491,33 @@ export function ProductionStatusActions({ joId, currentStatus }: { joId: string,
   const next = nextStatusMap[currentStatus]
   const isFinal = currentStatus === "COMPLETED"
 
+  let ops: any[] = []
+  try {
+    ops = JSON.parse(initialOps)
+  } catch (e) {
+    console.error(e)
+  }
+
+  // Check if Job Order can be promoted
+  // For IN_PROGRESS -> QC_REVIEW, we require at least 1 checkpoint and 100% completion
+  // Same for QC_REVIEW -> COMPLETED if needed, but let's just make it a general rule for advancing past IN_PROGRESS
+  const totalOps = ops.length
+  const completedOps = ops.filter(o => o.status === "DONE").length
+  const isProgress100 = totalOps > 0 && completedOps === totalOps
+  
+  // Only block promotion if we are actually progressing through checkpoints (e.g. IN_PROGRESS or QC_REVIEW)
+  // If OPEN -> IN_PROGRESS, it's fine. If IN_PROGRESS -> QC_REVIEW or QC_REVIEW -> COMPLETED, we need 100%.
+  const requiresCompletion = currentStatus === "IN_PROGRESS" || currentStatus === "QC_REVIEW"
+  const cannotPromote = requiresCompletion && !isProgress100
+
   return (
     <div className="space-y-4">
       <label className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-[0.15em]">Registry Lifecycle</label>
       {!isFinal && next && (
-        <Button 
-          className="w-full rounded-[1.5rem] h-12 uppercase font-bold text-[10px] tracking-widest bg-gradient-to-r from-[#17686F] to-[#008F72] text-white border-0 transition-all duration-200 ease-out hover:from-[#008F72] hover:to-[#17686F] hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-[#17686F]/30 hover:shadow-2xl hover:shadow-[#17686F]/40 disabled:opacity-70" 
-          disabled={isPending}
+        <div className="space-y-2">
+          <Button 
+            className="w-full rounded-[1.5rem] h-12 uppercase font-bold text-[10px] tracking-widest bg-gradient-to-r from-[#17686F] to-[#008F72] text-white border-0 transition-all duration-200 ease-out hover:from-[#008F72] hover:to-[#17686F] hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-[#17686F]/30 hover:shadow-2xl hover:shadow-[#17686F]/40 disabled:opacity-70" 
+            disabled={isPending || cannotPromote}
           onClick={async () => {
             setIsPending(true)
             try {
@@ -511,9 +531,15 @@ export function ProductionStatusActions({ joId, currentStatus }: { joId: string,
             }
           }}
         >
-          {isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
-          {isPending ? "Processing..." : `Promote to ${next.replace('_', ' ')}`}
-        </Button>
+            {isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
+            {isPending ? "Processing..." : `Promote to ${next.replace('_', ' ')}`}
+          </Button>
+          {cannotPromote && (
+             <p className="text-center text-[10px] text-amber-600 font-bold tracking-wide mt-2">
+               Must complete all checkpoints to proceed.
+             </p>
+          )}
+        </div>
       )}
       {isFinal && (
         <div className="p-4 bg-emerald-500/5 border-emerald-500/20 border text-emerald-700/60 font-bold text-center text-[10px] uppercase tracking-widest">

@@ -315,6 +315,7 @@ export async function updateOperations(id: string, operations: any[]) {
     }
   })
   revalidatePath(`/dashboard/job-orders/${id}`)
+  revalidatePath(`/dashboard/job-orders`)
   return { success: true }
 }
 
