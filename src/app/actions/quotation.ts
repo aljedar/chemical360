@@ -542,8 +542,15 @@ export async function createJobOrderFromQuotation(quotationId: string, checkpoin
   if (existingJo) throw new Error("Job order already exists for this quotation")
 
   let clientCode = quotation.enquiry.client.clientCode || "GEN"
-  const count = await prisma.jobOrder.count({ where: { clientId: quotation.enquiry.clientId } })
-  const jobOrderNumber = `JO/${clientCode}/${(count + 1).toString().padStart(3, '0')}`
+  let counter = (await prisma.jobOrder.count({ where: { clientId: quotation.enquiry.clientId } })) + 1
+  let jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+
+  let existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+  while (existingJoNum) {
+    counter++
+    jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+    existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+  }
 
   const jo = await prisma.jobOrder.create({
     data: {

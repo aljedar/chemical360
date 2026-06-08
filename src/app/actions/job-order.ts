@@ -120,12 +120,29 @@ export async function createJobOrder(data: {
   }
 
   let jobOrderNumber = ""
+  let counter = 1
   if (resolvedClientId) {
-    const count = await prisma.jobOrder.count({ where: { OR: [{ clientId: resolvedClientId }, { quotation: { enquiry: { clientId: resolvedClientId } } }] } })
-    jobOrderNumber = `JO/${clientCode}/${(count + 1).toString().padStart(3, '0')}`
+    counter = (await prisma.jobOrder.count({ where: { OR: [{ clientId: resolvedClientId }, { quotation: { enquiry: { clientId: resolvedClientId } } }] } })) + 1
+    jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+    
+    // Ensure uniqueness
+    let existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+    while (existing) {
+      counter++
+      jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+      existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+    }
   } else {
-    const count = await prisma.jobOrder.count()
-    jobOrderNumber = `JO/GEN/${(count + 1).toString().padStart(3, '0')}`
+    counter = (await prisma.jobOrder.count()) + 1
+    jobOrderNumber = `JO/GEN/${counter.toString().padStart(3, '0')}`
+    
+    // Ensure uniqueness
+    let existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+    while (existing) {
+      counter++
+      jobOrderNumber = `JO/GEN/${counter.toString().padStart(3, '0')}`
+      existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+    }
   }
 
   const jobOrder = await prisma.jobOrder.create({

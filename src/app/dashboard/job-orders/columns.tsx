@@ -21,7 +21,7 @@ export type JobOrderRow = {
       client: {
         name: string
       }
-    }
+    } | null
   } | null
   client: {
     name: string
@@ -65,7 +65,7 @@ export const columns: ColumnDef<JobOrderRow>[] = [
                   className="text-[9px] font-bold text-[#17686F] uppercase tracking-wide hover:underline"
                 >
                   {jo.quotation.quotationNumber || `QUT-${jo.quotation.id.slice(0, 8).toUpperCase()}`}
-                  <span className="opacity-60 ml-1">({jo.quotation.enquiry.enquiryNumber})</span>
+                  <span className="opacity-60 ml-1">({jo.quotation.enquiry?.enquiryNumber || 'DIRECT QUOTE'})</span>
                 </Link>
               ) : (
                 <span className="text-[9px] font-bold text-slate-400 uppercase tracking-wide">DIRECT ORDER</span>
