@@ -513,6 +513,7 @@ export async function updateQuotationClientResponse(quotationId: string, clientR
 
   revalidatePath(`/dashboard/quotations`)
   revalidatePath(`/dashboard/quotations/${quotationId}`)
+  revalidatePath(`/dashboard/job-orders`)
   return { success: true }
 }
 
