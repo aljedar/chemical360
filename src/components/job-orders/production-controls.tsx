@@ -232,15 +232,19 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems, stat
   }
 
   async function handleAdd() {
-    const itemMaster = availableItems.find(i => i.itemCode === selectedItemCode)
-    if (!itemMaster) {
-       toast.error("Please select a valid item from the suggestions.")
+    if (!selectedItemCode.trim()) {
+       toast.error("Please enter an Item Code.")
        return
     }
 
     setIsPending(true)
     try {
-      await addJobOrderItem(joId, { itemMasterId: itemMaster.id, quantity: Math.max(0.1, quantity) })
+      await addJobOrderItem(joId, { 
+        itemCode: selectedItemCode, 
+        description: description,
+        unit: unit,
+        quantity: Math.max(0.1, quantity) 
+      })
       toast.success("Item added successfully")
       setSelectedItemCode("")
       setDescription("")
@@ -328,10 +332,10 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems, stat
                 </div>
               </td>
               <td style={{ padding: "0 8px" }}>
-                <input type="text" className={inputStyle} placeholder="DESCRIPTION..." readOnly value={description} />
+                <input type="text" className={inputStyle} placeholder="DESCRIPTION..." value={description} onChange={e => setDescription(e.target.value)} />
               </td>
               <td style={{ padding: "0 8px", textAlign: "center" }}>
-                <input type="text" className={`${inputStyle} text-center`} placeholder="PCS" readOnly value={unit} />
+                <input type="text" className={`${inputStyle} text-center`} placeholder="PCS" value={unit} onChange={e => setUnit(e.target.value)} />
               </td>
               <td style={{ padding: "0 8px", textAlign: "center" }}>
                 <input type="number" className={`${inputStyle} text-center`} min={0.1} step={0.1} value={quantity} onChange={e => setQuantity(e.target.value === "" ? 1 : Number(e.target.value))} />

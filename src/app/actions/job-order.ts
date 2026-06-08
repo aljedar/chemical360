@@ -203,15 +203,26 @@ export async function createJobOrder(data: {
 }
 
 export async function addJobOrderItem(joId: string, data: { 
-  itemMasterId: string, 
+  itemCode: string,
+  description?: string,
+  unit?: string,
   quantity: number,
   unitPrice?: number
 }) {
-  const item = await prisma.itemMaster.findUnique({
-    where: { id: data.itemMasterId }
+  let item = await prisma.itemMaster.findUnique({
+    where: { itemCode: data.itemCode }
   })
   
-  if (!item) throw new Error("Item not found")
+  if (!item) {
+    item = await prisma.itemMaster.create({
+      data: {
+        itemCode: data.itemCode,
+        description: data.description || data.itemCode,
+        unit: data.unit || "PCS",
+        sellingPrice: data.unitPrice || 0
+      }
+    })
+  }
   
   const unitPrice = data.unitPrice || item.sellingPrice || item.totalCost || 0
   const totalPrice = unitPrice * data.quantity
@@ -220,7 +231,7 @@ export async function addJobOrderItem(joId: string, data: {
   await prisma.jobOrderItem.create({
     data: {
       jobOrderId: joId,
-      itemMasterId: data.itemMasterId,
+      itemMasterId: item.id,
       quantity: data.quantity,
       unitPrice,
       totalPrice
