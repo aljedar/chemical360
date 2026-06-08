@@ -251,7 +251,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                               </SelectItem>
                               {quotations.map((q) => (
                                 <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
-                                  {q.quotationNumber || q.id} — {q.enquiry.client.name}
+                                  {q.quotationNumber || q.enquiry.enquiryNumber} — {q.enquiry.client.name} {q.clientPurchaseOrder ? `[PO: ${q.clientPurchaseOrder}]` : '[NO PO IN DB]'}
                                 </SelectItem>
                               ))}
                             </SelectContent>
