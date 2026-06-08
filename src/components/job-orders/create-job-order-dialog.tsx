@@ -303,7 +303,6 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                               className={inputStyle} 
                               {...field} 
                               value={field.value || ""}
-                              disabled={!!(form.watch("quotationId") && form.watch("quotationId") !== "none")}
                             />
                           </FormControl>
                           <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
