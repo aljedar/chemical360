@@ -68,6 +68,7 @@ const formSchema = z.object({
 interface CreateJobOrderDialogProps {
   quotations: { 
     id: string; 
+    quotationNumber?: string | null;
     clientPurchaseOrder?: string | null;
     enquiry: { 
       enquiryNumber: string;
@@ -106,6 +107,10 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
     },
   })
 
+  const selectedQuotationId = form.watch("quotationId")
+  const selectedQuote = quotations.find(q => q.id === selectedQuotationId)
+  const isPoDisabled = !!(selectedQuote && selectedQuote.clientPurchaseOrder && selectedQuote.clientPurchaseOrder.trim() !== "")
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       await createJobOrder({
@@ -128,7 +133,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
     }
   }
 
-  const inputStyle = "rounded-xl h-12 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs"
+  const inputStyle = "rounded-xl h-12 bg-white border border-slate-100 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs disabled:opacity-50 disabled:bg-slate-50 disabled:cursor-not-allowed"
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -246,7 +251,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                               </SelectItem>
                               {quotations.map((q) => (
                                 <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
-                                  {q.enquiry.enquiryNumber} — {q.enquiry.client.name}
+                                  {q.quotationNumber || q.id} — {q.enquiry.client.name}
                                 </SelectItem>
                               ))}
                             </SelectContent>
@@ -303,6 +308,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                               className={inputStyle} 
                               {...field} 
                               value={field.value || ""}
+                              disabled={isPoDisabled}
                             />
                           </FormControl>
                           <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
