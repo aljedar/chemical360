@@ -31,7 +31,7 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
     const jobOrder = await tx.jobOrder.findUnique({
       where: { id: jobOrderId },
       include: {
-        items: { include: { itemMaster: true } },
+        items: { include: { itemMaster: true, deliveryItems: true } },
         quotation: {
           include: {
             enquiry: {
@@ -102,6 +102,30 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
           }
         }
       })
+
+      // 5. Update Job Order Status
+      let totalRequired = 0
+      let totalDelivered = 0
+      
+      jobOrder.items.forEach(item => {
+        totalRequired += item.quantity
+        const deliveredForThisItem = item.deliveryItems.reduce((sum, di) => sum + di.qtyDelivered, 0)
+        totalDelivered += deliveredForThisItem
+      })
+
+      let newStatus = jobOrder.status
+      if (totalDelivered >= totalRequired && totalRequired > 0) {
+        newStatus = "DELIVERED"
+      } else if (totalDelivered > 0) {
+        newStatus = "PARTIAL DELIVERY"
+      }
+
+      if (newStatus !== jobOrder.status) {
+        await tx.jobOrder.update({
+          where: { id: jobOrderId },
+          data: { status: newStatus }
+        })
+      }
     }
 
     return doHeader

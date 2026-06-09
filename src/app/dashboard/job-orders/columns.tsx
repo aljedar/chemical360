@@ -101,6 +101,8 @@ export const columns: ColumnDef<JobOrderRow>[] = [
           status === "NEW" ? "bg-indigo-50/80 text-indigo-600 shadow-sm shadow-indigo-100" :
           status === "IN_PROGRESS" ? "bg-amber-50/80 text-amber-600 shadow-sm shadow-amber-100" :
           status === "COMPLETED" ? "bg-emerald-50/80 text-emerald-600 shadow-sm shadow-emerald-100" :
+          status === "PARTIAL DELIVERY" ? "bg-orange-50/80 text-orange-600 shadow-sm shadow-orange-100 border-orange-200/50" :
+          status === "DELIVERED" ? "bg-emerald-600 text-white shadow-sm shadow-emerald-200 border-emerald-600" :
           "bg-slate-50 text-slate-500"
         }`}>
           {status.replace('_', ' ')}

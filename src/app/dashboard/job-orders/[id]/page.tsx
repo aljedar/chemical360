@@ -139,7 +139,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
 
               <Separator className="opacity-50" />
 
-              {jobOrder.status === "COMPLETED" && (
+              {["COMPLETED", "PARTIAL DELIVERY", "DELIVERED"].includes(jobOrder.status) && (
                 <>
                   <div className="space-y-4">
                     <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block underline decoration-slate-200 underline-offset-8">Dispatch History</label>
