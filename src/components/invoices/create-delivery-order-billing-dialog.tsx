@@ -21,8 +21,8 @@ import { useRouter } from "next/navigation"
 
 const itemSchema = z.object({
   jobOrderItemId: z.string(),
-  qtyDelivered: z.coerce.number().min(0),
-  maxQty: z.coerce.number(),
+  qtyDelivered: z.preprocess((val) => Number(val), z.number().min(0)),
+  maxQty: z.preprocess((val) => Number(val), z.number()),
   description: z.string()
 })
 
