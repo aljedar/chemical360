@@ -187,7 +187,7 @@ export async function getDeliveryOrder(id: string) {
       items: {
         include: {
           jobOrderItem: {
-            include: { itemMaster: true }
+            include: { itemMaster: true, deliveryItems: true }
           }
         }
       }
