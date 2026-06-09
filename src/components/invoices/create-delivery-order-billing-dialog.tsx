@@ -175,19 +175,19 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                               )}
                             >
                               {field.value
-                                ? `JO-${field.value.slice(0, 8).toUpperCase()} - ${jobOrders.find(jo => jo.id === field.value)?.quotation?.enquiry?.client?.name || "No Client"}`
+                                ? `${jobOrders.find(jo => jo.id === field.value)?.jobOrderNumber || `JO-${field.value.slice(0, 8).toUpperCase()}`} - ${jobOrders.find(jo => jo.id === field.value)?.quotation?.enquiry?.client?.name || "No Client"}`
                                 : "Search reference job order..."}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[800px] p-0 rounded-2xl border-none shadow-2xl" align="start">
+                        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border-none shadow-2xl z-[9999]" align="start">
                           <Command>
                             <CommandInput placeholder="Search by JO ID or Client Name..." className="h-12 border-none ring-0 focus:ring-0" />
                             <CommandEmpty className="py-6 text-center text-sm font-medium text-slate-500">No job order found.</CommandEmpty>
                             <CommandGroup className="max-h-[300px] overflow-auto p-2 custom-scrollbar">
                               {jobOrders.map((jo) => {
-                                const labelText = `JO-${jo.id.slice(0,8).toUpperCase()} - ${jo.quotation?.enquiry?.client?.name || "No Client"}`
+                                const labelText = `${jo.jobOrderNumber || `JO-${jo.id.slice(0,8).toUpperCase()}`} - ${jo.quotation?.enquiry?.client?.name || "No Client"}`
                                 return (
                                 <CommandItem
                                   value={`${jo.id} ${labelText}`}
