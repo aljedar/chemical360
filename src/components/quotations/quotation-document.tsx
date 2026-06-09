@@ -458,34 +458,7 @@ export const QuotationDocument = ({
         <View style={styles.bottomSection} wrap={false}>
           {/* Details */}
           <View style={styles.leftBottomCol}>
-            <Text style={styles.detailsTitle}>Beneficiary Details</Text>
-            <View style={styles.detailsList}>
-              <View style={styles.detailsItem}>
-                <Text style={styles.bulletPoint}>o</Text>
-                <Text style={styles.detailsTextLabel}>Beneficiary Name:</Text>
-                <Text style={styles.detailsTextVal}>Jedar Steel Factory LLC</Text>
-              </View>
-              <View style={styles.detailsItem}>
-                <Text style={styles.bulletPoint}>o</Text>
-                <Text style={styles.detailsTextLabel}>Bank Name:</Text>
-                <Text style={styles.detailsTextVal}>National Bank of Umm Al Quwain</Text>
-              </View>
-              <View style={styles.detailsItem}>
-                <Text style={styles.bulletPoint}>o</Text>
-                <Text style={styles.detailsTextLabel}>Account N°:</Text>
-                <Text style={styles.detailsTextVal}>0186463292</Text>
-              </View>
-              <View style={styles.detailsItem}>
-                <Text style={styles.bulletPoint}>o</Text>
-                <Text style={styles.detailsTextLabel}>Swift Code:</Text>
-                <Text style={styles.detailsTextVal}>UMMQAEADXXX</Text>
-              </View>
-              <View style={styles.detailsItem}>
-                <Text style={styles.bulletPoint}>o</Text>
-                <Text style={styles.detailsTextLabel}>IBAN N°:</Text>
-                <Text style={styles.detailsTextVal}>AE37042000000186463292</Text>
-              </View>
-            </View>
+
             <View style={{ marginTop: 8, fontSize: 7, color: "#334155" }}>
               <Text style={{ textAlign: 'center', marginBottom: 6, fontSize: 8, fontWeight: 'bold', textTransform: 'uppercase' }}>Terms and Conditions</Text>
               
