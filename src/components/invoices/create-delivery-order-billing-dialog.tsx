@@ -284,13 +284,19 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                                         <input type="hidden" {...form.register(`items.${index}.jobOrderItemId`)} />
                                         <input type="number" className="hidden" {...form.register(`items.${index}.maxQty`, { valueAsNumber: true })} />
                                         <input type="hidden" {...form.register(`items.${index}.description`)} />
-                                        <Input 
-                                            type="number" 
-                                            step="0.1"
-                                            max={item.maxQty}
-                                            defaultValue={field.qtyDelivered}
-                                            {...form.register(`items.${index}.qtyDelivered`, { valueAsNumber: true })}
-                                            className="h-10 rounded-xl border-slate-200 font-bold text-center text-xs"
+                                        <FormField
+                                          control={form.control}
+                                          name={`items.${index}.qtyDelivered`}
+                                          render={({ field: inputField }) => (
+                                            <Input 
+                                                type="number" 
+                                                step="0.1"
+                                                max={item.maxQty}
+                                                value={inputField.value ?? ""}
+                                                onChange={(e) => inputField.onChange(e.target.value === "" ? 0 : parseFloat(e.target.value))}
+                                                className="h-10 rounded-xl border-slate-200 font-bold text-center text-xs"
+                                            />
+                                          )}
                                         />
                                     </div>
                                 </div>
