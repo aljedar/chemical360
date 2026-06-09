@@ -27,6 +27,83 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
       }
     })
 
+    // 2. Fetch Job Order Details to generate Invoice
+    const jobOrder = await tx.jobOrder.findUnique({
+      where: { id: jobOrderId },
+      include: {
+        items: { include: { itemMaster: true } },
+        quotation: {
+          include: {
+            enquiry: {
+              include: { client: true }
+            }
+          }
+        }
+      }
+    })
+
+    if (jobOrder) {
+      // 3. Prepare Invoice Items
+      const invoiceItems = data.items.map(deliveryItem => {
+        const joItem = jobOrder.items.find(i => i.id === deliveryItem.jobOrderItemId)
+        const unitPrice = joItem?.unitPrice || 0
+        const total = unitPrice * deliveryItem.qtyDelivered
+        return {
+          jobOrderItemId: deliveryItem.jobOrderItemId,
+          description: joItem?.itemMaster?.description || "Unknown Item",
+          unit: joItem?.itemMaster?.unit || "PCS",
+          unitPrice,
+          quantity: deliveryItem.qtyDelivered,
+          total
+        }
+      })
+
+      const subtotal = invoiceItems.reduce((acc, item) => acc + item.total, 0)
+      const vatAmount = subtotal * 0.05
+      const totalAmount = subtotal + vatAmount
+
+      // Generate Invoice Number
+      const yearStr = new Date().getFullYear().toString().slice(-2)
+      const count = await tx.invoice.count({
+        where: {
+          type: "TAX",
+          issuedAt: {
+            gte: new Date(new Date().getFullYear(), 0, 1),
+            lt: new Date(new Date().getFullYear() + 1, 0, 1)
+          }
+        }
+      })
+      const sequence = (count + 1).toString().padStart(2, '0')
+      const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
+
+      const client = jobOrder.quotation?.enquiry?.client
+
+      // 4. Create the Invoice
+      await tx.invoice.create({
+        data: {
+          invoiceNumber,
+          jobOrderId,
+          deliveryOrderId: doHeader.id,
+          type: "TAX",
+          amount: totalAmount,
+          vatAmount,
+          status: "DRAFT",
+          issuedAt: new Date(),
+          dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days default
+          remarks: "- CDC (100 % payment by cheque on delivery).",
+          clientName: client?.name,
+          clientTrn: client?.trn,
+          clientAddress: client?.address,
+          clientEmail: client?.email,
+          clientPhone: client?.phone,
+          lpoNumber: jobOrder.clientPurchaseOrder,
+          items: {
+            create: invoiceItems
+          }
+        }
+      })
+    }
+
     return doHeader
   })
 
