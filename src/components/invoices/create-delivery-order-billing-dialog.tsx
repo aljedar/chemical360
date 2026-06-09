@@ -21,8 +21,8 @@ import { useRouter } from "next/navigation"
 
 const itemSchema = z.object({
   jobOrderItemId: z.string(),
-  qtyDelivered: z.preprocess((val) => Number(val), z.number().min(0)),
-  maxQty: z.preprocess((val) => Number(val), z.number()),
+  qtyDelivered: z.number().min(0),
+  maxQty: z.number(),
   description: z.string()
 })
 
@@ -282,7 +282,7 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                                     </div>
                                     <div className="w-32">
                                         <input type="hidden" {...form.register(`items.${index}.jobOrderItemId`)} />
-                                        <input type="hidden" {...form.register(`items.${index}.maxQty`, { valueAsNumber: true })} />
+                                        <input type="number" className="hidden" {...form.register(`items.${index}.maxQty`, { valueAsNumber: true })} />
                                         <input type="hidden" {...form.register(`items.${index}.description`)} />
                                         <Input 
                                             type="number" 
