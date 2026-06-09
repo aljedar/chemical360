@@ -62,18 +62,26 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
       const vatAmount = subtotal * 0.05
       const totalAmount = subtotal + vatAmount
 
-      // Generate Invoice Number
+      // Generate Invoice Number safely
       const yearStr = new Date().getFullYear().toString().slice(-2)
-      const count = await tx.invoice.count({
+      const existingInvoices = await tx.invoice.findMany({
         where: {
           type: "TAX",
-          issuedAt: {
-            gte: new Date(new Date().getFullYear(), 0, 1),
-            lt: new Date(new Date().getFullYear() + 1, 0, 1)
-          }
+          invoiceNumber: { startsWith: `JSF-TINV-${yearStr}-` }
+        },
+        select: { invoiceNumber: true }
+      })
+      
+      let maxSeq = 0
+      existingInvoices.forEach(inv => {
+        const parts = inv.invoiceNumber.split('-')
+        if (parts.length >= 4) {
+          const num = parseInt(parts[3], 10)
+          if (!isNaN(num)) maxSeq = Math.max(maxSeq, num)
         }
       })
-      const sequence = (count + 1).toString().padStart(2, '0')
+      
+      const sequence = (maxSeq + 1).toString().padStart(2, '0')
       const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
 
       const client = jobOrder.quotation?.enquiry?.client
@@ -137,21 +145,25 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
 }
 
 export async function getNextDONumber() {
-  const lastDO = await prisma.deliveryOrder.findFirst({
-    orderBy: { doNumber: 'desc' }
+  const yearStr = new Date().getFullYear().toString().slice(-2)
+  const existingDOs = await prisma.deliveryOrder.findMany({
+    where: { doNumber: { startsWith: `JSF-DO-${yearStr}-` } },
+    select: { doNumber: true }
   })
 
-  if (!lastDO) return "JSF-DO-25-01 REVO"
+  let maxSeq = 0
+  existingDOs.forEach(doRecord => {
+    // JSF-DO-25-05 REVO -> 05
+    const parts = doRecord.doNumber.split('-')
+    if (parts.length >= 3) {
+      const numPart = parts[2].split(' ')[0]
+      const num = parseInt(numPart, 10)
+      if (!isNaN(num)) maxSeq = Math.max(maxSeq, num)
+    }
+  })
 
-  // JSF-DO-25-05 REVO -> 05
-  const parts = lastDO.doNumber.split('-')
-  if (parts.length >= 3) {
-    const numPart = parts[2].split(' ')[0]
-    const nextNum = parseInt(numPart) + 1
-    return `JSF-DO-25-${nextNum.toString().padStart(2, '0')} REVO`
-  }
-
-  return `JSF-DO-25-${Math.floor(Math.random() * 1000)} REVO`
+  const nextNum = maxSeq + 1
+  return `JSF-DO-${yearStr}-${nextNum.toString().padStart(2, '0')} REVO`
 }
 
 export async function getDeliveryOrder(id: string) {
