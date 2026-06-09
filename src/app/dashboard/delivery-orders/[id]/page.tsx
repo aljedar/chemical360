@@ -21,7 +21,7 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
     <div className="space-y-12 py-4">
       <div className="flex items-center justify-between print:hidden">
         <div className="flex items-center gap-8">
-          <Link href={`/dashboard/job-orders/${deliveryOrder.jobOrderId}`} className="h-12 w-12 flex items-center justify-center bg-white border border-[#17686F]/20 shadow-xl shadow-slate-200/40 rounded-2xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/10 transition-all duration-200 ease-out group active:scale-95">
+          <Link href={`/dashboard/invoices`} className="h-12 w-12 flex items-center justify-center bg-white border border-[#17686F]/20 shadow-xl shadow-slate-200/40 rounded-2xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/10 transition-all duration-200 ease-out group active:scale-95">
             <ArrowLeft className="h-5 w-5 text-[#17686F] group-hover:text-[#125358] transition-colors" />
           </Link>
           <div className="space-y-4">
