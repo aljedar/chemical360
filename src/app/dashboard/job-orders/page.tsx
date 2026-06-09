@@ -24,7 +24,8 @@ export default async function JobOrdersPage() {
         select: { id: true, name: true, clientCode: true, country: true }
       },
       invoices: { select: { id: true } },
-      boqItems: true
+      boqItems: true,
+      items: { include: { deliveryItems: true } }
     }
   })
 

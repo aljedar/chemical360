@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
-import { User, Calendar, Eye, Edit3 } from "lucide-react"
+import { User, Calendar, Eye, Edit3, Truck } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { format } from "date-fns"
@@ -24,12 +24,16 @@ export type JobOrderRow = {
     } | null
   } | null
   client: {
+    id: string
     name: string
+    clientCode: string
+    country: string | null
   } | null
+  operations: string | null
+  items: any[]
   boqItems: {
     inStock: boolean
   }[]
-  operations: string | null
 }
 
 export const columns: ColumnDef<JobOrderRow>[] = [
@@ -172,6 +176,41 @@ export const columns: ColumnDef<JobOrderRow>[] = [
           ) : (
             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Unassigned</span>
           )}
+        </div>
+      )
+    }
+  },
+  {
+    id: "dispatch",
+    header: "Dispatch",
+    cell: ({ row }) => {
+      const items = row.original.items || []
+      
+      let totalRequired = 0
+      let totalDelivered = 0
+
+      items.forEach((item: any) => {
+        totalRequired += item.quantity || 0
+        const delivered = (item.deliveryItems || []).reduce((sum: number, di: any) => sum + (di.qtyDelivered || 0), 0)
+        totalDelivered += delivered
+      })
+
+      const percentage = totalRequired > 0 ? Math.round((totalDelivered / totalRequired) * 100) : 0
+
+      if (totalRequired === 0) return null
+
+      return (
+        <div className="flex flex-col gap-2 max-w-[140px] py-1">
+          <div className="flex items-center justify-between text-[10px] font-bold text-[#636E72] uppercase tracking-widest">
+            <span className="flex items-center gap-1.5"><Truck className="h-3 w-3 text-[#17686F]" /> Dispatch</span>
+            <span className="text-[#17686F]">{percentage}%</span>
+          </div>
+          <div className="w-full h-1.5 bg-slate-50 rounded-full overflow-hidden border border-slate-100">
+            <div 
+              className="h-full bg-emerald-500 transition-all duration-1000" 
+              style={{ width: `${percentage}%` }} 
+            />
+          </div>
         </div>
       )
     }
