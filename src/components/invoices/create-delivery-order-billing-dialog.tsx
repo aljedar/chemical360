@@ -21,8 +21,8 @@ import { useRouter } from "next/navigation"
 
 const itemSchema = z.object({
   jobOrderItemId: z.string(),
-  qtyDelivered: z.number().min(0),
-  maxQty: z.number(),
+  qtyDelivered: z.coerce.number().min(0),
+  maxQty: z.coerce.number(),
   description: z.string()
 })
 
@@ -315,6 +315,12 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                       )}
                     />
                   </div>
+                  
+                  {Object.keys(form.formState.errors).length > 0 && (
+                    <div className="p-4 bg-red-50 text-red-600 rounded-xl text-xs font-mono overflow-auto">
+                      {JSON.stringify(form.formState.errors, null, 2)}
+                    </div>
+                  )}
                 </>
               )}
 
