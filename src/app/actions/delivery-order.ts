@@ -155,8 +155,8 @@ export async function getNextDONumber() {
   existingDOs.forEach(doRecord => {
     // JSF-DO-25-05 REVO -> 05
     const parts = doRecord.doNumber.split('-')
-    if (parts.length >= 3) {
-      const numPart = parts[2].split(' ')[0]
+    if (parts.length >= 4) {
+      const numPart = parts[3].split(' ')[0]
       const num = parseInt(numPart, 10)
       if (!isNaN(num)) maxSeq = Math.max(maxSeq, num)
     }
