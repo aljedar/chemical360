@@ -11,6 +11,10 @@ import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem } from "@/components/ui/command"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Check, ChevronsUpDown } from "lucide-react"
+import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { createDeliveryOrder, getNextDONumber } from "@/app/actions/delivery-order"
 import { useRouter } from "next/navigation"
@@ -43,6 +47,7 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
   customTrigger?: React.ReactNode 
 }) {
   const [open, setOpen] = React.useState(false)
+  const [comboboxOpen, setComboboxOpen] = React.useState(false)
   const [isPending, setIsPending] = React.useState(false)
   const router = useRouter()
 
@@ -152,24 +157,61 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                   control={form.control}
                   name="jobOrderId"
                   render={({ field }) => (
-                    <FormItem className="space-y-2">
+                    <FormItem className="space-y-2 flex flex-col">
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <User className="h-3 w-3 text-[#17686F]" /> Source Job Order
                       </FormLabel>
-                      <Select onValueChange={onJobOrderChange} value={field.value}>
-                        <FormControl>
-                          <SelectTrigger className={inputStyle}>
-                            <SelectValue placeholder="Select reference job order" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="rounded-xl border border-slate-100 bg-white text-[#1D3534] shadow-xl">
-                          {jobOrders.map((jo) => (
-                            <SelectItem key={jo.id} value={jo.id} className="focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer">
-                               JO-{jo.id.slice(0,8).toUpperCase()} - {jo.quotation?.enquiry?.client?.name || "No Client"}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={comboboxOpen}
+                              className={cn(
+                                inputStyle,
+                                "w-full justify-between hover:bg-slate-50",
+                                !field.value && "text-slate-500 font-normal"
+                              )}
+                            >
+                              {field.value
+                                ? `JO-${field.value.slice(0, 8).toUpperCase()} - ${jobOrders.find(jo => jo.id === field.value)?.quotation?.enquiry?.client?.name || "No Client"}`
+                                : "Search reference job order..."}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[800px] p-0 rounded-2xl border-none shadow-2xl" align="start">
+                          <Command>
+                            <CommandInput placeholder="Search by JO ID or Client Name..." className="h-12 border-none ring-0 focus:ring-0" />
+                            <CommandEmpty className="py-6 text-center text-sm font-medium text-slate-500">No job order found.</CommandEmpty>
+                            <CommandGroup className="max-h-[300px] overflow-auto p-2 custom-scrollbar">
+                              {jobOrders.map((jo) => {
+                                const labelText = `JO-${jo.id.slice(0,8).toUpperCase()} - ${jo.quotation?.enquiry?.client?.name || "No Client"}`
+                                return (
+                                <CommandItem
+                                  value={`${jo.id} ${labelText}`}
+                                  key={jo.id}
+                                  onSelect={() => {
+                                    onJobOrderChange(jo.id)
+                                    setComboboxOpen(false)
+                                  }}
+                                  className="rounded-xl px-4 py-3 cursor-pointer mb-1 hover:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5 aria-selected:text-[#17686F]"
+                                >
+                                  <Check
+                                    className={cn(
+                                      "mr-3 h-4 w-4",
+                                      jo.id === field.value ? "opacity-100 text-[#17686F]" : "opacity-0"
+                                    )}
+                                  />
+                                  <span className="font-bold text-xs">{labelText}</span>
+                                </CommandItem>
+                                )
+                              })}
+                            </CommandGroup>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
                       <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
                     </FormItem>
                   )}
