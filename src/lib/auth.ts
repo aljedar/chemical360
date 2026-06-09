@@ -28,6 +28,13 @@ export const authOptions: AuthOptions = {
             email: "sales@jsfgroups.com", 
             role: "SALES" 
           }
+        } else if (credentials?.username === "ricky" && credentials?.password === "0000") {
+          return {
+            id: "cmq2ricky000001adminjsfg",
+            name: "Ricky",
+            email: "ricky@jsfgroups.com",
+            role: "ADMIN"
+          }
         }
         return null
       }
