@@ -285,6 +285,7 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                                             type="number" 
                                             step="0.1"
                                             max={item.maxQty}
+                                            defaultValue={field.qtyDelivered}
                                             {...form.register(`items.${index}.qtyDelivered`, { valueAsNumber: true })}
                                             className="h-10 rounded-xl border-slate-200 font-bold text-center text-xs"
                                         />
