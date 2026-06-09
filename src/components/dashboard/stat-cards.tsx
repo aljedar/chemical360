@@ -6,6 +6,10 @@ export async function StatCards() {
   startOfMonth.setDate(1)
   startOfMonth.setHours(0, 0, 0, 0)
 
+  const tenDaysAgo = new Date()
+  tenDaysAgo.setDate(tenDaysAgo.getDate() - 9)
+  tenDaysAgo.setHours(0, 0, 0, 0)
+
   // Fetch data
   const [
     openEnquiries,
@@ -14,7 +18,11 @@ export async function StatCards() {
     revenueAggr,
     activeQuots,
     recentInvoices,
-    recentJobs
+    recentJobs,
+    enquiryTrends,
+    jobTrends,
+    invoiceTrends,
+    quotationTrends
   ] = await Promise.all([
     prisma.enquiry.count({ where: { status: { in: ['NEW', 'UNDER_REVIEW'] } } }),
     prisma.jobOrder.groupBy({ by: ['status'], _count: true, where: { status: { in: ['OPEN', 'IN_PROGRESS', 'QC_REVIEW'] } } }),
@@ -37,20 +45,18 @@ export async function StatCards() {
           include: {
             enquiry: { 
               include: { 
-                client: {
-                  select: {
-                    name: true,
-                    country: true,
-                    clientCode: true
-                  }
-                } 
+                client: { select: { name: true, country: true, clientCode: true } } 
               } 
             },
             quotationItems: true
           }
         }
       }
-    })
+    }),
+    prisma.enquiry.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } }),
+    prisma.jobOrder.findMany({ where: { startDate: { gte: tenDaysAgo } }, select: { startDate: true } }),
+    prisma.invoice.findMany({ where: { issuedAt: { gte: tenDaysAgo } }, select: { issuedAt: true } }),
+    prisma.quotation.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } })
   ])
 
   const activeJobs = jobOrdersAggr.reduce((sum, item) => sum + item._count, 0)
@@ -73,18 +79,38 @@ export async function StatCards() {
     }
   })
 
-  // Dummy sparkline data as requested
-  const generateSparkline = (base: number) => {
-    return Array.from({ length: 10 }).map(() => ({
-      amount: base + Math.floor(Math.random() * 20) - 10
-    }))
+  // Process Real Sparklines
+  const processSparkline = (dates: (Date | null)[], currentTotal: number) => {
+    const counts = new Array(10).fill(0)
+    const today = new Date()
+    today.setHours(0, 0, 0, 0)
+    
+    dates.forEach(d => {
+      if (!d) return
+      const date = new Date(d)
+      date.setHours(0, 0, 0, 0)
+      const diffTime = today.getTime() - date.getTime()
+      const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24))
+      if (diffDays >= 0 && diffDays < 10) {
+        counts[9 - diffDays]++
+      }
+    })
+    
+    const totalAdded = counts.reduce((a, b) => a + b, 0)
+    let runningTotal = currentTotal - totalAdded
+    if (runningTotal < 0) runningTotal = 0
+    
+    return counts.map(added => {
+      runningTotal += added
+      return { amount: runningTotal }
+    })
   }
 
   const sparklineData = {
-    enquiries: generateSparkline(openEnquiries),
-    jobs: generateSparkline(activeJobs),
-    invoices: generateSparkline(unpaidInvoices),
-    pipeline: generateSparkline(activeQuots)
+    enquiries: processSparkline(enquiryTrends.map(e => e.createdAt), openEnquiries),
+    jobs: processSparkline(jobTrends.map(j => j.startDate), activeJobs),
+    invoices: processSparkline(invoiceTrends.map(i => i.issuedAt), unpaidInvoices),
+    pipeline: processSparkline(quotationTrends.map(q => q.createdAt), activeQuots)
   }
 
   // Total value for recent deals header
