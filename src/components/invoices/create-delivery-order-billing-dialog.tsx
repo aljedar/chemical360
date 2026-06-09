@@ -281,6 +281,9 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                                         </div>
                                     </div>
                                     <div className="w-32">
+                                        <input type="hidden" {...form.register(`items.${index}.jobOrderItemId`)} />
+                                        <input type="hidden" {...form.register(`items.${index}.maxQty`, { valueAsNumber: true })} />
+                                        <input type="hidden" {...form.register(`items.${index}.description`)} />
                                         <Input 
                                             type="number" 
                                             step="0.1"
