@@ -191,16 +191,8 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
               <div className="h-full"></div>
 
               {/* PREMIUM STAMP OVERLAY */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-85 rotate-[-12deg]">
-                <div className="w-24 h-24 rounded-full border-2 border-emerald-600/70 p-0.5 flex items-center justify-center bg-white/10 backdrop-blur-[0.5px]">
-                  <div className="w-full h-full rounded-full border border-emerald-600/70 border-dashed flex flex-col items-center justify-center p-1 text-center text-emerald-600/80">
-                    <span className="text-[6px] font-black tracking-widest leading-none uppercase">Jedar Steel</span>
-                    <svg className="w-6 h-6 my-0.5 text-emerald-600/80 fill-current" viewBox="0 0 24 24">
-                      <path d="M17,8C8,10 5.9,16.17 3.82,21.34L2.18,20.66C4.26,15.49 6.1,9.2 15,7C14,5 12,3 9,3C4,3 2,6 2,11C2,17 7,22 13,22C17.5,22 22,17.5 22,13C22,7 18,3.5 17,8Z" />
-                    </svg>
-                    <span className="text-[5px] font-bold uppercase tracking-tighter">Factory L.L.C</span>
-                  </div>
-                </div>
+              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
+                <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-32 h-32 object-contain drop-shadow-sm" />
               </div>
             </div>
           </div>
