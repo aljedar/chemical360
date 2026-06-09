@@ -14,7 +14,8 @@ export default async function ContactsPage() {
           }
         }
       },
-      orderBy: { createdAt: "desc" }
+      orderBy: { createdAt: "desc" },
+      take: 50
     })
 
     const contacts = (rawResults as any[]).map(rc => ({
@@ -34,6 +35,7 @@ export default async function ContactsPage() {
       FROM "Contact" c
       LEFT JOIN "Client" cl ON c."clientId" = cl.id
       ORDER BY c."createdAt" DESC
+      LIMIT 50
     `
     
     const formatted = (rawContacts as any[]).map(rc => ({

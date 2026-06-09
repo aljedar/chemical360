@@ -12,6 +12,7 @@ import { PageHeader } from "@/components/layout/page-header"
 export default async function InvoicesPage() {
   const [invoices, jobOrders, deliveryOrders] = await Promise.all([
     prisma.invoice.findMany({
+      take: 50,
       orderBy: { issuedAt: 'desc' },
       include: {
         jobOrder: {
@@ -35,6 +36,8 @@ export default async function InvoicesPage() {
       }
     }),
     prisma.jobOrder.findMany({
+      take: 50,
+      orderBy: { id: 'desc' },
       include: {
         quotation: {
           include: {
@@ -55,6 +58,7 @@ export default async function InvoicesPage() {
       }
     }),
     prisma.deliveryOrder.findMany({
+      take: 50,
       orderBy: { date: 'desc' },
       include: {
         jobOrder: {

@@ -15,6 +15,7 @@ export default async function QuotationsPage() {
 
   const [quotations, approvedEnquiries, itemMasters, employees, clients] = await Promise.all([
     prisma.quotation.findMany({
+      take: 50,
       orderBy: { createdAt: 'desc' },
       include: {
         enquiry: {

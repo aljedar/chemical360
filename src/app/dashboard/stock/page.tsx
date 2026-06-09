@@ -40,7 +40,7 @@ export default async function StockDashboardPage() {
     getInventoryRegistry(),
     prisma.stockMovement.findMany({
       orderBy: { date: 'desc' },
-      take: 5,
+      take: 50,
       include: {
         itemMaster: true,
         batch: true
@@ -48,7 +48,7 @@ export default async function StockDashboardPage() {
     }),
     prisma.goodsReceiptNotice.findMany({
       orderBy: { receivedAt: 'desc' },
-      take: 10,
+      take: 50,
       include: {
         purchaseOrder: {
           include: { supplier: true }
@@ -62,7 +62,7 @@ export default async function StockDashboardPage() {
     }),
     prisma.materialIssueNotice.findMany({
       orderBy: { date: 'desc' },
-      take: 10,
+      take: 50,
       include: {
         items: {
           include: {
