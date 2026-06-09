@@ -181,8 +181,8 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                             </Button>
                           </FormControl>
                         </PopoverTrigger>
-                        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border-none shadow-2xl z-[9999]" align="start">
-                          <Command>
+                        <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border border-slate-100 bg-white shadow-2xl z-[9999]" align="start">
+                          <Command className="bg-white rounded-2xl">
                             <CommandInput placeholder="Search by JO ID or Client Name..." className="h-12 border-none ring-0 focus:ring-0" />
                             <CommandEmpty className="py-6 text-center text-sm font-medium text-slate-500">No job order found.</CommandEmpty>
                             <CommandGroup className="max-h-[300px] overflow-auto p-2 custom-scrollbar">
