@@ -31,7 +31,7 @@ export default async function ARAgingReportPage() {
               <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">1 - 30 Days</TableHead>
               <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">31 - 60 Days</TableHead>
               <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">61 - 90 Days</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">> 90 Days</TableHead>
+              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">&gt; 90 Days</TableHead>
               <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Total Balance</TableHead>
             </TableRow>
           </TableHeader>
