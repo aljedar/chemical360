@@ -37,7 +37,7 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
     sections[item.section].push(item)
   })
 
-  // Auto-open section if we are inside it on initial load
+  // Auto-open section if we navigate to a new page
   useEffect(() => {
     let foundSection = null;
     for (const [sectionTitle, items] of Object.entries(sections)) {
@@ -46,10 +46,10 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
         break;
       }
     }
-    if (foundSection && activeSection === null) {
+    if (foundSection) {
       setActiveSection(foundSection);
     }
-  }, [pathname, sections, activeSection])
+  }, [pathname]) // ONLY run when pathname changes, not when activeSection changes
 
   return (
     <div className="relative w-full h-full min-h-[400px] overflow-hidden bg-transparent">
