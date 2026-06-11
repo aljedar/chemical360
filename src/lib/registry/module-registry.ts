@@ -12,7 +12,10 @@ import {
   Receipt,
   Zap,
   Cog,
-  BookOpen
+  BookOpen,
+  Scale,
+  TrendingUp,
+  Building2
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -159,6 +162,33 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Journal Entries",
     href: "/dashboard/accounts/journals",
     icon: FileText,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.tb",
+    name: "Trial Balance",
+    href: "/dashboard/accounts/reports/trial-balance",
+    icon: Scale,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.pnl",
+    name: "Profit & Loss",
+    href: "/dashboard/accounts/reports/profit-and-loss",
+    icon: TrendingUp,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.bs",
+    name: "Balance Sheet",
+    href: "/dashboard/accounts/reports/balance-sheet",
+    icon: Building2,
     roles: ["ADMIN", "FINANCE"],
     section: "Accounting",
     status: "ACTIVE"
