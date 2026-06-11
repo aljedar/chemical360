@@ -23,135 +23,135 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
-  section: "CONTROL PANEL" | "CRM & COMMERCE" | "ENGINEERING & PRODUCTION" | "SUPPLY CHAIN & STOCK" | "FINANCE & HUMAN RESOURCES" | "ACCOUNTING" | "ADMINISTRATION"
+  section: "Control Panel" | "CRM & Commerce" | "Engineering & Production" | "Supply Chain & Stock" | "Finance & HR" | "Accounting" | "Administration"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
-  // 1. CONTROL PANEL
+  // 1. Control Panel
   {
-    id: "overview",
-    name: "Command Center",
+    id: "dashboard",
+    name: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
-    roles: ["ADMIN", "SALES", "PRODUCTION", "FINANCE"],
-    section: "CONTROL PANEL",
+    roles: ["ADMIN", "MANAGER", "SALES", "PROCUREMENT", "HR", "FINANCE"],
+    section: "Control Panel",
     status: "ACTIVE"
   },
   {
-    id: "blueprint",
-    name: "System Guide",
-    href: "/dashboard/blueprint",
-    icon: BookOpen,
-    roles: ["ADMIN", "SALES", "PRODUCTION", "FINANCE"],
-    section: "CONTROL PANEL",
-    status: "ACTIVE"
+    id: "analytics",
+    name: "Analytics",
+    href: "/dashboard/analytics",
+    icon: BarChart3,
+    roles: ["ADMIN", "MANAGER"],
+    section: "Control Panel",
+    status: "PLANNED"
   },
 
-  // 2. CRM & COMMERCE
-  {
-    id: "clients",
-    name: "Clients",
-    href: "/dashboard/clients",
-    icon: Briefcase,
-    roles: ["ADMIN", "SALES"],
-    section: "CRM & COMMERCE",
-    status: "ACTIVE"
-  },
-  {
-    id: "contacts",
-    name: "Contacts",
-    href: "/dashboard/contacts",
-    icon: Users,
-    roles: ["ADMIN", "SALES"],
-    section: "CRM & COMMERCE",
-    status: "ACTIVE"
-  },
+  // 2. CRM & Commerce
   {
     id: "enquiries",
     name: "Enquiries",
     href: "/dashboard/enquiries",
     icon: FileText,
-    roles: ["ADMIN", "SALES"],
-    section: "CRM & COMMERCE",
+    roles: ["ADMIN", "SALES", "MANAGER"],
+    section: "CRM & Commerce",
     status: "ACTIVE"
   },
   {
     id: "quotations",
     name: "Quotations",
     href: "/dashboard/quotations",
-    icon: FileSpreadsheet,
+    icon: FileSignature,
+    roles: ["ADMIN", "SALES", "MANAGER"],
+    section: "CRM & Commerce",
+    status: "ACTIVE"
+  },
+  {
+    id: "crm.clients",
+    name: "Client Database",
+    href: "/dashboard/crm/clients",
+    icon: Users,
     roles: ["ADMIN", "SALES"],
-    section: "CRM & COMMERCE",
+    section: "CRM & Commerce",
+    status: "ACTIVE"
+  },
+  {
+    id: "crm.contacts",
+    name: "Contact List",
+    href: "/dashboard/crm/contacts",
+    icon: Contact2,
+    roles: ["ADMIN", "SALES"],
+    section: "CRM & Commerce",
     status: "ACTIVE"
   },
 
-  // 3. ENGINEERING & PRODUCTION
+  // 3. Engineering & Production
   {
-    id: "item-master",
-    name: "Item Master",
-    href: "/dashboard/item-master",
-    icon: Package,
-    roles: ["ADMIN", "PRODUCTION", "SALES"],
-    section: "ENGINEERING & PRODUCTION",
-    status: "ACTIVE"
-  },
-  {
-    id: "product-builder",
-    name: "Product Builder",
-    href: "/dashboard/product-builder",
-    icon: Cog,
-    roles: ["ADMIN", "PRODUCTION"],
-    section: "ENGINEERING & PRODUCTION",
-    status: "ACTIVE"
-  },
-  {
-    id: "job-orders",
+    id: "job_orders",
     name: "Job Orders",
     href: "/dashboard/job-orders",
-    icon: Briefcase,
-    roles: ["ADMIN", "PRODUCTION", "SALES"],
-    section: "ENGINEERING & PRODUCTION",
+    icon: Cog,
+    roles: ["ADMIN", "MANAGER", "PROCUREMENT"],
+    section: "Engineering & Production",
     status: "ACTIVE"
+  },
+  {
+    id: "eng.bom",
+    name: "Formulas / BOM",
+    href: "/dashboard/engineering/bom",
+    icon: Calculator,
+    roles: ["ADMIN", "MANAGER", "PRODUCTION"],
+    section: "Engineering & Production",
+    status: "PLANNED"
+  },
+  {
+    id: "eng.production",
+    name: "Production Runs",
+    href: "/dashboard/engineering/production",
+    icon: Factory,
+    roles: ["ADMIN", "PRODUCTION", "MANAGER"],
+    section: "Engineering & Production",
+    status: "PLANNED"
   },
 
-  // 4. SUPPLY CHAIN & STOCK
+  // 4. Supply Chain & Stock
   {
-    id: "suppliers",
-    name: "Suppliers",
-    href: "/dashboard/suppliers",
-    icon: Users,
-    roles: ["ADMIN", "SALES", "PRODUCTION"],
-    section: "SUPPLY CHAIN & STOCK",
-    status: "ACTIVE"
-  },
-  {
-    id: "procurement",
-    name: "Procurement",
-    href: "/dashboard/procurement",
-    icon: ShoppingCart,
-    roles: ["ADMIN", "PRODUCTION", "SALES"],
-    section: "SUPPLY CHAIN & STOCK",
-    status: "ACTIVE"
-  },
-  {
-    id: "stock",
+    id: "inventory",
     name: "Inventory",
-    href: "/dashboard/stock",
-    icon: ShoppingBag,
-    roles: ["ADMIN", "PRODUCTION", "SALES"],
-    section: "SUPPLY CHAIN & STOCK",
+    href: "/dashboard/inventory",
+    icon: Package,
+    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
+    section: "Supply Chain & Stock",
+    status: "ACTIVE"
+  },
+  {
+    id: "item_master",
+    name: "Item Master",
+    href: "/dashboard/item-master",
+    icon: Boxes,
+    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
+    section: "Supply Chain & Stock",
+    status: "ACTIVE"
+  },
+  {
+    id: "supply.procurement",
+    name: "Procurement",
+    href: "/dashboard/supply/procurement",
+    icon: ShoppingCart,
+    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
 
-  // 5. FINANCE & HUMAN RESOURCES
-  // 5.5 ACCOUNTING
+  // 5. Finance & HR
+  // 5.5 Accounting
   {
     id: "finance.chart_of_accounts",
     name: "Chart of Accounts",
     href: "/dashboard/accounts/chart",
     icon: BookOpen,
     roles: ["ADMIN", "FINANCE"],
-    section: "ACCOUNTING",
+    section: "Accounting",
     status: "ACTIVE"
   },
   {
@@ -160,7 +160,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/journals",
     icon: FileText,
     roles: ["ADMIN", "FINANCE"],
-    section: "ACCOUNTING",
+    section: "Accounting",
     status: "ACTIVE"
   },
   {
@@ -168,47 +168,38 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Invoices",
     href: "/dashboard/invoices",
     icon: Receipt,
-    roles: ["ADMIN", "FINANCE", "SALES"],
-    section: "FINANCE & HUMAN RESOURCES",
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Finance & HR",
     status: "ACTIVE"
   },
   {
-    id: "hr",
-    name: "HR Module",
+    id: "finance.hr",
+    name: "Human Resources",
     href: "/dashboard/hr",
-    icon: Users,
-    roles: ["ADMIN", "FINANCE"],
-    section: "FINANCE & HUMAN RESOURCES",
-    status: "ACTIVE"
+    icon: Users2,
+    roles: ["ADMIN", "HR", "MANAGER"],
+    section: "Finance & HR",
+    status: "BETA"
   },
+  
+  // 6. Administration
   {
-    id: "analytics",
-    name: "Performance",
-    href: "/dashboard/analytics",
-    icon: BarChart3,
-    roles: ["ADMIN", "FINANCE"],
-    section: "FINANCE & HUMAN RESOURCES",
-    status: "ACTIVE"
-  },
-
-  // 6. ADMINISTRATION
-  {
-    id: "automation",
-    name: "Automation",
-    href: "/dashboard/automation",
-    icon: Zap,
+    id: "admin.users",
+    name: "User Management",
+    href: "/dashboard/admin/users",
+    icon: UserCog,
     roles: ["ADMIN"],
-    section: "ADMINISTRATION",
+    section: "Administration",
     status: "ACTIVE"
   },
   {
-    id: "settings",
-    name: "Settings",
-    href: "/dashboard/settings",
+    id: "admin.settings",
+    name: "System Settings",
+    href: "/dashboard/admin/settings",
     icon: Settings,
     roles: ["ADMIN"],
-    section: "ADMINISTRATION",
-    status: "ACTIVE"
+    section: "Administration",
+    status: "PLANNED"
   }
 ]
 

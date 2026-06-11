@@ -25,13 +25,13 @@ interface SideNavProps {
 }
 
 const SECTION_ICONS: Record<string, any> = {
-  "CONTROL PANEL": LayoutDashboard,
-  "CRM & COMMERCE": Briefcase,
-  "ENGINEERING & PRODUCTION": Cog,
-  "SUPPLY CHAIN & STOCK": ShoppingCart,
-  "FINANCE & HUMAN RESOURCES": Receipt,
-  "ACCOUNTING": BookOpen,
-  "ADMINISTRATION": Settings
+  "Control Panel": LayoutDashboard,
+  "CRM & Commerce": Briefcase,
+  "Engineering & Production": Cog,
+  "Supply Chain & Stock": ShoppingCart,
+  "Finance & HR": Receipt,
+  "Accounting": BookOpen,
+  "Administration": Settings
 }
 
 export function SideNav({ role, onNavClick }: SideNavProps) {
