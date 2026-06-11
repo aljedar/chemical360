@@ -3,19 +3,22 @@ import {
   Users, 
   FileText, 
   Package, 
-  ShoppingBag, 
   BarChart3, 
   Settings,
-  Briefcase,
-  FileSpreadsheet,
   ShoppingCart,
   Receipt,
-  Zap,
   Cog,
   BookOpen,
   Scale,
   TrendingUp,
-  Building2
+  Building2,
+  FileSignature,
+  Contact2,
+  Calculator,
+  Factory,
+  Boxes,
+  Users2,
+  UserCog
 } from "lucide-react"
 
 export interface ModuleConfig {
