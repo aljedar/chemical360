@@ -69,19 +69,34 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
             
             {Object.keys(sections).map((sectionTitle) => {
               const Icon = SECTION_ICONS[sectionTitle] || FolderClosed
+              const isActiveCategory = sections[sectionTitle].some(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)))
+              
               return (
                 <button
                   key={sectionTitle}
                   onClick={() => setActiveSection(sectionTitle)}
-                  className="w-full group flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-300 ease-out text-white/80 hover:bg-white/10 hover:text-white border border-transparent hover:shadow-lg hover:shadow-black/5"
+                  className={cn(
+                    "w-full group flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-300 ease-out border",
+                    isActiveCategory
+                      ? "bg-white/10 text-white shadow-lg shadow-black/5 border-white/10"
+                      : "text-white/80 hover:bg-white/10 hover:text-white border-transparent hover:shadow-lg hover:shadow-black/5"
+                  )}
                 >
-                  <div className="flex items-center gap-3">
-                    <div className="flex items-center justify-center transition-all p-1.5 rounded-lg h-8 w-8 shrink-0 bg-white/5 text-white/60 group-hover:bg-white/20 group-hover:text-white shadow-sm border border-white/5">
+                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                    <div className={cn(
+                      "flex items-center justify-center transition-all p-1.5 rounded-lg h-8 w-8 shrink-0 shadow-sm border",
+                      isActiveCategory
+                        ? "bg-white/20 text-white border-white/20"
+                        : "bg-white/5 text-white/60 group-hover:bg-white/20 group-hover:text-white border-white/5"
+                    )}>
                       <Icon className="h-4 w-4 stroke-[2px]" />
                     </div>
-                    <span className="font-bold tracking-tight transition-all">{sectionTitle}</span>
+                    <span className={cn(
+                      "font-bold tracking-tight transition-all text-left leading-tight",
+                      isActiveCategory ? "text-white" : ""
+                    )}>{sectionTitle}</span>
                   </div>
-                  <ChevronRight className="h-4 w-4 opacity-50 group-hover:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1" />
+                  <ChevronRight className="h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1" />
                 </button>
               )
             })}
