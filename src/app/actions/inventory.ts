@@ -191,7 +191,7 @@ export async function processMIN(data: {
         // Find latest PO price for estimate
         const lastPoItem = await prisma.purchaseOrderItem.findFirst({
           where: { itemMasterId: item.itemId },
-          orderBy: { createdAt: 'desc' }
+          orderBy: { id: 'desc' }
         });
         const unitCost = lastPoItem?.unitCost || 100; // Default fallback estimate
         totalCost += (unitCost * item.quantity);
