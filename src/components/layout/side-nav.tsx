@@ -6,7 +6,18 @@ import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { getModulesForRole, ModuleConfig } from "@/lib/registry/module-registry"
 import { motion, AnimatePresence } from "framer-motion"
-import { ChevronRight, ChevronLeft, LayoutDashboard, Briefcase, Cog, ShoppingCart, Receipt, Settings, FolderClosed } from "lucide-react"
+import { 
+  ChevronRight, 
+  ChevronLeft, 
+  LayoutDashboard, 
+  Briefcase, 
+  Cog, 
+  ShoppingCart, 
+  Receipt,
+  Settings,
+  FolderClosed,
+  BookOpen
+} from "lucide-react"
 
 interface SideNavProps {
   role: string
@@ -19,6 +30,7 @@ const SECTION_ICONS: Record<string, any> = {
   "ENGINEERING & PRODUCTION": Cog,
   "SUPPLY CHAIN & STOCK": ShoppingCart,
   "FINANCE & HUMAN RESOURCES": Receipt,
+  "ACCOUNTING": BookOpen,
   "ADMINISTRATION": Settings
 }
 

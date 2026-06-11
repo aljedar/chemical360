@@ -23,7 +23,7 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
-  section: "CONTROL PANEL" | "CRM & COMMERCE" | "ENGINEERING & PRODUCTION" | "SUPPLY CHAIN & STOCK" | "FINANCE & HUMAN RESOURCES" | "ADMINISTRATION"
+  section: "CONTROL PANEL" | "CRM & COMMERCE" | "ENGINEERING & PRODUCTION" | "SUPPLY CHAIN & STOCK" | "FINANCE & HUMAN RESOURCES" | "ACCOUNTING" | "ADMINISTRATION"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
@@ -144,13 +144,14 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   },
 
   // 5. FINANCE & HUMAN RESOURCES
+  // 5.5 ACCOUNTING
   {
     id: "finance.chart_of_accounts",
     name: "Chart of Accounts",
     href: "/dashboard/accounts/chart",
     icon: BookOpen,
     roles: ["ADMIN", "FINANCE"],
-    section: "FINANCE & HUMAN RESOURCES",
+    section: "ACCOUNTING",
     status: "ACTIVE"
   },
   {
@@ -159,7 +160,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/journals",
     icon: FileText,
     roles: ["ADMIN", "FINANCE"],
-    section: "FINANCE & HUMAN RESOURCES",
+    section: "ACCOUNTING",
     status: "ACTIVE"
   },
   {
