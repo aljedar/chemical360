@@ -7,11 +7,37 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 
 export default async function ChartOfAccountsPage() {
-  const accounts = await prisma.ledgerAccount.findMany({
+  let accounts = await prisma.ledgerAccount.findMany({
     orderBy: {
       accountNumber: 'asc'
     }
   });
+
+  // Auto-seed dummy accounts if the ledger is completely empty
+  if (accounts.length === 0) {
+    const dummyAccounts = [
+      { accountNumber: "1001", name: "Cash in Hand", type: "ASSET", subType: "CURRENT_ASSET" },
+      { accountNumber: "1002", name: "Bank Account", type: "ASSET", subType: "CURRENT_ASSET" },
+      { accountNumber: "1100", name: "Accounts Receivable (Debtors)", type: "ASSET", subType: "CURRENT_ASSET" },
+      { accountNumber: "1200", name: "Inventory", type: "ASSET", subType: "CURRENT_ASSET" },
+      { accountNumber: "2001", name: "Accounts Payable (Creditors)", type: "LIABILITY", subType: "CURRENT_LIABILITY" },
+      { accountNumber: "2100", name: "VAT Payable", type: "LIABILITY", subType: "CURRENT_LIABILITY" },
+      { accountNumber: "3000", name: "Retained Earnings", type: "EQUITY" },
+      { accountNumber: "4000", name: "Sales Revenue", type: "REVENUE" },
+      { accountNumber: "5000", name: "Cost of Goods Sold (COGS)", type: "EXPENSE", subType: "COST_OF_SALES" },
+      { accountNumber: "6000", name: "General Expenses", type: "EXPENSE" },
+    ];
+
+    await prisma.$transaction(
+      dummyAccounts.map(acc => 
+        prisma.ledgerAccount.create({ data: { ...acc, isActive: true } })
+      )
+    );
+
+    accounts = await prisma.ledgerAccount.findMany({
+      orderBy: { accountNumber: 'asc' }
+    });
+  }
 
   return (
     <div className="space-y-6 py-4 px-10">

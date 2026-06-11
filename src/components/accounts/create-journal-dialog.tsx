@@ -1,0 +1,302 @@
+"use client"
+
+import * as React from "react"
+import { useForm, useFieldArray } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import * as z from "zod"
+import { Button } from "@/components/ui/button"
+import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
+import { Plus, FileText, Calendar as CalendarIcon, Tag, AlignLeft, Hash, Minus, Trash2 } from "lucide-react"
+import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
+import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { createJournalEntry } from "@/app/actions/accounting"
+import { toast } from "sonner"
+
+const lineSchema = z.object({
+  accountId: z.string().min(1, "Account is required"),
+  debit: z.coerce.number().min(0),
+  credit: z.coerce.number().min(0)
+}).refine(data => (data.debit > 0 && data.credit === 0) || (data.credit > 0 && data.debit === 0), {
+  message: "Line must have either debit or credit, not both or neither.",
+  path: ["debit"]
+})
+
+const formSchema = z.object({
+  date: z.string().min(1, "Date is required"),
+  reference: z.string().optional(),
+  description: z.string().min(1, "Description is required"),
+  lines: z.array(lineSchema).min(2, "At least 2 lines are required")
+})
+
+export function CreateJournalDialog({ accounts }: { accounts: { id: string, name: string, accountNumber: string, type: string }[] }) {
+  const [open, setOpen] = React.useState(false)
+
+  const form = useForm<z.infer<typeof formSchema>>({
+    resolver: zodResolver(formSchema),
+    defaultValues: {
+      date: new Date().toISOString().split('T')[0],
+      reference: "",
+      description: "",
+      lines: [
+        { accountId: "", debit: 0, credit: 0 },
+        { accountId: "", debit: 0, credit: 0 }
+      ]
+    },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "lines"
+  })
+
+  const watchLines = form.watch("lines")
+  const totalDebit = watchLines.reduce((sum, line) => sum + (Number(line.debit) || 0), 0)
+  const totalCredit = watchLines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0)
+  const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
+
+  async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!isBalanced) {
+      toast.error("Debits and Credits must balance!")
+      return
+    }
+
+    try {
+      const res = await createJournalEntry({
+        date: new Date(values.date),
+        reference: values.reference || undefined,
+        description: values.description,
+        lines: values.lines
+      })
+
+      if (!res.success) {
+        toast.error(res.error)
+        return
+      }
+
+      toast.success("Journal Entry posted successfully")
+      setOpen(false)
+      form.reset()
+    } catch (error) {
+      toast.error("Failed to create journal entry")
+      console.error(error)
+    }
+  }
+
+  const inputStyle = "rounded-xl h-11 bg-slate-50 border border-slate-200 text-[#1D3534] px-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs"
+
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>
+        <Button className="rounded-xl h-12 bg-[#17686F] hover:bg-[#125359] text-white font-bold uppercase tracking-widest text-[11px] px-8 shadow-lg shadow-[#17686F]/20 flex items-center gap-3 border-0 transition-all">
+          <Plus className="h-5 w-5" /> Manual Entry
+        </Button>
+      </DialogTrigger>
+      <DialogContent className="max-w-4xl bg-white rounded-[2rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
+        <div className="bg-[#17686F] p-8 text-white relative shrink-0">
+           <div className="flex items-center gap-3 mb-2">
+              <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+                 <FileText className="h-6 w-6 text-emerald-400" />
+              </div>
+              <div>
+                 <h2 className="text-2xl font-black tracking-tight">Post Journal Entry</h2>
+                 <p className="text-white/60 text-sm font-medium">Record a manual double-entry transaction</p>
+              </div>
+           </div>
+        </div>
+
+        <div className="p-8 bg-slate-50/50 overflow-y-auto flex-1">
+          <Form {...form}>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+              <div className="grid grid-cols-3 gap-6 bg-white p-6 rounded-2xl shadow-sm border border-slate-100">
+                <FormField
+                  control={form.control}
+                  name="date"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <CalendarIcon className="h-3 w-3 text-[#17686F]" /> Date
+                      </FormLabel>
+                      <FormControl>
+                        <Input type="date" className={inputStyle} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+                
+                <FormField
+                  control={form.control}
+                  name="reference"
+                  render={({ field }) => (
+                    <FormItem>
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <Hash className="h-3 w-3 text-[#17686F]" /> Reference #
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. INV-001" className={inputStyle} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                <FormField
+                  control={form.control}
+                  name="description"
+                  render={({ field }) => (
+                    <FormItem className="col-span-3">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                        <AlignLeft className="h-3 w-3 text-[#17686F]" /> Narration / Description
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder="What is this entry for?" className={inputStyle} {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
+                <div className="grid grid-cols-12 gap-4 p-4 border-b border-slate-100 bg-slate-50/50 text-[10px] font-black uppercase tracking-widest text-slate-500">
+                  <div className="col-span-6">Account</div>
+                  <div className="col-span-2 text-right">Debit</div>
+                  <div className="col-span-2 text-right">Credit</div>
+                  <div className="col-span-2"></div>
+                </div>
+
+                <div className="p-4 space-y-3">
+                  {fields.map((field, index) => (
+                    <div key={field.id} className="grid grid-cols-12 gap-4 items-center">
+                      <div className="col-span-6">
+                        <FormField
+                          control={form.control}
+                          name={`lines.${index}.accountId`}
+                          render={({ field }) => (
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger className={inputStyle}>
+                                  <SelectValue placeholder="Select account..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="max-h-[300px]">
+                                {accounts.map(acc => (
+                                  <SelectItem key={acc.id} value={acc.id} className="text-xs font-bold">
+                                    <span className="text-slate-400 font-mono mr-2">{acc.accountNumber}</span>
+                                    {acc.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          )}
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <FormField
+                          control={form.control}
+                          name={`lines.${index}.debit`}
+                          render={({ field }) => (
+                            <Input 
+                              type="number" 
+                              step="0.01" 
+                              className={`${inputStyle} text-right tabular-nums`} 
+                              {...field} 
+                              onChange={e => {
+                                field.onChange(e);
+                                if (Number(e.target.value) > 0) form.setValue(`lines.${index}.credit`, 0);
+                              }}
+                            />
+                          )}
+                        />
+                      </div>
+                      <div className="col-span-2">
+                        <FormField
+                          control={form.control}
+                          name={`lines.${index}.credit`}
+                          render={({ field }) => (
+                            <Input 
+                              type="number" 
+                              step="0.01" 
+                              className={`${inputStyle} text-right tabular-nums`} 
+                              {...field} 
+                              onChange={e => {
+                                field.onChange(e);
+                                if (Number(e.target.value) > 0) form.setValue(`lines.${index}.debit`, 0);
+                              }}
+                            />
+                          )}
+                        />
+                      </div>
+                      <div className="col-span-2 flex justify-end">
+                        {fields.length > 2 && (
+                          <Button 
+                            type="button" 
+                            variant="ghost" 
+                            size="icon" 
+                            className="text-rose-400 hover:text-rose-600 hover:bg-rose-50"
+                            onClick={() => remove(index)}
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                  
+                  <Button 
+                    type="button" 
+                    variant="outline" 
+                    className="mt-4 w-full border-dashed border-2 border-slate-200 text-slate-500 font-bold uppercase tracking-widest text-[10px] h-10 hover:border-[#17686F]/30 hover:text-[#17686F] hover:bg-slate-50"
+                    onClick={() => append({ accountId: "", debit: 0, credit: 0 })}
+                  >
+                    <Plus className="h-4 w-4 mr-2" /> Add Line
+                  </Button>
+                </div>
+
+                <div className="bg-slate-50 border-t border-slate-100 p-6 flex justify-between items-center">
+                  <div className="text-[11px] font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                    <Activity className="h-4 w-4" /> Status: 
+                    {isBalanced ? (
+                      <span className="text-emerald-500 bg-emerald-50 px-2 py-1 rounded-md">Balanced</span>
+                    ) : (
+                      <span className="text-rose-500 bg-rose-50 px-2 py-1 rounded-md">Out of Balance</span>
+                    )}
+                  </div>
+                  <div className="flex gap-8 text-right">
+                    <div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Total Debit</div>
+                      <div className="font-mono text-lg font-black text-slate-700">{totalDebit.toFixed(2)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Total Credit</div>
+                      <div className="font-mono text-lg font-black text-slate-700">{totalCredit.toFixed(2)}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div className="pt-4 flex justify-end gap-4 shrink-0">
+                <Button 
+                  type="button" 
+                  variant="ghost" 
+                  onClick={() => setOpen(false)}
+                  className="h-12 font-bold uppercase text-[11px] tracking-widest text-slate-400 hover:text-[#2D3436] transition-all px-8 rounded-2xl"
+                >
+                  Cancel
+                </Button>
+                <Button 
+                   type="submit" 
+                   disabled={!isBalanced || totalDebit === 0}
+                   className="h-12 rounded-2xl bg-[#17686F] hover:bg-[#125359] text-white font-bold uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 px-8 disabled:opacity-50"
+                >
+                   Post Journal
+                </Button>
+              </div>
+            </form>
+          </Form>
+        </div>
+      </DialogContent>
+    </Dialog>
+  )
+}

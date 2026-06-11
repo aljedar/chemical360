@@ -1,0 +1,96 @@
+"use client"
+
+import { ColumnDef } from "@tanstack/react-table"
+import { FileText, AlignLeft, Calendar, Hash, Tag, Activity } from "lucide-react"
+
+export type JournalEntryRow = {
+  id: string
+  reference: string | null
+  description: string
+  status: string
+  date: Date
+  lines: { debit: number; credit: number }[]
+}
+
+export const columns: ColumnDef<JournalEntryRow>[] = [
+  {
+    accessorKey: "date",
+    header: "Date",
+    cell: ({ row }) => {
+      return (
+        <div className="flex items-center gap-3 py-1 min-w-[120px]">
+          <div className="h-8 w-8 rounded-lg bg-slate-100 flex items-center justify-center text-slate-500 font-black shadow-sm group-hover:scale-110 transition-transform shrink-0">
+            <Calendar className="h-4 w-4" />
+          </div>
+          <span className="text-[12px] font-black text-[#1D3534] tracking-tight">
+            {new Date(row.original.date).toLocaleDateString()}
+          </span>
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "reference",
+    header: "Reference",
+    cell: ({ row }) => {
+      const ref = row.original.reference
+      return (
+        <div className="flex items-center gap-2 py-1">
+          {ref ? (
+            <div className="px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-100 text-[10px] font-bold tracking-widest uppercase text-slate-500 flex items-center gap-1.5">
+              <Hash className="h-3 w-3 opacity-50" />
+              {ref}
+            </div>
+          ) : (
+            <span className="text-slate-300 text-xs font-bold">—</span>
+          )}
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "description",
+    header: "Description",
+    cell: ({ row }) => {
+      return (
+        <div className="flex items-center gap-3 py-1 min-w-[200px]">
+          <span className="font-bold text-[13px] text-[#2D3436]">{row.original.description}</span>
+        </div>
+      )
+    },
+  },
+  {
+    id: "amount",
+    header: "Amount",
+    cell: ({ row }) => {
+      const totalDebit = row.original.lines.reduce((sum, line) => sum + line.debit, 0)
+      return (
+        <div className="flex items-center gap-2 py-1">
+          <span className="font-black text-[13px] text-[#17686F] uppercase tracking-widest">
+            AED {totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </span>
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = row.original.status
+      let colorClass = "bg-slate-100 text-slate-600"
+      if (status === "POSTED") colorClass = "bg-emerald-50 text-emerald-600 border-emerald-200"
+      if (status === "DRAFT") colorClass = "bg-orange-50 text-orange-600 border-orange-200"
+      if (status === "VOIDED") colorClass = "bg-rose-50 text-rose-600 border-rose-200"
+      
+      return (
+        <div className="flex items-center gap-2 py-1">
+          <div className={`px-3 py-1 rounded-xl text-[10px] font-black tracking-widest uppercase border ${colorClass} flex items-center gap-1.5`}>
+            <Activity className="h-3 w-3" />
+            {status}
+          </div>
+        </div>
+      )
+    },
+  },
+]

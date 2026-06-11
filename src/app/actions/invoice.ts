@@ -219,13 +219,22 @@ export async function updateInvoiceStatus(id: string, status: string) {
 
   // Notify when sent to client
   const clientEmail = invoice.jobOrder?.quotation?.enquiry?.client?.email
-  if (status === "SENT" && clientEmail) {
-    const template = emailTemplates.invoiceIssued(invoice.invoiceNumber, invoice.amount)
-    await sendEmail({
-      to: clientEmail,
-      subject: template.subject,
-      html: template.html
-    })
+  if (status === "SENT") {
+    // 1. Generate Accounting Journal Entry (Double-Entry)
+    // We import dynamically or standard way to avoid circular dependency if any.
+    // Wait, let's just use the action directly.
+    const { generateInvoiceJournalEntry } = await import("@/app/actions/accounting");
+    await generateInvoiceJournalEntry(invoice.id);
+
+    // 2. Send Email
+    if (clientEmail) {
+      const template = emailTemplates.invoiceIssued(invoice.invoiceNumber, invoice.amount)
+      await sendEmail({
+        to: clientEmail,
+        subject: template.subject,
+        html: template.html
+      })
+    }
   }
 
   revalidatePath(`/dashboard/invoices/${id}`)

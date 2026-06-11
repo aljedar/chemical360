@@ -64,3 +64,91 @@ export async function seedChartOfAccounts(accounts: any[]) {
     return { success: false, error: error.message };
   }
 }
+
+export async function generateInvoiceJournalEntry(invoiceId: string) {
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: invoiceId }
+  });
+
+  if (!invoice || invoice.type !== "TAX") return null;
+
+  // Prevent duplicate journals
+  const existing = await prisma.journalEntry.findFirst({
+    where: { reference: invoice.invoiceNumber }
+  });
+  if (existing) return existing;
+
+  // Fetch accounts by code
+  const debtorsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1100" } });
+  const salesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "4000" } });
+  const vatAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2100" } });
+
+  if (!debtorsAcc || !salesAcc || !vatAcc) {
+    console.error("Missing core ledger accounts for invoicing. Make sure to seed 1100, 4000, and 2100.");
+    return null;
+  }
+
+  const salesAmount = invoice.amount - (invoice.vatAmount || 0);
+
+  const entry = await prisma.journalEntry.create({
+    data: {
+      description: `Sales Invoice: ${invoice.invoiceNumber}`,
+      reference: invoice.invoiceNumber,
+      status: "POSTED",
+      createdBy: "SYSTEM",
+      lines: {
+        create: [
+          // Debit Debtors (Total Amount)
+          { accountId: debtorsAcc.id, debit: invoice.amount, credit: 0 },
+          // Credit Sales (Subtotal)
+          { accountId: salesAcc.id, debit: 0, credit: salesAmount },
+          // Credit VAT (VAT Amount)
+          { accountId: vatAcc.id, debit: 0, credit: invoice.vatAmount || 0 }
+        ]
+      }
+    }
+  });
+
+  revalidatePath("/dashboard/accounts/journals");
+  return entry;
+}
+
+export async function createJournalEntry(data: {
+  date: Date;
+  reference?: string;
+  description: string;
+  lines: { accountId: string; debit: number; credit: number }[];
+}) {
+  try {
+    const totalDebit = data.lines.reduce((sum, l) => sum + l.debit, 0);
+    const totalCredit = data.lines.reduce((sum, l) => sum + l.credit, 0);
+
+    // Strict Double-Entry validation (math using EPSILON for floats)
+    if (Math.abs(totalDebit - totalCredit) > 0.01) {
+      throw new Error(`Debits and Credits must balance. Debits: ${totalDebit}, Credits: ${totalCredit}`);
+    }
+
+    const entry = await prisma.journalEntry.create({
+      data: {
+        date: data.date,
+        reference: data.reference,
+        description: data.description,
+        status: "POSTED",
+        createdBy: "SYSTEM", // Will tie to auth user later
+        lines: {
+          create: data.lines.map(l => ({
+            accountId: l.accountId,
+            debit: l.debit,
+            credit: l.credit
+          }))
+        }
+      }
+    });
+
+    revalidatePath("/dashboard/accounts/journals");
+    revalidatePath("/dashboard/accounts/chart");
+    return { success: true, entry };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
