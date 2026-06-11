@@ -14,22 +14,30 @@ export default async function InvoicesPage() {
     prisma.invoice.findMany({
       take: 50,
       orderBy: { issuedAt: 'desc' },
-      include: {
+      select: {
+        id: true,
+        invoiceNumber: true,
+        amount: true,
+        status: true,
+        issuedAt: true,
+        dueDate: true,
         jobOrder: {
-          include: {
+          select: {
+            id: true,
             quotation: {
-              include: {
+              select: {
                 enquiry: {
-                  include: { client: { select: { name: true } } }
+                  select: { client: { select: { name: true } } }
                 }
               }
             }
           }
         },
         quotation: {
-          include: {
+          select: {
+            id: true,
             enquiry: {
-              include: { client: { select: { name: true } } }
+              select: { client: { select: { name: true } } }
             }
           }
         }
@@ -38,21 +46,39 @@ export default async function InvoicesPage() {
     prisma.jobOrder.findMany({
       take: 50,
       orderBy: { id: 'desc' },
-      include: {
+      select: {
+        id: true,
+        clientPurchaseOrder: true,
         quotation: {
-          include: {
+          select: {
             enquiry: {
               select: {
                 enquiryNumber: true,
-                client: true
+                client: {
+                  select: {
+                    name: true,
+                    trn: true,
+                    address: true,
+                    email: true,
+                    phone: true,
+                    clientCode: true
+                  }
+                }
               }
             }
           }
         },
         items: {
-          include: { 
-            itemMaster: true,
-            deliveryItems: true // added to calculate remaining quantity
+          select: {
+            id: true,
+            quantity: true,
+            unitPrice: true,
+            itemMaster: {
+              select: { description: true, unit: true }
+            },
+            deliveryItems: {
+              select: { quantity: true }
+            }
           }
         }
       }
@@ -60,14 +86,19 @@ export default async function InvoicesPage() {
     prisma.deliveryOrder.findMany({
       take: 50,
       orderBy: { date: 'desc' },
-      include: {
+      select: {
+        id: true,
+        doNumber: true,
+        date: true,
         jobOrder: {
-          include: {
+          select: {
+            id: true,
+            jobOrderNumber: true,
             client: { select: { name: true, clientCode: true } },
             quotation: {
-              include: {
+              select: {
                 enquiry: {
-                  include: { client: { select: { name: true, clientCode: true } } }
+                  select: { client: { select: { name: true, clientCode: true } } }
                 }
               }
             }
