@@ -857,7 +857,9 @@ model EmployeeReminder {
   text        String
   date        DateTime
   completed   Boolean  @default(false)
-  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade
+  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
 // ==========================================
 // ACCOUNTING MODULE
 // ==========================================
