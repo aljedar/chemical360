@@ -37,7 +37,7 @@ export default async function PaymentsReceivedPage() {
 
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         <div className="p-8">
-          <DataTable columns={columns} data={data} searchKey="receiptNumber" />
+          <DataTable columns={columns} data={data} filterColumn="receiptNumber" />
         </div>
       </div>
     </div>
