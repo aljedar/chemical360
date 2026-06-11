@@ -411,6 +411,7 @@ model Invoice {
   deliveryOrderId String?
   amount          Float
   vatAmount       Float          @default(0.0)
+  amountPaid      Float          @default(0.0)
   status          String         @default("DRAFT")
   issuedAt        DateTime       @default(now())
   dueDate         DateTime?
@@ -429,6 +430,7 @@ model Invoice {
   quotation       Quotation?     @relation(fields: [quotationId], references: [id])
   deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])
   items           InvoiceItem[]
+  payments        PaymentReceipt[]
 }
 
 model InvoiceItem {
@@ -679,7 +681,9 @@ model LedgerAccount {
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
   
-  journalLines  JournalLine[]
+  journalLines    JournalLine[]
+  paymentReceipts PaymentReceipt[]
+  vendorPayments  VendorPayment[]
 }
 
 model JournalEntry {
@@ -692,7 +696,9 @@ model JournalEntry {
   updatedAt   DateTime      @updatedAt
   createdBy   String?       // User ID or "SYSTEM"
   
-  lines       JournalLine[]
+  lines           JournalLine[]
+  paymentReceipt  PaymentReceipt?
+  vendorPayment   VendorPayment?
 }
 
 model JournalLine {
@@ -716,3 +722,45 @@ model AccountingPeriod {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model PaymentReceipt {
+  id              String         @id @default(cuid())
+  receiptNumber   String         @unique
+  date            DateTime       @default(now())
+  amount          Float
+  reference       String?  
+  paymentMode     String         @default("BANK_TRANSFER")
+  notes           String?
+  
+  invoiceId       String?
+  invoice         Invoice?       @relation(fields: [invoiceId], references: [id])
+  
+  accountId       String?        // Bank or Cash account that received funds
+  account         LedgerAccount? @relation(fields: [accountId], references: [id])
+
+  journalEntryId  String?        @unique
+  journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model VendorPayment {
+  id              String         @id @default(cuid())
+  paymentNumber   String         @unique
+  date            DateTime       @default(now())
+  amount          Float
+  reference       String?  
+  paymentMode     String         @default("BANK_TRANSFER")
+  notes           String?
+
+  accountId       String?        // Bank or Cash account that sent funds
+  account         LedgerAccount? @relation(fields: [accountId], references: [id])
+
+  journalEntryId  String?        @unique
+  journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
