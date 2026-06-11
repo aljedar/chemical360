@@ -179,6 +179,24 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
+    id: "finance.vendor.bills",
+    name: "Vendor Bills",
+    href: "/dashboard/accounts/vendor-bills",
+    icon: FileText,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.vendor.payments",
+    name: "Vendor Payments",
+    href: "/dashboard/accounts/vendor-payments",
+    icon: Receipt,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
     id: "finance.reports.tb",
     name: "Trial Balance",
     href: "/dashboard/accounts/reports/trial-balance",
