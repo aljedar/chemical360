@@ -710,6 +710,7 @@ model JournalLine {
   debit          Float        @default(0)
   credit         Float        @default(0)
   description    String?
+  isReconciled   Boolean      @default(false)
   
   journalEntry   JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
   account        LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
