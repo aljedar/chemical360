@@ -18,7 +18,9 @@ import {
   Factory,
   Boxes,
   Users2,
-  UserCog
+  UserCog,
+  ShieldCheck,
+  Clock
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -219,7 +221,25 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Balance Sheet",
     href: "/dashboard/accounts/reports/balance-sheet",
     icon: Building2,
-    roles: ["ADMIN", "FINANCE"],
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.ar_aging",
+    name: "AR Aging Report",
+    href: "/dashboard/accounts/reports/ar-aging",
+    icon: Clock,
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.ap_aging",
+    name: "AP Aging Report",
+    href: "/dashboard/accounts/reports/ap-aging",
+    icon: Clock,
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
     section: "Accounting",
     status: "ACTIVE"
   },
