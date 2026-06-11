@@ -145,6 +145,24 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
 
   // 5. FINANCE & HUMAN RESOURCES
   {
+    id: "finance.chart_of_accounts",
+    name: "Chart of Accounts",
+    href: "/dashboard/accounts/chart",
+    icon: BookOpen,
+    roles: ["ADMIN", "FINANCE"],
+    section: "FINANCE & HUMAN RESOURCES",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.journals",
+    name: "Journal Entries",
+    href: "/dashboard/accounts/journals",
+    icon: FileText,
+    roles: ["ADMIN", "FINANCE"],
+    section: "FINANCE & HUMAN RESOURCES",
+    status: "ACTIVE"
+  },
+  {
     id: "invoices",
     name: "Invoices",
     href: "/dashboard/invoices",
