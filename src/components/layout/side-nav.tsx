@@ -92,8 +92,8 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                       <Icon className="h-4 w-4 stroke-[2px]" />
                     </div>
                     <span className={cn(
-                      "font-bold tracking-tight transition-all text-left leading-tight",
-                      isActiveCategory ? "text-white" : ""
+                      "font-medium transition-all text-left leading-tight",
+                      isActiveCategory ? "text-white font-bold" : ""
                     )}>{sectionTitle}</span>
                   </div>
                   <ChevronRight className="h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1" />
