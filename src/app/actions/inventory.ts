@@ -184,6 +184,27 @@ export async function processMIN(data: {
       return newMin
     })
 
+    // Calculate total cost for the Material Issue Notice
+    let totalCost = 0;
+    try {
+      for (const item of data.items) {
+        // Find latest PO price for estimate
+        const lastPoItem = await prisma.purchaseOrderItem.findFirst({
+          where: { itemMasterId: item.itemId },
+          orderBy: { createdAt: 'desc' }
+        });
+        const unitCost = lastPoItem?.unitCost || 100; // Default fallback estimate
+        totalCost += (unitCost * item.quantity);
+      }
+
+      if (totalCost > 0) {
+        const { generateInventoryJournalEntry } = await import("@/app/actions/accounting");
+        await generateInventoryJournalEntry(data.minNumber, totalCost);
+      }
+    } catch (err) {
+      console.error("Failed to generate inventory JE:", err);
+    }
+
     revalidatePath("/dashboard/stock")
     return { success: true, min }
   } catch (error: any) {

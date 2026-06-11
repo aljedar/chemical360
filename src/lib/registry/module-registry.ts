@@ -21,7 +21,9 @@ import {
   UserCog,
   ShieldCheck,
   Clock,
-  Landmark
+  Landmark,
+  WalletCards,
+  CalendarDays
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -173,6 +175,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
+    id: "finance.pdc",
+    name: "PDC Management",
+    href: "/dashboard/accounts/pdc",
+    icon: WalletCards,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
     id: "finance.journals",
     name: "Journal Entries",
     href: "/dashboard/accounts/journals",
@@ -209,10 +220,28 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
+    id: "finance.periods",
+    name: "Accounting Periods",
+    href: "/dashboard/accounts/periods",
+    icon: CalendarDays,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.vat",
+    name: "VAT Return",
+    href: "/dashboard/accounts/reports/vat-return",
+    icon: Calculator,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
     id: "finance.reports.tb",
     name: "Trial Balance",
     href: "/dashboard/accounts/reports/trial-balance",
-    icon: Scale,
+    icon: FileText,
     roles: ["ADMIN", "FINANCE"],
     section: "Accounting",
     status: "ACTIVE"

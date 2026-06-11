@@ -113,6 +113,43 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
   return entry;
 }
 
+export async function generateInventoryJournalEntry(minNumber: string, totalCost: number) {
+  // Prevent duplicate journals
+  const existing = await prisma.journalEntry.findFirst({
+    where: { reference: minNumber }
+  });
+  if (existing) return existing;
+
+  // Fetch accounts by code
+  const costOfSalesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "51010001" } });
+  const inventoryAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "12060001" } }); // Typical inventory account code, assuming we seed it
+
+  if (!costOfSalesAcc || !inventoryAcc) {
+    console.error("Missing Cost of Sales or Inventory ledger accounts. Ensure they are created.");
+    return null;
+  }
+
+  const entry = await prisma.journalEntry.create({
+    data: {
+      description: `Inventory Usage: MIN ${minNumber}`,
+      reference: minNumber,
+      status: "POSTED",
+      createdBy: "SYSTEM",
+      lines: {
+        create: [
+          // Debit Cost of Sales
+          { accountId: costOfSalesAcc.id, debit: totalCost, credit: 0 },
+          // Credit Inventory
+          { accountId: inventoryAcc.id, debit: 0, credit: totalCost }
+        ]
+      }
+    }
+  });
+
+  revalidatePath("/dashboard/accounts/journals");
+  return entry;
+}
+
 export async function createJournalEntry(data: {
   date: Date;
   reference?: string;
@@ -120,6 +157,19 @@ export async function createJournalEntry(data: {
   lines: { accountId: string; debit: number; credit: number }[];
 }) {
   try {
+    // 1. Validate Accounting Period Locks
+    const closedPeriod = await prisma.accountingPeriod.findFirst({
+      where: {
+        status: "CLOSED",
+        startDate: { lte: data.date },
+        endDate: { gte: data.date }
+      }
+    });
+
+    if (closedPeriod) {
+      throw new Error(`Cannot post journal entry. The accounting period '${closedPeriod.name}' for this date is CLOSED.`);
+    }
+
     const totalDebit = data.lines.reduce((sum, l) => sum + l.debit, 0);
     const totalCredit = data.lines.reduce((sum, l) => sum + l.credit, 0);
 

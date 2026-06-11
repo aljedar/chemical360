@@ -734,6 +734,8 @@ model PaymentReceipt {
   reference       String?  
   paymentMode     String         @default("BANK_TRANSFER")
   notes           String?
+  dueDate         DateTime?      // For cheques
+  chequeStatus    String?        // PENDING, CLEARED, BOUNCED
   
   invoiceId       String?
   invoice         Invoice?       @relation(fields: [invoiceId], references: [id])
@@ -756,6 +758,8 @@ model VendorPayment {
   reference       String?  
   paymentMode     String         @default("BANK_TRANSFER")
   notes           String?
+  dueDate         DateTime?      // For cheques
+  chequeStatus    String?        // PENDING, CLEARED, BOUNCED
 
   billId          String?
   bill            VendorBill?    @relation(fields: [billId], references: [id])
