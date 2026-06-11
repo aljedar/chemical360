@@ -77,7 +77,7 @@ export default async function InvoicesPage() {
               select: { description: true, unit: true }
             },
             deliveryItems: {
-              select: { quantity: true }
+              select: { qtyDelivered: true }
             }
           }
         }
