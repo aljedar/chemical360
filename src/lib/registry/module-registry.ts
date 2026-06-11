@@ -170,6 +170,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
+    id: "finance.payments.received",
+    name: "Payments Received",
+    href: "/dashboard/accounts/payments-received",
+    icon: Receipt,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
     id: "finance.reports.tb",
     name: "Trial Balance",
     href: "/dashboard/accounts/reports/trial-balance",

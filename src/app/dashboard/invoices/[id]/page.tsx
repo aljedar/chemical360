@@ -8,6 +8,8 @@ import { ArrowLeft } from "lucide-react"
 import Link from "next/link"
 import { TaxInvoiceView } from "@/components/documents/tax-invoice-view"
 import { ProformaInvoiceView } from "@/components/documents/proforma-invoice-view"
+import { RecordPaymentDialog } from "@/components/accounts/record-payment-dialog"
+import { Receipt } from "lucide-react"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -18,6 +20,14 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
 
   const isTax = invoice.type === "TAX"
   const isProforma = invoice.type === "PROFORMA"
+  
+  // Prepare data for payment dialog
+  const canRecordPayment = (invoice.status === "SENT" || invoice.status === "PARTIAL") && invoice.amount > invoice.amountPaid;
+  const accounts = canRecordPayment ? await prisma.ledgerAccount.findMany({
+    where: { subType: { in: ["CASH", "BANK", "CURRENT_ASSET"] } },
+    select: { id: true, name: true, accountNumber: true, subType: true },
+    orderBy: { accountNumber: 'asc' }
+  }) : [];
 
   return (
     <div className="space-y-12 py-4">
@@ -40,6 +50,19 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
         </div>
 
         <div className="flex items-center gap-4">
+          {canRecordPayment && (
+            <RecordPaymentDialog 
+              invoices={[invoice as any]} 
+              accounts={accounts} 
+              defaultInvoiceId={invoice.id} 
+              trigger={
+                <button className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-black uppercase tracking-widest text-[11px] h-11 px-6 rounded-xl flex items-center gap-2 border border-emerald-200 transition-colors">
+                  <Receipt className="h-4 w-4" />
+                  Record Payment
+                </button>
+              }
+            />
+          )}
           <Badge className="rounded-xl bg-background border border-slate-200 text-slate-900 font-black uppercase text-[10px] tracking-widest px-6 py-2.5 shadow-sm">
             {invoice.status}
           </Badge>
