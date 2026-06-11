@@ -17,9 +17,6 @@ const lineSchema = z.object({
   accountId: z.string().min(1, "Account is required"),
   debit: z.coerce.number().min(0),
   credit: z.coerce.number().min(0)
-}).refine(data => (data.debit > 0 && data.credit === 0) || (data.credit > 0 && data.debit === 0), {
-  message: "Line must have either debit or credit, not both or neither.",
-  path: ["debit"]
 })
 
 const formSchema = z.object({
@@ -27,12 +24,24 @@ const formSchema = z.object({
   reference: z.string().optional(),
   description: z.string().min(1, "Description is required"),
   lines: z.array(lineSchema).min(2, "At least 2 lines are required")
+}).superRefine((data, ctx) => {
+  data.lines.forEach((line, index) => {
+    if ((line.debit > 0 && line.credit > 0) || (line.debit === 0 && line.credit === 0)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Line must have either debit or credit, not both or neither.",
+        path: ["lines", index, "debit"]
+      });
+    }
+  });
 })
+
+type FormValues = z.infer<typeof formSchema>
 
 export function CreateJournalDialog({ accounts }: { accounts: { id: string, name: string, accountNumber: string, type: string }[] }) {
   const [open, setOpen] = React.useState(false)
 
-  const form = useForm<z.infer<typeof formSchema>>({
+  const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
       date: new Date().toISOString().split('T')[0],
