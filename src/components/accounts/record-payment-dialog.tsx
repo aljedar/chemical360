@@ -58,7 +58,7 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
   const bankAccounts = accounts.filter(a => a.subType === "CASH" || a.subType === "BANK" || a.subType === "CURRENT_ASSET")
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       invoiceId: defaultInvoiceId || "",
       accountId: "",
