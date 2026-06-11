@@ -684,6 +684,7 @@ model LedgerAccount {
   journalLines    JournalLine[]
   paymentReceipts PaymentReceipt[]
   vendorPayments  VendorPayment[]
+  vendorBills     VendorBill[]
 }
 
 model JournalEntry {
@@ -699,6 +700,7 @@ model JournalEntry {
   lines           JournalLine[]
   paymentReceipt  PaymentReceipt?
   vendorPayment   VendorPayment?
+  vendorBill      VendorBill?
 }
 
 model JournalLine {
@@ -754,6 +756,9 @@ model VendorPayment {
   paymentMode     String         @default("BANK_TRANSFER")
   notes           String?
 
+  billId          String?
+  bill            VendorBill?    @relation(fields: [billId], references: [id])
+
   accountId       String?        // Bank or Cash account that sent funds
   account         LedgerAccount? @relation(fields: [accountId], references: [id])
 
@@ -764,3 +769,38 @@ model VendorPayment {
   updatedAt       DateTime       @updatedAt
 }
 
+model VendorBill {
+  id              String         @id @default(cuid())
+  billNumber      String         @unique
+  vendorName      String
+  date            DateTime       @default(now())
+  dueDate         DateTime?
+  amount          Float
+  vatAmount       Float          @default(0.0)
+  amountPaid      Float          @default(0.0)
+  status          String         @default("DRAFT") // DRAFT, OPEN, PARTIAL, PAID
+  notes           String?
+
+  items           VendorBillItem[]
+  payments        VendorPayment[]
+
+  accountId       String?        // Accounts Payable or specific expense account
+  account         LedgerAccount? @relation(fields: [accountId], references: [id])
+
+  journalEntryId  String?        @unique
+  journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
+
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+}
+
+model VendorBillItem {
+  id            String      @id @default(cuid())
+  billId        String
+  description   String
+  quantity      Float       @default(1)
+  unitPrice     Float
+  total         Float
+  
+  bill          VendorBill  @relation(fields: [billId], references: [id], onDelete: Cascade)
+}
