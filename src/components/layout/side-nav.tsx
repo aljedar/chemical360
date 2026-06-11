@@ -26,8 +26,6 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
   const pathname = usePathname()
   const navItems = getModulesForRole(role)
 
-  const [activeSection, setActiveSection] = useState<string | null>(null)
-
   // Group items by section in insertion order
   const sections: { [key: string]: ModuleConfig[] } = {}
   navItems.forEach(item => {
@@ -37,7 +35,17 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
     sections[item.section].push(item)
   })
 
-  // Auto-open section if we navigate to a new page
+  // Initialize state synchronously so it opens instantly on load
+  const [activeSection, setActiveSection] = useState<string | null>(() => {
+    for (const [sectionTitle, items] of Object.entries(sections)) {
+      if (items.some(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)))) {
+        return sectionTitle;
+      }
+    }
+    return null;
+  });
+
+  // Track pathname changes to auto-open when navigating to a NEW section from outside
   useEffect(() => {
     let foundSection = null;
     for (const [sectionTitle, items] of Object.entries(sections)) {
@@ -46,10 +54,11 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
         break;
       }
     }
-    if (foundSection) {
+    if (foundSection && activeSection !== foundSection) {
       setActiveSection(foundSection);
     }
-  }, [pathname]) // ONLY run when pathname changes, not when activeSection changes
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [pathname])
 
   return (
     <div className="relative w-full h-full min-h-[400px] overflow-hidden bg-transparent">
