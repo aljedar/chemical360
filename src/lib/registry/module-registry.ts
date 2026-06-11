@@ -20,7 +20,8 @@ import {
   Users2,
   UserCog,
   ShieldCheck,
-  Clock
+  Clock,
+  Landmark
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -158,6 +159,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Chart of Accounts",
     href: "/dashboard/accounts/chart",
     icon: BookOpen,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.banking",
+    name: "Banking",
+    href: "/dashboard/accounts/banking",
+    icon: Landmark,
     roles: ["ADMIN", "FINANCE"],
     section: "Accounting",
     status: "ACTIVE"
