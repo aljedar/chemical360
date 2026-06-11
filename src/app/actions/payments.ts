@@ -46,7 +46,7 @@ export async function recordPaymentReceipt(data: {
   // 1. Create the Double Entry Journal
   const journalDescription = `Payment Received for Invoice ${invoice.invoiceNumber}${data.reference ? ' - Ref: ' + data.reference : ''}`;
   
-  const journalEntry = await createJournalEntry({
+  const journalResult = await createJournalEntry({
     date: data.date,
     description: journalDescription,
     reference: data.reference,
@@ -63,6 +63,10 @@ export async function recordPaymentReceipt(data: {
       }
     ]
   });
+
+  if (!journalResult.success || !journalResult.entry) {
+    throw new Error(journalResult.error || "Failed to create journal entry for payment");
+  }
 
   // 2. Calculate New Invoice Status
   const newAmountPaid = invoice.amountPaid + data.amount;
@@ -89,7 +93,7 @@ export async function recordPaymentReceipt(data: {
       notes: data.notes,
       invoiceId: invoice.id,
       accountId: bankAccount.id,
-      journalEntryId: journalEntry.id
+      journalEntryId: journalResult.entry.id
     }
   });
 
