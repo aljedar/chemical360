@@ -15,8 +15,8 @@ import { toast } from "sonner"
 
 const lineSchema = z.object({
   accountId: z.string().min(1, "Account is required"),
-  debit: z.coerce.number().min(0),
-  credit: z.coerce.number().min(0)
+  debit: z.number().min(0),
+  credit: z.number().min(0)
 })
 
 const formSchema = z.object({
