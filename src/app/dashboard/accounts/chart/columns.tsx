@@ -1,7 +1,12 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { Hash, AlignLeft, Layers, Tag, CheckCircle2, XCircle } from "lucide-react"
+import { Hash, AlignLeft, Layers, Tag, CheckCircle2, XCircle, Eye, Trash2 } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import Link from "next/link"
+import { EditAccountDialog } from "@/components/accounts/edit-account-dialog"
+import { deleteLedgerAccount } from "@/app/actions/accounting"
+import { toast } from "sonner"
 
 export type LedgerAccountRow = {
   id: string
@@ -95,6 +100,47 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
                <XCircle className="h-4 w-4" /> Inactive
              </div>
           )}
+        </div>
+      )
+    },
+  },
+  {
+    id: "actions",
+    cell: ({ row }) => {
+      const account = row.original
+
+      return (
+        <div className="flex items-center justify-end gap-2 pr-4">
+          <Link href={`/dashboard/accounts/chart/${account.id}`}>
+            <Button variant="ghost" size="icon" className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 rounded-lg transition-colors" title="View Ledger">
+              <Eye className="h-4 w-4" />
+            </Button>
+          </Link>
+
+          <EditAccountDialog account={account} />
+
+          <Button 
+            variant="ghost" 
+            size="icon" 
+            className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+            title="Delete/Deactivate Account"
+            onClick={async () => {
+              if (confirm(`Are you sure you want to delete or deactivate account ${account.accountNumber}?`)) {
+                const res = await deleteLedgerAccount(account.id);
+                if (res.success) {
+                  if (res.deactivated) {
+                    toast.success("Account deactivated (it contains transaction history).");
+                  } else {
+                    toast.success("Account deleted successfully.");
+                  }
+                } else {
+                  toast.error(res.error || "Failed to process request");
+                }
+              }
+            }}
+          >
+            <Trash2 className="h-4 w-4" />
+          </Button>
         </div>
       )
     },

@@ -36,6 +36,86 @@ export async function createLedgerAccount(data: {
   }
 }
 
+export async function updateLedgerAccount(id: string, data: {
+  accountNumber: string;
+  name: string;
+  type: string;
+  subType?: string;
+  isActive?: boolean;
+}) {
+  try {
+    const existing = await prisma.ledgerAccount.findUnique({
+      where: { accountNumber: data.accountNumber }
+    });
+
+    if (existing && existing.id !== id) {
+      throw new Error(`Account number ${data.accountNumber} already exists`);
+    }
+
+    const account = await prisma.ledgerAccount.update({
+      where: { id },
+      data: {
+        accountNumber: data.accountNumber,
+        name: data.name,
+        type: data.type,
+        subType: data.subType || null,
+        isActive: data.isActive,
+      }
+    });
+
+    revalidatePath("/dashboard/accounts/chart");
+    revalidatePath(`/dashboard/accounts/chart/${id}`);
+    return { success: true, account };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function deleteLedgerAccount(id: string) {
+  try {
+    // Check if there are any journal lines
+    const linesCount = await prisma.journalLine.count({
+      where: { accountId: id }
+    });
+
+    if (linesCount > 0) {
+      // Soft deactivate instead of delete
+      const account = await prisma.ledgerAccount.update({
+        where: { id },
+        data: { isActive: false }
+      });
+      revalidatePath("/dashboard/accounts/chart");
+      return { success: true, deactivated: true, account };
+    }
+
+    // Safe to delete completely
+    await prisma.ledgerAccount.delete({
+      where: { id }
+    });
+
+    revalidatePath("/dashboard/accounts/chart");
+    return { success: true, deleted: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function getAccountLedger(id: string) {
+  return await prisma.ledgerAccount.findUnique({
+    where: { id },
+    include: {
+      journalLines: {
+        include: {
+          journalEntry: true
+        },
+        orderBy: {
+          journalEntry: { date: 'desc' }
+        }
+      }
+    }
+  });
+}
+
 export async function seedChartOfAccounts(accounts: any[]) {
   // Bulk import via CSV
   try {
