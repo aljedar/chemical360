@@ -19,6 +19,7 @@ export const dynamic = "force-dynamic"
 import { ErrorBoundary } from "@/components/shared/error-boundary"
 import { TeamChatWidget } from "@/components/chat/team-chat-widget"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
+import { AutoRefresh } from "@/components/auto-refresh"
 
 export default async function DashboardLayout({
   children,
@@ -151,6 +152,7 @@ export default async function DashboardLayout({
         </main>
       </div>
       <TeamChatWidget currentUserEmail={session.user?.email} />
+      <AutoRefresh intervalMs={10000} />
     </div>
   )
 }
