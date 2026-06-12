@@ -104,6 +104,7 @@ export async function recordVendorPayment(data: {
   accountId: string; // The bank/cash account
   paymentMode: string;
   reference?: string;
+  dueDate?: Date;
   notes?: string;
 }) {
   const bill = await prisma.vendorBill.findUnique({
@@ -167,6 +168,7 @@ export async function recordVendorPayment(data: {
       amount: data.amount,
       reference: data.reference,
       paymentMode: data.paymentMode,
+      dueDate: data.dueDate,
       notes: data.notes,
       billId: bill.id,
       accountId: bankAccount.id,

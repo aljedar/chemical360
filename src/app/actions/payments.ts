@@ -25,6 +25,7 @@ export async function recordPaymentReceipt(data: {
   accountId: string; // The bank/cash account
   paymentMode: string;
   reference?: string;
+  dueDate?: Date;
   notes?: string;
 }) {
   const invoice = await prisma.invoice.findUnique({
@@ -90,6 +91,7 @@ export async function recordPaymentReceipt(data: {
       amount: data.amount,
       reference: data.reference,
       paymentMode: data.paymentMode,
+      dueDate: data.dueDate,
       notes: data.notes,
       invoiceId: invoice.id,
       accountId: bankAccount.id,
