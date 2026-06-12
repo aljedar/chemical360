@@ -39,7 +39,8 @@ const formSchema = z.object({
   reference: z.string().optional(),
   amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
   type: z.enum(["DEBIT", "CREDIT"]),
-  offsetAccountId: z.string().min(1, "Offset account is required")
+  offsetAccountId: z.string().min(1, "Offset account is required"),
+  bankName: z.string().optional()
 })
 
 type FormValues = z.infer<typeof formSchema>
@@ -64,9 +65,14 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
       reference: "",
       amount: 0,
       type: defaultType,
-      offsetAccountId: ""
+      offsetAccountId: "",
+      bankName: ""
     },
   })
+
+  const selectedOffsetId = form.watch("offsetAccountId")
+  const selectedOffsetAccount = allAccounts.find(a => a.id === selectedOffsetId)
+  const isBankAccount = selectedOffsetAccount?.name.toUpperCase().includes("BANK")
 
   async function onSubmit(values: FormValues) {
     try {
@@ -82,9 +88,13 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
         lines.push({ accountId: values.offsetAccountId, debit: values.amount, credit: 0 })
       }
 
+      const finalDescription = values.bankName 
+        ? `${values.description} (Bank: ${values.bankName})` 
+        : values.description
+
       const res = await createJournalEntry({
         date: new Date(values.date),
-        description: values.description,
+        description: finalDescription,
         reference: values.reference || undefined,
         lines
       })
@@ -178,6 +188,25 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
                     </FormItem>
                   )}
                 />
+
+                {isBankAccount && (
+                  <FormField
+                    control={form.control}
+                    name="bankName"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Bank Name</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <Input placeholder="e.g. Emirates NBD, ADCB" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <FormField
                   control={form.control}
