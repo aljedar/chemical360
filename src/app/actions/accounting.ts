@@ -234,7 +234,7 @@ export async function createJournalEntry(data: {
   date: Date;
   reference?: string;
   description: string;
-  lines: { accountId: string; debit: number; credit: number }[];
+  lines: { accountId: string; debit: number; credit: number; description?: string }[];
 }) {
   try {
     // 1. Validate Accounting Period Locks
@@ -269,7 +269,8 @@ export async function createJournalEntry(data: {
           create: data.lines.map(l => ({
             accountId: l.accountId,
             debit: l.debit,
-            credit: l.credit
+            credit: l.credit,
+            description: l.description
           }))
         }
       }

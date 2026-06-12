@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { useForm } from "react-hook-form"
+import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Button } from "@/components/ui/button"
@@ -29,18 +29,20 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Plus, Calendar, FileText, Hash, Banknote, ArrowRightLeft } from "lucide-react"
+import { Plus, Calendar, FileText, Hash, Banknote, ArrowRightLeft, Trash2 } from "lucide-react"
 import { createJournalEntry } from "@/app/actions/accounting"
 import { toast } from "sonner"
 
 const formSchema = z.object({
   date: z.string().min(1, "Date is required"),
-  description: z.string().min(1, "Description is required"),
   reference: z.string().optional(),
-  amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
   type: z.enum(["DEBIT", "CREDIT"]),
   offsetAccountId: z.string().min(1, "Offset account is required"),
-  bankName: z.string().optional()
+  bankName: z.string().optional(),
+  splits: z.array(z.object({
+    amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
+    description: z.string().min(1, "Description is required"),
+  })).min(1, "At least one split is required")
 })
 
 type FormValues = z.infer<typeof formSchema>
@@ -61,13 +63,17 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
     resolver: zodResolver(formSchema) as any,
     defaultValues: {
       date: new Date().toISOString().split('T')[0],
-      description: "",
       reference: "",
-      amount: 0,
       type: defaultType,
       offsetAccountId: "",
-      bankName: ""
+      bankName: "",
+      splits: [{ amount: 0, description: "" }]
     },
+  })
+
+  const { fields, append, remove } = useFieldArray({
+    control: form.control,
+    name: "splits"
   })
 
   const selectedOffsetId = form.watch("offsetAccountId")
@@ -80,21 +86,27 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
       
       const lines = []
       
-      if (values.type === "DEBIT") {
-        lines.push({ accountId: currentAccount.id, debit: values.amount, credit: 0 })
-        lines.push({ accountId: values.offsetAccountId, debit: 0, credit: values.amount })
-      } else {
-        lines.push({ accountId: currentAccount.id, debit: 0, credit: values.amount })
-        lines.push({ accountId: values.offsetAccountId, debit: values.amount, credit: 0 })
-      }
+      const totalAmount = values.splits.reduce((sum, s) => sum + s.amount, 0);
 
-      const finalDescription = values.bankName 
-        ? `${values.description} (Bank: ${values.bankName})` 
-        : values.description
+      const offsetDesc = values.bankName 
+        ? `Total (Bank: ${values.bankName})` 
+        : `Total`
+
+      if (values.type === "DEBIT") {
+        for (const split of values.splits) {
+          lines.push({ accountId: currentAccount.id, debit: split.amount, credit: 0, description: split.description })
+        }
+        lines.push({ accountId: values.offsetAccountId, debit: 0, credit: totalAmount, description: offsetDesc })
+      } else {
+        for (const split of values.splits) {
+          lines.push({ accountId: currentAccount.id, debit: 0, credit: split.amount, description: split.description })
+        }
+        lines.push({ accountId: values.offsetAccountId, debit: totalAmount, credit: 0, description: offsetDesc })
+      }
 
       const res = await createJournalEntry({
         date: new Date(values.date),
-        description: finalDescription,
+        description: values.splits.map(s => s.description).join(", "),
         reference: values.reference || undefined,
         lines
       })
@@ -177,7 +189,7 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
                           </SelectTrigger>
                         </FormControl>
                         <SelectContent>
-                          {allAccounts.map((acc) => (
+                          {allAccounts.filter(a => a.id !== currentAccount.id).map((acc) => (
                             <SelectItem key={acc.id} value={acc.id} className="font-medium">
                               {acc.accountNumber} - {acc.name}
                             </SelectItem>
@@ -208,22 +220,78 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
                   />
                 )}
 
-                <FormField
-                  control={form.control}
-                  name="amount"
-                  render={({ field }) => (
-                    <FormItem className="col-span-2 sm:col-span-1">
-                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Amount (AED)</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <Input type="number" step="0.01" className="pl-9 h-12 bg-slate-50 border-slate-200 font-mono font-bold" {...field} />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                <div className="col-span-2 space-y-4 pt-4 border-t border-slate-100">
+                  <div className="flex items-center justify-between">
+                    <h4 className="text-[11px] font-black uppercase tracking-widest text-slate-500">Transaction Splits</h4>
+                    <Button
+                      type="button"
+                      variant="outline"
+                      size="sm"
+                      onClick={() => append({ amount: 0, description: "" })}
+                      className="h-8 text-[10px] font-bold uppercase tracking-widest text-[#17686F] border-[#17686F]/20 hover:bg-[#17686F]/5"
+                    >
+                      <Plus className="h-3 w-3 mr-1" /> Add Split
+                    </Button>
+                  </div>
+                  
+                  {fields.map((fieldItem, index) => (
+                    <div key={fieldItem.id} className="flex items-start gap-4 bg-slate-50 p-4 rounded-xl relative group">
+                      <FormField
+                        control={form.control}
+                        name={`splits.${index}.description`}
+                        render={({ field }) => (
+                          <FormItem className="flex-1">
+                            <FormLabel className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Description</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                                <Input placeholder="e.g. Salary Payment - Emp 1" className="pl-8 h-10 bg-white border-slate-200 text-sm" {...field} />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name={`splits.${index}.amount`}
+                        render={({ field }) => (
+                          <FormItem className="w-[140px]">
+                            <FormLabel className="text-[10px] font-bold uppercase tracking-widest text-slate-400">Amount</FormLabel>
+                            <FormControl>
+                              <div className="relative">
+                                <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-3 w-3 text-slate-400" />
+                                <Input type="number" step="0.01" className="pl-8 h-10 bg-white border-slate-200 font-mono font-bold text-sm" {...field} />
+                              </div>
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+
+                      {fields.length > 1 && (
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="icon"
+                          onClick={() => remove(index)}
+                          className="mt-6 h-10 w-10 text-slate-400 hover:text-red-500 hover:bg-red-50 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                        </Button>
+                      )}
+                    </div>
+                  ))}
+                  <div className="flex justify-end pt-2">
+                    <div className="text-right">
+                      <span className="text-[11px] font-bold uppercase tracking-widest text-slate-400 mr-3">Total Amount</span>
+                      <span className="font-mono text-xl font-black text-[#17686F]">
+                        {form.watch("splits")?.reduce((sum, s) => sum + (Number(s.amount) || 0), 0).toFixed(2) || "0.00"}
+                      </span>
+                    </div>
+                  </div>
+                </div>
 
                 <FormField
                   control={form.control}
@@ -235,23 +303,6 @@ export function RecordTransactionDialog({ currentAccount, allAccounts }: Props) 
                         <div className="relative">
                           <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
                           <Input type="date" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
-                        </div>
-                      </FormControl>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-
-                <FormField
-                  control={form.control}
-                  name="description"
-                  render={({ field }) => (
-                    <FormItem className="col-span-2 sm:col-span-1">
-                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Description</FormLabel>
-                      <FormControl>
-                        <div className="relative">
-                          <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <Input placeholder="e.g. Salary Payment" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
