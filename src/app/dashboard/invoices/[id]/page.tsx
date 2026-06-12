@@ -10,6 +10,7 @@ import { TaxInvoiceView } from "@/components/documents/tax-invoice-view"
 import { ProformaInvoiceView } from "@/components/documents/proforma-invoice-view"
 import { RecordPaymentDialog } from "@/components/accounts/record-payment-dialog"
 import { Receipt } from "lucide-react"
+import { MarkSentButton } from "@/components/invoices/mark-sent-button"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -62,6 +63,9 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                 </button>
               }
             />
+          )}
+          {invoice.status === "DRAFT" && (
+            <MarkSentButton invoiceId={invoice.id} />
           )}
           <Badge className="rounded-xl bg-background border border-slate-200 text-slate-900 font-black uppercase text-[10px] tracking-widest px-6 py-2.5 shadow-sm">
             {invoice.status}
