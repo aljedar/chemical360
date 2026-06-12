@@ -40,6 +40,7 @@ const formSchema = z.object({
   date: z.string().min(1, "Date is required"),
   paymentMode: z.string().min(1, "Payment mode is required"),
   reference: z.string().optional(),
+  dueDate: z.string().optional(),
   notes: z.string().optional()
 })
 
@@ -66,6 +67,7 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
       date: new Date().toISOString().split('T')[0],
       paymentMode: "BANK_TRANSFER",
       reference: "",
+      dueDate: "",
       notes: ""
     },
   })
@@ -86,9 +88,10 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
       setIsSubmitting(true)
       await recordVendorPayment({
         ...values,
-        date: new Date(values.date)
+        date: new Date(values.date),
+        dueDate: values.paymentMode === "CHEQUE" && values.dueDate ? new Date(values.dueDate) : undefined
       })
-      toast.success("Vendor payment recorded successfully")
+      toast.success("Payment recorded successfully")
       setOpen(false)
       form.reset()
     } catch (error) {
@@ -251,6 +254,25 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                     </FormItem>
                   )}
                 />
+
+                {form.watch("paymentMode") === "CHEQUE" && (
+                  <FormField
+                    control={form.control}
+                    name="dueDate"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Cheque Due Date</FormLabel>
+                        <FormControl>
+                          <div className="relative">
+                            <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <Input type="date" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
 
                 <FormField
                   control={form.control}
