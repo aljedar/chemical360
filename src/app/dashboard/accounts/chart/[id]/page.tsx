@@ -5,6 +5,8 @@ import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { LedgerClient } from "./ledger-client"
+import { RecordTransactionDialog } from "@/components/accounts/record-transaction-dialog"
+import { prisma } from "@/lib/prisma"
 
 export default async function AccountLedgerPage({ params }: { params: { id: string } }) {
   const account = await getAccountLedger(params.id)
@@ -12,6 +14,12 @@ export default async function AccountLedgerPage({ params }: { params: { id: stri
   if (!account) {
     notFound()
   }
+
+  const allAccounts = await prisma.ledgerAccount.findMany({
+    where: { isActive: true },
+    select: { id: true, name: true, accountNumber: true, type: true },
+    orderBy: { accountNumber: 'asc' }
+  });
 
   // Calculate totals
   const totalDebit = account.journalLines.reduce((sum, line) => sum + line.debit, 0)
@@ -38,11 +46,22 @@ export default async function AccountLedgerPage({ params }: { params: { id: stri
         description={`General Ledger details for ${account.type} account.`}
         icon={BookOpen}
       >
-        <Link href="/dashboard/accounts/chart">
-          <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 hover:text-[#17686F] transition-all font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
-            <ArrowLeft className="h-4 w-4" /> Back to Chart
-          </Button>
-        </Link>
+        <div className="flex items-center gap-3">
+          <Link href="/dashboard/accounts/chart">
+            <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 hover:text-[#17686F] transition-all font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
+              <ArrowLeft className="h-4 w-4" /> Back to Chart
+            </Button>
+          </Link>
+          <RecordTransactionDialog 
+            currentAccount={{
+              id: account.id,
+              name: account.name,
+              accountNumber: account.accountNumber,
+              type: account.type
+            }} 
+            allAccounts={allAccounts} 
+          />
+        </div>
       </PageHeader>
 
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
