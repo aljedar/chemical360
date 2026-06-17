@@ -35,7 +35,7 @@ export async function GET(
     const buffer = await renderToBuffer(
       <QuotationDocument 
         quotation={quotation} 
-        client={quotation.enquiry.client} 
+        client={quotation.enquiry?.client} 
         items={quotation.quotationItems} 
         headerUrl={headerUrl}
         footerUrl={footerUrl}
@@ -43,7 +43,8 @@ export async function GET(
       />
     )
     
-    const fileName = `Quotation-${quotation.enquiry.enquiryNumber}-v${quotation.version}.pdf`
+    const enquiryNum = quotation.enquiry?.enquiryNumber || quotation.quotationNumber || quotation.id.substring(0, 8).toUpperCase()
+    const fileName = `Quotation-${enquiryNum}-v${quotation.version || 1}.pdf`
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return new NextResponse(buffer as any, {
