@@ -291,33 +291,34 @@ export const QuotationDocument = ({
   headerUrl,
   footerUrl,
 }: BrandedQuotationDocumentProps) => {
-  const subtotal = items.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
+  const safeItems = items || []
+  const subtotal = safeItems.reduce((sum, item) => sum + ((item.qty || 0) * (item.unitPrice || 0)), 0)
   const vat = subtotal * 0.05
   const total = subtotal + vat
 
   const words = numberToWords(total)
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
-  const mappedItems = items.map(i => ({
+  const mappedItems = safeItems.map(i => ({
     description: i.name + (i.spec ? ` (${i.spec})` : ""),
     unit: i.unit || "PCS",
-    price: i.unitPrice,
-    qty: i.qty
+    price: i.unitPrice || 0,
+    qty: i.qty || 0
   }))
 
-  const qtnNo = quotation.quotationNumber || quotation.enquiry?.enquiryNumber || quotation.id.substring(0, 8).toUpperCase()
-  const dateIssued = quotation.sentAt ? new Date(quotation.sentAt).toLocaleDateString("en-GB") : new Date().toLocaleDateString("en-GB")
-  const rev = `REV${Math.max(0, quotation.version - 1)}`
+  const qtnNo = quotation?.quotationNumber || quotation?.enquiry?.enquiryNumber || quotation?.id?.substring(0, 8).toUpperCase() || "N/A"
+  const dateIssued = quotation?.sentAt ? new Date(quotation?.sentAt).toLocaleDateString("en-GB") : new Date().toLocaleDateString("en-GB")
+  const rev = `REV${quotation?.version ? Math.max(0, quotation?.version - 1) : 0}`
 
   return (
     <Document>
       <Page size="A4" style={styles.page}>
         
         {/* Absolute Header Overlay */}
-        {headerUrl && <Image src={headerUrl} style={styles.headerImage} />}
+        {headerUrl ? <Image src={headerUrl} style={styles.headerImage} /> : null}
 
         {/* Absolute Footer Overlay */}
-        {footerUrl && <Image src={footerUrl} style={styles.footerImage} />}
+        {footerUrl ? <Image src={footerUrl} style={styles.footerImage} /> : null}
 
         {/* Header Section */}
         <View style={styles.headerRow}>
@@ -407,31 +408,31 @@ export const QuotationDocument = ({
         {/* Terms and Conditions */}
         <Text style={styles.termsTitle}>Terms and Conditions</Text>
         <View style={styles.termsList}>
-          {quotation.paymentTerms ? (
+          {quotation?.paymentTerms ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termLabel}>Payment Terms: </Text>{quotation.paymentTerms}</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Payment Terms: </Text>{quotation?.paymentTerms}</Text>
             </View>
           ) : null}
-          {quotation.deliveryTerms ? (
+          {quotation?.deliveryTerms ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termLabel}>Delivery Terms: </Text>{quotation.deliveryTerms}</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Delivery Terms: </Text>{quotation?.deliveryTerms}</Text>
             </View>
           ) : null}
-          {quotation.leadTime ? (
+          {quotation?.leadTime ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termLabel}>Lead Time: </Text>{quotation.leadTime}</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Lead Time: </Text>{quotation?.leadTime}</Text>
             </View>
           ) : null}
-          {quotation.validity ? (
+          {quotation?.validity ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termLabel}>Validity: </Text>{quotation.validity}</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Validity: </Text>{quotation?.validity}</Text>
             </View>
           ) : null}
-          {quotation.remarks ? (
+          {quotation?.remarks ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
               <Text style={styles.termText}><Text style={styles.termLabel}>Remarks:</Text></Text>
@@ -440,9 +441,9 @@ export const QuotationDocument = ({
         </View>
 
         {/* Remarks Box */}
-        {quotation.remarks ? (
+        {quotation?.remarks ? (
           <View style={styles.remarksBox} wrap={false}>
-            {quotation.remarks.split('\n').map((rmk: string, i: number) => (
+            {quotation?.remarks.split('\n').map((rmk: string, i: number) => (
               <View style={styles.remarkItem} key={i}>
                 <Text style={styles.remarkDash}>-</Text>
                 <Text style={styles.remarkText}>{rmk.trim()}</Text>
