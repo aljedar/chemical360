@@ -7,7 +7,7 @@ import { numberToWords } from "@/lib/utils/number-to-words"
 const styles = StyleSheet.create({
   page: {
     paddingTop: 125,
-    paddingBottom: 75,
+    paddingBottom: 95,
     paddingHorizontal: 40,
     fontFamily: "Helvetica",
     fontSize: 8,
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     right: 0,
-    height: 59,
+    height: 82,
   },
   docTitleContainer: {
     flexDirection: "row",
