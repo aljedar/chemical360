@@ -407,40 +407,40 @@ export const QuotationDocument = ({
         {/* Terms and Conditions */}
         <Text style={styles.termsTitle}>Terms and Conditions</Text>
         <View style={styles.termsList}>
-          {quotation.paymentTerms && (
+          {quotation.paymentTerms ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
               <Text style={styles.termText}><Text style={styles.termLabel}>Payment Terms: </Text>{quotation.paymentTerms}</Text>
             </View>
-          )}
-          {quotation.deliveryTerms && (
+          ) : null}
+          {quotation.deliveryTerms ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
               <Text style={styles.termText}><Text style={styles.termLabel}>Delivery Terms: </Text>{quotation.deliveryTerms}</Text>
             </View>
-          )}
-          {quotation.leadTime && (
+          ) : null}
+          {quotation.leadTime ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
               <Text style={styles.termText}><Text style={styles.termLabel}>Lead Time: </Text>{quotation.leadTime}</Text>
             </View>
-          )}
-          {quotation.validity && (
+          ) : null}
+          {quotation.validity ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
               <Text style={styles.termText}><Text style={styles.termLabel}>Validity: </Text>{quotation.validity}</Text>
             </View>
-          )}
-          {quotation.remarks && (
+          ) : null}
+          {quotation.remarks ? (
             <View style={styles.termItem}>
               <Text style={styles.bulletPoint}>o</Text>
               <Text style={styles.termText}><Text style={styles.termLabel}>Remarks:</Text></Text>
             </View>
-          )}
+          ) : null}
         </View>
 
         {/* Remarks Box */}
-        {quotation.remarks && (
+        {quotation.remarks ? (
           <View style={styles.remarksBox} wrap={false}>
             {quotation.remarks.split('\n').map((rmk: string, i: number) => (
               <View style={styles.remarkItem} key={i}>
@@ -449,7 +449,7 @@ export const QuotationDocument = ({
               </View>
             ))}
           </View>
-        )}
+        ) : null}
 
         {/* Signatures */}
         <View style={styles.signatureContainer} wrap={false}>
