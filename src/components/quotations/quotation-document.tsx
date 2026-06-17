@@ -1,66 +1,37 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
-import { Document, Page, Text, View, StyleSheet, Svg, Path } from "@react-pdf/renderer"
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 40,
-    paddingBottom: 40,
+    paddingTop: 125,
+    paddingBottom: 95,
     paddingHorizontal: 40,
     fontFamily: "Helvetica",
     fontSize: 8,
     color: "#000000",
     backgroundColor: "#ffffff",
   },
+  headerImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 107,
+  },
+  footerImage: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
+    height: 82,
+  },
   headerRow: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-end", // Push meta table to the right
     marginBottom: 20,
   },
-  jsfInfoContainer: {
-    width: "45%",
-    paddingTop: 10,
-  },
-  jsfTitleRow: {
-    flexDirection: "row",
-    alignItems: "flex-start",
-    marginBottom: 15,
-  },
-  jsfTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#000000",
-  },
-  jsfReg: {
-    fontSize: 10,
-    marginTop: 2,
-    marginLeft: 2,
-  },
-  jsfContactRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    marginBottom: 8,
-  },
-  jsfIconWrapper: {
-    width: 16,
-    height: 16,
-    backgroundColor: "#0A2524",
-    borderRadius: 8,
-    marginRight: 8,
-    justifyContent: "center",
-    alignItems: "center",
-  },
-  jsfText: {
-    fontSize: 8,
-    color: "#334155",
-  },
-  jsfLink: {
-    fontSize: 8,
-    color: "#0284c7",
-    textDecoration: "underline",
-  },
-  
   metaTable: {
     width: "50%",
     borderWidth: 1,
@@ -80,7 +51,7 @@ const styles = StyleSheet.create({
   },
   metaLabelDark: {
     width: "35%",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -91,7 +62,7 @@ const styles = StyleSheet.create({
   },
   metaValueDark: {
     width: "45%",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -102,7 +73,7 @@ const styles = StyleSheet.create({
   },
   metaRevDark: {
     width: "20%",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -139,7 +110,7 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
@@ -182,7 +153,7 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -208,7 +179,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "30%",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -219,7 +190,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "70%",
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -246,10 +217,11 @@ const styles = StyleSheet.create({
   bulletPoint: {
     width: 15,
     fontSize: 9,
+    textAlign: "center",
   },
   termText: {
     flex: 1,
-    fontSize: 9,
+    fontSize: 8,
   },
   termLabel: {
     fontWeight: "bold",
@@ -287,7 +259,7 @@ const styles = StyleSheet.create({
     width: "50%",
   },
   sigHeader: {
-    backgroundColor: "#0A2524",
+    backgroundColor: "#0F2F2F",
     padding: 5,
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
@@ -316,6 +288,8 @@ export const QuotationDocument = ({
   quotation,
   client,
   items,
+  headerUrl,
+  footerUrl,
 }: BrandedQuotationDocumentProps) => {
   const subtotal = items.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
   const vat = subtotal * 0.05
@@ -339,43 +313,14 @@ export const QuotationDocument = ({
     <Document>
       <Page size="A4" style={styles.page}>
         
+        {/* Absolute Header Overlay */}
+        {headerUrl && <Image src={headerUrl} style={styles.headerImage} />}
+
+        {/* Absolute Footer Overlay */}
+        {footerUrl && <Image src={footerUrl} style={styles.footerImage} />}
+
         {/* Header Section */}
         <View style={styles.headerRow}>
-          {/* JSF Info Left */}
-          <View style={styles.jsfInfoContainer}>
-            <View style={styles.jsfTitleRow}>
-              <Text style={styles.jsfTitle}>Jedar Steel Factory</Text>
-              <Text style={styles.jsfReg}>®</Text>
-            </View>
-            
-            <View style={styles.jsfContactRow}>
-              <View style={styles.jsfIconWrapper}>
-                 <Svg width="8" height="8" viewBox="0 0 24 24">
-                   <Path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" fill="#ffffff"/>
-                 </Svg>
-              </View>
-              <Text style={styles.jsfText}>Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</Text>
-            </View>
-
-            <View style={styles.jsfContactRow}>
-              <View style={styles.jsfIconWrapper}>
-                 <Svg width="8" height="8" viewBox="0 0 24 24">
-                   <Path d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" fill="#ffffff"/>
-                 </Svg>
-              </View>
-              <Text style={styles.jsfLink}>info@jsf.ae</Text>
-            </View>
-
-            <View style={styles.jsfContactRow}>
-              <View style={styles.jsfIconWrapper}>
-                 <Svg width="8" height="8" viewBox="0 0 24 24">
-                   <Path d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" fill="#ffffff"/>
-                 </Svg>
-              </View>
-              <Text style={styles.jsfText}>+971 56 225 9998</Text>
-            </View>
-          </View>
-
           {/* Meta Table Right */}
           <View style={styles.metaTable}>
             <View style={styles.metaRow}>
@@ -462,43 +407,49 @@ export const QuotationDocument = ({
         {/* Terms and Conditions */}
         <Text style={styles.termsTitle}>Terms and Conditions</Text>
         <View style={styles.termsList}>
-          <View style={styles.termItem}>
-            <Text style={styles.bulletPoint}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termLabel}>Payment Terms:</Text> 50% advance and 50% on delivery.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.bulletPoint}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termLabel}>Delivery Terms:</Text> Delivered to client's site in UAE as per client instructions.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.bulletPoint}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termLabel}>Lead Time:</Text> 7 to 14 days upon purchase order.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.bulletPoint}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termLabel}>Validity:</Text> 10 days.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.bulletPoint}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termLabel}>Remarks:</Text></Text>
-          </View>
+          {quotation.paymentTerms && (
+            <View style={styles.termItem}>
+              <Text style={styles.bulletPoint}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Payment Terms: </Text>{quotation.paymentTerms}</Text>
+            </View>
+          )}
+          {quotation.deliveryTerms && (
+            <View style={styles.termItem}>
+              <Text style={styles.bulletPoint}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Delivery Terms: </Text>{quotation.deliveryTerms}</Text>
+            </View>
+          )}
+          {quotation.leadTime && (
+            <View style={styles.termItem}>
+              <Text style={styles.bulletPoint}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Lead Time: </Text>{quotation.leadTime}</Text>
+            </View>
+          )}
+          {quotation.validity && (
+            <View style={styles.termItem}>
+              <Text style={styles.bulletPoint}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Validity: </Text>{quotation.validity}</Text>
+            </View>
+          )}
+          {quotation.remarks && (
+            <View style={styles.termItem}>
+              <Text style={styles.bulletPoint}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termLabel}>Remarks:</Text></Text>
+            </View>
+          )}
         </View>
 
         {/* Remarks Box */}
-        <View style={styles.remarksBox} wrap={false}>
-          <View style={styles.remarkItem}>
-            <Text style={styles.remarkDash}>-</Text>
-            <Text style={styles.remarkText}>Manufacturing shall be carried out in accordance with the approved drawings. Final drawing approval shall be confirmed by e-mail prior to the commencement of production.</Text>
+        {quotation.remarks && (
+          <View style={styles.remarksBox} wrap={false}>
+            {quotation.remarks.split('\n').map((rmk: string, i: number) => (
+              <View style={styles.remarkItem} key={i}>
+                <Text style={styles.remarkDash}>-</Text>
+                <Text style={styles.remarkText}>{rmk.trim()}</Text>
+              </View>
+            ))}
           </View>
-          <View style={styles.remarkItem}>
-            <Text style={styles.remarkDash}>-</Text>
-            <Text style={styles.remarkText}>Unless otherwise specified, all dimensions and tolerances shall be in accordance with DIN EN ISO 2768-mK. Any dimensional deviations shall be evaluated against the requirements of this standard.</Text>
-          </View>
-          <View style={styles.remarkItem}>
-            <Text style={styles.remarkDash}>-</Text>
-            <Text style={styles.remarkText}>Any modification or revision requested shall be subject to technical review and may result in additional costs and/or changes to the delivery schedule.</Text>
-          </View>
-        </View>
+        )}
 
         {/* Signatures */}
         <View style={styles.signatureContainer} wrap={false}>
