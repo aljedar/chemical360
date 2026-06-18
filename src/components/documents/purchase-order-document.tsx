@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
-import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
+import { Document, Page, Text, View, StyleSheet, Image, Svg, Path } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
 
 const styles = StyleSheet.create({
@@ -47,18 +47,15 @@ const styles = StyleSheet.create({
     color: "#0f5156",
     letterSpacing: 0.5,
   },
-  metaContainer: {
+  headerRow: {
+    display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
+    alignItems: "flex-start",
     marginBottom: 20,
   },
-  metaTableLeft: {
-    width: "48%",
-    borderWidth: 1,
-    borderColor: "#1e293b",
-  },
-  metaTableRight: {
-    width: "48%",
+  metaTable: {
+    width: "50%",
     borderWidth: 1,
     borderColor: "#1e293b",
   },
@@ -66,43 +63,66 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#1e293b",
-    minHeight: 20,
+    minHeight: 16,
+    alignItems: "center",
   },
   metaRowLast: {
     flexDirection: "row",
-    minHeight: 20,
+    minHeight: 16,
+    alignItems: "center",
   },
-  metaLabelCell: {
+  metaLabelDark: {
+    width: "35%",
     backgroundColor: "#17686F",
     color: "#ffffff",
-    paddingHorizontal: 6,
-    paddingVertical: 4,
+    fontSize: 8,
     fontWeight: "bold",
-    fontSize: 7,
-    textTransform: "uppercase",
-    justifyContent: "center",
-  },
-  metaValueCell: {
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    color: "#1e293b",
-    fontSize: 7.5,
-    fontWeight: "bold",
-    justifyContent: "center",
-    flex: 1,
-  },
-  revCell: {
-    backgroundColor: "#17686F",
-    color: "#ffffff",
-    paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "bold",
-    fontSize: 7,
-    borderLeftWidth: 1,
-    borderLeftColor: "#1e293b",
-    justifyContent: "center",
+    padding: 4,
     textAlign: "center",
-    width: 45,
+    borderRightWidth: 1,
+    borderRightColor: "#ffffff",
+  },
+  metaValueDark: {
+    width: "45%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontSize: 8,
+    fontWeight: "bold",
+    padding: 4,
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#ffffff",
+  },
+  metaRevDark: {
+    width: "20%",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
+    fontSize: 8,
+    fontWeight: "bold",
+    padding: 4,
+    textAlign: "center",
+  },
+  metaLabelWhite: {
+    width: "35%",
+    fontSize: 8,
+    padding: 4,
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: "#1e293b",
+  },
+  metaValueWhite: {
+    width: "65%",
+    fontSize: 8,
+    padding: 4,
+    textAlign: "center",
+  },
+  metaValueWhiteLink: {
+    width: "65%",
+    fontSize: 8,
+    padding: 4,
+    textAlign: "center",
+    color: "#17686F",
+    textDecoration: "underline",
   },
   table: {
     borderWidth: 1,
@@ -326,59 +346,64 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
         {/* Background Watermark */}
         {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
 
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.title}>PURCHASE ORDER</Text>
-        </View>
-
-        {/* META TABLES CONTAINER */}
-        <View style={styles.metaContainer}>
-          {/* LEFT TABLE: VENDOR / SUPPLIER */}
-          <View style={styles.metaTableLeft}>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Supplier</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.name}</Text></View>
+        {/* Header Section */}
+        <View style={styles.headerRow}>
+          {/* JSF Info Left */}
+          <View style={{ width: "45%", display: "flex", flexDirection: "column", gap: 10 }}>
+            <Text style={{ fontSize: 16, color: "#1e293b", fontFamily: "Helvetica-Bold" }}>Jedar Steel Factory <Text style={{ fontSize: 10 }}>®</Text></Text>
+            
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Svg viewBox="0 0 24 24" width="10" height="10">
+                <Path fill="#17686F" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+              </Svg>
+              <Text style={{ fontSize: 8, color: "#1e293b" }}>Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</Text>
             </View>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Country</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.country || "N/A"}</Text></View>
+            
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Svg viewBox="0 0 24 24" width="10" height="10">
+                <Path fill="#17686F" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+              </Svg>
+              <Text style={{ fontSize: 8, color: "#0284c7", textDecoration: "underline" }}>info@jsf.ae</Text>
             </View>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Address</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.address || "N/A"}</Text></View>
-            </View>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>E-mail</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.email || "N/A"}</Text></View>
-            </View>
-            <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Phone Number</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.phone || "N/A"}</Text></View>
+            
+            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Svg viewBox="0 0 24 24" width="10" height="10">
+                <Path fill="#17686F" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+              </Svg>
+              <Text style={{ fontSize: 8, color: "#1e293b" }}>+971 56 225 9998</Text>
             </View>
           </View>
 
-          {/* RIGHT TABLE: DOCUMENT INFO */}
-          <View style={styles.metaTableRight}>
+          {/* Meta Table Right */}
+          <View style={styles.metaTable}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Purchase Order N°</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.poNumber}</Text></View>
-              <View style={styles.revCell}><Text>REV{po.revision || 0}</Text></View>
+              <Text style={styles.metaLabelDark}>LPO N°</Text>
+              <Text style={styles.metaValueDark}>{po.poNumber}</Text>
+              <Text style={styles.metaRevDark}>REV{po.revision || 0}</Text>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Date of Issue</Text></View>
-              <View style={styles.metaValueCell}><Text>{new Date(po.createdAt).toLocaleDateString()}</Text></View>
+              <Text style={styles.metaLabelWhite}>Date of Issue</Text>
+              <Text style={styles.metaValueWhite}>{new Date(po.createdAt).toLocaleDateString("en-GB")}</Text>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Supplier Code</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.supplierCode || "N/A"}</Text></View>
+              <Text style={styles.metaLabelWhite}>Company</Text>
+              <Text style={styles.metaValueWhite}>{supplier?.name || "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Job Order N°</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.jobOrderId || "N/A"}</Text></View>
+              <Text style={styles.metaLabelWhite}>TRN N°</Text>
+              <Text style={styles.metaValueWhite}>{supplier?.supplierCode || "N/A"}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabelWhite}>Address</Text>
+              <Text style={styles.metaValueWhite}>{supplier?.address || "N/A"}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabelWhite}>E-mail</Text>
+              <Text style={styles.metaValueWhiteLink}>{supplier?.email || "N/A"}</Text>
             </View>
             <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Type</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.type || "-"}</Text></View>
+              <Text style={styles.metaLabelWhite}>Phone Number</Text>
+              <Text style={styles.metaValueWhite}>{supplier?.phone || "N/A"}</Text>
             </View>
           </View>
         </View>
