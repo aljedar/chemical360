@@ -147,7 +147,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   {
     id: "supply.procurement",
     name: "Procurement",
-    href: "/dashboard/supply/procurement",
+    href: "/dashboard/procurement",
     icon: ShoppingCart,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
     section: "Supply Chain & Stock",
