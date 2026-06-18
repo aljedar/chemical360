@@ -18,14 +18,14 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     width: 595,
-    height: 107,
+    height: 82,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
     width: 595,
-    height: 82,
+    height: 79,
   },
   watermark: {
     position: "absolute",

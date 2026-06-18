@@ -18,14 +18,12 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     width: 595,
-    height: 107,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
     width: 595,
-    height: 82,
   },
   watermark: {
     position: "absolute",
@@ -330,12 +328,12 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
 
   return (
     <Document>
-      <Page size="A4" style={styles.page}>
+      <Page size="A4" style={[styles.page, { paddingTop: type === "TAX" ? 145 : 125, paddingBottom: type === "TAX" ? 125 : 95 }]}>
         {/* Absolute Header Overlay */}
-        {headerUrl ? <Image src={headerUrl} style={styles.headerImage} fixed /> : null}
+        {headerUrl ? <Image src={headerUrl} style={[styles.headerImage, { height: type === "TAX" ? 131 : 107 }]} fixed /> : null}
 
         {/* Absolute Footer Overlay */}
-        {footerUrl ? <Image src={footerUrl} style={styles.footerImage} fixed /> : null}
+        {footerUrl ? <Image src={footerUrl} style={[styles.footerImage, { height: type === "TAX" ? 112 : 82 }]} fixed /> : null}
 
         {/* Background Watermark */}
         {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
