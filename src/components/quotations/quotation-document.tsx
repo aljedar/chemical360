@@ -17,25 +17,15 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     left: 0,
-    width: "100%",
+    width: 595,
     height: 107,
-    zIndex: 10,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
-    width: "100%",
+    width: 595,
     height: 82,
-    zIndex: 10,
-  },
-  watermark: {
-    position: "absolute",
-    top: "30%",
-    left: "20%",
-    width: "60%",
-    opacity: 0.1,
-    zIndex: -1,
   },
   headerRow: {
     display: "flex",
@@ -328,13 +318,18 @@ export const QuotationDocument = ({
       <Page size="A4" style={styles.page}>
         
         {/* Absolute Header Overlay */}
-        {headerUrl ? <Image src={headerUrl} style={styles.headerImage} fixed /> : null}
+        {headerUrl ? (
+          <View fixed style={styles.headerImage}>
+            <Image src={headerUrl} style={{ width: "100%", height: "100%" }} />
+          </View>
+        ) : null}
 
         {/* Absolute Footer Overlay */}
-        {footerUrl ? <Image src={footerUrl} style={styles.footerImage} fixed /> : null}
-
-        {/* Background Watermark */}
-        {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
+        {footerUrl ? (
+          <View fixed style={styles.footerImage}>
+            <Image src={footerUrl} style={{ width: "100%", height: "100%" }} />
+          </View>
+        ) : null}
 
         {/* Header Section */}
         <View style={styles.headerRow}>
