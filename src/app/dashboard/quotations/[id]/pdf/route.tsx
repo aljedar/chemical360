@@ -41,10 +41,10 @@ export async function GET(
       }
     };
 
-    // Use exact path string so Next.js/Vercel bundles the public directory
-    const headerPath = path.join(process.cwd(), 'public', 'pdf-header.png');
-    const footerPath = path.join(process.cwd(), 'public', 'pdf-footer.png');
-    const logoPath = path.join(process.cwd(), 'public', 'logo-jsf.png');
+    // Hardcoded paths for Vercel NFT (Node File Trace) - using src/assets guarantees inclusion in lambda
+    const headerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-header.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
 
     const headerUrl = getBase64Image(headerPath);
     const footerUrl = getBase64Image(footerPath);
