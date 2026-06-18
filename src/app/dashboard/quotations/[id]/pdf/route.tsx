@@ -26,10 +26,25 @@ export async function GET(
       })
     }
 
-    const { origin } = new URL(req.url)
-    const headerUrl = `${origin}/pdf-header.png`
-    const footerUrl = `${origin}/pdf-footer.png`
-    const logoUrl = `${origin}/logo-jsf.png`
+    const fs = await import('fs');
+    const path = await import('path');
+    
+    const getBase64Image = (fileName: string) => {
+      try {
+        const filePath = path.join(process.cwd(), 'public', fileName);
+        const bitmap = fs.readFileSync(filePath);
+        const ext = path.extname(fileName).slice(1);
+        const base64 = Buffer.from(bitmap).toString('base64');
+        return `data:image/${ext};base64,${base64}`;
+      } catch (e) {
+        console.error(`Failed to load image: ${fileName}`);
+        return '';
+      }
+    };
+
+    const headerUrl = getBase64Image('pdf-header.png');
+    const footerUrl = getBase64Image('pdf-footer.png');
+    const logoUrl = getBase64Image('logo-jsf.png');
 
     // Use renderToBuffer for more reliable PDF delivery in Next.js App Router
     const buffer = await renderToBuffer(
