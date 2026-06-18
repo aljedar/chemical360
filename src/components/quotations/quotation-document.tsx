@@ -300,6 +300,7 @@ export const QuotationDocument = ({
   items,
   headerUrl,
   footerUrl,
+  logoUrl,
 }: BrandedQuotationDocumentProps) => {
   const safeItems = items || []
   const subtotal = safeItems.reduce((sum, item) => sum + ((item.qty || 0) * (item.unitPrice || 0)), 0)
