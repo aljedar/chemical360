@@ -29,22 +29,26 @@ export async function GET(
     const fs = await import('fs');
     const path = await import('path');
     
-    const getBase64Image = (fileName: string) => {
+    const getBase64Image = (filePath: string) => {
       try {
-        const filePath = path.join(process.cwd(), 'public', fileName);
         const bitmap = fs.readFileSync(filePath);
-        const ext = path.extname(fileName).slice(1);
+        const ext = path.extname(filePath).slice(1);
         const base64 = Buffer.from(bitmap).toString('base64');
         return `data:image/${ext};base64,${base64}`;
       } catch (e) {
-        console.error(`Failed to load image: ${fileName}`);
+        console.error(`Failed to load image: ${filePath}`);
         return '';
       }
     };
 
-    const headerUrl = getBase64Image('pdf-header.png');
-    const footerUrl = getBase64Image('pdf-footer.png');
-    const logoUrl = getBase64Image('logo-jsf.png');
+    // Hardcoded paths for Vercel NFT (Node File Trace) - using src/assets guarantees inclusion in lambda
+    const headerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-header.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
+
+    const headerUrl = getBase64Image(headerPath);
+    const footerUrl = getBase64Image(footerPath);
+    const logoUrl = getBase64Image(logoPath);
 
     // Use renderToBuffer for more reliable PDF delivery in Next.js App Router
     const buffer = await renderToBuffer(

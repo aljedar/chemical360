@@ -28,8 +28,10 @@ const styles = StyleSheet.create({
     height: 82,
   },
   headerRow: {
+    display: "flex",
     flexDirection: "row",
-    justifyContent: "flex-end", // Push meta table to the right
+    justifyContent: "space-between",
+    alignItems: "flex-start", // Push meta table to the right
     marginBottom: 20,
   },
   metaTable: {
@@ -51,7 +53,7 @@ const styles = StyleSheet.create({
   },
   metaLabelDark: {
     width: "35%",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -62,7 +64,7 @@ const styles = StyleSheet.create({
   },
   metaValueDark: {
     width: "45%",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -73,7 +75,7 @@ const styles = StyleSheet.create({
   },
   metaRevDark: {
     width: "20%",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -110,7 +112,7 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
@@ -153,7 +155,7 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -179,7 +181,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "30%",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -190,7 +192,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "70%",
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -259,7 +261,7 @@ const styles = StyleSheet.create({
     width: "50%",
   },
   sigHeader: {
-    backgroundColor: "#0F2F2F",
+    backgroundColor: "#0A2524",
     padding: 5,
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
@@ -322,6 +324,25 @@ export const QuotationDocument = ({
 
         {/* Header Section */}
         <View style={styles.headerRow}>
+          {/* JSF Info Left */}
+          <View style={{ width: "45%", display: "flex", flexDirection: "column", gap: 8 }}>
+            <View style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: 6 }}>
+              <Text style={{ fontSize: 9, color: "#0A2524", fontFamily: "Helvetica-Bold" }}>ARCSYSTEMJSF</Text>
+            </View>
+            <Text style={{ fontSize: 8, color: "#555", lineHeight: 1.4 }}>
+              Dammam, Saudi Arabia
+            </Text>
+            <Text style={{ fontSize: 8, color: "#555", lineHeight: 1.4 }}>
+              Phone: +966 50 000 0000
+            </Text>
+            <Text style={{ fontSize: 8, color: "#555", lineHeight: 1.4 }}>
+              Email: info@arcsystemjsf.com
+            </Text>
+            <Text style={{ fontSize: 8, color: "#555", lineHeight: 1.4 }}>
+              Web: www.arcsystemjsf.com
+            </Text>
+          </View>
+
           {/* Meta Table Right */}
           <View style={styles.metaTable}>
             <View style={styles.metaRow}>
