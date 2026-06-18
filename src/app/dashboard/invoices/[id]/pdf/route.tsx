@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic"
 import { renderToBuffer } from "@react-pdf/renderer"
 import { InvoiceDocument } from "@/components/documents/invoice-document"
 import { NextResponse } from "next/server"
+import fs from 'fs'
+import path from 'path'
 
 export async function GET(
   req: Request,
@@ -45,10 +47,26 @@ export async function GET(
 
     const type = invoice.type as "TAX" | "PROFORMA"
 
-    const { origin } = new URL(req.url)
-    const headerUrl = `${origin}/pdf-header.png`
-    const footerUrl = `${origin}/pdf-footer.png`
-    const logoUrl = `${origin}/logo-jsf.png`
+    const getBase64Image = (filePath: string) => {
+      try {
+        const bitmap = fs.readFileSync(filePath);
+        const ext = path.extname(filePath).slice(1);
+        const base64 = Buffer.from(bitmap).toString('base64');
+        return `data:image/${ext};base64,${base64}`;
+      } catch (e) {
+        console.error(`Failed to load image: ${filePath}`);
+        return '';
+      }
+    };
+
+    const headerFile = type === 'TAX' ? 'tax-header.png' : 'pdf-header.png';
+    const headerPath = path.join(process.cwd(), 'src', 'assets', headerFile);
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
+
+    const headerUrl = getBase64Image(headerPath);
+    const footerUrl = getBase64Image(footerPath);
+    const logoUrl = getBase64Image(logoPath);
 
     // Use renderToBuffer for reliable PDF delivery in Next.js App Router
     const buffer = await renderToBuffer(
