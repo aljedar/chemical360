@@ -2,6 +2,8 @@ export const dynamic = "force-dynamic"
 import { renderToBuffer } from "@react-pdf/renderer"
 import { QuotationDocument } from "@/components/quotations/quotation-document"
 import { NextResponse } from "next/server"
+import fs from 'fs'
+import path from 'path'
 
 export async function GET(
   req: Request,
@@ -26,9 +28,6 @@ export async function GET(
       })
     }
 
-    const fs = await import('fs');
-    const path = await import('path');
-    
     const getBase64Image = (filePath: string) => {
       try {
         const bitmap = fs.readFileSync(filePath);
