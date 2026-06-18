@@ -60,8 +60,9 @@ export async function GET(
     };
 
     const headerFile = type === 'TAX' ? 'tax-header.png' : 'pdf-header.png';
+    const footerFile = type === 'TAX' ? 'tax-footer.png' : 'pdf-footer.png';
     const headerPath = path.join(process.cwd(), 'src', 'assets', headerFile);
-    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', footerFile);
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
 
     const headerUrl = getBase64Image(headerPath);
