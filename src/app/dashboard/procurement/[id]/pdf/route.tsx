@@ -42,8 +42,8 @@ export async function GET(
       }
     };
 
-    const headerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-header.png');
-    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const headerPath = path.join(process.cwd(), 'src', 'assets', 'po-header.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'po-footer.png');
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
 
     const headerUrl = getBase64Image(headerPath);
