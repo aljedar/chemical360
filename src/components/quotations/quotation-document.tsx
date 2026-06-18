@@ -33,7 +33,6 @@ const styles = StyleSheet.create({
     left: "25%",
     width: "50%",
     opacity: 0.07,
-    zIndex: -1,
   },
   headerRow: {
     display: "flex",
@@ -326,18 +325,10 @@ export const QuotationDocument = ({
       <Page size="A4" style={styles.page}>
         
         {/* Absolute Header Overlay */}
-        {headerUrl ? (
-          <View fixed style={styles.headerImage}>
-            <Image src={headerUrl} style={{ width: "100%", height: "100%" }} />
-          </View>
-        ) : null}
+        {headerUrl ? <Image src={headerUrl} style={styles.headerImage} fixed /> : null}
 
         {/* Absolute Footer Overlay */}
-        {footerUrl ? (
-          <View fixed style={styles.footerImage}>
-            <Image src={footerUrl} style={{ width: "100%", height: "100%" }} />
-          </View>
-        ) : null}
+        {footerUrl ? <Image src={footerUrl} style={styles.footerImage} fixed /> : null}
 
         {/* Background Watermark */}
         {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
