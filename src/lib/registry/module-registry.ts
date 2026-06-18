@@ -129,7 +129,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   {
     id: "inventory",
     name: "Inventory",
-    href: "/dashboard/inventory",
+    href: "/dashboard/stock",
     icon: Package,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
     section: "Supply Chain & Stock",
