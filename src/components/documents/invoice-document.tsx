@@ -17,15 +17,23 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     left: 0,
-    right: 0,
+    width: 595,
     height: 107,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
-    right: 0,
+    width: 595,
     height: 82,
+  },
+  watermark: {
+    position: "absolute",
+    top: "30%",
+    left: "25%",
+    width: "50%",
+    opacity: 0.07,
+    zIndex: -1,
   },
   titleSection: {
     flexDirection: "row",
@@ -324,15 +332,27 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* BRANDED HEADER IMAGE */}
-        {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
+        {/* Absolute Header Overlay */}
+        {headerUrl ? (
+          <View fixed style={styles.headerImage}>
+            <Image src={headerUrl} style={{ width: "100%", height: "100%" }} />
+          </View>
+        ) : null}
 
-        {/* Document Title embedded in future Header Images */}
-        {/*
+        {/* Absolute Footer Overlay */}
+        {footerUrl ? (
+          <View fixed style={styles.footerImage}>
+            <Image src={footerUrl} style={{ width: "100%", height: "100%" }} />
+          </View>
+        ) : null}
+
+        {/* Background Watermark */}
+        {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
+
+        {/* Title Section */}
         <View style={styles.titleSection}>
           <Text style={styles.title}>{type === "TAX" ? "TAX INVOICE" : "PROFORMA INVOICE"}</Text>
         </View>
-        */}
 
         {/* META TABLES CONTAINER */}
         <View style={styles.metaContainer}>

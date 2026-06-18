@@ -27,6 +27,14 @@ const styles = StyleSheet.create({
     width: 595,
     height: 82,
   },
+  watermark: {
+    position: "absolute",
+    top: "30%",
+    left: "25%",
+    width: "50%",
+    opacity: 0.07,
+    zIndex: -1,
+  },
   headerRow: {
     display: "flex",
     flexDirection: "row",
@@ -330,6 +338,9 @@ export const QuotationDocument = ({
             <Image src={footerUrl} style={{ width: "100%", height: "100%" }} />
           </View>
         ) : null}
+
+        {/* Background Watermark */}
+        {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
 
         {/* Header Section */}
         <View style={styles.headerRow}>
