@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#1e293b",
-    paddingVertical: 6,
+    alignItems: "stretch",
   },
   tableHeaderCol: {
     color: "#ffffff",
@@ -120,27 +120,27 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     textTransform: "uppercase",
     paddingHorizontal: 4,
+    paddingVertical: 6,
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#1e293b",
-    paddingVertical: 6,
     minHeight: 22,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   tableRowEven: {
     backgroundColor: "#fafafa",
   },
-  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6 },
-  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colPrice: { width: "13%", textAlign: "right", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6 },
-  colQty: { width: "12%", textAlign: "right", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6 },
-  colAmount: { width: "15%", textAlign: "right", paddingRight: 6 },
+  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
+  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6, paddingVertical: 6 },
+  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
+  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
+  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
+  colAmount: { width: "15%", textAlign: "center", paddingVertical: 6 },
   
   colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6 },
+  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6, textAlign: "center" },
   colUnitHeader: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
   colPriceHeader: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
   colQtyHeader: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
@@ -152,18 +152,18 @@ const styles = StyleSheet.create({
     borderBottomColor: "#1e293b",
     backgroundColor: "#17686F",
     minHeight: 20,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   summaryLabelCell: {
     width: "85%",
     color: "#ffffff",
     fontWeight: "bold",
-    fontSize: 7.5,
-    textAlign: "right",
+    fontSize: 8,
+    textAlign: "center",
     paddingRight: 10,
     borderRightWidth: 1,
     borderRightColor: "#1e293b",
-    textTransform: "uppercase",
+    paddingVertical: 4,
   },
   summaryValueCell: {
     width: "15%",
@@ -171,36 +171,34 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
-    textAlign: "right",
-    paddingRight: 6,
+    textAlign: "center",
+    paddingVertical: 4,
   },
   wordsRow: {
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "stretch",
     minHeight: 20,
   },
   wordsLabelCell: {
-    width: "25%",
-    backgroundColor: "#17686F",
+    width: "35%",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "bold",
-    fontSize: 7.5,
+    fontSize: 8,
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: "#1e293b",
-    textTransform: "uppercase",
     paddingVertical: 4,
-    justifyContent: "center",
   },
   wordsValueCell: {
-    width: "75%",
-    backgroundColor: "#ffffff",
-    color: "#1e293b",
+    width: "65%",
+    backgroundColor: "#07292A",
+    color: "#ffffff",
     fontWeight: "bold",
-    fontSize: 7.5,
+    fontSize: 8,
     paddingHorizontal: 6,
     paddingVertical: 4,
-    justifyContent: "center",
+    textAlign: "center",
   },
   beneficiarySection: {
     marginTop: 5,
@@ -326,6 +324,8 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
   const words = numberToWords(total)
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
+  const formatNum = (num: number) => num.toLocaleString('en-US', { minimumFractionDigits: 2 }).replace(/,/g, ' ')
+
   return (
     <Document>
       <Page size="A4" style={[styles.page, { paddingTop: type === "TAX" ? 145 : 125, paddingBottom: type === "TAX" ? 125 : 95 }]}>
@@ -336,11 +336,6 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
         {footerUrl ? <Image src={footerUrl} style={[styles.footerImage, { height: type === "TAX" ? 112 : 82 }]} fixed /> : null}
 
         {/* Background Watermark Removed per user request */}
-
-        {/* Title Section */}
-        <View style={styles.titleSection}>
-          <Text style={styles.title}>{type === "TAX" ? "TAX INVOICE" : "PROFORMA INVOICE"}</Text>
-        </View>
 
         {/* META TABLES CONTAINER */}
         <View style={styles.metaContainer}>
@@ -416,24 +411,24 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
               <Text style={styles.colNo}>{idx + 1}</Text>
               <Text style={styles.colDesc}>{item.description}</Text>
               <Text style={styles.colUnit}>{item.unit}</Text>
-              <Text style={styles.colPrice}>{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
-              <Text style={styles.colQty}>{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
-              <Text style={styles.colAmount}>{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+              <Text style={styles.colPrice}>{formatNum(item.price)}</Text>
+              <Text style={styles.colQty}>{formatNum(item.qty)}</Text>
+              <Text style={styles.colAmount}>{formatNum(item.price * item.qty)}</Text>
             </View>
           ))}
 
           {/* TOTALS */}
           <View style={styles.summaryRow} wrap={false}>
             <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
-            <Text style={styles.summaryValueCell}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <Text style={styles.summaryValueCell}>{formatNum(subtotal)}</Text>
           </View>
           <View style={styles.summaryRow} wrap={false}>
             <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
-            <Text style={styles.summaryValueCell}>{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <Text style={styles.summaryValueCell}>{formatNum(invoice.vatAmount)}</Text>
           </View>
           <View style={styles.summaryRow} wrap={false}>
             <Text style={styles.summaryLabelCell}>Total Amount After Tax</Text>
-            <Text style={styles.summaryValueCell}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <Text style={styles.summaryValueCell}>{formatNum(total)}</Text>
           </View>
 
           {/* TOTAL IN WORDS */}
