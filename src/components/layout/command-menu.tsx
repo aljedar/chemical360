@@ -44,29 +44,33 @@ export function CommandMenu({ open, setOpen }: { open: boolean, setOpen: (open: 
             
             <Command.Group heading="Suggestions" className="text-xs font-semibold text-slate-500 px-2 py-1.5">
               <Command.Item 
+                value="dashboard"
                 onSelect={() => runCommand(() => router.push('/dashboard'))}
-                className="relative flex cursor-default select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
+                className="relative flex cursor-pointer select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
               >
                 <Home className="mr-3 h-4 w-4" />
                 Dashboard Home
               </Command.Item>
               <Command.Item 
+                value="clients"
                 onSelect={() => runCommand(() => router.push('/dashboard/clients'))}
-                className="relative flex cursor-default select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
+                className="relative flex cursor-pointer select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
               >
                 <Users className="mr-3 h-4 w-4" />
                 Clients & CRM
               </Command.Item>
               <Command.Item 
+                value="job orders"
                 onSelect={() => runCommand(() => router.push('/dashboard/job-orders'))}
-                className="relative flex cursor-default select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
+                className="relative flex cursor-pointer select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
               >
                 <Briefcase className="mr-3 h-4 w-4" />
                 Job Orders
               </Command.Item>
               <Command.Item 
+                value="invoices"
                 onSelect={() => runCommand(() => router.push('/dashboard/invoices'))}
-                className="relative flex cursor-default select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
+                className="relative flex cursor-pointer select-none items-center rounded-xl px-2 py-3 text-sm outline-none aria-selected:bg-[#17686F]/10 aria-selected:text-[#17686F] data-[disabled]:pointer-events-none data-[disabled]:opacity-50 transition-colors"
               >
                 <FileText className="mr-3 h-4 w-4" />
                 Invoices
