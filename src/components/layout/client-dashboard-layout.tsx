@@ -139,7 +139,7 @@ export function ClientDashboardLayout({
           <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-indigo-200/20 blur-[120px] rounded-full -translate-y-1/2 translate-x-1/2 -z-10" />
           <div className="absolute bottom-0 left-0 w-[400px] h-[400px] bg-violet-200/20 blur-[100px] rounded-full translate-y-1/2 -translate-x-1/2 -z-10" />
 
-          <div className="max-w-7xl mx-auto h-full relative z-10">
+          <div className="w-full h-full relative z-10">
              <Breadcrumbs />
              <ErrorBoundary>
                 {children}
