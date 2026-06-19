@@ -316,7 +316,8 @@ export const QuotationDocument = ({
     qty: i.qty || 0
   }))
 
-  const qtnNo = quotation?.quotationNumber || quotation?.enquiry?.enquiryNumber || quotation?.id?.substring(0, 8).toUpperCase() || "N/A"
+  const qtnNoRaw = quotation?.quotationNumber || quotation?.enquiry?.enquiryNumber || quotation?.id?.substring(0, 8).toUpperCase() || "N/A"
+  const qtnNo = qtnNoRaw.split(/ REV/i)[0]
   const dateIssued = quotation?.sentAt ? new Date(quotation?.sentAt).toLocaleDateString("en-GB") : new Date().toLocaleDateString("en-GB")
   const rev = `REV${quotation?.version ? Math.max(0, quotation?.version - 1) : 0}`
 
