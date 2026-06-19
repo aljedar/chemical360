@@ -1,11 +1,10 @@
 "use client"
 
-import { useState, useEffect } from "react"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
 import { getModulesForRole, ModuleConfig } from "@/lib/registry/module-registry"
-import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card"
 import { 
   ChevronRight, 
   LayoutDashboard, 
@@ -46,9 +45,6 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
     sections[item.section].push(item)
   })
 
-  // State to manage which popover is currently open
-  const [openPopover, setOpenPopover] = useState<string | null>(null)
-
   return (
     <div className="relative w-full h-full min-h-[400px] bg-transparent">
       <div className="py-3 px-4 space-y-2 h-full">
@@ -59,52 +55,46 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
         {Object.keys(sections).map((sectionTitle) => {
           const Icon = SECTION_ICONS[sectionTitle] || FolderClosed
           const isActiveCategory = sections[sectionTitle].some(item => pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href)))
-          const isOpen = openPopover === sectionTitle
           
           return (
-            <Popover 
+            <HoverCard 
               key={sectionTitle} 
-              open={isOpen} 
-              onOpenChange={(open) => setOpenPopover(open ? sectionTitle : null)}
-              modal={false}
+              openDelay={0} 
+              closeDelay={100}
             >
-              <PopoverTrigger asChild>
+              <HoverCardTrigger asChild>
                 <button
                   className={cn(
                     "w-full group flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-300 ease-out border outline-none",
-                    isActiveCategory || isOpen
+                    isActiveCategory
                       ? "bg-white/10 text-white shadow-lg shadow-black/5 border-white/10"
-                      : "text-white/80 hover:bg-white/10 hover:text-white border-transparent hover:shadow-lg hover:shadow-black/5"
+                      : "text-white/80 hover:bg-white/10 hover:text-white border-transparent hover:shadow-lg hover:shadow-black/5 data-[state=open]:bg-white/10 data-[state=open]:text-white data-[state=open]:border-transparent"
                   )}
-                  onMouseEnter={() => setOpenPopover(sectionTitle)}
-                  onPointerDown={(e) => e.preventDefault()}
                   onClick={(e) => e.preventDefault()}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className={cn(
                       "flex items-center justify-center transition-all p-1.5 rounded-lg h-8 w-8 shrink-0 shadow-sm border",
-                      isActiveCategory || isOpen
+                      isActiveCategory
                         ? "bg-white/20 text-white border-white/20"
-                        : "bg-white/5 text-white/60 group-hover:bg-white/20 group-hover:text-white border-white/5"
+                        : "bg-white/5 text-white/60 group-hover:bg-white/20 group-hover:text-white border-white/5 group-data-[state=open]:bg-white/20 group-data-[state=open]:text-white"
                     )}>
                       <Icon className="h-4 w-4 stroke-[2px]" />
                     </div>
                     <span className={cn(
                       "font-medium transition-all text-left leading-tight",
-                      (isActiveCategory || isOpen) ? "text-white font-bold" : ""
+                      isActiveCategory ? "text-white font-bold" : "group-data-[state=open]:text-white group-data-[state=open]:font-bold"
                     )}>{sectionTitle}</span>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1" />
+                  <ChevronRight className="h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 group-data-[state=open]:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1 group-data-[state=open]:translate-x-1" />
                 </button>
-              </PopoverTrigger>
+              </HoverCardTrigger>
               
-              <PopoverContent 
+              <HoverCardContent 
                 side="right" 
                 sideOffset={16} 
                 align="start" 
                 className="w-64 p-3 bg-gradient-to-b from-[#115056] to-[#0A383D] border border-white/10 shadow-2xl rounded-2xl"
-                onMouseEnter={() => setOpenPopover(sectionTitle)}
-                onMouseLeave={() => setOpenPopover(null)}
               >
                 <div className="space-y-1">
                   {sections[sectionTitle].map((item) => {
@@ -114,7 +104,6 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                         key={item.href} 
                         href={item.href} 
                         onClick={() => {
-                          setOpenPopover(null)
                           if (onNavClick) onNavClick()
                         }}
                         className={cn(
@@ -140,8 +129,8 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                     )
                   })}
                 </div>
-              </PopoverContent>
-            </Popover>
+              </HoverCardContent>
+            </HoverCard>
           )
         })}
       </div>
