@@ -245,7 +245,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                      <div className="h-8 w-8 bg-black text-white flex items-center justify-center rounded-lg text-[10px] font-black">EN</div>
                      {jobOrder.quotation?.enquiry ? (
                        <Link href={`/dashboard/enquiries/${jobOrder.quotation.enquiry.id}`} className="text-[11px] font-black uppercase text-slate-900 tracking-widest hover:text-[#17686F] transition-colors underline decoration-slate-300 underline-offset-4">
-                         {jobOrder.quotation.enquiry.enquiryNumber}
+                         {jobOrder.quotation.enquiry.description === "Auto-generated for Direct Quotation" ? "DIRECT QUOTE" : jobOrder.quotation.enquiry.enquiryNumber}
                        </Link>
                      ) : (
                        <p className="text-[11px] font-black uppercase text-slate-900 tracking-widest">DIRECT ORDER</p>

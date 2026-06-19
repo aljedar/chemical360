@@ -71,7 +71,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
                 href={`/dashboard/enquiries/${q.enquiryId}`}
                 className="text-[9px] font-bold text-[#17686F] uppercase tracking-wide hover:underline"
               >
-                {q.enquiry.enquiryNumber}
+                {q.enquiry.description === "Auto-generated for Direct Quotation" ? "DIRECT QUOTE" : q.enquiry.enquiryNumber}
               </Link>
               {/* Added: Date with icon here */}
               <div className="flex items-center gap-1.5 text-slate-400 font-medium mt-0.5">

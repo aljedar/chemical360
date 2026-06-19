@@ -59,7 +59,7 @@ export default async function NewQuotationPage({
         </h2>
         <div className="flex items-center gap-2 mt-1">
           <p className="text-[11px] font-bold uppercase tracking-widest text-slate-400">Target Enquiry Protocol:</p>
-          <p className="text-[11px] font-black uppercase tracking-widest text-[#17686F]">{enquiry.enquiryNumber}</p>
+          <p className="text-[11px] font-black uppercase tracking-widest text-[#17686F]">{enquiry.description === "Auto-generated for Direct Quotation" ? "DIRECT QUOTE" : enquiry.enquiryNumber}</p>
         </div>
       </div>
 

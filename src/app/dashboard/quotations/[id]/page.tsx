@@ -58,7 +58,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-1">
                 Protocol: 
                 <Link href={`/dashboard/enquiries/${quotation.enquiry.id}`} className="text-slate-600 ml-1 hover:text-[#17686F] underline decoration-slate-300 hover:decoration-[#17686F] transition-all">
-                  {quotation.enquiry.enquiryNumber}
+                  {quotation.enquiry.description === "Auto-generated for Direct Quotation" ? "DIRECT QUOTE" : quotation.enquiry.enquiryNumber}
                 </Link> 
                 <span className="ml-1">{"//"} REV v{quotation.version}</span>
              </p>
