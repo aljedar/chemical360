@@ -94,7 +94,7 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                 side="right" 
                 sideOffset={16} 
                 align="start" 
-                className="w-64 p-3 bg-gradient-to-b from-[#115056] to-[#0A383D] border border-white/10 shadow-2xl rounded-2xl"
+                className="w-64 p-3 bg-gradient-to-b from-[#17686F] to-[#008F72] border border-white/10 shadow-2xl rounded-2xl"
               >
                 <div className="space-y-1">
                   {sections[sectionTitle].map((item) => {
