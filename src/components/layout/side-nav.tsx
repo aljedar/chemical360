@@ -76,6 +76,8 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                       : "text-white/80 hover:bg-white/10 hover:text-white border-transparent hover:shadow-lg hover:shadow-black/5"
                   )}
                   onMouseEnter={() => setOpenPopover(sectionTitle)}
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={(e) => e.preventDefault()}
                 >
                   <div className="flex items-center gap-3 flex-1 min-w-0">
                     <div className={cn(
@@ -104,9 +106,6 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
                 onMouseLeave={() => setOpenPopover(null)}
               >
                 <div className="space-y-1">
-                  <h4 className="text-[10px] font-black uppercase tracking-widest text-[#9df2dc] mb-3 px-2">
-                    {sectionTitle}
-                  </h4>
                   {sections[sectionTitle].map((item) => {
                     const isActive = pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(item.href))
                     return (
