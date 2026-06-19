@@ -14,6 +14,16 @@ const nextConfig = {
           destination: '/dashboard/stock',
           permanent: true,
         },
+        {
+          source: '/dashboard/crm/clients',
+          destination: '/dashboard/clients',
+          permanent: true,
+        },
+        {
+          source: '/dashboard/crm/contacts',
+          destination: '/dashboard/contacts',
+          permanent: true,
+        },
       ]
     },
 };

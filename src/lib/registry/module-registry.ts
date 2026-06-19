@@ -80,7 +80,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   {
     id: "crm.clients",
     name: "Client Database",
-    href: "/dashboard/crm/clients",
+    href: "/dashboard/clients",
     icon: Users,
     roles: ["ADMIN", "SALES"],
     section: "CRM & Commerce",
@@ -89,7 +89,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   {
     id: "crm.contacts",
     name: "Contact List",
-    href: "/dashboard/crm/contacts",
+    href: "/dashboard/contacts",
     icon: Contact2,
     roles: ["ADMIN", "SALES"],
     section: "CRM & Commerce",
