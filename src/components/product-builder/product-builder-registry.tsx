@@ -62,7 +62,7 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
       </div>
 
       {/* TABLE */}
-      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
+      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden overflow-x-auto">
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-slate-50/50 border-b border-slate-100">
@@ -87,8 +87,8 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
                    </Badge>
                 </td>
                 <td className="px-8 py-6 font-mono font-bold text-[#1D3534] text-xs">{sheet.itemMaster?.itemCode}</td>
-                <td className="px-8 py-6">
-                  <div className="flex flex-col max-w-[300px]">
+                <td className="px-8 py-6 max-w-[200px] lg:max-w-[300px]">
+                  <div className="flex flex-col">
                     <span className="text-xs font-bold text-[#1D3534] truncate">{sheet.itemMaster?.description}</span>
                   </div>
                 </td>

@@ -22,6 +22,7 @@ interface SideNavProps {
   role: string
   onNavClick?: () => void
   isMobile?: boolean
+  isCollapsed?: boolean
 }
 
 const SECTION_ICONS: Record<string, any> = {
@@ -34,7 +35,7 @@ const SECTION_ICONS: Record<string, any> = {
   "Administration": Settings
 }
 
-export function SideNav({ role, onNavClick, isMobile = false }: SideNavProps) {
+export function SideNav({ role, onNavClick, isMobile = false, isCollapsed = false }: SideNavProps) {
   const pathname = usePathname()
   const navItems = getModulesForRole(role)
   const [expandedSection, setExpandedSection] = useState<string | null>(null)
@@ -137,8 +138,11 @@ export function SideNav({ role, onNavClick, isMobile = false }: SideNavProps) {
 
   return (
     <div className="relative w-full h-full min-h-[400px] bg-transparent">
-      <div className="py-3 px-4 space-y-2 h-full">
-        <h4 className="text-[9px] font-black tracking-[0.25em] text-[#9df2dc] uppercase px-3 mb-4">
+      <div className={cn("py-3 space-y-2 h-full", isCollapsed ? "px-2" : "px-4")}>
+        <h4 className={cn(
+          "text-[9px] font-black tracking-[0.25em] text-[#9df2dc] uppercase px-3 transition-all duration-300",
+          isCollapsed ? "opacity-0 h-0 overflow-hidden mb-0" : "opacity-100 mb-4"
+        )}>
           MAIN MENU
         </h4>
         
@@ -155,14 +159,15 @@ export function SideNav({ role, onNavClick, isMobile = false }: SideNavProps) {
               <HoverCardTrigger asChild>
                 <button
                   className={cn(
-                    "w-full group flex items-center justify-between gap-3 rounded-xl px-3 py-3 text-sm font-medium transition-all duration-300 ease-out border outline-none",
+                    "w-full group flex items-center rounded-xl py-3 text-sm font-medium transition-all duration-300 ease-out border outline-none",
+                    isCollapsed ? "justify-center px-0" : "justify-between px-3 gap-3",
                     isActiveCategory
                       ? "bg-white/10 text-white shadow-lg shadow-black/5 border-white/10"
                       : "text-white/80 hover:bg-white/10 hover:text-white border-transparent hover:shadow-lg hover:shadow-black/5 data-[state=open]:bg-white/10 data-[state=open]:text-white data-[state=open]:border-transparent"
                   )}
                   onClick={(e) => e.preventDefault()}
                 >
-                  <div className="flex items-center gap-3 flex-1 min-w-0">
+                  <div className={cn("flex items-center flex-1 min-w-0", isCollapsed ? "justify-center" : "gap-3")}>
                     <div className={cn(
                       "flex items-center justify-center transition-all p-1.5 rounded-lg h-8 w-8 shrink-0 shadow-sm border",
                       isActiveCategory
@@ -172,11 +177,15 @@ export function SideNav({ role, onNavClick, isMobile = false }: SideNavProps) {
                       <Icon className="h-4 w-4 stroke-[2px]" />
                     </div>
                     <span className={cn(
-                      "font-medium transition-all text-left leading-tight whitespace-nowrap truncate text-[13px]",
-                      isActiveCategory ? "text-white font-bold" : "group-data-[state=open]:text-white group-data-[state=open]:font-bold"
+                      "font-medium transition-all text-left leading-tight whitespace-nowrap truncate text-[13px] duration-300",
+                      isActiveCategory ? "text-white font-bold" : "group-data-[state=open]:text-white group-data-[state=open]:font-bold",
+                      isCollapsed ? "w-0 opacity-0 overflow-hidden" : "w-auto opacity-100"
                     )}>{sectionTitle}</span>
                   </div>
-                  <ChevronRight className="h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 group-data-[state=open]:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1 group-data-[state=open]:translate-x-1" />
+                  <ChevronRight className={cn(
+                    "h-4 w-4 shrink-0 opacity-50 group-hover:opacity-100 group-data-[state=open]:opacity-100 transition-opacity translate-x-0 group-hover:translate-x-1 group-data-[state=open]:translate-x-1",
+                    isCollapsed ? "hidden" : "block"
+                  )} />
                 </button>
               </HoverCardTrigger>
               
