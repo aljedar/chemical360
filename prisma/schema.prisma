@@ -241,6 +241,7 @@ model Supplier {
   tags             String?
   updatedAt        DateTime        @default(now()) @updatedAt
   website          String?
+  trn              String?
   purchaseOrders   PurchaseOrder[]
   auditLogs        SupplierAudit[]
 }

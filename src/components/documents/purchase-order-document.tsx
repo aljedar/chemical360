@@ -390,7 +390,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabelWhite}>TRN N°</Text>
-              <Text style={styles.metaValueWhite}>{supplier?.supplierCode || "N/A"}</Text>
+              <Text style={styles.metaValueWhite}>{supplier?.trn || "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabelWhite}>Address</Text>

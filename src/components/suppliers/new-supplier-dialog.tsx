@@ -46,6 +46,7 @@ const supplierSchema = z.object({
   email: z.string().email("Invalid email address").optional().or(z.literal("")),
   phone: z.string().optional(),
   website: z.string().optional(),
+  trn: z.string().optional(),
   scopeOfWork: z.string().optional(),
   tags: z.string().optional(),
   address: z.string().optional(),
@@ -65,6 +66,7 @@ export function NewSupplierDialog() {
       email: "",
       phone: "",
       website: "",
+      trn: "",
       address: "",
       scopeOfWork: "",
       tags: "",
@@ -242,6 +244,24 @@ export function NewSupplierDialog() {
                       </FormLabel>
                       <FormControl>
                         <Input placeholder="www.supplier.com" className="h-12 rounded-2xl border-slate-100 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-[#17686F]/20 transition-all font-medium" {...field} />
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  control={form.control}
+                  name="trn"
+                  render={({ field }) => (
+                    <FormItem className="space-y-3">
+                      <FormLabel className="text-xs font-black uppercase tracking-widest text-slate-400 flex items-center gap-2">
+                        <FileText className="h-3 w-3 text-[#17686F]" /> TRN Number
+                      </FormLabel>
+                      <FormControl>
+                        <Input placeholder="e.g. 1004555..." className="h-12 rounded-2xl border-slate-100 bg-slate-50/50 focus:bg-white focus:ring-2 focus:ring-[#17686F]/20 transition-all font-medium" {...field} />
                       </FormControl>
                       <FormMessage />
                     </FormItem>
