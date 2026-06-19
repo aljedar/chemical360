@@ -74,7 +74,7 @@ export function NotificationFeed() {
            )}
         </div>
       </PopoverTrigger>
-      <PopoverContent className="w-80 p-0 rounded-2xl shadow-xl border-slate-100/60" align="end">
+      <PopoverContent className="w-80 p-0 rounded-2xl shadow-xl border-slate-100/60 bg-white z-[100]" align="end">
         <div className="flex items-center justify-between p-4 border-b border-slate-100">
           <h4 className="font-bold text-sm text-slate-900">Notifications</h4>
           {unreadCount > 0 && (
