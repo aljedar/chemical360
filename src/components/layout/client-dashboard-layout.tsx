@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import Link from "next/link"
-import { Bell, Search as SearchIcon, Cloud, Menu } from "lucide-react"
+import { Bell, Search as SearchIcon, Cloud, Menu, ArrowRight } from "lucide-react"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { SideNav } from "@/components/layout/side-nav"
 import { MobileNav } from "@/components/layout/mobile-nav"
@@ -78,12 +78,19 @@ export function ClientDashboardLayout({
       )}>
         <header className="h-20 bg-white/70 backdrop-blur-xl flex items-center justify-between px-4 lg:px-8 sticky top-0 z-40 border-b border-indigo-50/50">
           <div className="flex items-center gap-4 flex-1 max-w-4xl">
-             <button 
-               onClick={() => setIsCollapsed(!isCollapsed)}
-               className="hidden lg:flex p-2.5 text-slate-500 hover:text-[#17686F] transition-all bg-slate-50 rounded-xl border border-slate-100 hover:bg-white hover:shadow-md active:scale-95 group"
-             >
-               <Menu className="h-5 w-5 group-hover:scale-110 transition-transform" />
-             </button>
+             <div className="relative hidden lg:flex items-center">
+               {isCollapsed && (
+                 <div className="absolute -left-8 flex items-center animate-pulse">
+                   <ArrowRight className="h-5 w-5 text-[#17686F] drop-shadow-md" />
+                 </div>
+               )}
+               <button 
+                 onClick={() => setIsCollapsed(!isCollapsed)}
+                 className="flex p-2.5 text-slate-500 hover:text-[#17686F] transition-all bg-slate-50 rounded-xl border border-slate-100 hover:bg-white hover:shadow-md active:scale-95 group"
+               >
+                 <Menu className="h-5 w-5 group-hover:scale-110 transition-transform" />
+               </button>
+             </div>
 
              <Link href="/dashboard" className="lg:hidden flex items-center gap-2">
                 <div className="h-8 w-8 rounded-lg bg-[#17686F] flex items-center justify-center">
