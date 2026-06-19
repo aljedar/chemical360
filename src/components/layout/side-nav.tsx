@@ -82,7 +82,7 @@ export function SideNav({ role, onNavClick, isMobile = false }: SideNavProps) {
                       <Icon className="h-4 w-4 stroke-[2px]" />
                     </div>
                     <span className={cn(
-                      "font-medium transition-all text-left leading-tight",
+                      "font-medium transition-all text-left leading-tight whitespace-nowrap truncate text-[13px]",
                       isActiveCategory ? "text-white font-bold" : ""
                     )}>{sectionTitle}</span>
                   </div>
@@ -172,7 +172,7 @@ export function SideNav({ role, onNavClick, isMobile = false }: SideNavProps) {
                       <Icon className="h-4 w-4 stroke-[2px]" />
                     </div>
                     <span className={cn(
-                      "font-medium transition-all text-left leading-tight",
+                      "font-medium transition-all text-left leading-tight whitespace-nowrap truncate text-[13px]",
                       isActiveCategory ? "text-white font-bold" : "group-data-[state=open]:text-white group-data-[state=open]:font-bold"
                     )}>{sectionTitle}</span>
                   </div>

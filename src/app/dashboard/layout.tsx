@@ -44,7 +44,7 @@ export default async function DashboardLayout({
   return (
     <div className="flex h-screen w-full bg-[#f8f9fd] font-sans antialiased text-slate-900 overflow-hidden">
       {/* SIDEBAR - INDUSTRIAL TEAL */}
-      <aside className="hidden lg:flex w-72 bg-gradient-to-b from-[#17686F] to-[#008F72] flex-col fixed inset-y-0 left-0 z-50 border-r border-[#17686F]/20 shadow-xl shadow-[#17686F]/20">
+      <aside className="hidden lg:flex w-[340px] bg-gradient-to-b from-[#17686F] to-[#008F72] flex-col fixed inset-y-0 left-0 z-50 border-r border-[#17686F]/20 shadow-xl shadow-[#17686F]/20">
         <div className="h-24 flex items-center px-10">
           <Link href="/dashboard" className="flex items-center gap-2 group">
              <div className="flex items-center gap-2">
@@ -86,7 +86,7 @@ export default async function DashboardLayout({
       </aside>
       
       {/* MAIN VIEWPORT */}
-      <div className="flex-1 flex flex-col min-h-screen lg:pl-72 w-full">
+      <div className="flex-1 flex flex-col min-h-screen lg:pl-[340px] w-full">
         <header className="h-20 bg-white/70 backdrop-blur-xl flex items-center justify-between px-6 lg:px-12 sticky top-0 z-40 border-b border-indigo-50/50">
           <div className="flex items-center gap-6 flex-1 max-w-4xl">
              <Link href="/dashboard" className="lg:hidden flex items-center gap-2">
