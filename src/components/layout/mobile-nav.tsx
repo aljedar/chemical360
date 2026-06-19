@@ -65,7 +65,7 @@ export function MobileNav({ role, session }: any) {
         </div>
 
         <div className="flex-1 overflow-y-auto pt-4">
-          <SideNav role={role} onNavClick={() => setIsOpen(false)} />
+          <SideNav role={role} onNavClick={() => setIsOpen(false)} isMobile={true} />
         </div>
 
         <div className="p-6 mt-auto">
