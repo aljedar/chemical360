@@ -378,7 +378,7 @@ export const QuotationDocument = ({
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabelWhite}>Client's Code</Text>
-              <Text style={styles.metaValueWhite}>{client?.trn || "N/A"}</Text>
+              <Text style={styles.metaValueWhite}>{client?.clientCode || (client?.name ? client.name.substring(0, 3).toUpperCase() : "N/A")}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabelWhite}>Address</Text>
