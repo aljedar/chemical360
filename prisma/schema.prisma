@@ -44,6 +44,18 @@ model User {
   receivedMessages ChatMessage[] @relation("ReceivedMessages")
   sentMessages     ChatMessage[] @relation("SentMessages")
   sessions         Session[]
+  notifications    Notification[]
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  userId    String
+  title     String
+  message   String
+  read      Boolean  @default(false)
+  link      String?
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 }
 
 model VerificationToken {

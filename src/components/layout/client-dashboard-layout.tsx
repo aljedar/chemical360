@@ -11,6 +11,9 @@ import { ErrorBoundary } from "@/components/shared/error-boundary"
 import { TeamChatWidget } from "@/components/chat/team-chat-widget"
 import { Breadcrumbs } from "@/components/layout/breadcrumbs"
 import { AutoRefresh } from "@/components/auto-refresh"
+import { CommandMenu } from "@/components/layout/command-menu"
+import { WeatherWidget } from "@/components/layout/weather-widget"
+import { NotificationFeed } from "@/components/layout/notification-feed"
 import { cn } from "@/lib/utils"
 
 export function ClientDashboardLayout({ 
@@ -20,9 +23,11 @@ export function ClientDashboardLayout({
   initials 
 }: any) {
   const [isCollapsed, setIsCollapsed] = React.useState(true)
+  const [commandOpen, setCommandOpen] = React.useState(false)
 
   return (
     <div className="flex h-screen w-full bg-[#f8f9fd] font-sans antialiased text-slate-900 overflow-hidden">
+      <CommandMenu open={commandOpen} setOpen={setCommandOpen} />
       {/* SIDEBAR - INDUSTRIAL TEAL */}
       <aside className={cn(
         "hidden lg:flex bg-gradient-to-b from-[#17686F] to-[#008F72] flex-col fixed inset-y-0 left-0 z-50 border-r border-[#17686F]/20 shadow-xl shadow-[#17686F]/20 transition-all duration-300 ease-in-out",
@@ -99,13 +104,14 @@ export function ClientDashboardLayout({
                 </div>
              </Link>
              
-             <div className="hidden md:flex items-center flex-1 max-w-md bg-slate-100/50 border border-slate-200/50 rounded-2xl px-5 py-2.5 text-slate-400 transition-all focus-within:bg-white focus-within:shadow-lg focus-within:shadow-indigo-100/30 focus-within:border-indigo-100">
+             <div 
+               onClick={() => setCommandOpen(true)}
+               className="hidden md:flex items-center flex-1 max-w-md cursor-pointer bg-slate-100/50 border border-slate-200/50 rounded-2xl px-5 py-2.5 text-slate-400 transition-all hover:bg-white hover:shadow-lg hover:shadow-indigo-100/30 hover:border-indigo-100"
+             >
                 <SearchIcon className="h-4 w-4 mr-3 text-slate-400" />
-                <input 
-                  type="text" 
-                  placeholder="Universal Research..." 
-                  className="bg-transparent border-none outline-none text-xs font-medium text-slate-900 w-full placeholder:text-slate-400"
-                />
+                <span className="text-xs font-medium text-slate-400 w-full">
+                  Universal Research...
+                </span>
                 <div className="ml-auto flex items-center gap-1 opacity-40">
                    <div className="px-1.5 py-0.5 rounded border border-slate-300 text-[10px] font-bold tracking-tighter">⌘</div>
                    <div className="px-1.5 py-0.5 rounded border border-slate-300 text-[10px] font-bold">K</div>
@@ -122,14 +128,9 @@ export function ClientDashboardLayout({
              </div>
 
              <div className="flex items-center gap-2">
-                <div className="relative p-2.5 text-slate-400 hover:text-[#17686F] transition-all cursor-pointer bg-slate-50/80 rounded-xl border border-indigo-50/50 hover:bg-white hover:shadow-lg hover:shadow-indigo-100/30">
-                   <Bell className="h-5 w-5" />
-                   <div className="absolute top-2.5 right-2.5 h-2 w-2 bg-rose-500 rounded-full border-2 border-white" />
-                </div>
+                <NotificationFeed />
                 
-                <div className="p-2.5 text-slate-400 hover:text-[#17686F] transition-all cursor-pointer bg-slate-50/80 rounded-xl border border-indigo-50/50 hover:bg-white hover:shadow-lg hover:shadow-indigo-100/30">
-                   <Cloud className="h-5 w-5" />
-                </div>
+                <WeatherWidget />
 
                 <div className="px-3 py-1 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center justify-center ml-2 hover:shadow-md transition-all cursor-pointer">
                    <img src="/logo-jsf.png" alt="JSF Logo" className="h-7 w-auto object-contain" />
