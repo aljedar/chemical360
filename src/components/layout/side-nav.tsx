@@ -66,6 +66,7 @@ export function SideNav({ role, onNavClick }: SideNavProps) {
               key={sectionTitle} 
               open={isOpen} 
               onOpenChange={(open) => setOpenPopover(open ? sectionTitle : null)}
+              modal={false}
             >
               <PopoverTrigger asChild>
                 <button
