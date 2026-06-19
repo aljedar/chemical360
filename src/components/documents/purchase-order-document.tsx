@@ -158,9 +158,9 @@ const styles = StyleSheet.create({
   colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
   colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6, paddingVertical: 6 },
   colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
-  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6, paddingVertical: 6 },
-  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingRight: 6, paddingVertical: 6 },
-  colAmount: { width: "15%", textAlign: "center", paddingRight: 6, paddingVertical: 6 },
+  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
+  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
+  colAmount: { width: "15%", textAlign: "center", paddingVertical: 6 },
   
   colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
   colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6, textAlign: "center" },
@@ -194,8 +194,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
-    textAlign: "right",
-    paddingRight: 6,
+    textAlign: "center",
     paddingVertical: 4,
   },
   wordsRow: {
@@ -488,10 +487,16 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
 
         {/* GENERAL REMARKS BOX */}
         {po.generalRemarks && (
-          <View style={[styles.paymentTermsBox, { minHeight: 40 }]}>
-            {po.generalRemarks.split('\n').map((line: string, i: number) => (
-              <Text key={i} style={styles.paymentTermsText}>{line}</Text>
-            ))}
+          <View wrap={false}>
+            <View style={[styles.beneficiaryItem, { marginTop: 10, marginBottom: 5 }]}>
+              <Text style={styles.beneficiaryBullet}>o</Text>
+              <Text style={styles.beneficiaryLabel}>Remarks:</Text>
+            </View>
+            <View style={[styles.paymentTermsBox, { minHeight: 40 }]}>
+              {po.generalRemarks.split('\n').map((line: string, i: number) => (
+                <Text key={i} style={styles.paymentTermsText}>{line}</Text>
+              ))}
+            </View>
           </View>
         )}
 
