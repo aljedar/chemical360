@@ -23,6 +23,7 @@ type QuotationRow = {
   jobOrders: { id: string, jobOrderNumber?: string | null }[]
   enquiry: {
     enquiryNumber: string
+    description?: string | null
     client: {
       name: string
       email: string | null

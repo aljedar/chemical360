@@ -18,6 +18,7 @@ export type JobOrderRow = {
     quotationNumber: string | null
     enquiry: {
       enquiryNumber: string
+      description?: string | null
       client: {
         name: string
       }
