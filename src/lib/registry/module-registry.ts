@@ -34,7 +34,7 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
-  section: "Control Panel" | "CRM & Commerce" | "Engineering & Production" | "Supply Chain & Stock" | "Finance & HR" | "Accounting" | "Administration"
+  section: "Control Panel" | "CRM & Commerce" | "Engineering & Production" | "Supply Chain & Stock" | "Finance & Human Resources" | "Accounting" | "Administration"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
@@ -49,13 +49,13 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
-    id: "analytics",
-    name: "Analytics",
-    href: "/dashboard/analytics",
-    icon: BarChart3,
+    id: "system_guide",
+    name: "System Guide",
+    href: "/dashboard/blueprint",
+    icon: BookOpen,
     roles: ["ADMIN", "MANAGER"],
     section: "Control Panel",
-    status: "PLANNED"
+    status: "ACTIVE"
   },
 
   // 2. CRM & Commerce
@@ -107,22 +107,13 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
-    id: "eng.bom",
-    name: "Formulas / BOM",
-    href: "/dashboard/engineering/bom",
-    icon: Calculator,
+    id: "product_builder",
+    name: "Product Builder",
+    href: "/dashboard/product-builder",
+    icon: Cog,
     roles: ["ADMIN", "MANAGER", "PRODUCTION"],
     section: "Engineering & Production",
-    status: "PLANNED"
-  },
-  {
-    id: "eng.production",
-    name: "Production Runs",
-    href: "/dashboard/engineering/production",
-    icon: Factory,
-    roles: ["ADMIN", "PRODUCTION", "MANAGER"],
-    section: "Engineering & Production",
-    status: "PLANNED"
+    status: "ACTIVE"
   },
 
   // 4. Supply Chain & Stock
@@ -139,7 +130,16 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     id: "item_master",
     name: "Item Master",
     href: "/dashboard/item-master",
-    icon: Boxes,
+    icon: Package,
+    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
+    section: "Engineering & Production",
+    status: "ACTIVE"
+  },
+  {
+    id: "suppliers",
+    name: "Suppliers",
+    href: "/dashboard/suppliers",
+    icon: Users,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
     section: "Supply Chain & Stock",
     status: "ACTIVE"
@@ -288,17 +288,26 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/invoices",
     icon: Receipt,
     roles: ["ADMIN", "FINANCE", "MANAGER"],
-    section: "Finance & HR",
+    section: "Finance & Human Resources",
     status: "ACTIVE"
   },
   {
     id: "finance.hr",
-    name: "Human Resources",
+    name: "HR Module",
     href: "/dashboard/hr",
     icon: Users2,
     roles: ["ADMIN", "HR", "MANAGER"],
-    section: "Finance & HR",
-    status: "BETA"
+    section: "Finance & Human Resources",
+    status: "ACTIVE"
+  },
+  {
+    id: "performance",
+    name: "Performance",
+    href: "/dashboard/analytics",
+    icon: BarChart3,
+    roles: ["ADMIN", "MANAGER", "FINANCE"],
+    section: "Finance & Human Resources",
+    status: "ACTIVE"
   },
   
   // 6. Administration
