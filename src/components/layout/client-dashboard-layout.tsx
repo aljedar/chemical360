@@ -79,16 +79,17 @@ export function ClientDashboardLayout({
         <header className="h-20 bg-white/70 backdrop-blur-xl flex items-center justify-between px-4 lg:px-8 sticky top-0 z-40 border-b border-indigo-50/50">
           <div className="flex items-center gap-4 flex-1 max-w-4xl">
              <div className="relative hidden lg:flex items-center">
-               {isCollapsed && (
-                 <div className="absolute -left-8 flex items-center animate-pulse">
-                   <ArrowRight className="h-5 w-5 text-[#17686F] drop-shadow-md" />
-                 </div>
-               )}
                <button 
                  onClick={() => setIsCollapsed(!isCollapsed)}
-                 className="flex p-2.5 text-slate-500 hover:text-[#17686F] transition-all bg-slate-50 rounded-xl border border-slate-100 hover:bg-white hover:shadow-md active:scale-95 group"
+                 className="relative flex p-2.5 text-slate-500 hover:text-[#17686F] transition-all bg-slate-50 rounded-xl border border-slate-100 hover:bg-white hover:shadow-md active:scale-95 group"
                >
                  <Menu className="h-5 w-5 group-hover:scale-110 transition-transform" />
+                 {isCollapsed && (
+                   <span className="absolute -top-1 -right-1 flex h-3 w-3">
+                     <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#17686F] opacity-75"></span>
+                     <span className="relative inline-flex rounded-full h-3 w-3 bg-[#17686F] border-2 border-white"></span>
+                   </span>
+                 )}
                </button>
              </div>
 
