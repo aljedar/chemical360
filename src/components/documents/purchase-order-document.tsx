@@ -343,8 +343,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
         {/* Absolute Footer Overlay */}
         {footerUrl ? <Image src={footerUrl} style={styles.footerImage} fixed /> : null}
 
-        {/* Background Watermark */}
-        {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
+        {/* Background Watermark Removed per user request */}
 
         {/* Header Section */}
         <View style={styles.headerRow}>

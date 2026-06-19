@@ -335,8 +335,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
         {/* Absolute Footer Overlay */}
         {footerUrl ? <Image src={footerUrl} style={[styles.footerImage, { height: type === "TAX" ? 112 : 82 }]} fixed /> : null}
 
-        {/* Background Watermark */}
-        {logoUrl ? <Image src={logoUrl} style={styles.watermark} fixed /> : null}
+        {/* Background Watermark Removed per user request */}
 
         {/* Title Section */}
         <View style={styles.titleSection}>
