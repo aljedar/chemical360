@@ -52,154 +52,155 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
         <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="p-10 space-y-8">
+      <div className="p-8 space-y-6">
 
         {/* META TABLES CONTAINER */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {/* LEFT TABLE: BILL TO */}
-          <div className="border border-slate-800 rounded-none overflow-hidden">
-            <table className="w-full border-collapse">
+        <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 gap-4">
+            {/* LEFT TABLE: BILL TO */}
+            <div>
+              <table className="w-full border-collapse border-2 border-black text-[11px]">
+                <tbody>
+                  <tr>
+                    <td className="w-1/3 bg-[#17686F] text-white font-bold text-center p-1 border border-black">Bill to</td>
+                    <td className="w-2/3 bg-[#17686F] text-white font-bold text-center p-1 border border-black">{client?.name}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">TRN N°</td>
+                    <td className="bg-white text-black text-center p-1 border border-black">{client?.trn || "N/A"}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Address</td>
+                    <td className="bg-white text-black text-center p-1 border border-black leading-tight">{client?.address || "N/A"}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">E-mail</td>
+                    <td className="bg-white text-black text-center p-1 border border-black">{client?.email || "N/A"}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Phone Number</td>
+                    <td className="bg-white text-black text-center p-1 border border-black">{client?.phone || "N/A"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* RIGHT TABLE: DOCUMENT INFO */}
+            <div>
+              <table className="w-full border-collapse border-2 border-black text-[11px]">
+                <tbody>
+                  <tr>
+                    <td className="w-[40%] bg-[#17686F] text-white font-bold text-center p-1 border border-black">Tax Invoice N°</td>
+                    <td className="w-[40%] bg-[#17686F] text-white font-bold text-center p-1 border border-black">{invoice.invoiceNumber}</td>
+                    <td className="w-[20%] bg-[#17686F] text-white font-bold text-center p-1 border border-black">REV0</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Date of Issue</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{new Date(invoice.issuedAt).toLocaleDateString()}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">LPO N°</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{invoice.lpoNumber || invoice.jobOrder?.clientPurchaseOrder || "N/A"}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Delivery Order N°</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{invoice.deliveryOrder?.doNumber || "N/A"}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Due Date</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Place of Delivery</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black leading-tight">{client?.address || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398"}</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* ITEMS TABLE */}
+          <div>
+            <table className="w-full border-collapse border-2 border-black text-[11px]">
+              <thead>
+                <tr>
+                  <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black w-12">Item N°</th>
+                  <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Item Description</th>
+                  <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black w-16">Unit</th>
+                  <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black w-24">Unit Price (AED)</th>
+                  <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black w-24">Quantity</th>
+                  <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black w-28">Amount (AED)</th>
+                </tr>
+              </thead>
               <tbody>
-                <tr className="border-b border-slate-800">
-                  <td className="w-28 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Bill to</td>
-                  <td className="p-2 text-[11px] font-black text-slate-900 align-middle">{client?.name}</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-28 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">TRN N°</td>
-                  <td className="p-2 text-[11px] font-bold text-slate-700 align-middle">{client?.trn || "N/A"}</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-28 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Address</td>
-                  <td className="p-2 text-[10px] font-medium text-slate-600 align-middle leading-relaxed">{client?.address || "N/A"}</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-28 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">E-mail</td>
-                  <td className="p-2 text-[10px] font-bold text-slate-500 align-middle">{client?.email || "N/A"}</td>
+                {items.map((item: any, idx: number) => (
+                  <tr key={idx} className="bg-white text-black text-center">
+                    <td className="p-1 border border-black font-bold">{idx + 1}</td>
+                    <td className="p-1 border border-black text-left font-bold">{item.description}</td>
+                    <td className="p-1 border border-black font-bold">{item.unit}</td>
+                    <td className="p-1 border border-black font-bold">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="p-1 border border-black font-bold">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    <td className="p-1 border border-black font-bold">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  </tr>
+                ))}
+                <tr>
+                  <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Subtotal Before Tax</td>
+                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                 </tr>
                 <tr>
-                  <td className="w-28 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Phone Number</td>
-                  <td className="p-2 text-[10px] font-bold text-slate-500 align-middle">{client?.phone || "N/A"}</td>
+                  <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Tax (VAT 5%)</td>
+                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                </tr>
+                <tr>
+                  <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Total Amount After Tax</td>
+                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                </tr>
+                <tr>
+                  <td colSpan={1} className="bg-[#111827] text-white font-bold text-center p-1 border border-black">Total in Words</td>
+                  <td colSpan={5} className="bg-[#111827] text-white font-bold text-center p-1 border border-black">{totalInWords}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
-          {/* RIGHT TABLE: DOCUMENT INFO */}
-          <div className="border border-slate-800 rounded-none overflow-hidden">
-            <table className="w-full border-collapse">
-              <tbody>
-                <tr className="border-b border-slate-800">
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Tax Invoice N°</td>
-                  <td className="p-2 text-[11px] font-black text-[#17686F] align-middle">{invoice.invoiceNumber}</td>
-                  <td className="w-16 bg-[#17686F] text-white font-black text-[10px] text-center p-2 border-l border-slate-800 align-middle">REV0</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Date of Issue</td>
-                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{new Date(invoice.issuedAt).toLocaleDateString()}</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">LPO N°</td>
-                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.lpoNumber || invoice.jobOrder?.clientPurchaseOrder || "N/A"}</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Delivery Order N°</td>
-                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.deliveryOrder?.doNumber || "N/A"}</td>
-                </tr>
-                <tr className="border-b border-slate-800">
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Due Date</td>
-                  <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
-                </tr>
-                <tr>
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Place of Delivery</td>
-                  <td colSpan={2} className="p-2 text-[10px] font-medium text-slate-600 align-middle leading-relaxed">{client?.address || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398"}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-
-        {/* ITEMS TABLE */}
-        <div className="border border-slate-800 overflow-hidden">
-          <table className="w-full border-collapse">
-            <thead>
-              <tr className="bg-[#17686F] text-white text-[10px] font-black uppercase tracking-wider border-b border-slate-800">
-                <th className="p-2.5 border-r border-slate-800 text-center w-16">Item N°</th>
-                <th className="p-2.5 border-r border-slate-800 text-left">Item Description</th>
-                <th className="p-2.5 border-r border-slate-800 text-center w-20">Unit</th>
-                <th className="p-2.5 border-r border-slate-800 text-right w-36">Unit Price (AED)</th>
-                <th className="p-2.5 border-r border-slate-800 text-right w-28">Quantity</th>
-                <th className="p-2.5 text-right w-40">Amount (AED)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item: any, idx: number) => (
-                <tr key={idx} className="border-b border-slate-800 text-[11px] font-bold text-slate-700">
-                  <td className="p-2.5 border-r border-slate-800 text-center">{idx + 1}</td>
-                  <td className="p-2.5 border-r border-slate-800 text-left text-slate-900">{item.description}</td>
-                  <td className="p-2.5 border-r border-slate-800 text-center">{item.unit}</td>
-                  <td className="p-2.5 border-r border-slate-800 text-right">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-2.5 border-r border-slate-800 text-right">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-2.5 text-right text-slate-900">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                </tr>
-              ))}
-              {/* SUB-TOTAL */}
-              <tr className="bg-[#17686F] text-white text-[11px] border-b border-slate-800">
-                <td colSpan={5} className="p-2 border-r border-slate-800 text-right font-black">Subtotal Before Tax</td>
-                <td className="p-2 text-right bg-white text-slate-900 font-black">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              {/* VAT */}
-              <tr className="bg-[#17686F] text-white text-[11px] border-b border-slate-800">
-                <td colSpan={5} className="p-2 border-r border-slate-800 text-right font-black">Tax (VAT 5%)</td>
-                <td className="p-2 text-right bg-white text-slate-900 font-black">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              {/* TOTAL */}
-              <tr className="bg-[#17686F] text-white text-[11px] border-b border-slate-800">
-                <td colSpan={5} className="p-2 border-r border-slate-800 text-right font-black">Total Amount After Tax</td>
-                <td className="p-2 text-right bg-white text-slate-900 font-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              {/* WORDS */}
-              <tr className="text-[11px]">
-                <td className="p-2 bg-[#17686F] text-white font-black text-center border-r border-slate-800 w-32" colSpan={1}>Total in Words</td>
-                <td className="p-2 text-left bg-slate-50 italic font-black text-slate-800 tracking-wide uppercase text-[10px]" colSpan={5}>
-                  {totalInWords}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* BOTTOM BENEFICIARY & SIGNATURES AREA */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-4">
-          <div className="space-y-4">
-            <h3 className="text-xs font-black uppercase tracking-wider text-slate-800">Beneficiary Details</h3>
-            <ul className="text-[11px] space-y-1.5 font-bold text-slate-600 tracking-wide pl-1">
-              <li className="flex"><span className="w-5 text-center">o</span> <span className="text-slate-500 mr-1">Beneficiary Name:</span> <span className="text-slate-800">Jedar Steel Factory LLC</span></li>
-              <li className="flex"><span className="w-5 text-center">o</span> <span className="text-slate-500 mr-1">Bank Name:</span> <span className="text-slate-800">National Bank of Umm Al Quwain</span></li>
-              <li className="flex"><span className="w-5 text-center">o</span> <span className="text-slate-500 mr-1">Account N°:</span> <span className="text-slate-800">0186463292</span></li>
-              <li className="flex"><span className="w-5 text-center">o</span> <span className="text-slate-500 mr-1">Swift Code:</span> <span className="text-slate-800">UMMQAEADXXX</span></li>
-              <li className="flex"><span className="w-5 text-center">o</span> <span className="text-slate-500 mr-1">IBAN N°:</span> <span className="text-slate-800">AE37042000000186463292</span></li>
-              <li className="flex"><span className="w-5 text-center">o</span> <span className="text-slate-500 mr-1">Remarks:</span> <span className="text-slate-800"></span></li>
+          {/* BENEFICIARY DETAILS */}
+          <div className="mt-4 px-1">
+            <h3 className="text-sm font-medium uppercase text-black mb-2 tracking-wide">BENEFICIARY DETAILS</h3>
+            <ul className="text-[12px] space-y-1 text-black font-medium pl-1 mb-4 leading-snug">
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> Jedar Steel Factory LLC</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> National Bank of Umm Al Quwain</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> 0186463292</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Swift Code:</span> UMMQAEADXXX</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">IBAN N°:</span> AE37042000000186463292</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Remarks:</span></span></li>
             </ul>
-            <div className="p-3 border border-slate-800 rounded-none italic text-[11px] font-bold text-slate-700 bg-white">
+            
+            <div className="p-4 border border-black min-h-[90px] text-[12px] italic text-black bg-white">
               - CDC (100 % payment by cheque on delivery).
             </div>
           </div>
 
-          {/* SIGNATURES BLOCK */}
-          <div className="relative border border-slate-800 flex flex-col h-48">
-            <div className="grid grid-cols-2 text-center text-white text-[10px] font-black uppercase tracking-wider border-b border-slate-800 bg-[#17686F]">
-              <div className="p-2 border-r border-slate-800">Beneficiary Signature</div>
-              <div className="p-2">Client's Signature</div>
-            </div>
-            <div className="flex-1 grid grid-cols-2 relative">
-              <div className="border-r border-slate-800 h-full"></div>
-              <div className="h-full"></div>
+          {/* SIGNATURES */}
+          <div className="mt-6 mb-4 relative">
+             <table className="w-full border-collapse border-2 border-black text-[12px]">
+                <thead>
+                  <tr>
+                    <th className="w-1/2 bg-[#0a2327] text-white font-bold text-center p-1 border border-black">Beneficiary Signature</th>
+                    <th className="w-1/2 bg-[#0a2327] text-white font-bold text-center p-1 border border-black">Client's Signature</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td className="h-24 border border-black bg-white relative"></td>
+                    <td className="h-24 border border-black bg-white"></td>
+                  </tr>
+                </tbody>
+             </table>
 
-              {/* PREMIUM STAMP OVERLAY */}
-              <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
-                <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-32 h-32 object-contain drop-shadow-sm" />
-              </div>
-            </div>
+             {/* SEAL */}
+             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90 mt-2">
+                <img src="/jsf-seal.png" alt="Seal" className="w-24 h-24 object-contain" />
+             </div>
           </div>
         </div>
       </div>

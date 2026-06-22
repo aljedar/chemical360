@@ -11,7 +11,7 @@ Write-Host "🚀 Starting Vercel Production Deployment for ARC System (Full Real
 
 # Deploy to Vercel with all necessary variables
 # NEXT_PUBLIC_ variables MUST be in --build-env to work in the browser
-npx vercel --prod `
+npx vercel --prod --name arc `
   --env DATABASE_URL=$DB_URL `
   --env NEXTAUTH_SECRET=$AUTH_SECRET `
   --env PUSHER_APP_ID=$P_APP_ID `
