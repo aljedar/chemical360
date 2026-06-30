@@ -4,28 +4,57 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 
 export async function createLedgerAccount(data: {
-  accountNumber: string;
+  accountNumber?: string;
   name: string;
   type: string;
   subType?: string;
   isActive?: boolean;
+  parentId?: string;
 }) {
   try {
+    let finalAccountNumber = data.accountNumber;
+
+    if (data.parentId) {
+      const parent = await prisma.ledgerAccount.findUnique({ where: { id: data.parentId } });
+      if (!parent) throw new Error("Parent account not found");
+      
+      const children = await prisma.ledgerAccount.findMany({
+        where: { parentId: parent.id },
+        orderBy: { accountNumber: 'desc' },
+        take: 1
+      });
+
+      if (children.length > 0) {
+        // Increment the last 4 digits
+        const lastCode = children[0].accountNumber;
+        const last4 = parseInt(lastCode.slice(4));
+        finalAccountNumber = parent.accountNumber + String(last4 + 1).padStart(4, '0');
+      } else {
+        // First child
+        finalAccountNumber = parent.accountNumber + "0001";
+      }
+    }
+
+    if (!finalAccountNumber) {
+      throw new Error("Account number is required if no parent is selected");
+    }
+
     const existing = await prisma.ledgerAccount.findUnique({
-      where: { accountNumber: data.accountNumber }
+      where: { accountNumber: finalAccountNumber }
     });
 
     if (existing) {
-      throw new Error(`Account number ${data.accountNumber} already exists`);
+      throw new Error(`Account number ${finalAccountNumber} already exists`);
     }
 
     const account = await prisma.ledgerAccount.create({
       data: {
-        accountNumber: data.accountNumber,
+        accountNumber: finalAccountNumber,
         name: data.name,
         type: data.type,
         subType: data.subType || null,
         isActive: data.isActive !== false,
+        parentId: data.parentId || null
       }
     });
 

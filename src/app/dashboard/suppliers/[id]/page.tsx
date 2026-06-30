@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
-import { Building2, Globe, Mail, Phone, ExternalLink, ShieldCheck, Tag, Calendar, FileText } from "lucide-react"
+import { Building2, Globe, Mail, Phone, ExternalLink, ShieldCheck, Tag, Calendar, FileText, History } from "lucide-react"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
 import { PageHeader } from "@/components/layout/page-header"
@@ -28,7 +28,13 @@ export default async function SupplierProfilePage({ params }: { params: { id: st
         description={`Supplier Profile for ${supplier.supplierCode || "PENDING"}`}
         icon={Building2}
       >
-        <ExportAuditButton supplier={supplier} />
+        <div className="flex gap-3">
+           <a href={`/dashboard/suppliers/${supplier.id}/history`} className="h-10 px-4 inline-flex items-center justify-center bg-white border border-slate-200 text-[#17686F] text-[11px] font-black uppercase tracking-widest rounded-xl hover:bg-slate-50 transition-colors shadow-sm hover:shadow-md">
+              <History className="h-4 w-4 mr-2" />
+              History
+           </a>
+           <ExportAuditButton supplier={supplier} />
+        </div>
       </PageHeader>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">

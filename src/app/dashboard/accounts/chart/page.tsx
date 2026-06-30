@@ -13,23 +13,63 @@ export default async function ChartOfAccountsPage() {
     }
   });
 
-  // Auto-seed dummy accounts if the ledger is completely empty
+  // Auto-seed main categories if the ledger is completely empty
   if (accounts.length === 0) {
-    const dummyAccounts = [
-      { accountNumber: "1001", name: "Cash in Hand", type: "ASSET", subType: "CURRENT_ASSET" },
-      { accountNumber: "1002", name: "Bank Account", type: "ASSET", subType: "CURRENT_ASSET" },
-      { accountNumber: "1100", name: "Accounts Receivable (Debtors)", type: "ASSET", subType: "CURRENT_ASSET" },
-      { accountNumber: "1200", name: "Inventory", type: "ASSET", subType: "CURRENT_ASSET" },
-      { accountNumber: "2001", name: "Accounts Payable (Creditors)", type: "LIABILITY", subType: "CURRENT_LIABILITY" },
-      { accountNumber: "2100", name: "VAT Payable", type: "LIABILITY", subType: "CURRENT_LIABILITY" },
-      { accountNumber: "3000", name: "Retained Earnings", type: "EQUITY" },
-      { accountNumber: "4000", name: "Sales Revenue", type: "REVENUE" },
-      { accountNumber: "5000", name: "Cost of Goods Sold (COGS)", type: "EXPENSE", subType: "COST_OF_SALES" },
-      { accountNumber: "6000", name: "General Expenses", type: "EXPENSE" },
+    const mainCategories = [
+      { accountNumber: "1101", name: "FURNITURE & FIXTURES", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
+      { accountNumber: "1104", name: "MACHINERY & EQUIPMENT", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
+      { accountNumber: "1105", name: "MOTOR VEHICLES", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
+      { accountNumber: "1110", name: "OFFICE EQUIPMENTS", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
+      { accountNumber: "1201", name: "CASH", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1202", name: "BANK", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1203", name: "PDC RECEIVED", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1205", name: "DEBTORS", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1207", name: "ADVANCES & OTHER RECEIVABLE", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1215", name: "LABOUR GUARANTEE", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1228", name: "PREPAID EXPENSES", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1229", name: "PREPAID INTEREST", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1230", name: "PREPAID INSURANCE", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1231", name: "PREPAID RENT", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      { accountNumber: "1250", name: "INVENTORY", type: "ASSET", subType: "CURRENT_ASSET", isControlAccount: true },
+      
+      { accountNumber: "2103", name: "PDC ISSUED", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2110", name: "CAR LOAN", type: "LIABILITY", subType: "LONG_TERM_LIABILITY", isControlAccount: true },
+      { accountNumber: "2201", name: "ACCUMULATED DEP'N", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2203", name: "ACCUMULATED DEP'N - EQUIP& FUR", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2204", name: "RENT PAYABLE", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2205", name: "CREDITORS", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2305", name: "PROVISION FOR EXPENSES", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2909", name: "VAT ACCOUNT", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      { accountNumber: "2910", name: "CORPORATE TAX ACCOUNT", type: "LIABILITY", subType: "CURRENT_LIABILITY", isControlAccount: true },
+      
+      { accountNumber: "3101", name: "CAPITAL", type: "EQUITY", subType: "EQUITY", isControlAccount: true },
+      { accountNumber: "3102", name: "OWNERS EQUITY ACCOUNT", type: "EQUITY", subType: "EQUITY", isControlAccount: true },
+      { accountNumber: "3901", name: "RETAINED EARNINGS", type: "EQUITY", subType: "EQUITY", isControlAccount: true },
+      
+      { accountNumber: "4101", name: "SALES", type: "REVENUE", subType: "REVENUE", isControlAccount: true },
+      { accountNumber: "4102", name: "SALES RETURN & DISCOUNT", type: "REVENUE", subType: "REVENUE", isControlAccount: true },
+      { accountNumber: "4103", name: "SALES RETURN", type: "REVENUE", subType: "REVENUE", isControlAccount: true },
+      { accountNumber: "4301", name: "OTHER INCOME", type: "REVENUE", subType: "REVENUE", isControlAccount: true },
+      
+      { accountNumber: "5101", name: "COST OF SALES", type: "EXPENSE", subType: "COST_OF_SALES", isControlAccount: true },
+      { accountNumber: "5301", name: "OTHER COST SALES", type: "EXPENSE", subType: "COST_OF_SALES", isControlAccount: true },
+      
+      { accountNumber: "6101", name: "GENERAL EXPENSES", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6104", name: "DEPRECIATION EXPENSE", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6105", name: "INSURANCE EXPENSES", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6106", name: "PETROL EXPENSES", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6107", name: "SALARY & WAGES", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6109", name: "DEPRECIATION EXPENSE - FUR & FIX", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6110", name: "MARKETING & DISTRIBUTION EXP", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6111", name: "CAR MAINTENANCE", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6112", name: "ALLOWANCE FOR DOUBTFUL ACCOUNT", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6113", name: "RENT EXPENSES", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6114", name: "BANK CHARGES", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
+      { accountNumber: "6120", name: "FINANCE COST", type: "EXPENSE", subType: "OPERATING_EXPENSE", isControlAccount: true },
     ];
 
     await prisma.$transaction(
-      dummyAccounts.map(acc => 
+      mainCategories.map(acc => 
         prisma.ledgerAccount.create({ data: { ...acc, isActive: true } })
       )
     );
@@ -39,19 +79,27 @@ export default async function ChartOfAccountsPage() {
     });
   }
 
+  // We only pass the main categories to the dialog so users can select them.
+  const mainCategoriesList = accounts.filter(a => a.isControlAccount);
+
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
         tagline="Financial Foundation"
         title="Chart of Accounts"
-        description="Master ledger list of all assets, liabilities, equity, revenue, and expenses."
+        description="Master ledger list showing main categories and their sub-ledgers."
         icon={BookOpen}
       >
         <div className="flex items-center gap-3">
+          <Button asChild variant="outline" className="h-12 border-[#17686F]/20 text-[#17686F] rounded-xl hover:bg-[#17686F]/5 hover:text-[#17686F] transition-all shadow-sm font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
+            <a href="/dashboard/accounts/reports/subledger">
+              <BookOpen className="h-4 w-4" /> Subledger Report
+            </a>
+          </Button>
           <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 hover:text-[#17686F] hover:border-[#17686F]/30 transition-all shadow-sm font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
             <Import className="h-4 w-4" /> CSV Import
           </Button>
-          <CreateAccountDialog />
+          <CreateAccountDialog mainCategories={mainCategoriesList} />
         </div>
       </PageHeader>
 
@@ -60,7 +108,7 @@ export default async function ChartOfAccountsPage() {
           columns={columns} 
           data={accounts} 
           filterColumn="name" 
-          searchPlaceholder="Search accounts by name..." 
+          searchPlaceholder="Search accounts by name or code..." 
         />
       </div>
     </div>

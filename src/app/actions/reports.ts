@@ -117,3 +117,170 @@ export async function getBalanceSheet(asOfDate?: Date) {
     netProfit: pnl.netProfit
   };
 }
+
+export type SubledgerTransaction = {
+  id: string;
+  date: Date;
+  reference: string | null;
+  description: string;
+  debit: number;
+  credit: number;
+  runningBalance: number;
+};
+
+export async function getSubledgerTransactions(accountId: string, startDate?: Date, endDate?: Date) {
+  const account = await prisma.ledgerAccount.findUnique({ where: { id: accountId } });
+  if (!account) return { account: null, openingBalance: 0, transactions: [] };
+
+  // Calculate opening balance (all posted transactions before startDate)
+  let openingBalance = 0;
+  if (startDate) {
+    const obLines = await prisma.journalLine.aggregate({
+      where: {
+        accountId,
+        journalEntry: {
+          status: "POSTED",
+          date: { lt: startDate }
+        }
+      },
+      _sum: {
+        debit: true,
+        credit: true
+      }
+    });
+    
+    const obDebit = Number(obLines._sum.debit) || 0;
+    const obCredit = Number(obLines._sum.credit) || 0;
+    openingBalance = ["ASSET", "EXPENSE"].includes(account.type) ? (obDebit - obCredit) : (obCredit - obDebit);
+  }
+
+  // Fetch transactions within the period
+  const lines = await prisma.journalLine.findMany({
+    where: {
+      accountId,
+      journalEntry: {
+        status: "POSTED",
+        ...(startDate || endDate ? {
+          date: {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {})
+          }
+        } : {})
+      }
+    },
+    include: {
+      journalEntry: true
+    },
+    orderBy: {
+      journalEntry: {
+        date: 'asc'
+      }
+    }
+  });
+
+  let runningBalance = openingBalance;
+  const transactions: SubledgerTransaction[] = lines.map(line => {
+    const debit = line.debit;
+    const credit = line.credit;
+    
+    if (["ASSET", "EXPENSE"].includes(account.type)) {
+      runningBalance += (debit - credit);
+    } else {
+      runningBalance += (credit - debit);
+    }
+
+    return {
+      id: line.id,
+      date: line.journalEntry.date,
+      reference: line.journalEntry.reference,
+      description: line.journalEntry.description,
+      debit,
+      credit,
+      runningBalance
+    };
+  });
+
+  return { account, openingBalance, transactions };
+}
+
+export type SubledgerSummaryItem = {
+  id: string;
+  accountNumber: string;
+  name: string;
+  type: string;
+  subType: string | null;
+  openingBalance: number;
+  totalDebit: number;
+  totalCredit: number;
+  closingBalance: number;
+};
+
+export async function getSubledgerSummary(startDate?: Date, endDate?: Date) {
+  const accounts = await prisma.ledgerAccount.findMany({
+    orderBy: { accountNumber: 'asc' }
+  });
+
+  // Fetch opening balances (all before startDate)
+  let openingBalances: any[] = [];
+  if (startDate) {
+    const ob = await prisma.journalLine.groupBy({
+      by: ['accountId'],
+      where: {
+        journalEntry: {
+          status: "POSTED",
+          date: { lt: startDate }
+        }
+      },
+      _sum: { debit: true, credit: true }
+    });
+    openingBalances = ob as any[];
+  }
+
+  // Fetch movement during the period
+  const movement = await prisma.journalLine.groupBy({
+    by: ['accountId'],
+    where: {
+      journalEntry: {
+        status: "POSTED",
+        ...(startDate || endDate ? {
+          date: {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {})
+          }
+        } : {})
+      }
+    },
+    _sum: { debit: true, credit: true }
+  });
+
+  const summary: SubledgerSummaryItem[] = accounts.map(acc => {
+    const obSum = openingBalances.find(ob => ob.accountId === acc.id)?._sum || { debit: 0, credit: 0 };
+    const movSum = movement.find(m => m.accountId === acc.id)?._sum || { debit: 0, credit: 0 };
+    
+    const isDebitNormal = ["ASSET", "EXPENSE"].includes(acc.type);
+    
+    const obDebit = Number(obSum.debit) || 0;
+    const obCredit = Number(obSum.credit) || 0;
+    const openingBalance = isDebitNormal ? (obDebit - obCredit) : (obCredit - obDebit);
+    
+    const totalDebit = Number(movSum.debit) || 0;
+    const totalCredit = Number(movSum.credit) || 0;
+    
+    const netMovement = isDebitNormal ? (totalDebit - totalCredit) : (totalCredit - totalDebit);
+    const closingBalance = openingBalance + netMovement;
+
+    return {
+      id: acc.id,
+      accountNumber: acc.accountNumber,
+      name: acc.name,
+      type: acc.type,
+      subType: acc.subType,
+      openingBalance,
+      totalDebit,
+      totalCredit,
+      closingBalance
+    };
+  });
+
+  return summary.filter(s => Math.abs(s.openingBalance) > 0 || s.totalDebit > 0 || s.totalCredit > 0 || Math.abs(s.closingBalance) > 0);
+}

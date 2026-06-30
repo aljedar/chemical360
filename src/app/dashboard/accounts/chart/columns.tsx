@@ -36,12 +36,15 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
     accessorKey: "name",
     header: "Account Name",
     cell: ({ row }) => {
+      const isSubLedger = row.original.accountNumber.length > 4;
       return (
-        <div className="flex items-center gap-3 py-1 min-w-[200px]">
-          <div className="h-8 w-8 rounded-lg bg-[#17686F]/10 flex items-center justify-center text-[#17686F] shrink-0 border border-[#17686F]/10">
+        <div className={`flex items-center gap-3 py-1 min-w-[200px] ${isSubLedger ? 'ml-8' : ''}`}>
+          <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 border ${isSubLedger ? 'bg-slate-50 text-slate-400 border-slate-100' : 'bg-[#17686F]/10 text-[#17686F] border-[#17686F]/10'}`}>
             <AlignLeft className="h-4 w-4" />
           </div>
-          <span className="font-bold text-[13px] text-[#2D3436]">{row.original.name}</span>
+          <span className={`text-[13px] ${isSubLedger ? 'font-semibold text-slate-500' : 'font-bold text-[#2D3436]'}`}>
+            {row.original.name}
+          </span>
         </div>
       )
     },

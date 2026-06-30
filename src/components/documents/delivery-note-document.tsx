@@ -1,196 +1,201 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
-import { Document, Page, Text, View, StyleSheet } from "@react-pdf/renderer"
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
+import { format } from "date-fns"
+
+const THEME = {
+  primary: "#093638", // Dark teal
+  border: "#000000",
+}
 
 const styles = StyleSheet.create({
   page: {
-    padding: 40,
+    padding: 0,
     fontFamily: "Helvetica",
     fontSize: 9,
-    color: "#1e293b",
+    color: "#000000",
     backgroundColor: "#ffffff",
   },
-  header: {
-    marginBottom: 30,
-    alignItems: "center",
+  contentContainer: {
+    paddingLeft: 30,
+    paddingRight: 30,
+    paddingTop: 10,
+    paddingBottom: 60,
+  },
+  headerBanner: {
+    width: "100%",
+    height: 80,
+    objectFit: "cover",
+    marginBottom: 10,
+  },
+  footerBanner: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    width: "100%",
+    height: 60,
+    objectFit: "cover",
   },
   title: {
-    fontSize: 28,
+    fontSize: 24,
     fontWeight: "bold",
-    color: "#17686F",
-    letterSpacing: 8,
+    color: THEME.primary,
+    textAlign: "center",
     textTransform: "uppercase",
-    marginBottom: 20,
+    marginBottom: 15,
   },
   infoSection: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 25,
+    marginBottom: 15,
   },
-  addressBox: {
-    width: "45%",
-  },
-  addressLabel: {
-    backgroundColor: "#17686F",
-    color: "#ffffff",
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 4,
-    fontSize: 7,
-    fontWeight: "bold",
-    textTransform: "uppercase",
-    marginBottom: 6,
-    alignSelf: "flex-start",
-  },
-  addressName: {
-    fontSize: 11,
-    fontWeight: "bold",
-    color: "#0f172a",
-    marginBottom: 2,
-  },
-  addressText: {
-    fontSize: 8,
-    color: "#64748b",
-    lineHeight: 1.4,
-  },
-  metaTable: {
-    width: "45%",
+  metaTableLeft: {
+    width: "48%",
     borderWidth: 1,
-    borderColor: "#e2e8f0",
+    borderColor: THEME.border,
+  },
+  metaTableRight: {
+    width: "48%",
+    borderWidth: 1,
+    borderColor: THEME.border,
   },
   metaRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#f1f5f9",
-    padding: 5,
+    borderBottomColor: THEME.border,
+    minHeight: 18,
+    alignItems: "center",
+  },
+  metaRowLast: {
+    borderBottomWidth: 0,
   },
   metaLabel: {
-    width: "40%",
-    color: "#64748b",
-    fontSize: 7,
+    width: "35%",
+    fontSize: 8,
     fontWeight: "bold",
-    textTransform: "uppercase",
-    backgroundColor: "#f8fafc",
-    padding: 4,
+    padding: 3,
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: THEME.border,
   },
   metaValue: {
-    width: "60%",
-    textAlign: "right",
-    fontWeight: "bold",
+    width: "65%",
     fontSize: 8,
-    padding: 4,
+    padding: 3,
+    textAlign: "center",
+  },
+  metaLabelDark: {
+    backgroundColor: THEME.primary,
+    color: "#ffffff",
+  },
+  metaValueDark: {
+    backgroundColor: THEME.primary,
+    color: "#ffffff",
+    fontWeight: "bold",
   },
   table: {
-    marginTop: 10,
+    width: "100%",
+    borderWidth: 1,
+    borderColor: THEME.border,
+    marginBottom: 15,
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#17686F",
-    paddingVertical: 8,
-    paddingHorizontal: 5,
+    backgroundColor: THEME.primary,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.border,
   },
   tableHeaderCol: {
     color: "#ffffff",
-    fontSize: 7,
+    fontSize: 8,
     fontWeight: "bold",
-    textTransform: "uppercase",
+    padding: 4,
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: THEME.border,
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#f1f5f9",
-    paddingVertical: 8,
-    paddingHorizontal: 5,
-    minHeight: 30,
+    borderBottomColor: THEME.border,
+    minHeight: 20,
     alignItems: "center",
   },
-  colNo: { width: "8%", textAlign: "center" },
-  colDesc: { width: "42%" },
-  colUnit: { width: "10%", textAlign: "center" },
-  colPurchased: { width: "13%", textAlign: "right" },
-  colDelivered: { width: "13%", textAlign: "right", color: "#17686F", fontWeight: "bold" },
-  colBalance: { width: "14%", textAlign: "right", fontWeight: "bold" },
+  tableRowLast: {
+    borderBottomWidth: 0,
+  },
+  tableCol: {
+    fontSize: 8,
+    padding: 4,
+    textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: THEME.border,
+  },
+  colNo: { width: "8%" },
+  colDesc: { width: "40%", textAlign: "left" },
+  colUnit: { width: "10%" },
+  colPurchased: { width: "14%" },
+  colDelivered: { width: "14%" },
+  colBalance: { width: "14%", borderRightWidth: 0 },
   
   termsSection: {
-    marginTop: 25,
-    padding: 15,
-    backgroundColor: "#f8fafc",
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#f1f5f9",
+    marginBottom: 10,
   },
   termsTitle: {
-    fontSize: 9,
+    fontSize: 11,
     fontWeight: "bold",
-    color: "#17686F",
-    textTransform: "uppercase",
     textAlign: "center",
-    marginBottom: 10,
-    letterSpacing: 2,
+    textTransform: "uppercase",
+    marginBottom: 8,
+    letterSpacing: 1,
   },
   termItem: {
     flexDirection: "row",
     marginBottom: 4,
+    paddingRight: 10,
   },
   termBullet: {
-    width: 10,
-    fontSize: 8,
-    color: "#17686F",
+    width: 12,
+    fontSize: 9,
+    textAlign: "center",
   },
   termText: {
     flex: 1,
-    fontSize: 7,
-    color: "#64748b",
+    fontSize: 8,
     lineHeight: 1.4,
   },
   termBold: {
     fontWeight: "bold",
-    color: "#334155",
   },
   remarksBox: {
     borderWidth: 1,
-    borderColor: "#1e293b",
-    padding: 6,
-    marginTop: 4,
-    minHeight: 45,
+    borderColor: THEME.border,
+    minHeight: 60,
+    marginTop: 2,
+    marginBottom: 15,
   },
-  footer: {
-    marginTop: 30,
+  signatureSection: {
     flexDirection: "row",
     justifyContent: "space-between",
+    marginBottom: 60, // Space for footer
   },
   signatureBox: {
     width: "48%",
-    height: 80,
     borderWidth: 1,
-    borderColor: "#f1f5f9",
-    borderRadius: 20,
-    justifyContent: "flex-end",
-    padding: 10,
-    alignItems: "center",
+    borderColor: THEME.border,
   },
-  signatureLine: {
-    width: "100%",
-    height: 1,
-    backgroundColor: "#e2e8f0",
-    marginBottom: 4,
-  },
-  signatureLabel: {
-    fontSize: 7,
-    color: "#94a3b8",
+  signatureHeader: {
+    backgroundColor: THEME.primary,
+    color: "#ffffff",
+    fontSize: 8,
     fontWeight: "bold",
-    textTransform: "uppercase",
-  },
-  bottomNote: {
-    position: "absolute",
-    bottom: 30,
-    left: 40,
-    right: 40,
     textAlign: "center",
-    color: "#cbd5e1",
-    fontSize: 7,
-    textTransform: "uppercase",
-    letterSpacing: 1,
+    padding: 4,
+    borderBottomWidth: 1,
+    borderBottomColor: THEME.border,
+  },
+  signatureBody: {
+    height: 50,
   }
 })
 
@@ -208,66 +213,93 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
     }
   })
 
+  // Using raw domain for consistent server-side rendering on Vercel
+  const baseUrl = "https://arc-lake-psi.vercel.app"
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        <View style={styles.header}>
-          <Text style={styles.title}>Delivery Note</Text>
-        </View>
-
-        <View style={styles.infoSection}>
-          <View style={styles.addressBox}>
-            <Text style={styles.addressLabel}>Delivered To</Text>
-            <Text style={styles.addressName}>{client?.name}</Text>
-            <Text style={[styles.addressText, { fontWeight: "bold" }]}>TRN N°: {client?.trn || "N/A"}</Text>
-            <Text style={styles.addressText}>{client?.address || "United Arab Emirates"}</Text>
-            <Text style={styles.addressText}>{client?.email}</Text>
-            <Text style={styles.addressText}>{client?.phone}</Text>
-          </View>
-          <View style={styles.metaTable}>
+        {/* Banner Images */}
+        <Image src={`${baseUrl}/do-header.png`} style={styles.headerBanner} />
+        
+        <View style={styles.contentContainer}>
+          <View style={styles.infoSection}>
+          {/* Left Meta Table */}
+          <View style={styles.metaTableLeft}>
             <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, { backgroundColor: "#17686F", color: "#fff" }]}>Delivery Order N°</Text>
-              <Text style={styles.metaValue}>{deliveryOrder.doNumber}</Text>
+              <Text style={[styles.metaLabel, styles.metaLabelDark]}>Delivered to</Text>
+              <Text style={[styles.metaValue, styles.metaValueDark]}>{client?.name || "N/A"}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>TRN N°</Text>
+              <Text style={styles.metaValue}>{client?.trn || "N/A"}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>Address</Text>
+              <Text style={styles.metaValue}>{client?.address || "N/A"}</Text>
+            </View>
+            <View style={styles.metaRow}>
+              <Text style={styles.metaLabel}>E-mail</Text>
+              <Text style={styles.metaValue}>{client?.email || "N/A"}</Text>
+            </View>
+            <View style={[styles.metaRow, styles.metaRowLast]}>
+              <Text style={styles.metaLabel}>Phone Number</Text>
+              <Text style={styles.metaValue}>{client?.phone || "N/A"}</Text>
+            </View>
+          </View>
+
+          {/* Right Meta Table */}
+          <View style={styles.metaTableRight}>
+            <View style={styles.metaRow}>
+              <Text style={[styles.metaLabel, styles.metaLabelDark, { width: "35%" }]}>Deliver Order N°</Text>
+              <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber}</Text>
+              <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV0</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Date of Issue</Text>
-              <Text style={styles.metaValue}>{new Date(deliveryOrder.date).toLocaleDateString()}</Text>
+              <Text style={styles.metaValue}>{deliveryOrder.date ? format(new Date(deliveryOrder.date), "dd/MM/yyyy") : "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>LPO Reference</Text>
+              <Text style={styles.metaLabel}>LPO N°</Text>
               <Text style={styles.metaValue}>{deliveryOrder.jobOrder?.clientPurchaseOrder || "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Job Order N°</Text>
-              <Text style={styles.metaValue}>JO-{deliveryOrder.jobOrderId.slice(0, 8).toUpperCase()}</Text>
+              <Text style={styles.metaValue}>JO-{deliveryOrder.jobOrderId.slice(0, 6).toUpperCase()}</Text>
+            </View>
+            <View style={[styles.metaRow, styles.metaRowLast]}>
+              <Text style={styles.metaLabel}>Place of Delivery</Text>
+              <Text style={styles.metaValue}>{client?.address || "N/A"}</Text>
             </View>
           </View>
         </View>
 
+        {/* Main Items Table */}
         <View style={styles.table}>
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCol, styles.colNo]}>#</Text>
+            <Text style={[styles.tableHeaderCol, styles.colNo]}>Item N°</Text>
             <Text style={[styles.tableHeaderCol, styles.colDesc]}>Item Description</Text>
             <Text style={[styles.tableHeaderCol, styles.colUnit]}>Unit</Text>
-            <Text style={[styles.tableHeaderCol, styles.colPurchased]}>Purchased</Text>
-            <Text style={[styles.tableHeaderCol, styles.colDelivered]}>Delivered</Text>
-            <Text style={[styles.tableHeaderCol, styles.colBalance]}>Balance</Text>
+            <Text style={[styles.tableHeaderCol, styles.colPurchased]}>Purchased Quantity</Text>
+            <Text style={[styles.tableHeaderCol, styles.colDelivered]}>Quantity Delivered</Text>
+            <Text style={[styles.tableHeaderCol, styles.colBalance, { borderRightWidth: 0 }]}>Balance</Text>
           </View>
 
           {items.map((item: any, idx: number) => (
-            <View key={idx} style={styles.tableRow}>
-              <Text style={styles.colNo}>{idx + 1}</Text>
-              <Text style={styles.colDesc}>{item.description}</Text>
-              <Text style={styles.colUnit}>{item.unit}</Text>
-              <Text style={styles.colPurchased}>{item.purchasedQty.toLocaleString()}</Text>
-              <Text style={styles.colDelivered}>{item.deliveredQty.toLocaleString()}</Text>
-              <Text style={styles.colBalance}>{item.balance.toLocaleString()}</Text>
+            <View key={idx} style={[styles.tableRow, idx === items.length - 1 ? styles.tableRowLast : {}]}>
+              <Text style={[styles.tableCol, styles.colNo]}>{idx + 1}</Text>
+              <Text style={[styles.tableCol, styles.colDesc]}>{item.description}</Text>
+              <Text style={[styles.tableCol, styles.colUnit]}>{item.unit}</Text>
+              <Text style={[styles.tableCol, styles.colPurchased]}>{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+              <Text style={[styles.tableCol, styles.colDelivered]}>{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+              <Text style={[styles.tableCol, styles.colBalance, { borderRightWidth: 0 }]}>{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
             </View>
           ))}
         </View>
 
+        {/* Terms and Conditions */}
         <View style={styles.termsSection}>
-          <Text style={styles.termsTitle}>Terms and Conditions</Text>
+          <Text style={styles.termsTitle}>TERMS AND CONDITIONS</Text>
           <View style={styles.termItem}>
             <Text style={styles.termBullet}>o</Text>
             <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</Text>
@@ -293,25 +325,27 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
             <Text style={styles.termText}><Text style={styles.termBold}>Remarks:</Text></Text>
           </View>
           <View style={styles.remarksBox}>
-            {(deliveryOrder.remarks || "").split('\n').map((line: string, i: number) => (
-              <Text key={i} style={{ fontSize: 7, color: "#1e293b", marginBottom: 1 }}>{line}</Text>
-            ))}
+            <Text style={{ padding: 4, fontSize: 8 }}>{deliveryOrder.remarks || ""}</Text>
           </View>
         </View>
 
-        <View style={styles.footer}>
-          <View style={[styles.signatureBox, { backgroundColor: "#f8fafc" }]}>
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureLabel}>Prepared By</Text>
+        {/* Signatures */}
+        <View style={styles.signatureSection}>
+          <View style={styles.signatureBox}>
+            <Text style={styles.signatureHeader}>Prepared by</Text>
+            <View style={styles.signatureBody}></View>
           </View>
           <View style={styles.signatureBox}>
-            <View style={styles.signatureLine} />
-            <Text style={styles.signatureLabel}>Client Full Name & Signature</Text>
+            <Text style={styles.signatureHeader}>Client's Full Name, Date & Signature</Text>
+            <View style={styles.signatureBody}></View>
           </View>
         </View>
+        </View>
 
-        <Text style={styles.bottomNote}>Electronic Delivery Record Generated via Jedar Steel Factory - ARC</Text>
+        {/* Footer Banner */}
+        <Image src={`${baseUrl}/do-footer.png`} style={styles.footerBanner} fixed />
       </Page>
     </Document>
   )
 }
+

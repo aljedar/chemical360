@@ -10,7 +10,7 @@ import {
   DialogContent,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Hash, Plus, AlignLeft, Layers, Tag, BookOpen } from "lucide-react"
+import { Hash, Plus, AlignLeft, Layers, Tag, BookOpen, Network } from "lucide-react"
 import {
   Form,
   FormControl,
@@ -18,6 +18,7 @@ import {
   FormItem,
   FormLabel,
   FormMessage,
+  FormDescription
 } from "@/components/ui/form"
 import {
   Select,
@@ -31,34 +32,59 @@ import { createLedgerAccount } from "@/app/actions/accounting"
 import { toast } from "sonner"
 
 const formSchema = z.object({
-  accountNumber: z.string().min(1, "Account number is required"),
+  parentId: z.string().optional(),
+  accountNumber: z.string().optional(),
   name: z.string().min(1, "Account name is required"),
   type: z.string().min(1, "Type is required"),
   subType: z.string().optional()
+}).refine(data => {
+  // If parentId is not set, accountNumber is required
+  if (!data.parentId && !data.accountNumber) return false;
+  return true;
+}, {
+  message: "Account code is required if this is a Main Category",
+  path: ["accountNumber"]
 })
 
 type FormValues = z.infer<typeof formSchema>
 
-export function CreateAccountDialog() {
+export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: any[] }) {
   const [open, setOpen] = React.useState(false)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
+      parentId: "none",
       accountNumber: "",
       name: "",
       type: "ASSET",
       subType: ""
     },
   })
+  
+  const selectedParentId = form.watch("parentId");
+
+  // Auto-fill type based on parent
+  React.useEffect(() => {
+    if (selectedParentId && selectedParentId !== "none") {
+      const parent = mainCategories.find(c => c.id === selectedParentId);
+      if (parent) {
+        form.setValue("type", parent.type);
+        if (parent.subType) {
+          form.setValue("subType", parent.subType);
+        }
+      }
+    }
+  }, [selectedParentId, mainCategories, form]);
 
   async function onSubmit(values: FormValues) {
     try {
       const res = await createLedgerAccount({
-        accountNumber: values.accountNumber,
+        accountNumber: values.parentId !== "none" ? undefined : values.accountNumber,
         name: values.name,
         type: values.type,
-        subType: values.subType || undefined
+        subType: values.subType || undefined,
+        parentId: values.parentId !== "none" ? values.parentId : undefined
       })
 
       if (!res.success) {
@@ -94,7 +120,7 @@ export function CreateAccountDialog() {
                 </div>
                 <div>
                    <h2 className="text-2xl font-black tracking-tight">New Ledger Account</h2>
-                   <p className="text-white/60 text-sm font-medium">Add a new account to the Chart of Accounts</p>
+                   <p className="text-white/60 text-sm font-medium">Add a sub-ledger or new main category</p>
                 </div>
              </div>
            </div>
@@ -104,32 +130,66 @@ export function CreateAccountDialog() {
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
               <div className="grid grid-cols-2 gap-6 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
+                
                 <FormField
                   control={form.control}
-                  name="accountNumber"
+                  name="parentId"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className="col-span-2">
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                        <Hash className="h-3 w-3 text-[#17686F]" /> Account Code
+                        <Network className="h-3 w-3 text-[#17686F]" /> Main Category (Parent)
                       </FormLabel>
-                      <FormControl>
-                        <Input placeholder="e.g. 10000000" className={inputStyle} {...field} />
-                      </FormControl>
+                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                        <FormControl>
+                          <SelectTrigger className={inputStyle}>
+                            <SelectValue placeholder="Select Main Category" />
+                          </SelectTrigger>
+                        </FormControl>
+                        <SelectContent className="max-h-64 rounded-xl border border-slate-100 bg-white shadow-xl">
+                          <SelectItem value="none" className="font-bold text-xs text-[#17686F]">-- This is a new Main Category --</SelectItem>
+                          {mainCategories.map(cat => (
+                            <SelectItem key={cat.id} value={cat.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
+                              {cat.accountNumber} - {cat.name}
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
+                      <FormDescription className="text-[10px] ml-1 mt-1 font-semibold text-slate-400">
+                        Select a category to automatically assign the next 8-digit code.
+                      </FormDescription>
                       <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
                     </FormItem>
                   )}
                 />
+
+                {selectedParentId === "none" && (
+                  <FormField
+                    control={form.control}
+                    name="accountNumber"
+                    render={({ field }) => (
+                      <FormItem>
+                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                          <Hash className="h-3 w-3 text-[#17686F]" /> 4-Digit Code
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 1101" className={inputStyle} {...field} />
+                        </FormControl>
+                        <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
-                    <FormItem>
+                    <FormItem className={selectedParentId !== "none" ? "col-span-2" : ""}>
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <AlignLeft className="h-3 w-3 text-[#17686F]" /> Account Name
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. Cash in Bank" className={inputStyle} {...field} />
+                        <Input placeholder="e.g. Office Chairs" className={inputStyle} {...field} />
                       </FormControl>
                       <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
                     </FormItem>
@@ -144,7 +204,7 @@ export function CreateAccountDialog() {
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <Layers className="h-3 w-3 text-[#17686F]" /> Primary Type
                       </FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select onValueChange={field.onChange} value={field.value} disabled={selectedParentId !== "none"}>
                         <FormControl>
                           <SelectTrigger className={inputStyle}>
                             <SelectValue placeholder="Select type" />
@@ -172,7 +232,7 @@ export function CreateAccountDialog() {
                         <Tag className="h-3 w-3 text-[#17686F]" /> Classification (Optional)
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. CURRENT_ASSET" className={inputStyle} {...field} />
+                        <Input placeholder="e.g. CURRENT_ASSET" className={inputStyle} {...field} disabled={selectedParentId !== "none"} />
                       </FormControl>
                       <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
                     </FormItem>

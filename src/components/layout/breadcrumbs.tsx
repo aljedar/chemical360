@@ -6,6 +6,12 @@ import { usePathname } from "next/navigation"
 import { ChevronRight, Home } from "lucide-react"
 import { cn } from "@/lib/utils"
 
+const NON_CLICKABLE_PATHS = new Set([
+  "/dashboard/accounts",
+  "/dashboard/accounts/reports",
+  "/dashboard/engineering"
+])
+
 export function Breadcrumbs() {
   const pathname = usePathname()
   
@@ -45,17 +51,23 @@ export function Breadcrumbs() {
       {breadcrumbItems.map((item, index) => (
         <React.Fragment key={item.path}>
           <ChevronRight className="h-3 w-3 text-slate-300 shrink-0" />
-          <Link
-            href={item.path}
-            className={cn(
-              "text-[10px] font-black uppercase tracking-[0.1em] transition-colors",
-              item.isLast 
-                ? "text-[#17686F] pointer-events-none" 
-                : "text-slate-400 hover:text-[#17686F]"
-            )}
-          >
-            {item.title}
-          </Link>
+          {item.isLast || NON_CLICKABLE_PATHS.has(item.path) ? (
+            <span
+              className={cn(
+                "text-[10px] font-black uppercase tracking-[0.1em] cursor-default",
+                item.isLast ? "text-[#17686F]" : "text-slate-400"
+              )}
+            >
+              {item.title}
+            </span>
+          ) : (
+            <Link
+              href={item.path}
+              className="text-[10px] font-black uppercase tracking-[0.1em] text-slate-400 hover:text-[#17686F] transition-colors"
+            >
+              {item.title}
+            </Link>
+          )}
         </React.Fragment>
       ))}
     </nav>

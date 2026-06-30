@@ -13,6 +13,7 @@ import { CreateQuotationDialog } from "@/components/quotations/create-quotation-
 import { cn } from "@/lib/utils"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { SendAcknowledgementButton } from "./send-ack-button"
 
 export default async function EnquiryDetailPage({ params }: { params: { id: string } }) {
   const enquiry = await prisma.enquiry.findUnique({
@@ -68,6 +69,7 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
           {isApproved && (
             <CreateQuotationDialog enquiryId={enquiry.id} enquiryNumber={enquiry.enquiryNumber} />
           )}
+          <SendAcknowledgementButton enquiryId={enquiry.id} />
           <Button variant="outline" className="h-12 rounded-2xl border-slate-100 text-slate-600 font-bold text-[11px] uppercase tracking-widest px-6 shadow-sm hover:bg-slate-50 transition-all gap-2">
             <ExternalLink className="h-4 w-4" /> Export Protocol
           </Button>

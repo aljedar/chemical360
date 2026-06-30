@@ -10,6 +10,21 @@ const nextConfig = {
     async redirects() {
       return [
         {
+          source: '/dashboard/accounts/reports',
+          destination: '/dashboard/accounts/reports/subledger',
+          permanent: true,
+        },
+        {
+          source: '/dashboard/accounts',
+          destination: '/dashboard/accounts/chart',
+          permanent: true,
+        },
+        {
+          source: '/dashboard/engineering',
+          destination: '/dashboard/engineering/bom',
+          permanent: true,
+        },
+        {
           source: '/dashboard/inventory',
           destination: '/dashboard/stock',
           permanent: true,

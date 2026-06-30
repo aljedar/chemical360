@@ -83,7 +83,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [selectedEmpId, setSelectedEmpId] = useState<string | null>(
     initialEmployees.length > 0 ? initialEmployees[0].id : null
   )
-  const [activeTab, setActiveTab] = useState<"profile" | "leaves" | "payroll">("profile")
+  const [activeTab, setActiveTab] = useState<"general" | "contact" | "safety" | "car" | "tech">("general")
   const [searchQuery, setSearchQuery] = useState("")
   
   // Quick Filters
@@ -469,6 +469,130 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     } catch (err: any) {
       console.error(err)
       toast.error("Rejection error")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleAddAddonInline = async (type: string, cost: number, details: string) => {
+    if (!selectedEmployee) return
+    
+    const updatedAddons = [
+      ...selectedEmployee.addons.map((a: any) => ({
+        type: a.type,
+        cost: parseFloat(a.cost) || 0,
+        details: a.details || null
+      })),
+      { type, cost: parseFloat(cost as any) || 0, details }
+    ]
+
+    const payload = {
+      name: selectedEmployee.name,
+      lastName: selectedEmployee.lastName,
+      personalPhone: selectedEmployee.personalPhone,
+      personalEmail: selectedEmployee.personalEmail,
+      address: selectedEmployee.address,
+      department: selectedEmployee.department,
+      company: selectedEmployee.company,
+      location: selectedEmployee.location,
+      gender: selectedEmployee.gender,
+      country: selectedEmployee.country,
+      birthDate: selectedEmployee.birthDate,
+      photoFileId: selectedEmployee.photoFileId,
+      eid: selectedEmployee.eid,
+      eidFileId: selectedEmployee.eidFileId,
+      eidExpiryDate: selectedEmployee.eidExpiryDate,
+      contractFileId: selectedEmployee.contractFileId,
+      contractExpiryDate: selectedEmployee.contractExpiryDate,
+      passportId: selectedEmployee.passportId,
+      passportIssueDate: selectedEmployee.passportIssueDate,
+      passportExpiryDate: selectedEmployee.passportExpiryDate,
+      labourCardId: selectedEmployee.labourCardId,
+      labourCardExpiryDate: selectedEmployee.labourCardExpiryDate,
+      salary: selectedEmployee.salary,
+      insuranceCost: selectedEmployee.insuranceCost,
+      insuranceDetails: selectedEmployee.insuranceDetails,
+      leaveAllowance: selectedEmployee.leaveAllowance,
+      addons: updatedAddons
+    }
+
+    setActionLoading("addon-inline")
+    try {
+      const res = await updateEmployee(selectedEmployee.id, payload)
+      if (res.success && res.employee) {
+        setEmployees(prev => prev.map(e => e.id === selectedEmployee.id ? { 
+          ...e, 
+          addons: res.employee.addons 
+        } : e))
+        toast.success("Asset assigned successfully!")
+      } else {
+        toast.error(res.message || "Failed to assign asset")
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error("Error assigning asset")
+    } finally {
+      setActionLoading(null)
+    }
+  }
+
+  const handleRemoveAddonInline = async (addonId: string) => {
+    if (!selectedEmployee) return
+    if (!confirm("Are you sure you want to remove this asset?")) return
+
+    const updatedAddons = selectedEmployee.addons
+      .filter((a: any) => a.id !== addonId)
+      .map((a: any) => ({
+        type: a.type,
+        cost: parseFloat(a.cost) || 0,
+        details: a.details || null
+      }))
+
+    const payload = {
+      name: selectedEmployee.name,
+      lastName: selectedEmployee.lastName,
+      personalPhone: selectedEmployee.personalPhone,
+      personalEmail: selectedEmployee.personalEmail,
+      address: selectedEmployee.address,
+      department: selectedEmployee.department,
+      company: selectedEmployee.company,
+      location: selectedEmployee.location,
+      gender: selectedEmployee.gender,
+      country: selectedEmployee.country,
+      birthDate: selectedEmployee.birthDate,
+      photoFileId: selectedEmployee.photoFileId,
+      eid: selectedEmployee.eid,
+      eidFileId: selectedEmployee.eidFileId,
+      eidExpiryDate: selectedEmployee.eidExpiryDate,
+      contractFileId: selectedEmployee.contractFileId,
+      contractExpiryDate: selectedEmployee.contractExpiryDate,
+      passportId: selectedEmployee.passportId,
+      passportIssueDate: selectedEmployee.passportIssueDate,
+      passportExpiryDate: selectedEmployee.passportExpiryDate,
+      labourCardId: selectedEmployee.labourCardId,
+      labourCardExpiryDate: selectedEmployee.labourCardExpiryDate,
+      salary: selectedEmployee.salary,
+      insuranceCost: selectedEmployee.insuranceCost,
+      insuranceDetails: selectedEmployee.insuranceDetails,
+      leaveAllowance: selectedEmployee.leaveAllowance,
+      addons: updatedAddons
+    }
+
+    setActionLoading("addon-inline")
+    try {
+      const res = await updateEmployee(selectedEmployee.id, payload)
+      if (res.success && res.employee) {
+        setEmployees(prev => prev.map(e => e.id === selectedEmployee.id ? { 
+          ...e, 
+          addons: res.employee.addons 
+        } : e))
+        toast.success("Asset removed successfully!")
+      } else {
+        toast.error(res.message || "Failed to remove asset")
+      }
+    } catch (err) {
+      console.error(err)
+      toast.error("Error removing asset")
     } finally {
       setActionLoading(null)
     }
@@ -1130,18 +1254,22 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
               </div>
 
               {/* Workspace Navigation Tabs */}
-              <div className="flex border-b border-slate-100 px-8 bg-white gap-8 pt-4 shrink-0">
-                {(["profile", "leaves", "payroll"] as const).map(tab => (
+              <div className="flex border-b border-slate-100 px-8 bg-white gap-8 pt-4 shrink-0 overflow-x-auto scrollbar-none">
+                {(["general", "contact", "safety", "car", "tech"] as const).map(tab => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`pb-4 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all ${
+                    className={`pb-4 text-[10px] font-black uppercase tracking-widest border-b-2 transition-all whitespace-nowrap ${
                       activeTab === tab 
                         ? "border-[#17686F] text-[#17686F]" 
                         : "border-transparent text-slate-400 hover:text-slate-600"
                     }`}
                   >
-                    {tab === "profile" ? "Compliance Locker" : tab === "leaves" ? "Leaves & Signatures" : "Compensation & Pay slip"}
+                    {tab === "general" ? "List of Employees (JSF-HR-INF)" 
+                     : tab === "contact" ? "Contact Details" 
+                     : tab === "safety" ? "Safety & Additional Details" 
+                     : tab === "car" ? "Car Details" 
+                     : "Tech Details"}
                   </button>
                 ))}
               </div>
@@ -1149,26 +1277,94 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
               {/* Tab Workspace Contents */}
               <div className="p-8">
                 
-                {/* 🗃️ TAB 1: PROFILE & COMPLIANCE LOCKERS */}
-                {activeTab === "profile" && (
-                  <div className="space-y-6">
+                {/* 🗃️ TAB 1: GENERAL INFO (List of Employees) */}
+                {activeTab === "general" && (
+                  <div className="space-y-6 animate-in fade-in-50 duration-200">
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Gender</span>
+                        <span className="font-bold text-[#1D3534]">{selectedEmployee.gender || "—"}</span>
+                      </div>
+                      
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Date of Birth</span>
+                        <span className="font-bold text-[#1D3534]">{formatDateDisplay(selectedEmployee.birthDate)}</span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Nationality / Origin</span>
+                        <span className="font-bold text-[#1D3534] flex items-center gap-1.5">
+                          {selectedEmployee.country && (
+                            <img src={getFlagUrl(selectedEmployee.country)} className="h-3 w-4 rounded-[1px] object-cover" />
+                          )}
+                          {selectedEmployee.country || "—"}
+                        </span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Company Entity</span>
+                        <span className="font-bold text-[#1D3534]">{selectedEmployee.company || "—"}</span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Branch / Location</span>
+                        <span className="font-bold text-[#1D3534]">{selectedEmployee.location || "—"}</span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Business Unit (BU) / Department</span>
+                        <span className="font-bold text-[#1D3534]">{selectedEmployee.department || "—"}</span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 col-span-full">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Passport Number</span>
+                        <span className="font-bold text-[#1D3534] font-mono">{selectedEmployee.passportId || "—"}</span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Passport Issue Date</span>
+                        <span className="font-bold text-[#1D3534]">{formatDateDisplay(selectedEmployee.passportIssueDate)}</span>
+                      </div>
+
+                      <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Passport Expiry Date</span>
+                        <span className="font-bold text-[#1D3534]">{formatDateDisplay(selectedEmployee.passportExpiryDate)}</span>
+                      </div>
+
+                    </div>
+                  </div>
+                )}
+
+                {/* 🗃️ TAB 2: CONTACT DETAILS */}
+                {activeTab === "contact" && (
+                  <div className="space-y-6 animate-in fade-in-50 duration-200">
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+                      
                       <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
                         <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Email Address</span>
-                        <span className="font-bold text-slate-700">{selectedEmployee.personalEmail}</span>
+                        <span className="font-bold text-[#1D3534] text-sm">{selectedEmployee.personalEmail || "—"}</span>
                       </div>
+                      
                       <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100">
                         <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Phone Number</span>
-                        <span className="font-bold text-slate-700">{selectedEmployee.personalPhone}</span>
+                        <span className="font-bold text-[#1D3534] text-sm">{selectedEmployee.personalPhone || "—"}</span>
                       </div>
+
                       <div className="bg-slate-50/50 p-4 rounded-2xl border border-slate-100 col-span-full">
                         <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Residential Address</span>
-                        <span className="font-bold text-slate-700">{selectedEmployee.address}</span>
+                        <span className="font-bold text-[#1D3534] leading-relaxed block">{selectedEmployee.address || "—"}</span>
                       </div>
-                    </div>
 
-                    <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 pt-2">Compliance Credentials Locker</h3>
+                    </div>
+                  </div>
+                )}
+
+                {/* 🗃️ TAB 3: SAFETY & ADDITIONAL DETAILS */}
+                {activeTab === "safety" && (
+                  <div className="space-y-8 animate-in fade-in-50 duration-200">
                     
+                    {/* Compliance ID & Labour Lockers */}
                     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                       
                       {/* Emirates ID Locker */}
@@ -1181,7 +1377,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                               return <Badge className={`text-[7px] px-1.5 py-0.2 uppercase rounded ${stat.color}`} variant="outline">{stat.label}</Badge>
                             })()}
                           </div>
-                          <p className="text-xs font-black text-slate-900 mt-2">{selectedEmployee.eid}</p>
+                          <p className="text-xs font-black text-slate-900 mt-2 font-mono">{selectedEmployee.eid}</p>
                           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
                             Expiry: {formatDateDisplay(selectedEmployee.eidExpiryDate)}
                           </p>
@@ -1195,31 +1391,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         )}
                       </div>
 
-                      {/* Passport Locker */}
-                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm flex flex-col justify-between min-h-[160px]">
-                        <div>
-                          <div className="flex justify-between items-start gap-1">
-                            <span className="text-[9px] font-black uppercase tracking-widest text-slate-400">Passport</span>
-                            {(() => {
-                              const stat = getComplianceStatus(selectedEmployee.passportExpiryDate)
-                              return <Badge className={`text-[7px] px-1.5 py-0.2 uppercase rounded ${stat.color}`} variant="outline">{stat.label}</Badge>
-                            })()}
-                          </div>
-                          <p className="text-xs font-black text-slate-900 mt-2">{selectedEmployee.passportId || "NOT FOUND"}</p>
-                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
-                            Expiry: {formatDateDisplay(selectedEmployee.passportExpiryDate)}
-                          </p>
-                        </div>
-                        {selectedEmployee.eidFileId && (
-                          <a href={`/api/files/${selectedEmployee.eidFileId}`} target="_blank" rel="noreferrer" className="w-full mt-4">
-                            <Button variant="outline" className="w-full text-[9px] uppercase font-black tracking-widest gap-1.5 h-9 border-slate-200 hover:bg-slate-50 text-slate-600 rounded-xl">
-                              <Fingerprint className="h-3.5 w-3.5" /> Passport Details
-                            </Button>
-                          </a>
-                        )}
-                      </div>
-
-                      {/* Employment Contract Locker */}
+                      {/* Labour Card Locker */}
                       <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm flex flex-col justify-between min-h-[160px]">
                         <div>
                           <div className="flex justify-between items-start gap-1">
@@ -1229,7 +1401,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                               return <Badge className={`text-[7px] px-1.5 py-0.2 uppercase rounded ${stat.color}`} variant="outline">{stat.label}</Badge>
                             })()}
                           </div>
-                          <p className="text-xs font-black text-slate-900 mt-2">{selectedEmployee.labourCardId || "NOT REGISTERED"}</p>
+                          <p className="text-xs font-black text-slate-900 mt-2 font-mono">{selectedEmployee.labourCardId || "NOT REGISTERED"}</p>
                           <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-1">
                             Expiry: {formatDateDisplay(selectedEmployee.labourCardExpiryDate)}
                           </p>
@@ -1243,190 +1415,23 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         )}
                       </div>
 
-                    </div>
-                  </div>
-                )}
-
-                {/* ✍️ TAB 2: LEAVES & PAPERLESS DIGITAL SIGN-OFF */}
-                {activeTab === "leaves" && (
-                  <div className="space-y-6">
-                    
-                    {/* Attendance balance overview */}
-                    <div className="grid grid-cols-3 gap-4 text-center">
-                      <div className="bg-slate-50 p-4 rounded-2xl border">
-                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Leave Allowance</span>
-                        <div className="text-2xl font-black text-slate-900 mt-1">{selectedEmployee.leaveAllowance} Days</div>
-                      </div>
-                      <div className="bg-slate-50 p-4 rounded-2xl border">
-                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Leaves Taken</span>
-                        <div className="text-2xl font-black text-slate-900 mt-1">
-                          {selectedEmployee.leaveAllowance - selectedEmployee.leaveBalance} Days
-                        </div>
-                      </div>
-                      <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
-                        <span className="text-[8px] font-black uppercase tracking-widest text-emerald-600">Available Balance</span>
-                        <div className="text-2xl font-black text-emerald-700 mt-1">{selectedEmployee.leaveBalance} Days</div>
-                      </div>
-                    </div>
-
-                    <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2 pt-2">Historical Leave Requests</h3>
-                    
-                    <div className="space-y-3">
-                      {selectedEmployee.leaveRequests && selectedEmployee.leaveRequests.length > 0 ? (
-                        selectedEmployee.leaveRequests.map((req: any) => (
-                          <div key={req.id} className="p-4 border rounded-2xl flex items-center justify-between gap-4 bg-white shadow-sm">
-                            <div className="min-w-0">
-                              <p className="text-xs font-black text-slate-900">
-                                {formatDateDisplay(req.startDate)} — {formatDateDisplay(req.endDate)}
-                              </p>
-                              <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
-                                Reason: {req.reason} • ({req.days} days)
-                              </p>
+                      {/* Financial Compensation Breakdown */}
+                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm flex flex-col justify-between min-h-[160px]">
+                        <div>
+                          <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-2">Compensation Overview</span>
+                          <div className="space-y-1.5 text-xs">
+                            <div className="flex justify-between font-semibold">
+                              <span className="text-slate-400">Base Salary:</span>
+                              <span className="text-slate-800 font-bold">AED {selectedEmployee.salary.toLocaleString()}</span>
                             </div>
-                            <div className="flex items-center gap-3 shrink-0">
-                              {req.signature && (
-                                <div className="border border-slate-100 rounded-lg p-1 bg-slate-50" title="Online digital signature">
-                                  <img src={req.signature} alt="Sign" className="h-6 w-auto mix-blend-multiply" />
-                                </div>
-                              )}
-                              <Badge className={`rounded-xl px-2.5 py-0.5 font-black uppercase text-[8px] tracking-wider ${
-                                req.status === "APPROVED" 
-                                  ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
-                                  : req.status === "REJECTED"
-                                  ? "bg-rose-50 text-rose-700 border-rose-200"
-                                  : "bg-amber-50 text-amber-700 border-amber-200"
-                              }`} variant="outline">
-                                {req.status}
-                              </Badge>
-
-                              {req.status === "PENDING" && (
-                                <div className="flex gap-1.5">
-                                  <Button onClick={() => handleApproveLeave(req.id)} size="sm" className="h-7 w-7 p-0 bg-emerald-600 rounded-lg text-white">
-                                    <Check className="h-3.5 w-3.5" />
-                                  </Button>
-                                  <Button onClick={() => handleRejectLeave(req.id)} size="sm" className="h-7 w-7 p-0 bg-rose-600 rounded-lg text-white">
-                                    <X className="h-3.5 w-3.5" />
-                                  </Button>
-                                </div>
-                              )}
+                            <div className="flex justify-between font-semibold">
+                              <span className="text-slate-400">Insurance Overhead:</span>
+                              <span className="text-slate-800 font-bold">AED {selectedEmployee.insuranceCost.toLocaleString()}</span>
                             </div>
-                          </div>
-                        ))
-                      ) : (
-                        <div className="text-center py-6 border border-dashed rounded-2xl bg-slate-50">
-                          <Calendar className="h-6 w-6 text-slate-300 mx-auto mb-2" />
-                          <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No leave records registered</span>
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Paperless online signature leaf request drawer */}
-                    <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 space-y-4">
-                      <h4 className="text-xs font-black uppercase tracking-widest text-slate-700 flex items-center gap-1.5">
-                        <PenTool className="h-4 w-4 text-[#17686F]" /> File Annual / Sick Leave Request
-                      </h4>
-                      <form onSubmit={handleLeaveSubmit} className="space-y-4">
-                        <div className="grid grid-cols-2 gap-4">
-                          <div className="space-y-1">
-                            <Label className="text-[10px] font-bold">Start Date</Label>
-                            <Input type="date" value={leaveForm.startDate} onChange={e => setLeaveForm(p => ({ ...p, startDate: e.target.value }))} required className="h-10 bg-white" />
-                          </div>
-                          <div className="space-y-1">
-                            <Label className="text-[10px] font-bold">End Date</Label>
-                            <Input type="date" value={leaveForm.endDate} onChange={e => setLeaveForm(p => ({ ...p, endDate: e.target.value }))} required className="h-10 bg-white" />
-                          </div>
-                        </div>
-
-                        {leaveForm.startDate && leaveForm.endDate && (
-                          <div className="p-2.5 bg-[#17686F]/5 border border-[#17686F]/10 rounded-xl text-center">
-                            <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">
-                              Calculated Duration: {calculateLeaveDays(leaveForm.startDate, leaveForm.endDate)} Days
-                            </span>
-                          </div>
-                        )}
-
-                        <div className="space-y-1">
-                          <Label className="text-[10px] font-bold">Reason</Label>
-                          <Input value={leaveForm.reason} onChange={e => setLeaveForm(p => ({ ...p, reason: e.target.value }))} placeholder="Vacation to home country, emergency leaves, etc." required className="h-10 bg-white" />
-                        </div>
-
-                        <div className="space-y-2">
-                          <Label className="text-[10px] font-bold">Digital Sign-off</Label>
-                          <SignaturePad 
-                            value={leaveForm.signature}
-                            onChange={sig => setLeaveForm(p => ({ ...p, signature: sig }))}
-                          />
-                        </div>
-
-                        <Button type="submit" className="w-full bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-12 rounded-xl">
-                          Sign-off & Submit Leave Request
-                        </Button>
-                      </form>
-                    </div>
-
-                  </div>
-                )}
-
-                {/* 💰 TAB 3: FINANCIAL COMPENSATION & WPS SIMULATOR */}
-                {activeTab === "payroll" && (
-                  <div className="space-y-6">
-                    
-                    {/* Basic financial ledger breakdown */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                      
-                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm space-y-4">
-                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 border-b pb-2 flex items-center justify-between">
-                          <span>Compensation Structure</span>
-                          <span className="text-[9px] font-bold text-emerald-600">AED/mo</span>
-                        </h4>
-
-                        <div className="space-y-3 text-xs">
-                          <div className="flex justify-between font-semibold">
-                            <span className="text-slate-500">Base Salary</span>
-                            <span className="text-slate-900 font-bold">AED {selectedEmployee.salary.toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between font-semibold">
-                            <span className="text-slate-500">Housing Allowance (30%)</span>
-                            <span className="text-slate-900 font-bold">AED {mockHousingAllowance(selectedEmployee.salary).toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between font-semibold">
-                            <span className="text-slate-500">Transport Allowance (15%)</span>
-                            <span className="text-slate-900 font-bold">AED {mockTransportAllowance(selectedEmployee.salary).toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between font-semibold">
-                            <span className="text-slate-500">Utility Allowance (5%)</span>
-                            <span className="text-slate-900 font-bold">AED {mockUtilitiesAllowance(selectedEmployee.salary).toLocaleString()}</span>
-                          </div>
-                          <div className="flex justify-between font-semibold border-t pt-2 text-[#17686F]">
-                            <span className="font-black">Gross Monthly Salary</span>
-                            <span className="font-black">AED {mockTotalEarnings(selectedEmployee.salary).toLocaleString()}</span>
-                          </div>
-                        </div>
-                      </div>
-
-                      <div className="border border-slate-100 rounded-2xl p-5 bg-white shadow-sm space-y-4">
-                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-400 border-b pb-2 flex items-center justify-between">
-                          <span>Overheads & Assets Cost</span>
-                          <span className="text-[9px] font-bold text-indigo-600 font-sans">Overhead</span>
-                        </h4>
-
-                        <div className="space-y-3 text-xs">
-                          <div className="flex justify-between font-semibold">
-                            <span className="text-slate-500">Insurance Overhead</span>
-                            <span className="text-slate-900 font-bold">AED {selectedEmployee.insuranceCost.toLocaleString()}</span>
-                          </div>
-                          {selectedEmployee.addons && selectedEmployee.addons.map((a: any) => (
-                            <div key={a.id} className="flex justify-between font-semibold">
-                              <span className="text-slate-500">{a.type}</span>
-                              <span className="text-slate-900 font-bold">AED {a.cost.toLocaleString()}</span>
+                            <div className="flex justify-between font-semibold border-t pt-1.5 text-[#17686F]">
+                              <span className="font-black">Gross Pay:</span>
+                              <span className="font-black">AED {mockTotalEarnings(selectedEmployee.salary).toLocaleString()}</span>
                             </div>
-                          ))}
-                          
-                          <div className="flex justify-between font-semibold border-t pt-2 text-indigo-600">
-                            <span className="font-black">Total Connected Overhead</span>
-                            <span className="font-black">
-                              AED {(selectedEmployee.insuranceCost + selectedEmployee.addons?.reduce((s: number, a: any) => s + a.cost, 0)).toLocaleString()}
-                            </span>
                           </div>
                         </div>
                       </div>
@@ -1434,7 +1439,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                     </div>
 
                     {/* UAE WPS File generator */}
-                    <div className="bg-[#17686F]/5 border border-[#17686F]/10 rounded-[2rem] p-6 flex flex-col md:flex-row items-center justify-between gap-4">
+                    <div className="bg-[#17686F]/5 border border-[#17686F]/10 rounded-3xl p-6 flex flex-col md:flex-row items-center justify-between gap-4">
                       <div>
                         <h4 className="text-xs font-black uppercase tracking-widest text-[#17686F] flex items-center gap-1.5">
                           <Building className="h-4 w-4" /> UAE WPS (Wage Protection System) Compliance
@@ -1448,85 +1453,310 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                       </Button>
                     </div>
 
-                    {/* Corporate Pay Slip Generator */}
-                    <div className="border border-slate-100 rounded-[2.5rem] p-8 bg-slate-50 border border-slate-100 space-y-6 relative overflow-hidden">
-                      <div className="absolute inset-0 pointer-events-none opacity-[0.03] flex items-center justify-center select-none text-slate-800 text-[100px] font-black rotate-12">
-                        AL JEDAR
+                    {/* Attendance balance overview */}
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-4 text-center">
+                      <div className="bg-slate-50 p-4 rounded-2xl border">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Leave Allowance</span>
+                        <div className="text-xl font-black text-slate-900 mt-1">{selectedEmployee.leaveAllowance} Days</div>
                       </div>
-
-                      <div className="flex justify-between items-start border-b pb-4">
-                        <div>
-                          <h3 className="text-sm font-black uppercase tracking-wider text-slate-900">AL JEDAR TR. LLC</h3>
-                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-widest mt-0.5">DUBAI MAIN OFFICE, UAE</p>
-                        </div>
-                        <div className="text-right">
-                          <Badge className="bg-[#17686F]/10 text-[#17686F] text-[8px] font-black uppercase tracking-widest rounded-lg border-0 h-6">
-                            Salary Statement
-                          </Badge>
-                          <p className="text-[9px] text-slate-400 font-bold uppercase tracking-wider mt-1">Period: May 2026</p>
+                      <div className="bg-slate-50 p-4 rounded-2xl border">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-slate-400">Leaves Taken</span>
+                        <div className="text-xl font-black text-slate-900 mt-1">
+                          {selectedEmployee.leaveAllowance - selectedEmployee.leaveBalance} Days
                         </div>
                       </div>
+                      <div className="bg-emerald-50 p-4 rounded-2xl border border-emerald-100">
+                        <span className="text-[8px] font-black uppercase tracking-widest text-emerald-600">Available Balance</span>
+                        <div className="text-xl font-black text-emerald-700 mt-1">{selectedEmployee.leaveBalance} Days</div>
+                      </div>
+                    </div>
 
-                      <div className="grid grid-cols-2 gap-4 text-[10px] text-slate-600 font-bold uppercase tracking-wide">
-                        <div>
-                          <p><span className="text-slate-400 font-black">Employee Code:</span> {selectedEmployee.employeeCode}</p>
-                          <p className="mt-1"><span className="text-slate-400 font-black">Name:</span> {selectedEmployee.name} {selectedEmployee.lastName || ""}</p>
-                          <p className="mt-1"><span className="text-slate-400 font-black">Department:</span> {selectedEmployee.department}</p>
+                    {/* Leave requests list */}
+                    <div className="space-y-4">
+                      <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Historical Leave Requests</h3>
+                      
+                      <div className="space-y-3">
+                        {selectedEmployee.leaveRequests && selectedEmployee.leaveRequests.length > 0 ? (
+                          selectedEmployee.leaveRequests.map((req: any) => (
+                            <div key={req.id} className="p-4 border rounded-2xl flex items-center justify-between gap-4 bg-white shadow-sm">
+                              <div className="min-w-0">
+                                <p className="text-xs font-black text-slate-900">
+                                  {formatDateDisplay(req.startDate)} — {formatDateDisplay(req.endDate)}
+                                </p>
+                                <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-0.5">
+                                  Reason: {req.reason} • ({req.days} days)
+                                </p>
+                              </div>
+                              <div className="flex items-center gap-3 shrink-0">
+                                {req.signature && (
+                                  <div className="border border-slate-100 rounded-lg p-1 bg-slate-50" title="Online digital signature">
+                                    <img src={req.signature} alt="Sign" className="h-6 w-auto mix-blend-multiply" />
+                                  </div>
+                                )}
+                                <Badge className={`rounded-xl px-2.5 py-0.5 font-black uppercase text-[8px] tracking-wider ${
+                                  req.status === "APPROVED" 
+                                    ? "bg-emerald-50 text-emerald-700 border-emerald-200" 
+                                    : req.status === "REJECTED"
+                                    ? "bg-rose-50 text-rose-700 border-rose-200"
+                                    : "bg-amber-50 text-amber-700 border-amber-200"
+                                }`} variant="outline">
+                                  {req.status}
+                                </Badge>
+
+                                {req.status === "PENDING" && (
+                                  <div className="flex gap-1.5">
+                                    <Button onClick={() => handleApproveLeave(req.id)} size="sm" className="h-7 w-7 p-0 bg-emerald-600 rounded-lg text-white">
+                                      <Check className="h-3.5 w-3.5" />
+                                    </Button>
+                                    <Button onClick={() => handleRejectLeave(req.id)} size="sm" className="h-7 w-7 p-0 bg-rose-600 rounded-lg text-white">
+                                      <X className="h-3.5 w-3.5" />
+                                    </Button>
+                                  </div>
+                                )}
+                              </div>
+                            </div>
+                          ))
+                        ) : (
+                          <div className="text-center py-6 border border-dashed rounded-2xl bg-slate-50">
+                            <Calendar className="h-6 w-6 text-slate-300 mx-auto mb-2" />
+                            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No leave records registered</span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Paperless online signature leave request drawer */}
+                      <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 space-y-4">
+                        <h4 className="text-xs font-black uppercase tracking-widest text-slate-700 flex items-center gap-1.5">
+                          <PenTool className="h-4 w-4 text-[#17686F]" /> File Annual / Sick Leave Request
+                        </h4>
+                        <form onSubmit={handleLeaveSubmit} className="space-y-4">
+                          <div className="grid grid-cols-2 gap-4">
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-bold">Start Date</Label>
+                              <Input type="date" value={leaveForm.startDate} onChange={e => setLeaveForm(p => ({ ...p, startDate: e.target.value }))} required className="h-10 bg-white" />
+                            </div>
+                            <div className="space-y-1">
+                              <Label className="text-[10px] font-bold">End Date</Label>
+                              <Input type="date" value={leaveForm.endDate} onChange={e => setLeaveForm(p => ({ ...p, endDate: e.target.value }))} required className="h-10 bg-white" />
+                            </div>
+                          </div>
+
+                          {leaveForm.startDate && leaveForm.endDate && (
+                            <div className="p-2.5 bg-[#17686F]/5 border border-[#17686F]/10 rounded-xl text-center">
+                              <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">
+                                Calculated Duration: {calculateLeaveDays(leaveForm.startDate, leaveForm.endDate)} Days
+                              </span>
+                            </div>
+                          )}
+
+                          <div className="space-y-1">
+                            <Label className="text-[10px] font-bold">Reason</Label>
+                            <Input value={leaveForm.reason} onChange={e => setLeaveForm(p => ({ ...p, reason: e.target.value }))} placeholder="Vacation to home country, emergency leaves, etc." required className="h-10 bg-white" />
+                          </div>
+
+                          <div className="space-y-2">
+                            <Label className="text-[10px] font-bold">Digital Sign-off</Label>
+                            <SignaturePad 
+                              value={leaveForm.signature}
+                              onChange={sig => setLeaveForm(p => ({ ...p, signature: sig }))}
+                            />
+                          </div>
+
+                          <Button type="submit" className="w-full bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-12 rounded-xl">
+                            Sign-off & Submit Leave Request
+                          </Button>
+                        </form>
+                      </div>
+                    </div>
+
+                  </div>
+                )}
+
+                {/* 🗃️ TAB 4: CAR DETAILS */}
+                {activeTab === "car" && (
+                  <div className="space-y-6 animate-in fade-in-50 duration-200">
+                    <div className="flex justify-between items-center border-b pb-4">
+                      <div>
+                        <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">Assigned Vehicles & Overhead</h3>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">Car leases, fuel, or vehicle allowances registered under this employee</p>
+                      </div>
+                    </div>
+
+                    {/* Asset list */}
+                    <div className="space-y-4">
+                      {(() => {
+                        const cars = selectedEmployee.addons?.filter((a: any) => 
+                          a.type.toLowerCase().includes("car") || 
+                          a.type.toLowerCase().includes("vehicle") || 
+                          a.type.toLowerCase().includes("van") || 
+                          a.type.toLowerCase().includes("truck")
+                        ) || []
+                        
+                        if (cars.length === 0) {
+                          return (
+                            <div className="text-center py-12 border border-dashed rounded-3xl bg-slate-50">
+                              <Car className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No corporate vehicles assigned</span>
+                            </div>
+                          )
+                        }
+
+                        return (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {cars.map((car: any) => (
+                              <div key={car.id} className="p-5 border border-slate-100 rounded-3xl bg-white shadow-sm flex justify-between items-center group">
+                                <div className="space-y-1">
+                                  <div className="flex items-center gap-2">
+                                    <div className="h-8 w-8 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+                                      <Car className="h-4 w-4" />
+                                    </div>
+                                    <span className="text-xs font-black uppercase tracking-tight text-slate-800">{car.type}</span>
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 font-medium">{car.details || "No details provided"}</p>
+                                  <p className="text-[10px] text-indigo-600 font-black uppercase tracking-wider">AED {car.cost.toLocaleString()}/mo</p>
+                                </div>
+                                <Button 
+                                  onClick={() => handleRemoveAddonInline(car.id)} 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="text-red-500 hover:bg-red-50 h-9 w-9 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                  <Trash2 className="h-4.5 w-4.5 animate-in" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        )
+                      })()}
+                    </div>
+
+                    {/* Quick Add Form */}
+                    <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 space-y-4">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-[#17686F] flex items-center gap-1.5">
+                        <Plus className="h-4 w-4" /> Assign New Corporate Car / Overhead Allowance
+                      </h4>
+                      <form onSubmit={async (e) => {
+                        e.preventDefault()
+                        const form = e.currentTarget
+                        const type = (form.elements.namedItem("carType") as HTMLInputElement).value
+                        const cost = parseFloat((form.elements.namedItem("carCost") as HTMLInputElement).value) || 0
+                        const details = (form.elements.namedItem("carDetails") as HTMLInputElement).value
+                        await handleAddAddonInline(type, cost, details)
+                        form.reset()
+                      }} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Vehicle Model / Type</Label>
+                          <Input name="carType" placeholder="Toyota Hilux, Car Allowance, etc." required className="h-10 bg-white" />
                         </div>
-                        <div className="text-right">
-                          <p><span className="text-slate-400 font-black">Emirates ID:</span> {selectedEmployee.eid}</p>
-                          <p className="mt-1"><span className="text-slate-400 font-black">Bank Code:</span> JSFB009</p>
-                          <p className="mt-1"><span className="text-slate-400 font-black">Payment:</span> Bank (WPS SIF)</p>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Monthly Cost (AED)</Label>
+                          <Input name="carCost" type="number" placeholder="1500" required className="h-10 bg-white" />
                         </div>
-                      </div>
-
-                      <div className="border border-slate-200 rounded-2xl overflow-hidden bg-white text-[10px]">
-                        <table className="w-full text-left">
-                          <thead>
-                            <tr className="bg-slate-50 border-b border-slate-100 font-black text-slate-500 uppercase tracking-widest text-[8px]">
-                              <th className="p-3">Earning Category</th>
-                              <th className="p-3 text-right">Amount (AED)</th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-slate-100 font-bold text-slate-700">
-                            <tr>
-                              <td className="p-3">Basic Monthly Salary</td>
-                              <td className="p-3 text-right">AED {selectedEmployee.salary.toLocaleString()}</td>
-                            </tr>
-                            <tr>
-                              <td className="p-3">Housing Allowance (30%)</td>
-                              <td className="p-3 text-right">AED {mockHousingAllowance(selectedEmployee.salary).toLocaleString()}</td>
-                            </tr>
-                            <tr>
-                              <td className="p-3">Transport Allowance (15%)</td>
-                              <td className="p-3 text-right">AED {mockTransportAllowance(selectedEmployee.salary).toLocaleString()}</td>
-                            </tr>
-                            <tr>
-                              <td className="p-3">Utility Allowance (5%)</td>
-                              <td className="p-3 text-right">AED {mockUtilitiesAllowance(selectedEmployee.salary).toLocaleString()}</td>
-                            </tr>
-                            <tr className="bg-slate-50 font-black text-slate-900 border-t border-slate-200">
-                              <td className="p-3 uppercase tracking-wider">Total Net Earnings</td>
-                              <td className="p-3 text-right">AED {mockTotalEarnings(selectedEmployee.salary).toLocaleString()}</td>
-                            </tr>
-                          </tbody>
-                        </table>
-                      </div>
-
-                      <div className="flex justify-between items-center text-[10px] text-slate-400 pt-2 font-bold uppercase tracking-wider">
-                        <span>Authorized HR Sign-off</span>
-                        <span>Employee Acknowledged</span>
-                      </div>
-
-                      <div className="flex gap-2">
-                        <Button onClick={() => window.print()} variant="outline" className="flex-1 rounded-xl text-[9px] uppercase font-black tracking-widest gap-1.5 h-10 border-slate-200 bg-white hover:bg-slate-50 text-slate-600">
-                          <Printer className="h-3.5 w-3.5" /> Print Statement
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Plate No / Remarks</Label>
+                          <Input name="carDetails" placeholder="Dubai Plate A-12345" className="h-10 bg-white" />
+                        </div>
+                        <Button type="submit" disabled={actionLoading === "addon-inline"} className="col-span-full bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-11 rounded-xl">
+                          {actionLoading === "addon-inline" ? "Assigning..." : "Assign Vehicle"}
                         </Button>
-                        <Button onClick={() => toast.success("Pay slip PDF statement downloaded!")} variant="outline" className="flex-1 rounded-xl text-[9px] uppercase font-black tracking-widest gap-1.5 h-10 border-slate-200 bg-white hover:bg-slate-50 text-slate-600">
-                          <Download className="h-3.5 w-3.5" /> Save Statement
-                        </Button>
-                      </div>
+                      </form>
+                    </div>
 
+                  </div>
+                )}
+
+                {/* 🗃️ TAB 5: TECH DETAILS */}
+                {activeTab === "tech" && (
+                  <div className="space-y-6 animate-in fade-in-50 duration-200">
+                    <div className="flex justify-between items-center border-b pb-4">
+                      <div>
+                        <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">Assigned IT Equipment & Tech Packages</h3>
+                        <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-1">Laptops, mobile phones, CAD software licenses, or SIM package costs</p>
+                      </div>
+                    </div>
+
+                    {/* Tech assets list */}
+                    <div className="space-y-4">
+                      {(() => {
+                        const tech = selectedEmployee.addons?.filter((a: any) => 
+                          !a.type.toLowerCase().includes("car") && 
+                          !a.type.toLowerCase().includes("vehicle") && 
+                          !a.type.toLowerCase().includes("van") && 
+                          !a.type.toLowerCase().includes("truck")
+                        ) || []
+                        
+                        if (tech.length === 0) {
+                          return (
+                            <div className="text-center py-12 border border-dashed rounded-3xl bg-slate-50">
+                              <Laptop className="h-8 w-8 text-slate-300 mx-auto mb-2" />
+                              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">No corporate tech/IT assets assigned</span>
+                            </div>
+                          )
+                        }
+
+                        return (
+                          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                            {tech.map((t: any) => (
+                              <div key={t.id} className="p-5 border border-slate-100 rounded-3xl bg-white shadow-sm flex justify-between items-center group">
+                                <div className="space-y-1">
+                                  <div className="flex items-center gap-2">
+                                    <div className="h-8 w-8 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                                      {t.type.toLowerCase().includes("phone") || t.type.toLowerCase().includes("sim") ? (
+                                        <Phone className="h-4 w-4" />
+                                      ) : (
+                                        <Laptop className="h-4 w-4" />
+                                      )}
+                                    </div>
+                                    <span className="text-xs font-black uppercase tracking-tight text-slate-800">{t.type}</span>
+                                  </div>
+                                  <p className="text-[11px] text-slate-500 font-medium">{t.details || "No details provided"}</p>
+                                  <p className="text-[10px] text-[#17686F] font-black uppercase tracking-wider">AED {t.cost.toLocaleString()}/mo</p>
+                                </div>
+                                <Button 
+                                  onClick={() => handleRemoveAddonInline(t.id)} 
+                                  variant="ghost" 
+                                  size="icon" 
+                                  className="text-red-500 hover:bg-red-50 h-9 w-9 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity"
+                                >
+                                  <Trash2 className="h-4.5 w-4.5 animate-in" />
+                                </Button>
+                              </div>
+                            ))}
+                          </div>
+                        )
+                      })()}
+                    </div>
+
+                    {/* Quick Add Form */}
+                    <div className="bg-slate-50 p-6 rounded-[2rem] border border-slate-100 space-y-4">
+                      <h4 className="text-[10px] font-black uppercase tracking-widest text-[#17686F] flex items-center gap-1.5">
+                        <Plus className="h-4 w-4" /> Assign New Tech Asset / Phone Package
+                      </h4>
+                      <form onSubmit={async (e) => {
+                        e.preventDefault()
+                        const form = e.currentTarget
+                        const type = (form.elements.namedItem("techType") as HTMLInputElement).value
+                        const cost = parseFloat((form.elements.namedItem("techCost") as HTMLInputElement).value) || 0
+                        const details = (form.elements.namedItem("techDetails") as HTMLInputElement).value
+                        await handleAddAddonInline(type, cost, details)
+                        form.reset()
+                      }} className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Asset Type / Package</Label>
+                          <Input name="techType" placeholder="MacBook Pro, CAD License, SIM Plan" required className="h-10 bg-white" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Monthly Cost (AED)</Label>
+                          <Input name="techCost" type="number" placeholder="200" required className="h-10 bg-white" />
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[10px] font-bold">Serial No / Details</Label>
+                          <Input name="techDetails" placeholder="S/N: C02XX88XX, Plan: 5GB + 200 Mins" className="h-10 bg-white" />
+                        </div>
+                        <Button type="submit" disabled={actionLoading === "addon-inline"} className="col-span-full bg-[#17686F] hover:bg-[#125358] text-white font-black uppercase text-xs tracking-widest h-11 rounded-xl">
+                          {actionLoading === "addon-inline" ? "Assigning..." : "Assign Tech Asset"}
+                        </Button>
+                      </form>
                     </div>
 
                   </div>

@@ -28,6 +28,7 @@ interface User {
 
 interface SettingsContentProps {
   users: User[]
+  initialTab?: string
 }
 
 // Modern Toggle Switch
@@ -76,8 +77,14 @@ function SettingRow({ label, description, children }: { label: string; descripti
   )
 }
 
-export function SettingsContent({ users }: SettingsContentProps) {
-  const [activeSection, setActiveSection] = React.useState<string | null>(null)
+export function SettingsContent({ users, initialTab }: SettingsContentProps) {
+  const [activeSection, setActiveSection] = React.useState<string | null>(initialTab || null)
+
+  React.useEffect(() => {
+    if (initialTab) {
+      setActiveSection(initialTab)
+    }
+  }, [initialTab])
 
   // Appearance state
   const [darkMode, setDarkMode] = React.useState(false)

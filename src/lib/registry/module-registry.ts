@@ -166,6 +166,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
   {
+    id: "finance.reports.subledger",
+    name: "Subledger Report",
+    href: "/dashboard/accounts/reports/subledger",
+    icon: BookOpen,
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Accounting",
+    status: "ACTIVE"
+  },
+  {
     id: "finance.banking",
     name: "Banking",
     href: "/dashboard/accounts/banking",
@@ -314,7 +323,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   {
     id: "admin.users",
     name: "User Management",
-    href: "/dashboard/admin/users",
+    href: "/dashboard/settings?tab=users",
     icon: UserCog,
     roles: ["ADMIN"],
     section: "Administration",
@@ -323,11 +332,11 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   {
     id: "admin.settings",
     name: "System Settings",
-    href: "/dashboard/admin/settings",
+    href: "/dashboard/settings?tab=appearance",
     icon: Settings,
     roles: ["ADMIN"],
     section: "Administration",
-    status: "PLANNED"
+    status: "ACTIVE"
   }
 ]
 

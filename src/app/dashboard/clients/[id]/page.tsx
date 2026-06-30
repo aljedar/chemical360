@@ -3,12 +3,12 @@ import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
-import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { ArrowLeft, History, ExternalLink, ShieldCheck, Globe, Hash, Landmark } from "lucide-react"
+import { ArrowLeft, ExternalLink, ShieldCheck, Globe, Hash, Landmark, FileText, CheckCircle2, Link as LinkIcon, Mail, Phone, MapPin } from "lucide-react"
 import Link from "next/link"
 import { NewEnquiryDialog } from "@/components/enquiries/new-enquiry-dialog"
 import { EditClientDialog } from "@/components/clients/edit-client-dialog"
 import { cn } from "@/lib/utils"
+import { ClientHistoryPipeline } from "./client-history-pipeline"
 
 export const dynamic = "force-dynamic"
 
@@ -17,7 +17,18 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
     where: { id: params.id },
     include: {
       enquiries: {
-        orderBy: { createdAt: 'desc' }
+        orderBy: { createdAt: 'desc' },
+        include: {
+          quotations: {
+            include: { quotationItems: true }
+          }
+        }
+      },
+      jobOrders: {
+        include: { 
+          items: { include: { itemMaster: true } },
+          invoices: { include: { items: true } }
+        }
       }
     }
   })
@@ -31,11 +42,84 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
     select: { id: true, name: true }
   })
 
+  // Flatten data for the pipeline
+  const allEnquiries = client.enquiries
+  const allQuotations = client.enquiries.flatMap(enq => enq.quotations)
+  
+  // Flatten job orders and invoices
+  const allJobOrders = client.jobOrders
+  const allInvoices = client.jobOrders.flatMap(jo => jo.invoices)
+
+  // Map to unified pipeline format
+  const pipelineData: any[] = []
+
+  allEnquiries.forEach(enq => {
+    pipelineData.push({
+      id: `enq-${enq.id}`,
+      date: enq.createdAt,
+      type: "ENQUIRY",
+      refNumber: enq.enquiryNumber || "DRAFT",
+      status: enq.status,
+      clientPo: "", 
+      itemsSummary: [],
+      totalValue: 0
+    })
+  })
+
+  allQuotations.forEach(q => {
+    pipelineData.push({
+      id: `q-${q.id}`,
+      date: q.createdAt,
+      type: "QUOTATION",
+      refNumber: q.quotationNumber || "DRAFT",
+      status: q.status,
+      clientPo: q.clientPurchaseOrder || "",
+      itemsSummary: q.quotationItems.map(qi => ({ qty: qi.qty, description: qi.itemCode, price: qi.unitPrice })),
+      totalValue: q.quotationItems.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
+    })
+  })
+
+  allJobOrders.forEach(jo => {
+    pipelineData.push({
+      id: `jo-${jo.id}`,
+      date: jo.startDate || new Date(),
+      type: "JOB_ORDER",
+      refNumber: jo.jobOrderNumber || "DRAFT",
+      status: jo.status,
+      clientPo: jo.clientPurchaseOrder || "",
+      itemsSummary: jo.items.map(ji => ({ qty: ji.quantity, description: ji.itemMaster?.itemCode || "Item", price: ji.unitPrice })),
+      totalValue: jo.totalPrice
+    })
+  })
+
+  allInvoices.forEach(inv => {
+    pipelineData.push({
+      id: `inv-${inv.id}`,
+      date: inv.issuedAt,
+      type: "INVOICE",
+      refNumber: inv.invoiceNumber,
+      status: inv.status,
+      clientPo: inv.lpoNumber || "",
+      itemsSummary: inv.items ? (inv.items as any[]).map(ii => ({ qty: ii.quantity, description: ii.description, price: ii.unitPrice })) : [],
+      totalValue: inv.amount
+    })
+  })
+
+  // Sort unified timeline by date descending
+  pipelineData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
+  
+  // Calculate totals
+  const totalRevenue = allQuotations
+    .filter(q => q.status === "APPROVED" || q.clientResponse === "APPROVED")
+    .reduce((sum, q) => {
+      return sum + q.quotationItems.reduce((itemSum, item) => itemSum + (item.qty * item.unitPrice), 0)
+    }, 0)
+
   return (
-    <div className="space-y-10 py-4">
+    <div className="space-y-10 py-4 px-10 max-w-7xl mx-auto">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
         <div className="flex items-center gap-6">
-          <Link href="/dashboard/clients" className="h-12 w-12 flex items-center justify-center bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group">
+          <Link href="/dashboard/clients" className="h-12 w-12 flex items-center justify-center bg-white border border-slate-100 rounded-2xl shadow-sm hover:shadow-md hover:-translate-y-0.5 transition-all group shrink-0">
             <ArrowLeft className="h-5 w-5 text-slate-400 group-hover:text-[#17686F] transition-colors" />
           </Link>
           <div className="space-y-1">
@@ -43,7 +127,7 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
                <h1 className="text-3xl font-black tracking-tighter text-[#1D3534]">
                   {client.name}
                </h1>
-               <Badge className="bg-[#17686F]/10 text-[#17686F] hover:bg-[#17686F]/20 border-0 rounded-lg px-3 py-1 text-[10px] font-bold uppercase tracking-widest">
+               <Badge className="bg-[#17686F]/10 text-[#17686F] hover:bg-[#17686F]/20 border-0 rounded-lg px-3 py-1 text-[10px] font-bold uppercase tracking-widest shrink-0">
                   {client.category || "General Partner"}
                </Badge>
             </div>
@@ -52,162 +136,141 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
             </p>
           </div>
         </div>
-        <div className="flex gap-3">
+        <div className="flex gap-3 shrink-0">
            <EditClientDialog client={client as any} />
            <NewEnquiryDialog clients={clientsList} />
         </div>
       </div>
 
-      <div className="grid gap-8 md:grid-cols-3">
-        {/* SIDEBAR INFO */}
-        <div className="md:col-span-1 space-y-8">
-          <Card className="rounded-[2rem] border-0 shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-6 px-8">
-              <CardTitle className="text-[10px] font-black uppercase tracking-[0.35em] text-slate-400 flex items-center gap-3">
-                 <ShieldCheck className="h-4 w-4 text-[#17686F]" /> Corporate Metadata
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="p-8 space-y-8">
-               <div className="space-y-6">
-                  <div className="flex items-start gap-4">
-                     <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
-                        <Landmark className="h-5 w-5 text-slate-400" />
-                     </div>
-                     <div className="space-y-1">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Tax Registration (TRN)</p>
-                        <p className="text-[15px] font-bold text-[#1D3534] tracking-tight">{client.trn || "NOT REGISTERED"}</p>
-                     </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                     <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
-                        <Globe className="h-5 w-5 text-slate-400" />
-                     </div>
-                     <div className="space-y-1">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Base of Operations</p>
-                        <p className="text-[14px] font-bold text-[#1D3534] tracking-tight">{client.country || "United Arab Emirates"}</p>
-                     </div>
-                  </div>
-
-                  <div className="flex items-start gap-4">
-                     <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
-                        <Hash className="h-5 w-5 text-slate-400" />
-                     </div>
-                     <div className="space-y-1">
-                        <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Internal System Node</p>
-                        <p className="text-[12px] font-bold text-slate-500 uppercase">{client.id}</p>
-                     </div>
-                  </div>
-               </div>
-
-               <div className="pt-4 border-t border-slate-50 space-y-4">
-                  <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">Digital Footprint</p>
-                  <div className="space-y-3">
-                     <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-slate-500">Official Website</span>
-                        <span className="text-[11px] font-bold text-[#17686F] underline decoration-[#17686F]/30">{client.website || "N/A"}</span>
-                     </div>
-                     <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-slate-500">Corporate Email</span>
-                        <span className="text-[11px] font-bold text-[#1D3534]">{client.email || "N/A"}</span>
-                     </div>
-                     <div className="flex items-center justify-between">
-                        <span className="text-[11px] font-medium text-slate-500">Phone Number</span>
-                        <span className="text-[11px] font-bold text-[#1D3534]">{client.phone || "N/A"}</span>
-                     </div>
-                     <div className="flex items-start justify-between">
-                        <span className="text-[11px] font-medium text-slate-500 min-w-max">Registered Address</span>
-                        <span className="text-[11px] font-bold text-[#1D3534] text-right ml-4">{client.address || "N/A"}</span>
-                     </div>
-                  </div>
-               </div>
-
-               <div className="p-6 bg-[#1D3534] rounded-[1.5rem] text-white shadow-lg shadow-[#1D3534]/10 relative overflow-hidden group">
-                  <div className="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-white/5 to-transparent skew-x-12 translate-x-12 group-hover:translate-x-0 transition-transform duration-700" />
-                  <label className="text-[8px] font-black text-[#17686F] uppercase tracking-[0.4em] block mb-2">Registration Stamp</label>
-                  <p className="text-[13px] font-bold tracking-tight text-white">
-                    {new Date(client.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).toUpperCase()}
-                  </p>
-               </div>
-            </CardContent>
-          </Card>
+      <div className="space-y-8">
+        
+        {/* ROW 1: STATS CARDS */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+          <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Total Documents</p>
+              <h3 className="text-3xl font-black text-[#1D3534]">{pipelineData.length}</h3>
+            </div>
+            <div className="h-16 w-16 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500 shrink-0">
+              <FileText className="h-8 w-8" />
+            </div>
+          </div>
+          <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50 flex items-center justify-between">
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Total Approved Quote Value</p>
+              <h3 className="text-3xl font-black text-[#1D3534]">{totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })} <span className="text-lg text-slate-400">AED</span></h3>
+            </div>
+            <div className="h-16 w-16 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500 shrink-0">
+              <CheckCircle2 className="h-8 w-8" />
+            </div>
+          </div>
         </div>
 
-        {/* MAIN HISTORY TABLE */}
-        <div className="md:col-span-2 space-y-8">
-          <Card className="rounded-[2rem] border-0 shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-8 px-10 flex flex-row items-center justify-between">
-               <div className="space-y-1">
-                  <CardTitle className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
-                     <History className="h-4 w-4 text-[#17686F]" /> Interaction Pipeline
-                  </CardTitle>
-               </div>
-               <Badge className="rounded-xl bg-[#1D3534] border-none text-white text-[9px] font-black tracking-widest px-4 py-2 uppercase shadow-lg shadow-[#1D3534]/20">
-                  {client.enquiries.length} REGISTERED NODES
-               </Badge>
-            </CardHeader>
-            <CardContent className="p-0">
-               <Table>
-                  <TableHeader className="bg-slate-50/20 border-b border-slate-50">
-                     <TableRow className="hover:bg-transparent border-0 h-16">
-                        <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 pl-10">Enquiry Protocol</TableHead>
-                        <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16">Status</TableHead>
-                        <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16">Timestamp</TableHead>
-                        <TableHead className="text-right pr-10 h-16 text-slate-400 font-black uppercase text-[9px] tracking-[0.2em]">Audit</TableHead>
-                     </TableRow>
-                  </TableHeader>
-                  <TableBody>
-                     {client.enquiries.map((enq) => (
-                        <TableRow key={enq.id} className="hover:bg-slate-50/50 transition-all border-b border-slate-50 group h-20">
-                           <TableCell className="pl-10 py-4">
-                              <div className="flex items-center gap-3">
-                                 <div className="h-8 w-8 rounded-lg bg-[#17686F]/5 flex items-center justify-center text-[#17686F] font-black text-[10px] group-hover:scale-110 transition-transform">
-                                    {enq.status.substring(0, 1)}
-                                 </div>
-                                 <span className="text-[13px] font-bold text-[#1D3534] tracking-tight underline decoration-slate-100 decoration-2 underline-offset-4 group-hover:decoration-[#17686F]/30 transition-all">{enq.enquiryNumber}</span>
-                              </div>
-                           </TableCell>
-                           <TableCell>
-                              <Badge 
-                                className={cn(
-                                  "rounded-lg text-[9px] font-black px-3 py-1 uppercase tracking-widest border-0 shadow-sm",
-                                  enq.status === "APPROVED" ? "bg-emerald-50 text-emerald-600" : 
-                                  enq.status === "REJECTED" ? "bg-rose-50 text-rose-600" : 
-                                  "bg-indigo-50 text-indigo-600"
-                                )}
-                              >
-                                 {enq.status.replace("_", " ")}
-                              </Badge>
-                           </TableCell>
-                           <TableCell className="text-[11px] font-bold text-slate-400 uppercase tracking-tighter">
-                              {new Date(enq.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }).toUpperCase()}
-                           </TableCell>
-                           <TableCell className="text-right pr-10">
-                              <Link 
-                                href={`/dashboard/enquiries/${enq.id}`}
-                                className="h-10 w-10 inline-flex items-center justify-center bg-white border border-slate-100 rounded-xl shadow-sm hover:shadow-md hover:border-[#17686F]/20 transition-all"
-                              >
-                                 <ExternalLink className="h-4 w-4 text-slate-300 hover:text-[#17686F] transition-colors" />
-                              </Link>
-                           </TableCell>
-                        </TableRow>
-                     ))}
-                     {client.enquiries.length === 0 && (
-                        <TableRow>
-                           <TableCell colSpan={4} className="h-64 text-center">
-                               <div className="flex flex-col items-center gap-4 opacity-20">
-                                  <History className="h-12 w-12" />
-                                  <p className="text-[10px] font-black uppercase tracking-[0.4em] max-w-[200px]">No interaction history detected in local registry.</p>
-                               </div>
-                           </TableCell>
-                        </TableRow>
-                     )}
-                  </TableBody>
-               </Table>
-            </CardContent>
-          </Card>
-        </div>
+        {/* ROW 2: CORPORATE METADATA */}
+        <Card className="rounded-[2rem] border-0 shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
+          <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-4 px-8">
+            <CardTitle className="text-[10px] font-black uppercase tracking-[0.35em] text-slate-400 flex items-center gap-3">
+               <ShieldCheck className="h-4 w-4 text-[#17686F]" /> Corporate Metadata
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="p-8">
+             <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                
+                {/* Col 1 */}
+                <div className="space-y-6">
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <Landmark className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Tax Registration (TRN)</p>
+                          <p className="text-[14px] font-bold text-[#1D3534] tracking-tight truncate">{client.trn || "NOT REGISTERED"}</p>
+                       </div>
+                    </div>
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <Globe className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Base of Operations</p>
+                          <p className="text-[14px] font-bold text-[#1D3534] tracking-tight truncate">{client.country || "United Arab Emirates"}</p>
+                       </div>
+                    </div>
+                </div>
+
+                {/* Col 2 */}
+                <div className="space-y-6">
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <LinkIcon className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Official Website</p>
+                          <p className="text-[13px] font-bold text-[#17686F] underline decoration-[#17686F]/30 truncate block">{client.website || "N/A"}</p>
+                       </div>
+                    </div>
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <Mail className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Corporate Email</p>
+                          <p className="text-[13px] font-bold text-[#1D3534] truncate block">{client.email || "N/A"}</p>
+                       </div>
+                    </div>
+                </div>
+
+                {/* Col 3 */}
+                <div className="space-y-6">
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <Phone className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Phone Number</p>
+                          <p className="text-[13px] font-bold text-[#1D3534] truncate block">{client.phone || "N/A"}</p>
+                       </div>
+                    </div>
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <MapPin className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">Registered Address</p>
+                          <p className="text-[12px] font-bold text-slate-600 line-clamp-2 block">{client.address || "N/A"}</p>
+                       </div>
+                    </div>
+                </div>
+
+                {/* Col 4 */}
+                <div className="flex flex-col gap-4 h-full">
+                    <div className="flex items-start gap-4">
+                       <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center shrink-0 border border-slate-100">
+                          <Hash className="h-5 w-5 text-slate-400" />
+                       </div>
+                       <div className="space-y-1 overflow-hidden">
+                          <p className="text-[9px] font-black uppercase tracking-widest text-slate-400 leading-none">System Node</p>
+                          <p className="text-[12px] font-bold text-slate-500 uppercase truncate">{client.id}</p>
+                       </div>
+                    </div>
+                    
+                    <div className="p-4 bg-[#1D3534] rounded-2xl text-white shadow-lg shadow-[#1D3534]/10 relative overflow-hidden group flex-1 flex flex-col justify-center min-h-[80px]">
+                      <div className="absolute right-0 top-0 h-full w-24 bg-gradient-to-l from-white/5 to-transparent skew-x-12 translate-x-12 group-hover:translate-x-0 transition-transform duration-700" />
+                      <label className="text-[8px] font-black text-[#17686F] uppercase tracking-[0.4em] block mb-1">Registration Stamp</label>
+                      <p className="text-[12px] font-bold tracking-tight text-white">
+                        {new Date(client.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' }).toUpperCase()}
+                      </p>
+                    </div>
+                </div>
+             </div>
+          </CardContent>
+        </Card>
+
+        {/* ROW 3: MAIN HISTORY TABLE */}
+        <ClientHistoryPipeline data={pipelineData} />
+
       </div>
     </div>
   )
 }
+

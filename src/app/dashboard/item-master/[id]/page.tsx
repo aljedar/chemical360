@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
-import { ArrowLeft, FileText, ShoppingCart, Tag, Activity } from "lucide-react"
+import { ArrowLeft, FileText, ShoppingCart, Tag, Activity, History } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintSpecsButton } from "@/components/item-master/print-specs-button"
@@ -56,6 +56,9 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
           </div>
         </div>
         <div className="flex gap-4">
+           <Link href={`/dashboard/item-master/${item.id}/history`} className="inline-flex items-center justify-center h-12 rounded-2xl bg-white border border-slate-100 shadow-sm text-[10px] font-black uppercase tracking-widest text-[#17686F] hover:bg-slate-50 gap-3 px-6 transition-all">
+              <History className="h-4 w-4" /> History
+           </Link>
            {item.pdfUrl && (
              <a 
                href={item.pdfUrl.startsWith('http') || item.pdfUrl.startsWith('/api') ? item.pdfUrl : `/uploads/${item.pdfUrl}`}
