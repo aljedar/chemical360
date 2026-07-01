@@ -38,13 +38,17 @@ export async function GET(
       }
     };
 
-    const headerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-header-clean.png');
-    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer-clean.png');
+    // Look for leave specific header and footer first
+    const headerPath = path.join(process.cwd(), 'src', 'assets', 'leave-header.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'leave-footer.png');
+    const defaultHeaderPath = path.join(process.cwd(), 'src', 'assets', 'pdf-header-clean.png');
+    const defaultFooterPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer-clean.png');
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
 
-    const headerUrl = getBase64Image(headerPath);
-    const footerUrl = getBase64Image(footerPath);
-    const logoUrl = getBase64Image(logoPath);
+    const headerUrl = getBase64Image(fs.existsSync(headerPath) ? headerPath : defaultHeaderPath);
+    const footerUrl = getBase64Image(fs.existsSync(footerPath) ? footerPath : defaultFooterPath);
+    // Don't pass logoUrl if we want to remove the watermark
+    const logoUrl = '';
 
     const buffer = await renderToBuffer(
       <LeaveDocument 

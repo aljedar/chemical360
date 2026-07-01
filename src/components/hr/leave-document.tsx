@@ -97,7 +97,6 @@ export const LeaveDocument = ({
     <Document>
       <Page size="A4" style={styles.page}>
         {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
-        {logoUrl && <Image src={logoUrl} style={styles.watermark} fixed />}
         
         <Text style={styles.title}>LEAVE APPLICATION FORM</Text>
 
