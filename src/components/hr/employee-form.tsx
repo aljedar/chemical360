@@ -432,7 +432,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
 
                   {empForm.addons.length > 0 && (
                     <div className="grid grid-cols-2 md:grid-cols-3 gap-4 mt-2">
-                      {empForm.addons.map((addon, idx) => (
+                      {empForm.addons.map((addon: any, idx: number) => (
                         <div key={idx} className="flex justify-between items-center p-3 border rounded-xl bg-white shadow-sm">
                           <div>
                             <p className="text-xs font-black uppercase tracking-tight text-slate-900">{addon.type}</p>
