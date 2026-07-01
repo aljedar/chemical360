@@ -172,8 +172,8 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   }
 
   // Calculate dynamic business overheads
-  const calculateTotalSalary = () => employees.reduce((acc, curr) => acc + curr.salary, 0)
-  const calculateTotalInsurance = () => employees.reduce((acc, curr) => acc + curr.insuranceCost, 0)
+  const calculateTotalSalary = () => employees.reduce((acc, curr) => acc + (curr.salary || 0), 0)
+  const calculateTotalInsurance = () => employees.reduce((acc, curr) => acc + (curr.insuranceCost || 0), 0)
   const calculateTotalAddons = () => {
     return employees.reduce((acc, curr) => {
       const addonSum = curr.addons?.reduce((s: number, a: any) => s + a.cost, 0) || 0
@@ -316,11 +316,11 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     const matchesComp = compFilter === "ALL" || emp.company === compFilter
 
     const matchesSearch = 
-      emp.name.toLowerCase().includes(q) ||
-      emp.employeeCode.toLowerCase().includes(q) ||
-      emp.department.toLowerCase().includes(q) ||
-      (emp.lastName && emp.lastName.toLowerCase().includes(q)) ||
-      emp.eid.includes(q)
+      (emp.name?.toLowerCase() || "").includes(q) ||
+      (emp.employeeCode?.toLowerCase() || "").includes(q) ||
+      (emp.department?.toLowerCase() || "").includes(q) ||
+      (emp.lastName?.toLowerCase() || "").includes(q) ||
+      (emp.eid || "").includes(q)
 
     return matchesDept && matchesLoc && matchesComp && matchesSearch
   })
