@@ -392,6 +392,13 @@ export async function createJournalEntry(data: {
 
     revalidatePath("/dashboard/accounts/journals");
     revalidatePath("/dashboard/accounts/chart");
+    revalidatePath("/dashboard/accounts/reports/subledger");
+    revalidatePath("/dashboard/accounts/reports/trial-balance");
+    revalidatePath("/dashboard/accounts/reports/balance-sheet");
+    revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+    revalidatePath("/dashboard/treasury/pdc");
+    revalidatePath("/dashboard/treasury/banking");
+    revalidatePath("/dashboard/sales/invoices");
     return { success: true, entry };
   } catch (error: any) {
     return { success: false, error: error.message };

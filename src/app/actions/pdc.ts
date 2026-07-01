@@ -9,6 +9,7 @@ export async function getPDCs() {
     where: { paymentMode: "CHEQUE" },
     include: {
       account: true,
+      journalEntry: { include: { lines: true } },
       invoice: {
         include: {
           jobOrder: {
@@ -24,12 +25,40 @@ export async function getPDCs() {
     where: { paymentMode: "CHEQUE" },
     include: {
       account: true,
+      journalEntry: { include: { lines: true } },
       bill: true
     },
     orderBy: { dueDate: 'asc' }
   });
 
-  return { receipts, payments };
+  const clients = await prisma.client.findMany({ select: { id: true, name: true } });
+  const suppliers = await prisma.supplier.findMany({ select: { id: true, name: true } });
+
+  const resolvedReceipts = receipts.map(r => {
+    let resolvedContactName = r.invoice?.jobOrder?.quotation?.enquiry?.client?.name || r.invoice?.clientName;
+    if (!resolvedContactName) {
+      const opposingLine = r.journalEntry?.lines.find(l => l.contactId);
+      if (opposingLine?.contactId) {
+        resolvedContactName = clients.find(c => c.id === opposingLine.contactId)?.name || 
+                              suppliers.find(s => s.id === opposingLine.contactId)?.name;
+      }
+    }
+    return { ...r, resolvedContactName: resolvedContactName || "Unknown Client" };
+  });
+
+  const resolvedPayments = payments.map(p => {
+    let resolvedContactName = p.bill?.vendorName;
+    if (!resolvedContactName) {
+      const opposingLine = p.journalEntry?.lines.find(l => l.contactId);
+      if (opposingLine?.contactId) {
+        resolvedContactName = clients.find(c => c.id === opposingLine.contactId)?.name || 
+                              suppliers.find(s => s.id === opposingLine.contactId)?.name;
+      }
+    }
+    return { ...p, resolvedContactName: resolvedContactName || "Unknown Vendor" };
+  });
+
+  return { receipts: resolvedReceipts, payments: resolvedPayments };
 }
 
 export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAccountId: string) {

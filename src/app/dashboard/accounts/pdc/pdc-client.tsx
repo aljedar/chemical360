@@ -114,9 +114,9 @@ export function PdcClient({
                         </div>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-slate-500">{row.reference || "-"}</TableCell>
-                      <TableCell className="text-slate-900 font-medium">
-                        {row.invoice?.jobOrder?.quotation?.enquiry?.client?.name || "Unknown Client"}
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">{row.invoice?.invoiceNumber}</div>
+                      <TableCell className="font-medium text-slate-700">
+                        {(row as any).resolvedContactName}
+                        <div className="text-xs text-slate-400 font-normal mt-0.5">{row.invoice?.invoiceNumber || "-"}</div>
                       </TableCell>
                       <TableCell className="text-right font-mono font-bold text-slate-900">{row.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</TableCell>
                       <TableCell className="text-center">{renderStatus(row.chequeStatus)}</TableCell>
@@ -180,9 +180,9 @@ export function PdcClient({
                         </div>
                       </TableCell>
                       <TableCell className="font-mono text-xs text-slate-500">{row.reference || "-"}</TableCell>
-                      <TableCell className="text-slate-900 font-medium">
-                        {row.bill?.vendorName || "Unknown Vendor"}
-                        <div className="text-[10px] text-slate-400 font-mono mt-0.5">{row.bill?.billNumber}</div>
+                      <TableCell className="font-medium text-slate-700">
+                        {(row as any).resolvedContactName}
+                        <div className="text-xs text-slate-400 font-normal mt-0.5">{row.bill?.billNumber || "-"}</div>
                       </TableCell>
                       <TableCell className="text-right font-mono font-bold text-slate-900">{row.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</TableCell>
                       <TableCell className="text-center">{renderStatus(row.chequeStatus)}</TableCell>

@@ -163,7 +163,7 @@ export function ReconciliationClient({
                           <span className="mx-2 text-slate-300">|</span> 
                           <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.paymentReceipt.dueDate ? format(new Date(row.journalEntry.paymentReceipt.dueDate), "MMM d, yyyy") : "N/A"}
                           <span className="mx-2 text-slate-300">|</span> 
-                          <span className="font-bold text-slate-700">Client:</span> {row.journalEntry.paymentReceipt.invoice?.clientName || "Unknown"}
+                          <span className="font-bold text-slate-700">Client:</span> {row.journalEntry.paymentReceipt.invoice?.clientName || (row as any).resolvedContactName}
                         </div>
                       )}
                       {(row.journalEntry.vendorPayment?.dueDate || row.journalEntry.vendorPayment?.reference) && (
@@ -172,7 +172,7 @@ export function ReconciliationClient({
                           <span className="mx-2 text-slate-300">|</span> 
                           <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.vendorPayment.dueDate ? format(new Date(row.journalEntry.vendorPayment.dueDate), "MMM d, yyyy") : "N/A"}
                           <span className="mx-2 text-slate-300">|</span> 
-                          <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || "Unknown"}
+                          <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || (row as any).resolvedContactName}
                         </div>
                       )}
                     </TableCell>
@@ -230,7 +230,7 @@ export function ReconciliationClient({
                           <span className="mx-2 text-slate-300">|</span> 
                           <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.paymentReceipt.dueDate ? format(new Date(row.journalEntry.paymentReceipt.dueDate), "MMM d, yyyy") : "N/A"}
                           <span className="mx-2 text-slate-300">|</span> 
-                          <span className="font-bold text-slate-700">Client:</span> {row.journalEntry.paymentReceipt.invoice?.clientName || "Unknown"}
+                          <span className="font-bold text-slate-700">Client:</span> {row.journalEntry.paymentReceipt.invoice?.clientName || (row as any).resolvedContactName}
                         </div>
                       )}
                       {(row.journalEntry.vendorPayment?.dueDate || row.journalEntry.vendorPayment?.reference) && (
@@ -239,7 +239,7 @@ export function ReconciliationClient({
                           <span className="mx-2 text-slate-300">|</span> 
                           <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.vendorPayment.dueDate ? format(new Date(row.journalEntry.vendorPayment.dueDate), "MMM d, yyyy") : "N/A"}
                           <span className="mx-2 text-slate-300">|</span> 
-                          <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || "Unknown"}
+                          <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || (row as any).resolvedContactName}
                         </div>
                       )}
                     </TableCell>

@@ -42,7 +42,7 @@ export async function getBankAccounts(): Promise<BankAccountSummary[]> {
 }
 
 export async function getUnreconciledLines(accountId: string) {
-  return await prisma.journalLine.findMany({
+  const lines = await prisma.journalLine.findMany({
     where: {
       accountId,
       isReconciled: false,
@@ -56,13 +56,34 @@ export async function getUnreconciledLines(accountId: string) {
           },
           vendorPayment: {
             include: { bill: true }
-          }
+          },
+          lines: true
         }
       }
     },
     orderBy: {
       journalEntry: { date: 'asc' }
     }
+  });
+
+  const clients = await prisma.client.findMany({ select: { id: true, name: true } });
+  const suppliers = await prisma.supplier.findMany({ select: { id: true, name: true } });
+
+  return lines.map(line => {
+    // Find the opposing line that might have the contactId
+    const opposingLine = line.journalEntry.lines.find(l => l.id !== line.id && l.contactId);
+    
+    let resolvedContactName = "Unknown";
+    if (opposingLine?.contactId) {
+      const client = clients.find(c => c.id === opposingLine.contactId);
+      const supplier = suppliers.find(s => s.id === opposingLine.contactId);
+      resolvedContactName = client?.name || supplier?.name || "Unknown";
+    }
+
+    return {
+      ...line,
+      resolvedContactName
+    };
   });
 }
 
@@ -96,7 +117,7 @@ export async function reconcileLines(lineIds: string[]) {
 }
 
 export async function getReconciledLines(accountId: string) {
-  return await prisma.journalLine.findMany({
+  const lines = await prisma.journalLine.findMany({
     where: {
       accountId,
       isReconciled: true,
@@ -110,13 +131,33 @@ export async function getReconciledLines(accountId: string) {
           },
           vendorPayment: {
             include: { bill: true }
-          }
+          },
+          lines: true
         }
       }
     },
     orderBy: {
       journalEntry: { date: 'desc' }
     },
-    take: 50
+    take: 50 // Limit to recent 50 for performance
+  });
+
+  const clients = await prisma.client.findMany({ select: { id: true, name: true } });
+  const suppliers = await prisma.supplier.findMany({ select: { id: true, name: true } });
+
+  return lines.map(line => {
+    const opposingLine = line.journalEntry.lines.find(l => l.id !== line.id && l.contactId);
+    
+    let resolvedContactName = "Unknown";
+    if (opposingLine?.contactId) {
+      const client = clients.find(c => c.id === opposingLine.contactId);
+      const supplier = suppliers.find(s => s.id === opposingLine.contactId);
+      resolvedContactName = client?.name || supplier?.name || "Unknown";
+    }
+
+    return {
+      ...line,
+      resolvedContactName
+    };
   });
 }

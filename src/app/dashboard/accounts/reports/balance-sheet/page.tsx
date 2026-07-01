@@ -1,7 +1,7 @@
 import { getBalanceSheet } from "@/app/actions/reports"
 import { PageHeader } from "@/components/layout/page-header"
-import { Building2, Printer } from "lucide-react"
-import { Button } from "@/components/ui/button"
+import { Building2 } from "lucide-react"
+import { PrintButton } from "@/components/ui/print-button"
 
 export default async function BalanceSheetPage() {
   const bs = await getBalanceSheet();
@@ -15,9 +15,7 @@ export default async function BalanceSheetPage() {
         icon={Building2}
       >
         <div className="flex items-center gap-3">
-          <Button variant="outline" onClick={() => window.print()} className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center gap-3">
-            <Printer className="h-4 w-4" /> Print Report
-          </Button>
+          <PrintButton />
         </div>
       </PageHeader>
 
