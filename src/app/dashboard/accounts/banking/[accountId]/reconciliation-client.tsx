@@ -28,6 +28,16 @@ type JournalLineWithEntry = {
     date: Date;
     reference: string | null;
     description: string;
+    paymentReceipt?: {
+      reference: string | null;
+      dueDate: Date | null;
+      invoice?: { clientName: string | null } | null;
+    } | null;
+    vendorPayment?: {
+      reference: string | null;
+      dueDate: Date | null;
+      bill?: { vendorName: string } | null;
+    } | null;
   };
 }
 
@@ -144,7 +154,25 @@ export function ReconciliationClient({
                     <TableCell className="text-slate-600 font-medium">{format(new Date(row.journalEntry.date), "MMM d, yyyy")}</TableCell>
                     <TableCell className="font-mono text-xs text-slate-500">{row.journalEntry.reference || "-"}</TableCell>
                     <TableCell className="text-slate-900 font-medium">
-                      {row.description || row.journalEntry.description}
+                      <div>{row.description || row.journalEntry.description}</div>
+                      {(row.journalEntry.paymentReceipt?.dueDate || row.journalEntry.paymentReceipt?.reference) && (
+                        <div className="text-[10px] text-slate-500 font-normal mt-1 border border-slate-200 bg-white rounded-md px-2 py-1 inline-block">
+                          <span className="font-bold text-slate-700">Cheque/Ref:</span> {row.journalEntry.paymentReceipt.reference || "N/A"} 
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.paymentReceipt.dueDate ? format(new Date(row.journalEntry.paymentReceipt.dueDate), "MMM d, yyyy") : "N/A"}
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">Client:</span> {row.journalEntry.paymentReceipt.invoice?.clientName || "Unknown"}
+                        </div>
+                      )}
+                      {(row.journalEntry.vendorPayment?.dueDate || row.journalEntry.vendorPayment?.reference) && (
+                        <div className="text-[10px] text-slate-500 font-normal mt-1 border border-slate-200 bg-white rounded-md px-2 py-1 inline-block">
+                          <span className="font-bold text-slate-700">Cheque/Ref:</span> {row.journalEntry.vendorPayment.reference || "N/A"} 
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.vendorPayment.dueDate ? format(new Date(row.journalEntry.vendorPayment.dueDate), "MMM d, yyyy") : "N/A"}
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || "Unknown"}
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell className="text-right font-mono font-bold text-emerald-600">{row.debit > 0 ? row.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
                     <TableCell className="text-right font-mono font-bold text-red-500">{row.credit > 0 ? row.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
@@ -193,7 +221,25 @@ export function ReconciliationClient({
                     <TableCell className="text-slate-500 text-sm">{format(new Date(row.journalEntry.date), "MMM d, yyyy")}</TableCell>
                     <TableCell className="font-mono text-xs text-slate-400">{row.journalEntry.reference || "-"}</TableCell>
                     <TableCell className="text-slate-600 text-sm">
-                      {row.description || row.journalEntry.description}
+                      <div>{row.description || row.journalEntry.description}</div>
+                      {(row.journalEntry.paymentReceipt?.dueDate || row.journalEntry.paymentReceipt?.reference) && (
+                        <div className="text-[10px] text-slate-500 font-normal mt-1 border border-slate-200 bg-white rounded-md px-2 py-1 inline-block">
+                          <span className="font-bold text-slate-700">Cheque/Ref:</span> {row.journalEntry.paymentReceipt.reference || "N/A"} 
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.paymentReceipt.dueDate ? format(new Date(row.journalEntry.paymentReceipt.dueDate), "MMM d, yyyy") : "N/A"}
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">Client:</span> {row.journalEntry.paymentReceipt.invoice?.clientName || "Unknown"}
+                        </div>
+                      )}
+                      {(row.journalEntry.vendorPayment?.dueDate || row.journalEntry.vendorPayment?.reference) && (
+                        <div className="text-[10px] text-slate-500 font-normal mt-1 border border-slate-200 bg-white rounded-md px-2 py-1 inline-block">
+                          <span className="font-bold text-slate-700">Cheque/Ref:</span> {row.journalEntry.vendorPayment.reference || "N/A"} 
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">PDC Date:</span> {row.journalEntry.vendorPayment.dueDate ? format(new Date(row.journalEntry.vendorPayment.dueDate), "MMM d, yyyy") : "N/A"}
+                          <span className="mx-2 text-slate-300">|</span> 
+                          <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || "Unknown"}
+                        </div>
+                      )}
                     </TableCell>
                     <TableCell className="text-right font-mono font-bold text-slate-600">
                       {row.debit > 0 ? 

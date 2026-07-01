@@ -49,7 +49,16 @@ export async function getUnreconciledLines(accountId: string) {
       journalEntry: { status: "POSTED" }
     },
     include: {
-      journalEntry: true
+      journalEntry: {
+        include: {
+          paymentReceipt: {
+            include: { invoice: true }
+          },
+          vendorPayment: {
+            include: { bill: true }
+          }
+        }
+      }
     },
     orderBy: {
       journalEntry: { date: 'asc' }
@@ -77,7 +86,16 @@ export async function getReconciledLines(accountId: string) {
       journalEntry: { status: "POSTED" }
     },
     include: {
-      journalEntry: true
+      journalEntry: {
+        include: {
+          paymentReceipt: {
+            include: { invoice: true }
+          },
+          vendorPayment: {
+            include: { bill: true }
+          }
+        }
+      }
     },
     orderBy: {
       journalEntry: { date: 'desc' }
