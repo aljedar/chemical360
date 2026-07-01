@@ -96,9 +96,12 @@ export const LeaveDocument = ({
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
+        {/* Wrapper to crop out the QUOTATION text at the bottom of the header image */}
+        <View style={{ position: "absolute", top: 0, left: 0, width: 595, height: 65, overflow: "hidden" }} fixed>
+          {headerUrl && <Image src={headerUrl} style={{ width: 595, height: 107 }} />}
+        </View>
         
-        <Text style={styles.title}>LEAVE APPLICATION FORM</Text>
+        <Text style={{ ...styles.title, marginTop: -20 }}>LEAVE APPLICATION FORM</Text>
 
         <View style={styles.section}>
           <View style={styles.row}>
@@ -155,7 +158,10 @@ export const LeaveDocument = ({
           </View>
         </View>
 
-        {footerUrl && <Image src={footerUrl} style={styles.footerImage} fixed />}
+        {/* Wrapper to crop out the document text at the bottom of the footer image */}
+        <View style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 62, overflow: "hidden" }} fixed>
+          {footerUrl && <Image src={footerUrl} style={{ width: 595, height: 82 }} />}
+        </View>
       </Page>
     </Document>
   )
