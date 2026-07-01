@@ -100,11 +100,11 @@ export default async function ChartOfAccountsPage() {
   // Build the final array: Main category followed by its sub-categories
   for (const main of mainCategories) {
     groupedAccounts.push(main);
-    // Find and attach its sub-ledgers, sorted by account number
+    // Find and attach its sub-ledgers, sorted by latest created first
     const subs = subCategories.filter(sub => 
       sub.parentId === main.id || sub.accountNumber.startsWith(main.accountNumber)
     );
-    subs.sort((a, b) => a.accountNumber.localeCompare(b.accountNumber));
+    subs.sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
     groupedAccounts.push(...subs);
   }
 

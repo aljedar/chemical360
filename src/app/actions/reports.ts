@@ -251,7 +251,7 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
   const accounts = await prisma.ledgerAccount.findMany({
     where: { isControlAccount: false },
     include: { parent: true },
-    orderBy: { accountNumber: 'asc' }
+    orderBy: { createdAt: 'desc' }
   });
 
   // Fetch opening balances (all before startDate)
