@@ -69,10 +69,27 @@ export async function getUnreconciledLines(accountId: string) {
 export async function reconcileLines(lineIds: string[]) {
   if (!lineIds.length) return { success: true };
 
-  await prisma.journalLine.updateMany({
+  const lines = await prisma.journalLine.findMany({
     where: { id: { in: lineIds } },
-    data: { isReconciled: true }
+    select: { journalEntryId: true }
   });
+  
+  const journalEntryIds = lines.map(l => l.journalEntryId);
+
+  await prisma.$transaction([
+    prisma.journalLine.updateMany({
+      where: { id: { in: lineIds } },
+      data: { isReconciled: true }
+    }),
+    prisma.paymentReceipt.updateMany({
+      where: { journalEntryId: { in: journalEntryIds } },
+      data: { chequeStatus: "CLEARED" }
+    }),
+    prisma.vendorPayment.updateMany({
+      where: { journalEntryId: { in: journalEntryIds } },
+      data: { chequeStatus: "CLEARED" }
+    })
+  ]);
 
   revalidatePath("/dashboard/accounts/banking");
   return { success: true };
