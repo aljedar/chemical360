@@ -6,6 +6,8 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 import { CreateJournalDialog } from "@/components/accounts/create-journal-dialog"
 
+export const dynamic = "force-dynamic"
+
 export default async function JournalEntriesPage() {
   const entries = await prisma.journalEntry.findMany({
     orderBy: {

@@ -2,6 +2,8 @@ import { PageHeader } from "@/components/layout/page-header"
 import { SubledgerClient } from "./subledger-client"
 import { Building2 } from "lucide-react"
 
+export const dynamic = "force-dynamic"
+
 export const metadata = {
   title: "Subledger Report",
 }

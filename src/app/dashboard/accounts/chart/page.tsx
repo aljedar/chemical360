@@ -6,6 +6,8 @@ import { BookOpen, Import } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 
+export const dynamic = "force-dynamic"
+
 export default async function ChartOfAccountsPage() {
   let accounts = await prisma.ledgerAccount.findMany({
     orderBy: {
