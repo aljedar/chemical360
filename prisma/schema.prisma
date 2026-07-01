@@ -444,6 +444,7 @@ model Invoice {
   deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])
   items           InvoiceItem[]
   payments        PaymentReceipt[]
+  journalLines    JournalLine[]
 }
 
 model InvoiceItem {
@@ -798,6 +799,8 @@ model JournalLine {
   journalEntryId String
   accountId      String
   contactId      String?      // Optional link to Client/Supplier for A/R and A/P
+  invoiceId      String?
+  billId         String?
   debit          Float        @default(0)
   credit         Float        @default(0)
   description    String?
@@ -805,6 +808,8 @@ model JournalLine {
   
   journalEntry   JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
   account        LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  invoice        Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  bill           VendorBill?   @relation(fields: [billId], references: [id], onDelete: SetNull)
 }
 
 model AccountingPeriod {
@@ -888,6 +893,7 @@ model VendorBill {
 
   createdAt       DateTime       @default(now())
   updatedAt       DateTime       @updatedAt
+  journalLines    JournalLine[]
 }
 
 model VendorBillItem {

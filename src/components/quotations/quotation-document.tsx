@@ -364,7 +364,7 @@ export const QuotationDocument = ({
           {/* Meta Table Right */}
           <View style={styles.metaTable}>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelDark}>Quotation N°</Text>
+              <Text style={styles.metaLabelDark}>Reference N°</Text>
               <Text style={styles.metaValueDark}>{qtnNo}</Text>
               <Text style={styles.metaRevDark}>{rev}</Text>
             </View>
@@ -491,21 +491,6 @@ export const QuotationDocument = ({
           </View>
         ) : null}
 
-        {/* Signatures */}
-        <View style={styles.signatureContainer} wrap={false}>
-          <View style={styles.sigBoxLeft}>
-            <View style={styles.sigHeader}>
-              <Text style={styles.sigHeaderText}>Prepared by</Text>
-            </View>
-            <View style={styles.sigBodyArea}></View>
-          </View>
-          <View style={styles.sigBoxRight}>
-            <View style={styles.sigHeader}>
-              <Text style={styles.sigHeaderText}>Approved by</Text>
-            </View>
-            <View style={styles.sigBodyArea}></View>
-          </View>
-        </View>
 
       </Page>
     </Document>

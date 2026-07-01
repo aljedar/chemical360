@@ -21,6 +21,24 @@ export default async function JournalEntriesPage() {
     select: { id: true, name: true, accountNumber: true, type: true }
   });
 
+  const clients = await prisma.client.findMany({
+    select: { id: true, name: true }
+  });
+
+  const suppliers = await prisma.supplier.findMany({
+    select: { id: true, name: true }
+  });
+
+  const invoices = await prisma.invoice.findMany({
+    where: { NOT: { status: "PAID" } },
+    select: { id: true, invoiceNumber: true, amount: true, amountPaid: true, clientName: true }
+  });
+
+  const bills = await prisma.vendorBill.findMany({
+    where: { NOT: { status: "PAID" } },
+    select: { id: true, billNumber: true, amount: true, amountPaid: true, vendorName: true }
+  });
+
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
@@ -30,7 +48,13 @@ export default async function JournalEntriesPage() {
         icon={FileText}
       >
         <div className="flex items-center gap-3">
-          <CreateJournalDialog accounts={accounts} />
+          <CreateJournalDialog 
+            accounts={accounts} 
+            clients={clients}
+            suppliers={suppliers}
+            invoices={invoices}
+            bills={bills}
+          />
         </div>
       </PageHeader>
 

@@ -15,6 +15,11 @@ import { toast } from "sonner"
 
 const lineSchema = z.object({
   accountId: z.string().min(1, "Account is required"),
+  contactId: z.string().optional(),
+  invoiceId: z.string().optional(),
+  billId: z.string().optional(),
+  chequeRef: z.string().optional(),
+  chequeDate: z.string().optional(),
   debit: z.number().min(0),
   credit: z.number().min(0)
 })
@@ -38,7 +43,19 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>
 
-export function CreateJournalDialog({ accounts }: { accounts: { id: string, name: string, accountNumber: string, type: string }[] }) {
+export function CreateJournalDialog({ 
+  accounts,
+  clients = [],
+  suppliers = [],
+  invoices = [],
+  bills = []
+}: { 
+  accounts: { id: string, name: string, accountNumber: string, type: string }[],
+  clients?: { id: string, name: string }[],
+  suppliers?: { id: string, name: string }[],
+  invoices?: { id: string, invoiceNumber: string, amount: number, amountPaid: number, clientName: string | null }[],
+  bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[]
+}) {
   const [open, setOpen] = React.useState(false)
 
   const form = useForm<FormValues>({
@@ -176,84 +193,180 @@ export function CreateJournalDialog({ accounts }: { accounts: { id: string, name
                 </div>
 
                 <div className="p-4 space-y-3">
-                  {fields.map((field, index) => (
-                    <div key={field.id} className="grid grid-cols-12 gap-4 items-center">
-                      <div className="col-span-6">
-                        <FormField
-                          control={form.control}
-                          name={`lines.${index}.accountId`}
-                          render={({ field }) => (
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
-                              <FormControl>
-                                <SelectTrigger className={inputStyle}>
-                                  <SelectValue placeholder="Select account..." />
-                                </SelectTrigger>
-                              </FormControl>
-                              <SelectContent className="max-h-[300px]">
-                                {accounts.map(acc => (
-                                  <SelectItem key={acc.id} value={acc.id} className="text-xs font-bold">
-                                    <span className="text-slate-400 font-mono mr-2">{acc.accountNumber}</span>
-                                    {acc.name}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
+                  {fields.map((field, index) => {
+                    const lineAccountId = watchLines[index]?.accountId;
+                    const acc = accounts.find(a => a.id === lineAccountId);
+                    const isDebtor = acc?.accountNumber === "1205";
+                    const isCreditor = acc?.accountNumber === "2101";
+                    const isBankOrPDC = ["1201", "1202", "1203"].includes(acc?.accountNumber || "");
+                    const selectedClientId = watchLines[index]?.contactId;
+                    const selectedVendorId = watchLines[index]?.contactId;
+
+                    return (
+                    <div key={field.id} className="space-y-2 border-b border-slate-100 pb-4 mb-4 last:border-0 last:pb-0 last:mb-0">
+                      <div className="grid grid-cols-12 gap-4 items-center">
+                        <div className="col-span-6">
+                          <FormField
+                            control={form.control}
+                            name={`lines.${index}.accountId`}
+                            render={({ field }) => (
+                              <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                <FormControl>
+                                  <SelectTrigger className={inputStyle}>
+                                    <SelectValue placeholder="Select account..." />
+                                  </SelectTrigger>
+                                </FormControl>
+                                <SelectContent className="max-h-[300px]">
+                                  {accounts.map(acc => (
+                                    <SelectItem key={acc.id} value={acc.id} className="text-xs font-bold">
+                                      <span className="text-slate-400 font-mono mr-2">{acc.accountNumber}</span>
+                                      {acc.name}
+                                    </SelectItem>
+                                  ))}
+                                </SelectContent>
+                              </Select>
+                            )}
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <FormField
+                            control={form.control}
+                            name={`lines.${index}.debit`}
+                            render={({ field }) => (
+                              <Input 
+                                type="number" 
+                                step="0.01" 
+                                className={`${inputStyle} text-right tabular-nums`} 
+                                {...field} 
+                                onChange={e => {
+                                  const val = Number(e.target.value);
+                                  field.onChange(val);
+                                  if (val > 0) form.setValue(`lines.${index}.credit`, 0);
+                                }}
+                              />
+                            )}
+                          />
+                        </div>
+                        <div className="col-span-2">
+                          <FormField
+                            control={form.control}
+                            name={`lines.${index}.credit`}
+                            render={({ field }) => (
+                              <Input 
+                                type="number" 
+                                step="0.01" 
+                                className={`${inputStyle} text-right tabular-nums`} 
+                                {...field} 
+                                onChange={e => {
+                                  const val = Number(e.target.value);
+                                  field.onChange(val);
+                                  if (val > 0) form.setValue(`lines.${index}.debit`, 0);
+                                }}
+                              />
+                            )}
+                          />
+                        </div>
+                        <div className="col-span-2 flex justify-end">
+                          {fields.length > 2 && (
+                            <Button 
+                              type="button" 
+                              variant="ghost" 
+                              size="icon" 
+                              className="text-rose-400 hover:text-rose-600 hover:bg-rose-50"
+                              onClick={() => remove(index)}
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
                           )}
-                        />
+                        </div>
                       </div>
-                      <div className="col-span-2">
-                        <FormField
-                          control={form.control}
-                          name={`lines.${index}.debit`}
-                          render={({ field }) => (
-                            <Input 
-                              type="number" 
-                              step="0.01" 
-                              className={`${inputStyle} text-right tabular-nums`} 
-                              {...field} 
-                              onChange={e => {
-                                const val = Number(e.target.value);
-                                field.onChange(val);
-                                if (val > 0) form.setValue(`lines.${index}.credit`, 0);
-                              }}
-                            />
-                          )}
-                        />
-                      </div>
-                      <div className="col-span-2">
-                        <FormField
-                          control={form.control}
-                          name={`lines.${index}.credit`}
-                          render={({ field }) => (
-                            <Input 
-                              type="number" 
-                              step="0.01" 
-                              className={`${inputStyle} text-right tabular-nums`} 
-                              {...field} 
-                              onChange={e => {
-                                const val = Number(e.target.value);
-                                field.onChange(val);
-                                if (val > 0) form.setValue(`lines.${index}.debit`, 0);
-                              }}
-                            />
-                          )}
-                        />
-                      </div>
-                      <div className="col-span-2 flex justify-end">
-                        {fields.length > 2 && (
-                          <Button 
-                            type="button" 
-                            variant="ghost" 
-                            size="icon" 
-                            className="text-rose-400 hover:text-rose-600 hover:bg-rose-50"
-                            onClick={() => remove(index)}
-                          >
-                            <Trash2 className="h-4 w-4" />
-                          </Button>
-                        )}
-                      </div>
+
+                      {/* Dynamic Sub-Fields */}
+                      {(isDebtor || isCreditor || isBankOrPDC) && (
+                        <div className="grid grid-cols-12 gap-4 pl-4 border-l-2 border-[#17686F]/20 ml-2 pt-2">
+                           {isBankOrPDC && (
+                             <>
+                               <div className="col-span-4">
+                                  <FormField control={form.control} name={`lines.${index}.chequeRef`} render={({field}) => (
+                                    <Input placeholder="Cheque/Ref Number" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
+                                  )} />
+                               </div>
+                               <div className="col-span-4">
+                                  <FormField control={form.control} name={`lines.${index}.chequeDate`} render={({field}) => (
+                                    <Input type="date" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
+                                  )} />
+                               </div>
+                             </>
+                           )}
+
+                           {isDebtor && (
+                              <>
+                                <div className="col-span-4">
+                                  <FormField control={form.control} name={`lines.${index}.contactId`} render={({field}) => (
+                                    <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
+                                      <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Select Client..." /></SelectTrigger>
+                                      <SelectContent>
+                                        {clients.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
+                                      </SelectContent>
+                                    </Select>
+                                  )}/>
+                                </div>
+                                <div className="col-span-5">
+                                  <FormField control={form.control} name={`lines.${index}.invoiceId`} render={({field}) => {
+                                    const clientName = clients.find(c => c.id === selectedClientId)?.name;
+                                    const filteredInvoices = invoices.filter(i => i.clientName === clientName);
+                                    return (
+                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} defaultValue={field.value || undefined}>
+                                        <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Invoice..." /></SelectTrigger>
+                                        <SelectContent>
+                                          <SelectItem value="none">Do not apply</SelectItem>
+                                          {filteredInvoices.map(i => (
+                                            <SelectItem key={i.id} value={i.id}>{i.invoiceNumber} (Bal: {(i.amount - i.amountPaid).toFixed(2)})</SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    )
+                                  }}/>
+                                </div>
+                              </>
+                           )}
+
+                           {isCreditor && (
+                              <>
+                                <div className="col-span-4">
+                                  <FormField control={form.control} name={`lines.${index}.contactId`} render={({field}) => (
+                                    <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
+                                      <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Select Vendor..." /></SelectTrigger>
+                                      <SelectContent>
+                                        {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
+                                      </SelectContent>
+                                    </Select>
+                                  )}/>
+                                </div>
+                                <div className="col-span-5">
+                                  <FormField control={form.control} name={`lines.${index}.billId`} render={({field}) => {
+                                    const vendorName = suppliers.find(s => s.id === selectedVendorId)?.name;
+                                    const filteredBills = bills.filter(b => b.vendorName === vendorName);
+                                    return (
+                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} defaultValue={field.value || undefined}>
+                                        <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Bill..." /></SelectTrigger>
+                                        <SelectContent>
+                                          <SelectItem value="none">Do not apply</SelectItem>
+                                          {filteredBills.map(b => (
+                                            <SelectItem key={b.id} value={b.id}>{b.billNumber} (Bal: {(b.amount - b.amountPaid).toFixed(2)})</SelectItem>
+                                          ))}
+                                        </SelectContent>
+                                      </Select>
+                                    )
+                                  }}/>
+                                </div>
+                              </>
+                           )}
+                        </div>
+                      )}
                     </div>
-                  ))}
+                    )
+                  })}
                   
                   <Button 
                     type="button" 

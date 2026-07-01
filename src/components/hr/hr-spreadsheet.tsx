@@ -88,6 +88,7 @@ export function HRSpreadsheet({ employees, onEdit, onDelete, searchQuery, setSea
               <th className="px-6 py-4">Role & Location</th>
               <th className="px-6 py-4">Compliance & IDs</th>
               <th className="px-6 py-4">Contract & Comp</th>
+              <th className="px-6 py-4">Leave Balances</th>
               <th className="px-6 py-4 text-center">Status</th>
               <th className="px-6 py-4 text-right">Actions</th>
             </tr>
@@ -95,7 +96,7 @@ export function HRSpreadsheet({ employees, onEdit, onDelete, searchQuery, setSea
           <tbody className="divide-y divide-slate-100 bg-white">
             {employees.length === 0 ? (
               <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
+                <td colSpan={7} className="px-6 py-12 text-center text-slate-400">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Users className="h-8 w-8 text-slate-300" />
                     <span className="text-xs font-bold uppercase tracking-widest">No matching records found</span>
@@ -181,6 +182,24 @@ export function HRSpreadsheet({ employees, onEdit, onDelete, searchQuery, setSea
                           <span className="text-[11px] font-bold text-[#17686F]">
                             {(emp.salary + (emp.allowances?.reduce((sum: any, a: any) => sum + a.amount, 0) || 0)).toLocaleString()} AED
                           </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* NEW: Leave Balances */}
+                    <td className="px-6 py-4 align-middle">
+                      <div className="flex flex-col gap-1.5 min-w-[120px]">
+                        <div className="flex justify-between items-center max-w-[160px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Annual</span>
+                          <span className="text-[11px] font-bold text-indigo-600">{Math.max(0, (emp.maxAnnualLeave || 0) - (emp.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0))} Days</span>
+                        </div>
+                        <div className="flex justify-between items-center max-w-[160px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Sick</span>
+                          <span className="text-[11px] font-bold text-rose-500">{Math.max(0, (emp.maxSickLeave || 0) - (emp.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0))} Days</span>
+                        </div>
+                        <div className="flex justify-between items-center max-w-[160px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Maternity</span>
+                          <span className="text-[11px] font-bold text-emerald-500">{Math.max(0, (emp.maxMaternityLeave || 0) - (emp.leaveRequests?.filter((r: any) => r.type === "Maternity Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0))} Days</span>
                         </div>
                       </div>
                     </td>

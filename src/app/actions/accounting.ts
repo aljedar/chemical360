@@ -265,7 +265,17 @@ export async function createJournalEntry(data: {
   description: string;
   sourceType?: string;
   sourceId?: string;
-  lines: { accountId: string; debit: number; credit: number; description?: string; contactId?: string }[];
+  lines: { 
+    accountId: string; 
+    debit: number; 
+    credit: number; 
+    description?: string; 
+    contactId?: string;
+    invoiceId?: string;
+    billId?: string;
+    chequeRef?: string;
+    chequeDate?: string;
+  }[];
 }) {
   try {
     // 1. Validate Accounting Period Locks
@@ -304,11 +314,81 @@ export async function createJournalEntry(data: {
             debit: l.debit,
             credit: l.credit,
             description: l.description,
-            contactId: l.contactId
+            contactId: l.contactId || null,
+            invoiceId: l.invoiceId || null,
+            billId: l.billId || null
           }))
         }
-      }
+      },
+      include: { lines: true }
     });
+
+    // 2. Process Invoices & Vendor Bills
+    for (const l of data.lines) {
+      if (l.invoiceId && l.credit > 0) {
+        const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
+        if (inv) {
+          const newAmountPaid = inv.amountPaid + l.credit;
+          const status = newAmountPaid >= inv.amount - 0.01 ? "PAID" : "PARTIAL";
+          await prisma.invoice.update({
+            where: { id: l.invoiceId },
+            data: { amountPaid: newAmountPaid, status }
+          });
+        }
+      } else if (l.billId && l.debit > 0) {
+        const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
+        if (bill) {
+          const newAmountPaid = bill.amountPaid + l.debit;
+          const status = newAmountPaid >= bill.amount - 0.01 ? "PAID" : "PARTIAL";
+          await prisma.vendorBill.update({
+            where: { id: l.billId },
+            data: { amountPaid: newAmountPaid, status }
+          });
+        }
+      }
+    }
+
+    // 3. Process PaymentReceipts & VendorPayments (for Bank/PDC reconciliation)
+    const bankDebitLine = data.lines.find(l => l.debit > 0 && (l.chequeRef || l.chequeDate));
+    const bankCreditLine = data.lines.find(l => l.credit > 0 && (l.chequeRef || l.chequeDate));
+    
+    if (bankDebitLine) {
+       const debtorCredit = data.lines.find(l => l.credit > 0 && l.contactId);
+       const count = await prisma.paymentReceipt.count();
+       const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+       
+       await prisma.paymentReceipt.create({
+         data: {
+           receiptNumber,
+           date: data.date,
+           amount: bankDebitLine.debit,
+           reference: bankDebitLine.chequeRef || data.reference,
+           paymentMode: bankDebitLine.chequeRef ? "CHEQUE" : "BANK_TRANSFER",
+           dueDate: bankDebitLine.chequeDate ? new Date(bankDebitLine.chequeDate) : undefined,
+           invoiceId: debtorCredit?.invoiceId || null,
+           accountId: bankDebitLine.accountId,
+           journalEntryId: entry.id
+         }
+       });
+    } else if (bankCreditLine) {
+       const creditorDebit = data.lines.find(l => l.debit > 0 && l.contactId);
+       const count = await prisma.vendorPayment.count();
+       const paymentNumber = `PAY-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+       
+       await prisma.vendorPayment.create({
+         data: {
+           paymentNumber,
+           date: data.date,
+           amount: bankCreditLine.credit,
+           reference: bankCreditLine.chequeRef || data.reference,
+           paymentMode: bankCreditLine.chequeRef ? "CHEQUE" : "BANK_TRANSFER",
+           dueDate: bankCreditLine.chequeDate ? new Date(bankCreditLine.chequeDate) : undefined,
+           billId: creditorDebit?.billId || null,
+           accountId: bankCreditLine.accountId,
+           journalEntryId: entry.id
+         }
+       });
+    }
 
     revalidatePath("/dashboard/accounts/journals");
     revalidatePath("/dashboard/accounts/chart");

@@ -7,6 +7,9 @@ const nextConfig = {
     experimental: {
         optimizePackageImports: ["lucide-react", "recharts", "@radix-ui/react-icons", "date-fns"]
     },
+    env: {
+        NEXTAUTH_URL: process.env.NEXTAUTH_URL || 'http://localhost:3000',
+    },
     async redirects() {
       return [
         {
