@@ -489,21 +489,36 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 <DialogTrigger asChild>
                   <Button className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">Request Leave</Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl bg-white rounded-[2rem]">
-                  <DialogHeader>
-                    <DialogTitle>Register Leave Application</DialogTitle>
-                    <DialogDescription className="flex items-center gap-4 pt-2">
-                      <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md">Annual Balance: {employee.maxAnnualLeave} Days</span>
-                      <span className="font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded-md">Sick Balance: {employee.maxSickLeave} Days</span>
-                      <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">Maternity Balance: {employee.maxMaternityLeave} Days</span>
+                <DialogContent className="max-w-2xl bg-white rounded-[2rem] p-8 border-0 shadow-2xl">
+                  <DialogHeader className="mb-2">
+                    <DialogTitle className="text-2xl font-black text-slate-800 tracking-tight">Register Leave Application</DialogTitle>
+                    <DialogDescription className="text-slate-500">
+                      Submit a formal leave request for approval.
                     </DialogDescription>
                   </DialogHeader>
-                  <form onSubmit={handleRequestLeave} className="space-y-6 mt-4">
-                    <div className="grid grid-cols-2 gap-4">
+                  
+                  {/* Balances Banner */}
+                  <div className="bg-slate-50/50 border rounded-2xl p-4 grid grid-cols-3 gap-4 mb-4">
+                    <div className="text-center border-r last:border-0 border-slate-200">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Annual</p>
+                      <p className="text-lg font-black text-indigo-600">{employee.maxAnnualLeave} Days</p>
+                    </div>
+                    <div className="text-center border-r last:border-0 border-slate-200">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
+                      <p className="text-lg font-black text-rose-500">{employee.maxSickLeave} Days</p>
+                    </div>
+                    <div className="text-center">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Maternity</p>
+                      <p className="text-lg font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
+                    </div>
+                  </div>
+
+                  <form onSubmit={handleRequestLeave} className="space-y-6">
+                    <div className="grid grid-cols-1 gap-6">
                       <div className="space-y-2">
-                        <Label>Leave Category</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Leave Category</Label>
                         <Select value={leaveForm.type} onValueChange={(val) => setLeaveForm(p => ({...p, type: val}))}>
-                          <SelectTrigger><SelectValue/></SelectTrigger>
+                          <SelectTrigger className="h-12 rounded-xl bg-slate-50 border-slate-200 font-bold"><SelectValue/></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="Annual Leave">Annual Leave</SelectItem>
                             <SelectItem value="Sick Leave">Sick Leave</SelectItem>
@@ -512,26 +527,32 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           </SelectContent>
                         </Select>
                       </div>
+                      
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Start Date</Label>
+                          <Input type="date" required value={leaveForm.startDate} onChange={e => setLeaveForm(p => ({...p, startDate: e.target.value}))} className="h-12 rounded-xl bg-slate-50 border-slate-200 font-bold" />
+                        </div>
+                        <div className="space-y-2">
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">End Date</Label>
+                          <Input type="date" required value={leaveForm.endDate} onChange={e => setLeaveForm(p => ({...p, endDate: e.target.value}))} className="h-12 rounded-xl bg-slate-50 border-slate-200 font-bold" />
+                        </div>
+                      </div>
+                      
                       <div className="space-y-2">
-                        <Label>Reason</Label>
-                        <Input required value={leaveForm.reason} onChange={e => setLeaveForm(p => ({...p, reason: e.target.value}))} />
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Reason</Label>
+                        <Textarea required value={leaveForm.reason} onChange={e => setLeaveForm(p => ({...p, reason: e.target.value}))} className="min-h-[100px] rounded-xl bg-slate-50 border-slate-200 p-4 font-medium resize-none placeholder:text-slate-300" placeholder="Briefly describe the reason for your leave..." />
                       </div>
                     </div>
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label>Start Date</Label>
-                        <Input type="date" required value={leaveForm.startDate} onChange={e => setLeaveForm(p => ({...p, startDate: e.target.value}))} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label>End Date</Label>
-                        <Input type="date" required value={leaveForm.endDate} onChange={e => setLeaveForm(p => ({...p, endDate: e.target.value}))} />
+
+                    <div className="space-y-2 pt-2">
+                      <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Employee Signature</Label>
+                      <div className="border-2 border-dashed border-slate-200 rounded-2xl bg-slate-50/50 p-2 overflow-hidden">
+                        <SignaturePad value={leaveForm.signature} onChange={(data) => setLeaveForm(p => ({...p, signature: data}))} />
                       </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label>Employee Signature</Label>
-                      <SignaturePad value={leaveForm.signature} onChange={(data) => setLeaveForm(p => ({...p, signature: data}))} />
-                    </div>
-                    <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl text-xs font-black tracking-widest uppercase">
+                    
+                    <Button type="submit" className="w-full bg-[#17686F] hover:bg-[#125358] h-14 rounded-2xl text-xs font-black tracking-widest uppercase text-white shadow-xl shadow-[#17686F]/20 transition-all hover:scale-[1.02]">
                       Submit JSF Leave Form
                     </Button>
                   </form>

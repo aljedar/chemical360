@@ -119,6 +119,29 @@ export async function getEmployees() {
   }
 }
 
+export async function getEmployeeById(id: string) {
+  try {
+    const employee = await prisma.employee.findUnique({
+      where: { id },
+      include: {
+        addons: true,
+        assets: true,
+        allowances: true,
+        reminders: {
+          orderBy: { date: 'asc' }
+        },
+        leaveRequests: {
+          orderBy: { startDate: 'desc' }
+        }
+      }
+    })
+    return employee
+  } catch (error) {
+    console.error("Error fetching employee by id:", error)
+    return null
+  }
+}
+
 function generateInternalId(name: string, lastName: string | null | undefined, birthDateStr: string | null | undefined): string | null {
   if (!birthDateStr) return null
   const bd = new Date(birthDateStr)
