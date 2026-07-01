@@ -396,21 +396,53 @@ export async function removeEmployeeAsset(assetId: string, employeeId: string) {
 
 export async function updateEmployeeAllowances(id: string, allowances: { type: string, amount: number }[]) {
   try {
-    // Delete existing and recreate
-    await prisma.$transaction([
-      prisma.employeeAllowance.deleteMany({ where: { employeeId: id } }),
-      prisma.employeeAllowance.createMany({
+    await prisma.employeeAllowance.deleteMany({
+      where: { employeeId: id }
+    })
+    
+    if (allowances.length > 0) {
+      await prisma.employeeAllowance.createMany({
         data: allowances.map(a => ({
           employeeId: id,
           type: a.type,
           amount: a.amount
         }))
       })
-    ]);
-    revalidatePath(`/dashboard/hr/${id}`);
+    }
+
+    revalidatePath("/dashboard/human-resources/employees")
+    revalidatePath(`/dashboard/human-resources/employees/${id}`)
+    return { success: true }
+  } catch (error: any) {
+    return { success: false, message: error.message || "Failed to update allowances." }
+  }
+}
+
+export async function updateEmployeeOperationalMatrix(id: string, data: any) {
+  try {
+    await prisma.employee.update({
+      where: { id },
+      data: {
+        uaeDrivingLicense: data.uaeDrivingLicense || null,
+        safetyShoesNo: data.safetyShoesNo || null,
+        safetyUniformSize: data.safetyUniformSize || null,
+        ppeHighVizVest: data.ppeHighVizVest === true,
+        idCardIssued: data.idCardIssued === true,
+        carPlate: data.carPlate || null,
+        mulkiya: data.mulkiya || null,
+        carInsurance: data.carInsurance || null,
+        laptopId: data.laptopId || null,
+        techEmail: data.techEmail || null,
+        simCardNumber: data.simCardNumber || null,
+        deploymentMonth: data.deploymentMonth || null,
+      }
+    });
+    
+    revalidatePath(`/dashboard/human-resources/employees/${id}`);
+    revalidatePath("/dashboard/human-resources/employees");
     return { success: true };
   } catch (error: any) {
-    return { success: false, message: error.message };
+    return { success: false, message: error.message || "Failed to update operational matrix." };
   }
 }
 

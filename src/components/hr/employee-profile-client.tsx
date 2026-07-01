@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
-import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest } from "@/app/actions/hr"
+import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix } from "@/app/actions/hr"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -402,10 +402,32 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
             </CardContent>
           </Card>
 
+          <form action={async (formData) => {
+            const data = {
+              uaeDrivingLicense: formData.get("uaeDrivingLicense"),
+              safetyShoesNo: formData.get("safetyShoesNo"),
+              safetyUniformSize: formData.get("safetyUniformSize"),
+              ppeHighVizVest: formData.get("ppeHighVizVest") === "true",
+              idCardIssued: formData.get("idCardIssued") === "true",
+              carPlate: formData.get("carPlate"),
+              mulkiya: formData.get("mulkiya"),
+              carInsurance: formData.get("carInsurance"),
+              laptopId: formData.get("laptopId"),
+              techEmail: formData.get("techEmail"),
+              simCardNumber: formData.get("simCardNumber"),
+              deploymentMonth: formData.get("deploymentMonth")
+            };
+            const res = await updateEmployeeOperationalMatrix(employee.id, data);
+            if (res.success) toast.success("Operational matrix updated");
+            else toast.error("Failed to update matrix");
+          }}>
           <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-white mb-8">
-            <CardHeader>
-              <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-800">Operational Matrix Details</CardTitle>
-              <CardDescription>Safety, Car, and Tech specifics</CardDescription>
+            <CardHeader className="flex flex-row justify-between items-center">
+              <div>
+                <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-800">Operational Matrix Details</CardTitle>
+                <CardDescription>Safety, Car, and Tech specifics</CardDescription>
+              </div>
+              <Button type="submit" className="bg-[#17686F] hover:bg-[#114b51] text-white rounded-xl">Save Matrix Details</Button>
             </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
@@ -416,27 +438,29 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   <div className="space-y-3">
                     <div>
                       <Label className="text-[10px] text-slate-500">UAE Driving License</Label>
-                      <Input defaultValue={employee.uaeDrivingLicense || ""} placeholder="License No." className="h-8 text-xs font-bold" />
+                      <Input name="uaeDrivingLicense" defaultValue={employee.uaeDrivingLicense || ""} placeholder="License No." className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">Safety Shoes No.</Label>
-                      <Input defaultValue={employee.safetyShoesNo || ""} placeholder="Size/No" className="h-8 text-xs font-bold" />
+                      <Input name="safetyShoesNo" defaultValue={employee.safetyShoesNo || ""} placeholder="Size/No" className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">Uniform Size</Label>
-                      <Input defaultValue={employee.safetyUniformSize || ""} placeholder="S/M/L/XL" className="h-8 text-xs font-bold" />
+                      <Input name="safetyUniformSize" defaultValue={employee.safetyUniformSize || ""} placeholder="S/M/L/XL" className="h-8 text-xs font-bold" />
                     </div>
                     <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
                       <Label className="text-[10px] font-bold">PPE (High Viz Vest)</Label>
-                      <Badge variant="outline" className={employee.ppeHighVizVest ? "bg-emerald-50 text-emerald-600" : "bg-slate-100"}>
-                        {employee.ppeHighVizVest ? "ISSUED" : "PENDING"}
-                      </Badge>
+                      <select name="ppeHighVizVest" defaultValue={employee.ppeHighVizVest ? "true" : "false"} className="bg-transparent text-xs font-bold outline-none cursor-pointer">
+                        <option value="true">ISSUED</option>
+                        <option value="false">PENDING</option>
+                      </select>
                     </div>
                     <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
                       <Label className="text-[10px] font-bold">ID Card</Label>
-                      <Badge variant="outline" className={employee.idCardIssued ? "bg-emerald-50 text-emerald-600" : "bg-slate-100"}>
-                        {employee.idCardIssued ? "ISSUED" : "PENDING"}
-                      </Badge>
+                      <select name="idCardIssued" defaultValue={employee.idCardIssued ? "true" : "false"} className="bg-transparent text-xs font-bold outline-none cursor-pointer">
+                        <option value="true">ISSUED</option>
+                        <option value="false">PENDING</option>
+                      </select>
                     </div>
                   </div>
                 </div>
@@ -448,15 +472,15 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   <div className="space-y-3">
                     <div>
                       <Label className="text-[10px] text-slate-500">Car Plate No.</Label>
-                      <Input defaultValue={employee.carPlate || ""} placeholder="Plate Number" className="h-8 text-xs font-bold" />
+                      <Input name="carPlate" defaultValue={employee.carPlate || ""} placeholder="Plate Number" className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">Mulkiya No.</Label>
-                      <Input defaultValue={employee.mulkiya || ""} placeholder="Registration No." className="h-8 text-xs font-bold" />
+                      <Input name="mulkiya" defaultValue={employee.mulkiya || ""} placeholder="Registration No." className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">Car Insurance</Label>
-                      <Input defaultValue={employee.carInsurance || ""} placeholder="Insurance Provider/No" className="h-8 text-xs font-bold" />
+                      <Input name="carInsurance" defaultValue={employee.carInsurance || ""} placeholder="Insurance Provider/No" className="h-8 text-xs font-bold" />
                     </div>
                   </div>
                 </div>
@@ -468,25 +492,26 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   <div className="space-y-3">
                     <div>
                       <Label className="text-[10px] text-slate-500">Laptop ID</Label>
-                      <Input defaultValue={employee.laptopId || ""} placeholder="Serial/ID" className="h-8 text-xs font-bold" />
+                      <Input name="laptopId" defaultValue={employee.laptopId || ""} placeholder="Serial/ID" className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">Email Address</Label>
-                      <Input defaultValue={employee.techEmail || ""} placeholder="user@domain.com" className="h-8 text-xs font-bold" />
+                      <Input name="techEmail" defaultValue={employee.techEmail || ""} placeholder="user@domain.com" className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">SIM Card Number</Label>
-                      <Input defaultValue={employee.simCardNumber || ""} placeholder="05x-xxxxxxx" className="h-8 text-xs font-bold" />
+                      <Input name="simCardNumber" defaultValue={employee.simCardNumber || ""} placeholder="05x-xxxxxxx" className="h-8 text-xs font-bold" />
                     </div>
                     <div>
                       <Label className="text-[10px] text-slate-500">Deployment Month</Label>
-                      <Input defaultValue={employee.deploymentMonth || ""} placeholder="e.g. Jan 2026" className="h-8 text-xs font-bold" />
+                      <Input name="deploymentMonth" defaultValue={employee.deploymentMonth || ""} placeholder="e.g. Jan 2026" className="h-8 text-xs font-bold" />
                     </div>
                   </div>
                 </div>
               </div>
             </CardContent>
           </Card>
+          </form>
 
           <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-gradient-to-br from-indigo-50 to-white">
             <CardHeader className="flex flex-row items-center justify-between">
