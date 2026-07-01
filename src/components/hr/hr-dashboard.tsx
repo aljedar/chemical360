@@ -86,6 +86,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [selectedEmpId, setSelectedEmpId] = useState<string | null>(
     initialEmployees.length > 0 ? initialEmployees[0].id : null
   )
+  const selectedEmployee = employees.find((e: any) => e.id === selectedEmpId) || null
   const [activeTab, setActiveTab] = useState<"general" | "contact" | "safety" | "car" | "tech">("general")
   const [searchQuery, setSearchQuery] = useState("")
   
@@ -105,142 +106,11 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [customReminderText, setCustomReminderText] = useState("")
   const [customReminderDate, setCustomReminderDate] = useState("")
 
-const resetLeaveForm = () => {
-    setLeaveForm({
-      employeeId: selectedEmployee?.id || "",
-      type: "Annual Leave",
-      startDate: "",
-      endDate: "",
-      reason: "",
-      signature: null
-    })
-  }
 
-  // Handle Dynamic Addons
-  const addAddon = () => {
-    if (!addonTemp.type) {
-      toast.error("Please specify resource name/type")
-      return
-    }
-    setEmpForm(prev => ({
-      ...prev,
-      addons: [...prev.addons, { ...addonTemp }]
-    }))
-    setAddonTemp({ type: "", cost: 0, details: "" })
-  }
-
-  const removeAddon = (index: number) => {
-    setEmpForm(prev => ({
-      ...prev,
-      addons: prev.addons.filter((_, idx) => idx !== index)
-    }))
-  }
-
-  // File Upload Helper
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "photo" | "eid" | "contract") => {
-    const file = e.target.files?.[0]
-    if (!file) return
-
-    const formData = new FormData()
-    formData.append("file", file)
-
-    try {
-      if (type === "photo") setIsUploadingPhoto(true)
-      if (type === "eid") setIsUploadingEid(true)
-      if (type === "contract") setIsUploadingContract(true)
-
-      const fileUrl = await uploadFile(formData)
-      const fileId = fileUrl.split("/").pop() || null
-
-      setEmpForm(prev => ({
-        ...prev,
-        [type === "photo" ? "photoFileId" : type === "eid" ? "eidFileId" : "contractFileId"]: fileId
-      }))
-
-      toast.success(`${file.name} uploaded successfully!`)
-    } catch (err: any) {
-      console.error(err)
-      toast.error("File upload failed.")
-    } finally {
-      setIsUploadingPhoto(false)
-      setIsUploadingEid(false)
-      setIsUploadingContract(false)
-    }
-  }
-
-  // Save/Update Employee Action
-  const handleSaveEmployee = async (e: React.FormEvent) => {
-    e.preventDefault()
-    if (!empForm.name || !empForm.personalEmail || !empForm.eid) {
-      toast.error("Name, Email, and Emirates ID are required.")
-      return
-    }
-
-    try {
-      let res
-      if (editingEmployee) {
-        res = await updateEmployee(editingEmployee.id, empForm)
-      } else {
-        res = await createEmployee(empForm)
-      }
-
-      if (res.success) {
-        toast.success(editingEmployee ? "Employee profile updated!" : "Employee registered successfully!")
-        setIsAddEmployeeOpen(false)
-        resetEmpForm()
-        window.location.reload()
-      } else {
-        toast.error(res.message || "Failed to save employee profile.")
-      }
-    } catch (err: any) {
-      console.error(err)
-      toast.error("An unexpected error occurred.")
-    }
-  }
-
+  
   // Launch edit employee form
   const handleEditClick = (employee: any) => {
-    const parseDateStr = (d: any) => d ? d.substring(0, 10) : ""
-    setEditingEmployee(employee)
-    setEmpForm({
-      name: employee.name,
-      lastName: employee.lastName || "",
-      designation: employee.designation || "",
-      joiningDate: parseDateStr(employee.joiningDate),
-      personalPhone: employee.personalPhone,
-      personalEmail: employee.personalEmail,
-      address: employee.address,
-      department: employee.department,
-      company: employee.company || "Al Jedar Tr. LLC",
-      location: employee.location || "Dubai Main Office",
-      gender: employee.gender || "Male",
-      country: employee.country || "India",
-      birthDate: parseDateStr(employee.birthDate),
-      photoFileId: employee.photoFileId,
-      eid: employee.eid,
-      eidFileId: employee.eidFileId,
-      eidExpiryDate: parseDateStr(employee.eidExpiryDate),
-      contractFileId: employee.contractFileId,
-      contractExpiryDate: parseDateStr(employee.contractExpiryDate),
-      passportId: employee.passportId || "",
-      passportIssueDate: parseDateStr(employee.passportIssueDate),
-      passportExpiryDate: parseDateStr(employee.passportExpiryDate),
-      labourCardId: employee.labourCardId || "",
-      labourCardExpiryDate: parseDateStr(employee.labourCardExpiryDate),
-      salary: employee.salary,
-      insuranceCost: employee.insuranceCost,
-      insuranceDetails: employee.insuranceDetails || "",
-      leaveAllowance: employee.leaveAllowance,
-      leaveTaken: employee.leaveTaken || 0,
-      ticketEntitlement: employee.ticketEntitlement || "None",
-      ticketTaken: employee.ticketTaken || 0,
-      addons: employee.addons.map((a: any) => ({
-        type: a.type,
-        cost: a.cost,
-        details: a.details || ""
-      }))
-    })
-    setIsAddEmployeeOpen(true)
+    router.push(`/dashboard/hr/employee/${employee.id}/edit`)
   }
 
   // Delete employee record
@@ -311,87 +181,6 @@ const resetLeaveForm = () => {
     }, 0)
   }
   const calculateTotalOverhead = () => calculateTotalSalary() + calculateTotalInsurance() + calculateTotalAddons()
-
-  // Dynamic leave calculations
-  const calculateLeaveDays = (start: string, end: string) => {
-    if (!start || !end) return 0
-    const sDate = new Date(start)
-    const eDate = new Date(end)
-    const diffTime = Math.abs(eDate.getTime() - sDate.getTime())
-    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24)) + 1
-    return isNaN(diffDays) ? 0 : diffDays
-  }
-
-  // Submit Leave Request
-  const handleLeaveSubmit = async (e: React.FormEvent) => {
-    e.preventDefault()
-    const days = calculateLeaveDays(leaveForm.startDate, leaveForm.endDate)
-    
-    if (days <= 0) {
-      toast.error("Please pick valid leave dates.")
-      return
-    }
-
-    if (!leaveForm.signature) {
-      toast.error("Online paperless signature is required.")
-      return
-    }
-
-    try {
-      const res = await submitLeaveRequest({
-        ...leaveForm,
-        days
-      })
-
-      if (res.success) {
-        toast.success("Leave request submitted with online signature!")
-        resetLeaveForm()
-        window.location.reload()
-      } else {
-        toast.error(res.message || "Could not submit leave request.")
-      }
-    } catch (err: any) {
-      console.error(err)
-      toast.error("Failed to submit request.")
-    }
-  }
-
-  const handleApproveLeave = async (id: string) => {
-    try {
-      setActionLoading(id)
-      const res = await approveLeaveRequest(id)
-      if (res.success) {
-        toast.success("Leave request approved and balance updated!")
-        window.location.reload()
-      } else {
-        toast.error(res.message || "Failed to approve request")
-      }
-    } catch (err: any) {
-      console.error(err)
-      toast.error("Approval error")
-    } finally {
-      setActionLoading(null)
-    }
-  }
-
-  const handleRejectLeave = async (id: string) => {
-    if (!confirm("Are you sure you want to reject this request?")) return
-    try {
-      setActionLoading(id)
-      const res = await rejectLeaveRequest(id)
-      if (res.success) {
-        toast.success("Leave request rejected")
-        window.location.reload()
-      } else {
-        toast.error(res.message || "Failed to reject request")
-      }
-    } catch (err: any) {
-      console.error(err)
-      toast.error("Rejection error")
-    } finally {
-      setActionLoading(null)
-    }
-  }
 
   const handleAddAddonInline = async (type: string, cost: number, details: string) => {
     if (!selectedEmployee) return

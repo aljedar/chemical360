@@ -6,7 +6,7 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 import EnquiryAcknowledgementEmail from "@/components/emails/enquiry-acknowledgement"
 
-const resend = new Resend(process.env.RESEND_API_KEY)
+const resend = new Resend(process.env.RESEND_API_KEY || "dummy")
 
 export async function POST(
   req: Request,
