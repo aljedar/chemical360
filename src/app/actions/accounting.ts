@@ -404,3 +404,68 @@ export async function createJournalEntry(data: {
     return { success: false, error: error.message };
   }
 }
+
+export async function deleteJournalEntry(id: string) {
+  try {
+    const entry = await prisma.journalEntry.findUnique({
+      where: { id },
+      include: { 
+        lines: true,
+        paymentReceipt: true,
+        vendorPayment: true
+      }
+    });
+
+    if (!entry) throw new Error("Journal entry not found");
+
+    // 1. Revert Invoices / Bills if they were affected
+    for (const l of entry.lines) {
+      if (l.invoiceId && l.credit > 0) {
+        const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
+        if (inv) {
+          const newAmountPaid = Math.max(0, inv.amountPaid - l.credit);
+          const status = newAmountPaid > 0 ? "PARTIAL" : "ISSUED";
+          await prisma.invoice.update({
+            where: { id: l.invoiceId },
+            data: { amountPaid: newAmountPaid, status }
+          });
+        }
+      } else if (l.billId && l.debit > 0) {
+        const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
+        if (bill) {
+          const newAmountPaid = Math.max(0, bill.amountPaid - l.debit);
+          const status = newAmountPaid > 0 ? "PARTIAL" : "RECEIVED";
+          await prisma.vendorBill.update({
+            where: { id: l.billId },
+            data: { amountPaid: newAmountPaid, status }
+          });
+        }
+      }
+    }
+
+    // 2. Delete linked receipts / payments first due to foreign key constraints
+    if (entry.paymentReceipt) {
+      await prisma.paymentReceipt.delete({ where: { id: entry.paymentReceipt.id } });
+    }
+    if (entry.vendorPayment) {
+      await prisma.vendorPayment.delete({ where: { id: entry.vendorPayment.id } });
+    }
+
+    // 3. Delete the Journal Entry (cascades to lines)
+    await prisma.journalEntry.delete({ where: { id } });
+
+    revalidatePath("/dashboard/accounts/journals");
+    revalidatePath("/dashboard/accounts/chart");
+    revalidatePath("/dashboard/accounts/reports/subledger");
+    revalidatePath("/dashboard/accounts/reports/trial-balance");
+    revalidatePath("/dashboard/accounts/reports/balance-sheet");
+    revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+    revalidatePath("/dashboard/treasury/pdc");
+    revalidatePath("/dashboard/treasury/banking");
+    revalidatePath("/dashboard/sales/invoices");
+
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}

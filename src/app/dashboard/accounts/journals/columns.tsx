@@ -2,6 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { FileText, AlignLeft, Calendar, Hash, Tag, Activity } from "lucide-react"
+import { Button } from "@/components/ui/button"
 
 export type JournalEntryRow = {
   id: string
@@ -93,4 +94,52 @@ export const columns: ColumnDef<JournalEntryRow>[] = [
       )
     },
   },
+  {
+    id: "actions",
+    cell: ({ row }) => {
+      const entryId = row.original.id;
+      return <JournalActions id={entryId} />;
+    },
+  },
 ]
+
+import { useState } from "react"
+import { toast } from "sonner"
+import { deleteJournalEntry } from "@/app/actions/accounting"
+import { Trash2, Loader2 } from "lucide-react"
+
+function JournalActions({ id }: { id: string }) {
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDelete = async () => {
+    if (!confirm("Are you sure you want to delete this journal entry? This will reverse any linked invoices/bills.")) return;
+    
+    setIsDeleting(true);
+    try {
+      const res = await deleteJournalEntry(id);
+      if (res?.success) {
+        toast.success("Journal entry deleted successfully");
+      } else {
+        toast.error(res?.error || "Failed to delete journal entry");
+      }
+    } catch (e) {
+      toast.error("Failed to delete journal entry");
+    } finally {
+      setIsDeleting(false);
+    }
+  };
+
+  return (
+    <div className="flex items-center justify-end">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={handleDelete}
+        disabled={isDeleting}
+        className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+      >
+        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+      </Button>
+    </div>
+  );
+}
