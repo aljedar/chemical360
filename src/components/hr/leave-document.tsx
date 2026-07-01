@@ -96,10 +96,8 @@ export const LeaveDocument = ({
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Wrapper to crop out the QUOTATION text at the bottom of the header image */}
-        <View style={{ position: "absolute", top: 0, left: 0, width: 595, height: 65, overflow: "hidden" }} fixed>
-          {headerUrl && <Image src={headerUrl} style={{ width: 595, height: 107 }} />}
-        </View>
+        {/* Use objectFit and objectPosition to crop the image properly in react-pdf */}
+        {headerUrl && <Image src={headerUrl} style={{ position: "absolute", top: 0, left: 0, width: 595, height: 65, objectFit: "cover", objectPosition: "top" }} fixed />}
         
         <Text style={{ ...styles.title, marginTop: -20 }}>LEAVE APPLICATION FORM</Text>
 
@@ -158,10 +156,8 @@ export const LeaveDocument = ({
           </View>
         </View>
 
-        {/* Wrapper to crop out the document text at the bottom of the footer image */}
-        <View style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 62, overflow: "hidden" }} fixed>
-          {footerUrl && <Image src={footerUrl} style={{ width: 595, height: 82 }} />}
-        </View>
+        {/* Use objectFit and objectPosition to crop the text off the bottom of the footer image */}
+        {footerUrl && <Image src={footerUrl} style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 62, objectFit: "cover", objectPosition: "top" }} fixed />}
       </Page>
     </Document>
   )
