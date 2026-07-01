@@ -128,6 +128,7 @@ export function ReconciliationClient({
                   <Checkbox 
                     checked={selectedIds.size === initialUnreconciled.length && initialUnreconciled.length > 0} 
                     onCheckedChange={toggleAll}
+                    className="border-slate-300 shadow-sm h-5 w-5 data-[state=checked]:bg-[#17686F] data-[state=checked]:border-[#17686F]"
                   />
                 </TableHead>
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Date</TableHead>
@@ -149,6 +150,7 @@ export function ReconciliationClient({
                       <Checkbox 
                         checked={selectedIds.has(row.id)} 
                         onCheckedChange={() => toggleSelection(row.id)}
+                        className="border-slate-300 shadow-sm h-5 w-5 data-[state=checked]:bg-[#17686F] data-[state=checked]:border-[#17686F]"
                       />
                     </TableCell>
                     <TableCell className="text-slate-600 font-medium">{format(new Date(row.journalEntry.date), "MMM d, yyyy")}</TableCell>
