@@ -491,6 +491,11 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 <DialogContent className="max-w-2xl bg-white rounded-[2rem]">
                   <DialogHeader>
                     <DialogTitle>Register Leave Application</DialogTitle>
+                    <DialogDescription className="flex items-center gap-4 pt-2">
+                      <span className="font-semibold text-indigo-700 bg-indigo-50 px-2 py-1 rounded-md">Annual Balance: {employee.maxAnnualLeave} Days</span>
+                      <span className="font-semibold text-rose-700 bg-rose-50 px-2 py-1 rounded-md">Sick Balance: {employee.maxSickLeave} Days</span>
+                      <span className="font-semibold text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md">Maternity Balance: {employee.maxMaternityLeave} Days</span>
+                    </DialogDescription>
                   </DialogHeader>
                   <form onSubmit={handleRequestLeave} className="space-y-6 mt-4">
                     <div className="grid grid-cols-2 gap-4">

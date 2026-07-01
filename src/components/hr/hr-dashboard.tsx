@@ -711,7 +711,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
               <Plus className="h-4 w-4" /> Add Employee
             </Button>
           </DialogTrigger>
-          <DialogContent className="max-w-3xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
+          <DialogContent className="max-w-6xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
             <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative shrink-0">
                <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
                <div className="absolute bottom-0 left-0 w-48 h-48 bg-emerald-500/10 rounded-full -ml-24 -mb-24 blur-2xl" />
@@ -728,8 +728,11 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
 
             <div className="p-8 overflow-y-auto flex-1">
               <form onSubmit={handleSaveEmployee} className="space-y-6">
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  {/* Personal Information */}
+
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                  {/* Left Column */}
+                  <div className="space-y-8">
+                    {/* Personal Information */}
                   <div className="space-y-4">
                     <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Personal Information</h3>
                     <div className="grid grid-cols-2 gap-4">
@@ -803,9 +806,54 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                       <Textarea id="address" value={empForm.address} onChange={e => setEmpForm(p => ({ ...p, address: e.target.value }))} required rows={3} />
                     </div>
                   </div>
+                    
+                    {/* Compliance Lockers */}
+                    <div className="space-y-4">
+                  <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Compliance & Verification Dates</h3>
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="space-y-2">
+                      <Label>Emirates ID No</Label>
+                      <Input value={empForm.eid} onChange={e => setEmpForm(p => ({ ...p, eid: e.target.value }))} placeholder="784-1992-1234567-1" required />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>EID Expiry</Label>
+                      <Input type="date" value={empForm.eidExpiryDate} onChange={e => setEmpForm(p => ({ ...p, eidExpiryDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Contract Expiry</Label>
+                      <Input type="date" value={empForm.contractExpiryDate} onChange={e => setEmpForm(p => ({ ...p, contractExpiryDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Labour Card ID</Label>
+                      <Input value={empForm.labourCardId} onChange={e => setEmpForm(p => ({ ...p, labourCardId: e.target.value }))} placeholder="LBC-908123" />
+                    </div>
+                  </div>
 
-                  {/* Corporate & Financials */}
-                  <div className="space-y-4">
+                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                    <div className="space-y-2">
+                      <Label>Passport ID</Label>
+                      <Input value={empForm.passportId} onChange={e => setEmpForm(p => ({ ...p, passportId: e.target.value }))} placeholder="P-908234" />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Passport Issue</Label>
+                      <Input type="date" value={empForm.passportIssueDate} onChange={e => setEmpForm(p => ({ ...p, passportIssueDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Passport Expiry</Label>
+                      <Input type="date" value={empForm.passportExpiryDate} onChange={e => setEmpForm(p => ({ ...p, passportExpiryDate: e.target.value }))} />
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Labour Card Expiry</Label>
+                      <Input type="date" value={empForm.labourCardExpiryDate} onChange={e => setEmpForm(p => ({ ...p, labourCardExpiryDate: e.target.value }))} />
+                    </div>
+                  </div>
+                </div>
+                  </div>
+                  
+                  {/* Right Column */}
+                  <div className="space-y-8">
+                    {/* Corporate & Financials */}
+                    <div className="space-y-4">
                     <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Employment & Financials</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
@@ -864,52 +912,10 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                       <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
                     </div>
                   </div>
-                </div>
-
-                {/* Compliance Lockers */}
-                <div className="space-y-4">
-                  <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Compliance & Verification Dates</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <Label>Emirates ID No</Label>
-                      <Input value={empForm.eid} onChange={e => setEmpForm(p => ({ ...p, eid: e.target.value }))} placeholder="784-1992-1234567-1" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>EID Expiry</Label>
-                      <Input type="date" value={empForm.eidExpiryDate} onChange={e => setEmpForm(p => ({ ...p, eidExpiryDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Contract Expiry</Label>
-                      <Input type="date" value={empForm.contractExpiryDate} onChange={e => setEmpForm(p => ({ ...p, contractExpiryDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Labour Card ID</Label>
-                      <Input value={empForm.labourCardId} onChange={e => setEmpForm(p => ({ ...p, labourCardId: e.target.value }))} placeholder="LBC-908123" />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <Label>Passport ID</Label>
-                      <Input value={empForm.passportId} onChange={e => setEmpForm(p => ({ ...p, passportId: e.target.value }))} placeholder="P-908234" />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Passport Issue</Label>
-                      <Input type="date" value={empForm.passportIssueDate} onChange={e => setEmpForm(p => ({ ...p, passportIssueDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Passport Expiry</Label>
-                      <Input type="date" value={empForm.passportExpiryDate} onChange={e => setEmpForm(p => ({ ...p, passportExpiryDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Labour Card Expiry</Label>
-                      <Input type="date" value={empForm.labourCardExpiryDate} onChange={e => setEmpForm(p => ({ ...p, labourCardExpiryDate: e.target.value }))} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Upload Section */}
-                <div className="space-y-4">
+                
+                    
+                    {/* Upload Section */}
+                    <div className="space-y-4">
                   <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Document Lockers Upload</h3>
                   <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                     <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[120px]">
@@ -970,9 +976,9 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                     </div>
                   </div>
                 </div>
-
-                {/* Resource Overheads Addons */}
-                <div className="space-y-4">
+                    
+                    {/* Resource Overheads Addons */}
+                    <div className="space-y-4">
                   <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Hardware & Resource Add-ons</h3>
                   <div className="grid grid-cols-3 gap-4 items-end bg-slate-50 p-6 rounded-2xl border border-slate-100">
                     <div className="space-y-2">
@@ -1004,7 +1010,8 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                     </div>
                   )}
                 </div>
-
+                  </div>
+                </div>
                 <div className="flex justify-end gap-3 pt-6 border-t shrink-0">
                   <Button type="button" variant="outline" onClick={() => { setIsAddEmployeeOpen(false); resetEmpForm(); }} className="rounded-xl h-12 uppercase text-xs tracking-wider">
                     Cancel
