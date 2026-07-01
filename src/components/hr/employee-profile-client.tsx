@@ -57,6 +57,15 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const [isUpdatingBank, setIsUpdatingBank] = useState(false)
   const [isUpdatingContract, setIsUpdatingContract] = useState(false)
   
+  // Calculate leave balances
+  const approvedAnnual = employee.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
+  const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
+  const approvedMaternity = employee.leaveRequests?.filter((r: any) => r.type === "Maternity Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
+
+  const balanceAnnual = Math.max(0, employee.maxAnnualLeave - approvedAnnual)
+  const balanceSick = Math.max(0, employee.maxSickLeave - approvedSick)
+  const balanceMaternity = Math.max(0, employee.maxMaternityLeave - approvedMaternity)
+  
   // Handlers
   const handleUpdateBanking = async () => {
     setIsUpdatingBank(true)
@@ -502,14 +511,17 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     <div className="text-center border-r last:border-0 border-slate-200">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Annual</p>
                       <p className="text-lg font-black text-indigo-600">{employee.maxAnnualLeave} Days</p>
+                      <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceAnnual} Days</p>
                     </div>
                     <div className="text-center border-r last:border-0 border-slate-200">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
                       <p className="text-lg font-black text-rose-500">{employee.maxSickLeave} Days</p>
+                      <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceSick} Days</p>
                     </div>
                     <div className="text-center">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Maternity</p>
                       <p className="text-lg font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
+                      <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceMaternity} Days</p>
                     </div>
                   </div>
 
@@ -564,14 +576,17 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Annual</p>
                   <p className="text-2xl font-black text-indigo-700">{employee.maxAnnualLeave} Days</p>
+                  <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceAnnual} Days</p>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Sick</p>
                   <p className="text-2xl font-black text-rose-500">{employee.maxSickLeave} Days</p>
+                  <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceSick} Days</p>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Maternity</p>
                   <p className="text-2xl font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
+                  <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceMaternity} Days</p>
                 </div>
               </div>
 
