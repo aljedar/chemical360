@@ -146,12 +146,7 @@ export const LeaveDocument = ({
 
         <View style={styles.signatureContainer}>
           <View>
-            {leaveRequest.signature ? (
-               <Image src={leaveRequest.signature} style={styles.signatureImage} />
-            ) : <View style={{ height: 50 }} />}
-            <View style={styles.signatureBox}>
-              <Text>Employee Signature</Text>
-            </View>
+            {/* Employee signature removed as per request */}
           </View>
           <View>
             <View style={{ height: 50 }} />
