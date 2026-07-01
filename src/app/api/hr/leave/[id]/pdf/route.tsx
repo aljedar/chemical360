@@ -1,0 +1,77 @@
+export const dynamic = "force-dynamic"
+import { renderToBuffer } from "@react-pdf/renderer"
+import { LeaveDocument } from "@/components/hr/leave-document"
+import { NextResponse } from "next/server"
+import fs from 'fs'
+import path from 'path'
+import { prisma } from "@/lib/prisma"
+
+export async function GET(
+  req: Request,
+  { params }: { params: { id: string } }
+) {
+  try {
+    const leaveRequest = await prisma.leaveRequest.findUnique({
+      where: { id: params.id },
+      include: {
+        employee: true
+      }
+    })
+
+    if (!leaveRequest) {
+      return new NextResponse(JSON.stringify({ error: "Leave request not found" }), { 
+        status: 404,
+        headers: { "Content-Type": "application/json" }
+      })
+    }
+
+    const getBase64Image = (filePath: string) => {
+      try {
+        if (!fs.existsSync(filePath)) return '';
+        const bitmap = fs.readFileSync(filePath);
+        const ext = path.extname(filePath).slice(1);
+        const base64 = Buffer.from(bitmap).toString('base64');
+        return `data:image/${ext};base64,${base64}`;
+      } catch (e) {
+        console.error(`Failed to load image: ${filePath}`);
+        return '';
+      }
+    };
+
+    const headerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-header.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
+
+    const headerUrl = getBase64Image(headerPath);
+    const footerUrl = getBase64Image(footerPath);
+    const logoUrl = getBase64Image(logoPath);
+
+    const buffer = await renderToBuffer(
+      <LeaveDocument 
+        leaveRequest={leaveRequest} 
+        employee={leaveRequest.employee} 
+        headerUrl={headerUrl}
+        footerUrl={footerUrl}
+        logoUrl={logoUrl}
+      />
+    )
+    
+    const fileName = `Leave-Form-${leaveRequest.referenceNumber || leaveRequest.id.substring(0, 8)}.pdf`
+
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return new NextResponse(buffer as any, {
+      status: 200,
+      headers: {
+        "Content-Type": "application/pdf",
+        "Content-Disposition": `attachment; filename="${fileName}"`,
+        "Content-Length": buffer.length.toString(),
+      },
+    })
+  } catch (error: unknown) {
+    console.error("PDF Generation Error:", error)
+    return new NextResponse(JSON.stringify({ error: (error as Error).message || "Failed to generate PDF" }), { 
+      status: 500,
+      headers: { "Content-Type": "application/json" }
+    })
+  }
+}

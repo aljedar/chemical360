@@ -40,9 +40,9 @@ export async function recordPaymentReceipt(data: {
 
   // Get Accounts Receivable
   const arAccount = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: "1200" } // Assuming 1200 is Accounts Receivable / Debtors
+    where: { accountNumber: "1205" } // DEBTORS
   });
-  if (!arAccount) throw new Error("Accounts Receivable (1200) not found in Chart of Accounts");
+  if (!arAccount) throw new Error("Accounts Receivable (1205) not found in Chart of Accounts");
 
   // 1. Create the Double Entry Journal
   const journalDescription = `Payment Received for Invoice ${invoice.invoiceNumber}${data.reference ? ' - Ref: ' + data.reference : ''}`;

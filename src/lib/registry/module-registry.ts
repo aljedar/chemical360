@@ -34,7 +34,7 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
-  section: "Control Panel" | "CRM & Commerce" | "Engineering & Production" | "Supply Chain & Stock" | "Finance & Human Resources" | "Accounting" | "Administration"
+  section: "Control Panel" | "Sales" | "Purchases" | "Engineering & Production" | "Accountant" | "Reports" | "Administration" | "Human Resources"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
@@ -58,41 +58,59 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
 
-  // 2. CRM & Commerce
+  // 2. Sales (CRM & Commerce)
+  {
+    id: "crm.clients",
+    name: "Customers",
+    href: "/dashboard/clients",
+    icon: Users,
+    roles: ["ADMIN", "SALES"],
+    section: "Sales",
+    status: "ACTIVE"
+  },
+  {
+    id: "crm.contacts",
+    name: "Contact Persons",
+    href: "/dashboard/contacts",
+    icon: Contact2,
+    roles: ["ADMIN", "SALES"],
+    section: "Sales",
+    status: "ACTIVE"
+  },
   {
     id: "enquiries",
     name: "Enquiries",
     href: "/dashboard/enquiries",
     icon: FileText,
     roles: ["ADMIN", "SALES", "MANAGER"],
-    section: "CRM & Commerce",
+    section: "Sales",
     status: "ACTIVE"
   },
   {
     id: "quotations",
-    name: "Quotations",
+    name: "Quotes / Estimates",
     href: "/dashboard/quotations",
     icon: FileSignature,
     roles: ["ADMIN", "SALES", "MANAGER"],
-    section: "CRM & Commerce",
+    section: "Sales",
     status: "ACTIVE"
   },
   {
-    id: "crm.clients",
-    name: "Client Database",
-    href: "/dashboard/clients",
-    icon: Users,
-    roles: ["ADMIN", "SALES"],
-    section: "CRM & Commerce",
+    id: "invoices",
+    name: "Invoices",
+    href: "/dashboard/invoices",
+    icon: Receipt,
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Sales",
     status: "ACTIVE"
   },
   {
-    id: "crm.contacts",
-    name: "Contact List",
-    href: "/dashboard/contacts",
-    icon: Contact2,
-    roles: ["ADMIN", "SALES"],
-    section: "CRM & Commerce",
+    id: "finance.payments.received",
+    name: "Payments Received",
+    href: "/dashboard/accounts/payments-received",
+    icon: Landmark,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Sales",
     status: "ACTIVE"
   },
 
@@ -116,14 +134,50 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     status: "ACTIVE"
   },
 
-  // 4. Supply Chain & Stock
+  // 4. Purchases (Supply Chain & Stock)
+  {
+    id: "suppliers",
+    name: "Vendors",
+    href: "/dashboard/suppliers",
+    icon: Users,
+    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
+    section: "Purchases",
+    status: "ACTIVE"
+  },
+  {
+    id: "supply.procurement",
+    name: "Purchase Orders",
+    href: "/dashboard/procurement",
+    icon: ShoppingCart,
+    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
+    section: "Purchases",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.vendor.bills",
+    name: "Bills",
+    href: "/dashboard/accounts/vendor-bills",
+    icon: FileText,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Purchases",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.vendor.payments",
+    name: "Payments Made",
+    href: "/dashboard/accounts/vendor-payments",
+    icon: Receipt,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Purchases",
+    status: "ACTIVE"
+  },
   {
     id: "inventory",
-    name: "Inventory",
+    name: "Items (Inventory)",
     href: "/dashboard/stock",
     icon: Package,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Supply Chain & Stock",
+    section: "Purchases",
     status: "ACTIVE"
   },
   {
@@ -132,46 +186,27 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/item-master",
     icon: Package,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Engineering & Production",
-    status: "ACTIVE"
-  },
-  {
-    id: "suppliers",
-    name: "Suppliers",
-    href: "/dashboard/suppliers",
-    icon: Users,
-    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Supply Chain & Stock",
-    status: "ACTIVE"
-  },
-  {
-    id: "supply.procurement",
-    name: "Procurement",
-    href: "/dashboard/procurement",
-    icon: ShoppingCart,
-    roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Supply Chain & Stock",
+    section: "Purchases",
     status: "ACTIVE"
   },
 
-  // 5. Finance & HR
-  // 5.5 Accounting
+  // 5. Accountant
   {
     id: "finance.chart_of_accounts",
     name: "Chart of Accounts",
     href: "/dashboard/accounts/chart",
     icon: BookOpen,
     roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
+    section: "Accountant",
     status: "ACTIVE"
   },
   {
-    id: "finance.reports.subledger",
-    name: "Subledger Report",
-    href: "/dashboard/accounts/reports/subledger",
-    icon: BookOpen,
-    roles: ["ADMIN", "FINANCE", "MANAGER"],
-    section: "Accounting",
+    id: "finance.journals",
+    name: "Manual Journals",
+    href: "/dashboard/accounts/journals",
+    icon: FileText,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accountant",
     status: "ACTIVE"
   },
   {
@@ -180,7 +215,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/banking",
     icon: Landmark,
     roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
+    section: "Accountant",
     status: "ACTIVE"
   },
   {
@@ -189,43 +224,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/pdc",
     icon: WalletCards,
     roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
-    status: "ACTIVE"
-  },
-  {
-    id: "finance.journals",
-    name: "Journal Entries",
-    href: "/dashboard/accounts/journals",
-    icon: FileText,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
-    status: "ACTIVE"
-  },
-  {
-    id: "finance.payments.received",
-    name: "Payments Received",
-    href: "/dashboard/accounts/payments-received",
-    icon: Receipt,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
-    status: "ACTIVE"
-  },
-  {
-    id: "finance.vendor.bills",
-    name: "Vendor Bills",
-    href: "/dashboard/accounts/vendor-bills",
-    icon: FileText,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
-    status: "ACTIVE"
-  },
-  {
-    id: "finance.vendor.payments",
-    name: "Vendor Payments",
-    href: "/dashboard/accounts/vendor-payments",
-    icon: Receipt,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
+    section: "Accountant",
     status: "ACTIVE"
   },
   {
@@ -234,25 +233,17 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/periods",
     icon: CalendarDays,
     roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
+    section: "Accountant",
     status: "ACTIVE"
   },
-  {
-    id: "finance.reports.vat",
-    name: "VAT Return",
-    href: "/dashboard/accounts/reports/vat-return",
-    icon: Calculator,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
-    status: "ACTIVE"
-  },
+  // 6. Reports
   {
     id: "finance.reports.tb",
     name: "Trial Balance",
     href: "/dashboard/accounts/reports/trial-balance",
-    icon: FileText,
+    icon: Scale,
     roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
+    section: "Reports",
     status: "ACTIVE"
   },
   {
@@ -261,7 +252,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/reports/profit-and-loss",
     icon: TrendingUp,
     roles: ["ADMIN", "FINANCE"],
-    section: "Accounting",
+    section: "Reports",
     status: "ACTIVE"
   },
   {
@@ -270,7 +261,25 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/reports/balance-sheet",
     icon: Building2,
     roles: ["ADMIN", "FINANCE", "MANAGER"],
-    section: "Accounting",
+    section: "Reports",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.subledger",
+    name: "Subledger Report",
+    href: "/dashboard/accounts/reports/subledger",
+    icon: BookOpen,
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Reports",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.reports.vat",
+    name: "VAT Return",
+    href: "/dashboard/accounts/reports/vat-return",
+    icon: Calculator,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Reports",
     status: "ACTIVE"
   },
   {
@@ -279,7 +288,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/reports/ar-aging",
     icon: Clock,
     roles: ["ADMIN", "FINANCE", "MANAGER"],
-    section: "Accounting",
+    section: "Reports",
     status: "ACTIVE"
   },
   {
@@ -288,25 +297,17 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/reports/ap-aging",
     icon: Clock,
     roles: ["ADMIN", "FINANCE", "MANAGER"],
-    section: "Accounting",
+    section: "Reports",
     status: "ACTIVE"
   },
-  {
-    id: "invoices",
-    name: "Invoices",
-    href: "/dashboard/invoices",
-    icon: Receipt,
-    roles: ["ADMIN", "FINANCE", "MANAGER"],
-    section: "Finance & Human Resources",
-    status: "ACTIVE"
-  },
+  // 7. Human Resources
   {
     id: "finance.hr",
     name: "HR Module",
     href: "/dashboard/hr",
     icon: Users2,
     roles: ["ADMIN", "HR", "MANAGER"],
-    section: "Finance & Human Resources",
+    section: "Human Resources",
     status: "ACTIVE"
   },
   {
@@ -315,7 +316,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/analytics",
     icon: BarChart3,
     roles: ["ADMIN", "MANAGER", "FINANCE"],
-    section: "Finance & Human Resources",
+    section: "Human Resources",
     status: "ACTIVE"
   },
   

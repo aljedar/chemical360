@@ -121,7 +121,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                 <td className="pl-10">
                   <div className="flex items-center gap-4 py-4">
                     <div className="h-10 w-10 shrink-0 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-xs shadow-md shadow-[#17686F]/20 group-hover:scale-105 transition-transform">
-                      {client.clientCode || client.name.substring(0, 2).toUpperCase()}
+                      {client.name.substring(0, 2).toUpperCase()}
                     </div>
                     <div className="flex flex-col min-w-0">
                       <span className="font-bold text-[14px] text-[#1D3534] tracking-tight leading-tight break-words">{client.name}</span>

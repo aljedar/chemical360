@@ -1,0 +1,168 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+import React from "react"
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
+
+const styles = StyleSheet.create({
+  page: {
+    paddingTop: 125,
+    paddingBottom: 95,
+    paddingHorizontal: 40,
+    fontFamily: "Helvetica",
+    fontSize: 10,
+    color: "#000000",
+    backgroundColor: "#ffffff",
+  },
+  headerImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: 595,
+    height: 107,
+  },
+  footerImage: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    width: 595,
+    height: 82,
+  },
+  watermark: {
+    position: "absolute",
+    top: "30%",
+    left: "25%",
+    width: "50%",
+    opacity: 0.07,
+  },
+  title: {
+    fontSize: 18,
+    fontFamily: "Helvetica-Bold",
+    textAlign: "center",
+    marginBottom: 20,
+    textDecoration: "underline",
+    color: "#134645",
+  },
+  section: {
+    marginBottom: 20,
+  },
+  row: {
+    flexDirection: "row",
+    marginBottom: 10,
+    borderBottomWidth: 1,
+    borderBottomColor: "#eeeeee",
+    paddingBottom: 5,
+  },
+  label: {
+    width: "30%",
+    fontFamily: "Helvetica-Bold",
+    color: "#555555",
+  },
+  value: {
+    width: "70%",
+    fontFamily: "Helvetica",
+  },
+  signatureBox: {
+    marginTop: 40,
+    borderTopWidth: 1,
+    borderTopColor: "#000000",
+    width: 200,
+    textAlign: "center",
+    paddingTop: 5,
+  },
+  signatureContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginTop: 50,
+  },
+  signatureImage: {
+    width: 150,
+    height: 50,
+    marginBottom: 5,
+  }
+})
+
+export const LeaveDocument = ({ 
+  leaveRequest, 
+  employee,
+  headerUrl,
+  footerUrl,
+  logoUrl
+}: { 
+  leaveRequest: any
+  employee: any
+  headerUrl: string
+  footerUrl: string
+  logoUrl: string
+}) => {
+  return (
+    <Document>
+      <Page size="A4" style={styles.page}>
+        {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
+        {logoUrl && <Image src={logoUrl} style={styles.watermark} fixed />}
+        
+        <Text style={styles.title}>LEAVE APPLICATION FORM</Text>
+
+        <View style={styles.section}>
+          <View style={styles.row}>
+            <Text style={styles.label}>Reference Number:</Text>
+            <Text style={styles.value}>{leaveRequest.referenceNumber || "PENDING"}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Employee Name:</Text>
+            <Text style={styles.value}>{employee.name} {employee.lastName || ""}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Designation:</Text>
+            <Text style={styles.value}>{employee.designation || "N/A"}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Department:</Text>
+            <Text style={styles.value}>{employee.department || "N/A"}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Leave Type:</Text>
+            <Text style={styles.value}>{leaveRequest.type}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Reason:</Text>
+            <Text style={styles.value}>{leaveRequest.reason}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Start Date:</Text>
+            <Text style={styles.value}>{new Date(leaveRequest.startDate).toLocaleDateString()}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>End Date:</Text>
+            <Text style={styles.value}>{new Date(leaveRequest.endDate).toLocaleDateString()}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Total Days:</Text>
+            <Text style={styles.value}>{leaveRequest.days}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.label}>Status:</Text>
+            <Text style={styles.value}>{leaveRequest.status}</Text>
+          </View>
+        </View>
+
+        <View style={styles.signatureContainer}>
+          <View>
+            {leaveRequest.signature ? (
+               <Image src={leaveRequest.signature} style={styles.signatureImage} />
+            ) : <View style={{ height: 50 }} />}
+            <View style={styles.signatureBox}>
+              <Text>Employee Signature</Text>
+            </View>
+          </View>
+          <View>
+            <View style={{ height: 50 }} />
+            <View style={styles.signatureBox}>
+              <Text>Manager Approval</Text>
+            </View>
+          </View>
+        </View>
+
+        {footerUrl && <Image src={footerUrl} style={styles.footerImage} fixed />}
+      </Page>
+    </Document>
+  )
+}

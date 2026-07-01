@@ -18,7 +18,7 @@ export default async function TrialBalancePage() {
         icon={Scale}
       >
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center gap-3">
+          <Button variant="outline" onClick={() => window.print()} className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center gap-3">
             <Printer className="h-4 w-4" /> Print Report
           </Button>
         </div>

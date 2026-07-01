@@ -150,6 +150,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   // Form states - Leave Request
   const [leaveForm, setLeaveForm] = useState({
     employeeId: "",
+    type: "Annual Leave",
     startDate: "",
     endDate: "",
     reason: "",
@@ -206,6 +207,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const resetLeaveForm = () => {
     setLeaveForm({
       employeeId: selectedEmployee?.id || "",
+      type: "Annual Leave",
       startDate: "",
       endDate: "",
       reason: "",
@@ -732,42 +734,42 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                     <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Personal Information</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="name">First Name</Label>
+                        <Label htmlFor="name" className="text-[10px] uppercase font-black tracking-widest text-slate-400">First Name</Label>
                         <Input id="name" value={empForm.name} onChange={e => setEmpForm(p => ({ ...p, name: e.target.value }))} required />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="lastName">Last Name</Label>
+                        <Label htmlFor="lastName" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Last Name</Label>
                         <Input id="lastName" value={empForm.lastName} onChange={e => setEmpForm(p => ({ ...p, lastName: e.target.value }))} />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="designation">Designation</Label>
+                        <Label htmlFor="designation" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Designation</Label>
                         <Input id="designation" value={empForm.designation} onChange={e => setEmpForm(p => ({ ...p, designation: e.target.value }))} required />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="joiningDate">Joining Date</Label>
+                        <Label htmlFor="joiningDate" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Joining Date</Label>
                         <Input id="joiningDate" type="date" value={empForm.joiningDate} onChange={e => setEmpForm(p => ({ ...p, joiningDate: e.target.value }))} required />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="phone">Personal Phone</Label>
+                        <Label htmlFor="phone" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Personal Phone</Label>
                         <Input id="phone" value={empForm.personalPhone} onChange={e => setEmpForm(p => ({ ...p, personalPhone: e.target.value }))} required />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="email">Personal Email</Label>
+                        <Label htmlFor="email" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Personal Email</Label>
                         <Input id="email" type="email" value={empForm.personalEmail} onChange={e => setEmpForm(p => ({ ...p, personalEmail: e.target.value }))} required />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-3 gap-2">
                       <div className="space-y-2">
-                        <Label htmlFor="gender">Gender</Label>
+                        <Label htmlFor="gender" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Gender</Label>
                         <Select value={empForm.gender} onValueChange={(val: any) => setEmpForm(p => ({ ...p, gender: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Gender" /></SelectTrigger>
+                          <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Gender" /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="Male">Male</SelectItem>
                             <SelectItem value="Female">Female</SelectItem>
@@ -775,9 +777,9 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="country">Country</Label>
+                        <Label htmlFor="country" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Country</Label>
                         <Select value={empForm.country} onValueChange={(val: any) => setEmpForm(p => ({ ...p, country: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Country" /></SelectTrigger>
+                          <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Country" /></SelectTrigger>
                           <SelectContent>
                             {COUNTRIES.map(c => (
                               <SelectItem key={c.code} value={c.name}>
@@ -791,13 +793,13 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="birthDate">Birth Date</Label>
+                        <Label htmlFor="birthDate" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Birth Date</Label>
                         <Input id="birthDate" type="date" value={empForm.birthDate} onChange={e => setEmpForm(p => ({ ...p, birthDate: e.target.value }))} />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="address">Residential Address</Label>
+                      <Label htmlFor="address" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Residential Address</Label>
                       <Textarea id="address" value={empForm.address} onChange={e => setEmpForm(p => ({ ...p, address: e.target.value }))} required rows={3} />
                     </div>
                   </div>
@@ -807,9 +809,9 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                     <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Employment & Financials</h3>
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="company">Company</Label>
+                        <Label htmlFor="company" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Company</Label>
                         <Select value={empForm.company} onValueChange={(val: any) => setEmpForm(p => ({ ...p, company: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Company" /></SelectTrigger>
+                          <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Company" /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="Al Jedar Tr. LLC">Al Jedar Tr. LLC</SelectItem>
                             <SelectItem value="JSF Groups Private Ltd">JSF Groups Private Ltd</SelectItem>
@@ -817,9 +819,9 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="location">Location</Label>
+                        <Label htmlFor="location" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Location</Label>
                         <Select value={empForm.location} onValueChange={(val: any) => setEmpForm(p => ({ ...p, location: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Location" /></SelectTrigger>
+                          <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Location" /></SelectTrigger>
                           <SelectContent>
                             <SelectItem value="Dubai Main Office">Dubai Main Office</SelectItem>
                             <SelectItem value="Sharjah Branch Office">Sharjah Branch Office</SelectItem>
@@ -830,9 +832,9 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="dept">Department</Label>
+                        <Label htmlFor="dept" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Department</Label>
                         <Select value={empForm.department} onValueChange={(val: any) => setEmpForm(p => ({ ...p, department: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Department" /></SelectTrigger>
+                          <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Department" /></SelectTrigger>
                           <SelectContent>
                             {["Administrative", "Quality", "Fabrication", "Management", "Engineering"].map(d => (
                               <SelectItem key={d} value={d}>{d}</SelectItem>
@@ -841,46 +843,24 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="salary">Monthly Base Salary (AED)</Label>
+                        <Label htmlFor="salary" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Monthly Base Salary (AED)</Label>
                         <Input id="salary" type="number" value={empForm.salary || ""} onChange={e => setEmpForm(p => ({ ...p, salary: parseFloat(e.target.value) || 0 }))} required />
                       </div>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
                       <div className="space-y-2">
-                        <Label htmlFor="insuranceCost">Insurance Cost (AED/mo)</Label>
+                        <Label htmlFor="insuranceCost" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Cost (AED/mo)</Label>
                         <Input id="insuranceCost" type="number" value={empForm.insuranceCost || ""} onChange={e => setEmpForm(p => ({ ...p, insuranceCost: parseFloat(e.target.value) || 0 }))} />
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="leaveAllowance">Leave Entitlement (Days)</Label>
+                        <Label htmlFor="leaveAllowance" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Leave Entitlement (Days)</Label>
                         <Input id="leaveAllowance" type="number" value={empForm.leaveAllowance} onChange={e => setEmpForm(p => ({ ...p, leaveAllowance: parseInt(e.target.value) || 30 }))} required />
-                      </div>
-                    </div>
-                    
-                    <div className="grid grid-cols-3 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="leaveTaken">Leave Taken (Days)</Label>
-                        <Input id="leaveTaken" type="number" value={empForm.leaveTaken || ""} onChange={e => setEmpForm(p => ({ ...p, leaveTaken: parseInt(e.target.value) || 0 }))} />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="ticketEntitlement">Ticket Entitlement</Label>
-                        <Select value={empForm.ticketEntitlement} onValueChange={(val: any) => setEmpForm(p => ({ ...p, ticketEntitlement: val }))}>
-                          <SelectTrigger><SelectValue placeholder="Ticket Entitlement" /></SelectTrigger>
-                          <SelectContent>
-                            <SelectItem value="None">None</SelectItem>
-                            <SelectItem value="Yearly">Yearly</SelectItem>
-                            <SelectItem value="Bi-Yearly">Bi-Yearly</SelectItem>
-                          </SelectContent>
-                        </Select>
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="ticketTaken">Ticket Taken (Count)</Label>
-                        <Input id="ticketTaken" type="number" value={empForm.ticketTaken || ""} onChange={e => setEmpForm(p => ({ ...p, ticketTaken: parseInt(e.target.value) || 0 }))} />
                       </div>
                     </div>
 
                     <div className="space-y-2">
-                      <Label htmlFor="insuranceDetails">Insurance Health Details</Label>
+                      <Label htmlFor="insuranceDetails" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Health Details</Label>
                       <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
                     </div>
                   </div>

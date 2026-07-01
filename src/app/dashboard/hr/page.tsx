@@ -19,6 +19,30 @@ export default async function HRPage() {
       orderBy: { employeeCode: "asc" }
     })
 
+    // TEMPORARY MIGRATION: Ensure internal IDs are populated
+    for (const emp of employees) {
+      if (!emp.internalId) {
+        const firstInitial = emp.name.trim().charAt(0).toUpperCase() || 'X'
+        const lastInitial = emp.lastName?.trim().charAt(0).toUpperCase() || 'X'
+        
+        let dd = '01'
+        let mm = '01'
+        if (emp.birthDate) {
+          const bd = new Date(emp.birthDate)
+          dd = bd.getDate().toString().padStart(2, '0')
+          mm = (bd.getMonth() + 1).toString().padStart(2, '0')
+        }
+        
+        const internalId = `${firstInitial}${lastInitial}${dd}${mm}`
+
+        await prisma.employee.update({
+          where: { id: emp.id },
+          data: { internalId }
+        })
+        emp.internalId = internalId // Update in-memory for the current render
+      }
+    }
+
     // Serialize dates for Client Component compliance
     const serializedEmployees = employees.map(emp => ({
       ...emp,

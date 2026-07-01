@@ -188,12 +188,12 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
   if (existing) return existing;
 
   // Fetch accounts by code
-  const debtorsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1100" } });
-  const salesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "4000" } });
-  const vatAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2100" } });
+  const debtorsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1205" } });
+  const salesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "4101" } });
+  const vatAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2909" } });
 
   if (!debtorsAcc || !salesAcc || !vatAcc) {
-    console.error("Missing core ledger accounts for invoicing. Make sure to seed 1100, 4000, and 2100.");
+    console.error("Missing core ledger accounts for invoicing. Make sure to seed 1205, 4101, and 2909.");
     return null;
   }
 
@@ -263,7 +263,9 @@ export async function createJournalEntry(data: {
   date: Date;
   reference?: string;
   description: string;
-  lines: { accountId: string; debit: number; credit: number; description?: string }[];
+  sourceType?: string;
+  sourceId?: string;
+  lines: { accountId: string; debit: number; credit: number; description?: string; contactId?: string }[];
 }) {
   try {
     // 1. Validate Accounting Period Locks
@@ -293,13 +295,16 @@ export async function createJournalEntry(data: {
         reference: data.reference,
         description: data.description,
         status: "POSTED",
+        sourceType: data.sourceType || "MANUAL",
+        sourceId: data.sourceId,
         createdBy: "SYSTEM", // Will tie to auth user later
         lines: {
           create: data.lines.map(l => ({
             accountId: l.accountId,
             debit: l.debit,
             credit: l.credit,
-            description: l.description
+            description: l.description,
+            contactId: l.contactId
           }))
         }
       }

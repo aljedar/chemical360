@@ -22,7 +22,7 @@ export function ClientDashboardLayout({
   role,
   initials 
 }: any) {
-  const [isCollapsed, setIsCollapsed] = React.useState(true)
+  const [isCollapsed, setIsCollapsed] = React.useState(false)
   const [commandOpen, setCommandOpen] = React.useState(false)
 
   return (
@@ -83,7 +83,8 @@ export function ClientDashboardLayout({
       )}>
         <header className="h-20 bg-white/70 backdrop-blur-xl flex items-center justify-between px-4 lg:px-8 sticky top-0 z-40 border-b border-indigo-50/50">
           <div className="flex items-center gap-4 flex-1 max-w-4xl">
-             <div className="relative hidden lg:flex items-center">
+             {/* Sidebar toggle hidden for testing as requested */}
+             <div className="relative hidden items-center">
                <button 
                  onClick={() => setIsCollapsed(!isCollapsed)}
                  className="relative flex p-2.5 text-slate-500 hover:text-[#17686F] transition-all bg-slate-50 rounded-xl border border-slate-100 hover:bg-white hover:shadow-md active:scale-95 group"

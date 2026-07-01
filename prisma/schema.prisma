@@ -602,6 +602,7 @@ model ChatMessage {
 model Employee {
   id                   String                @id @default(cuid())
   employeeCode         String                @unique // e.g. EMP-0001
+  internalId           String?               @unique // e.g. GS1005 (First initial + Last initial + DD + MM)
   name                 String
   lastName             String?               // Last Name / Family Name
   personalPhone        String
@@ -652,10 +653,40 @@ model Employee {
   leaveAllowance       Float                 @default(30.0)
   leaveBalance         Float                 @default(30.0)
   
+  // High-Fidelity HR Fields
+  contractNumber       String?               // JSF Contract Reference
+  bankName             String?
+  bankAccountNumber    String?
+  bankIban             String?
+  
+  maxSickLeave         Int                   @default(15)
+  maxAnnualLeave       Int                   @default(30)
+  maxMaternityLeave    Int                   @default(45)
+
+  // Specific Matrix Tracking Fields
+  uaeDrivingLicense    String?
+  drivingLicenseExpiry DateTime?
+  safetyShoesNo        String?
+  safetyUniformSize    String?
+  ppeHighVizVest       Boolean               @default(false)
+  idCardIssued         Boolean               @default(false)
+  
+  carPlate             String?
+  mulkiya              String?
+  mulkiyaExpiry        DateTime?
+  carInsurance         String?
+  
+  laptopId             String?
+  techEmail            String?
+  simCardNumber        String?
+  deploymentMonth      String?
+
   createdAt            DateTime              @default(now())
   updatedAt            DateTime              @updatedAt
 
   addons               EmployeeAddon[]
+  assets               EmployeeAsset[]
+  allowances           EmployeeAllowance[]
   leaveRequests        LeaveRequest[]
   jobOrders            JobOrder[]            @relation("EmployeeJobOrders")
   minIssues            MaterialIssueNotice[] @relation("EmployeeMINIssues")
@@ -671,14 +702,39 @@ model EmployeeAddon {
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
+model EmployeeAsset {
+  id           String   @id @default(cuid())
+  employeeId   String
+  category     String   // Car, Laptop, Phone, Safety
+  details      String   // Make, Model, Serial Number
+  assignedDate DateTime @default(now())
+  status       String   @default("ACTIVE") // ACTIVE, RETURNED
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  employee     Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
+model EmployeeAllowance {
+  id         String   @id @default(cuid())
+  employeeId String
+  type       String   // Housing, Transport, Food, Communication
+  amount     Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+}
+
 model LeaveRequest {
-  id          String   @id @default(cuid())
-  employeeId  String
+  id               String   @id @default(cuid())
+  referenceNumber  String?  @unique
+  employeeId       String
+  type             String   @default("Annual Leave") // Sick Leave, Unpaid Leave, Maternity Leave, Annual Leave
   startDate   DateTime
   endDate     DateTime
   days        Int
   reason      String
   status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  appliedAt   DateTime @default(now())
   signature   String?  // Base64 Signature Data URI (paperless signing)
   createdAt   DateTime @default(now())
   employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -725,6 +781,8 @@ model JournalEntry {
   reference   String?       // Invoice #, DO #, PO #, etc.
   description String
   status      String        @default("POSTED") // DRAFT, POSTED, VOIDED
+  sourceType  String        @default("MANUAL") // MANUAL, INVOICE, BILL, PAYMENT
+  sourceId    String?       // The ID of the source document
   createdAt   DateTime      @default(now())
   updatedAt   DateTime      @updatedAt
   createdBy   String?       // User ID or "SYSTEM"
@@ -739,6 +797,7 @@ model JournalLine {
   id             String       @id @default(cuid())
   journalEntryId String
   accountId      String
+  contactId      String?      // Optional link to Client/Supplier for A/R and A/P
   debit          Float        @default(0)
   credit         Float        @default(0)
   description    String?

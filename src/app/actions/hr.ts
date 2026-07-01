@@ -10,6 +10,16 @@ const employeeAddonSchema = z.object({
   details: z.string().optional().nullable()
 })
 
+const employeeAssetSchema = z.object({
+  category: z.string(),
+  details: z.string()
+})
+
+const employeeAllowanceSchema = z.object({
+  type: z.string(),
+  amount: z.number().min(0)
+})
+
 const employeeSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
   lastName: z.string().optional().nullable(),
@@ -70,32 +80,67 @@ async function generateEmployeeCode(): Promise<string> {
 export async function getEmployees() {
   try {
     const employees = await prisma.employee.findMany({
+      orderBy: { employeeCode: 'asc' }
+    })
+
+    // TEMPORARY MIGRATION
+    for (const emp of employees) {
+      if (!emp.internalId && emp.birthDate) {
+        const firstInitial = emp.name.trim().charAt(0).toUpperCase() || 'X'
+        const lastInitial = emp.lastName?.trim().charAt(0).toUpperCase() || 'X'
+        const bd = new Date(emp.birthDate)
+        const dd = bd.getDate().toString().padStart(2, '0')
+        const mm = (bd.getMonth() + 1).toString().padStart(2, '0')
+        const internalId = `${firstInitial}${lastInitial}${dd}${mm}`
+
+        await prisma.employee.update({
+          where: { id: emp.id },
+          data: { internalId }
+        })
+      }
+    }
+    // END TEMPORARY MIGRATION
+
+    const updatedEmployees = await prisma.employee.findMany({
       include: {
         addons: true,
+        assets: true,
+        allowances: true,
         reminders: {
           orderBy: { date: 'asc' }
-        },
-        leaveRequests: {
-          orderBy: { createdAt: 'desc' }
         }
       },
       orderBy: { employeeCode: 'asc' }
     })
-    return { success: true, data: employees }
+    return { success: true, data: updatedEmployees }
   } catch (error: any) {
     console.error("Error fetching employees:", error)
     return { success: false, message: "Failed to load employees." }
   }
 }
 
+function generateInternalId(name: string, lastName: string | null | undefined, birthDateStr: string | null | undefined): string | null {
+  if (!birthDateStr) return null
+  const bd = new Date(birthDateStr)
+  if (isNaN(bd.getTime())) return null
+  
+  const firstInitial = name.trim().charAt(0).toUpperCase() || 'X'
+  const lastInitial = lastName?.trim().charAt(0).toUpperCase() || 'X'
+  const dd = bd.getDate().toString().padStart(2, '0')
+  const mm = (bd.getMonth() + 1).toString().padStart(2, '0')
+  return `${firstInitial}${lastInitial}${dd}${mm}`
+}
+
 export async function createEmployee(data: any) {
   try {
     const validated = employeeSchema.parse(data)
     const employeeCode = await generateEmployeeCode()
+    const internalId = generateInternalId(validated.name, validated.lastName, validated.birthDate)
 
     const employee = await prisma.employee.create({
       data: {
         employeeCode,
+        internalId,
         name: validated.name,
         lastName: validated.lastName || null,
         personalPhone: validated.personalPhone,
@@ -161,6 +206,7 @@ export async function createEmployee(data: any) {
 export async function updateEmployee(id: string, data: any) {
   try {
     const validated = employeeSchema.parse(data)
+    const internalId = generateInternalId(validated.name, validated.lastName, validated.birthDate)
 
     // Delete existing addons and recreate
     await prisma.employeeAddon.deleteMany({
@@ -170,6 +216,7 @@ export async function updateEmployee(id: string, data: any) {
     const employee = await prisma.employee.update({
       where: { id },
       data: {
+        internalId,
         name: validated.name,
         lastName: validated.lastName || null,
         personalPhone: validated.personalPhone,
@@ -231,6 +278,36 @@ export async function updateEmployee(id: string, data: any) {
   }
 }
 
+export async function uploadEmployeePhoto(employeeId: string, formData: FormData) {
+  try {
+    const file = formData.get("file") as File
+    if (!file) throw new Error("No file provided")
+
+    const arrayBuffer = await file.arrayBuffer()
+    const buffer = Buffer.from(arrayBuffer)
+
+    const savedFile = await prisma.fileStorage.create({
+      data: {
+        name: file.name,
+        data: buffer,
+        mimeType: file.type || "image/jpeg"
+      }
+    })
+
+    await prisma.employee.update({
+      where: { id: employeeId },
+      data: { photoFileId: savedFile.id }
+    })
+
+    revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${employeeId}`)
+    return { success: true, url: `/api/files/${savedFile.id}` }
+  } catch (error: any) {
+    console.error("Error uploading photo:", error)
+    return { success: false, message: "Failed to upload photo" }
+  }
+}
+
 export async function addEmployeeReminder(employeeId: string, text: string, dateStr: string) {
   try {
     const reminder = await prisma.employeeReminder.create({
@@ -242,10 +319,75 @@ export async function addEmployeeReminder(employeeId: string, text: string, date
       }
     })
     revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${employeeId}`)
     return { success: true, reminder }
   } catch (error: any) {
     console.error("Error adding reminder:", error)
     return { success: false, message: "Failed to add reminder." }
+  }
+}
+
+export async function updateEmployeeBanking(id: string, data: { bankName: string, bankAccountNumber: string, bankIban: string }) {
+  try {
+    await prisma.employee.update({
+      where: { id },
+      data: {
+        bankName: data.bankName,
+        bankAccountNumber: data.bankAccountNumber,
+        bankIban: data.bankIban
+      }
+    });
+    revalidatePath(`/dashboard/hr/${id}`);
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, message: error.message };
+  }
+}
+
+export async function addEmployeeAsset(id: string, data: { category: string, details: string }) {
+  try {
+    const validated = employeeAssetSchema.parse(data);
+    await prisma.employeeAsset.create({
+      data: {
+        employeeId: id,
+        category: validated.category,
+        details: validated.details,
+      }
+    });
+    revalidatePath(`/dashboard/hr/${id}`);
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, message: error.message };
+  }
+}
+
+export async function removeEmployeeAsset(assetId: string, employeeId: string) {
+  try {
+    await prisma.employeeAsset.delete({ where: { id: assetId } });
+    revalidatePath(`/dashboard/hr/${employeeId}`);
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, message: error.message };
+  }
+}
+
+export async function updateEmployeeAllowances(id: string, allowances: { type: string, amount: number }[]) {
+  try {
+    // Delete existing and recreate
+    await prisma.$transaction([
+      prisma.employeeAllowance.deleteMany({ where: { employeeId: id } }),
+      prisma.employeeAllowance.createMany({
+        data: allowances.map(a => ({
+          employeeId: id,
+          type: a.type,
+          amount: a.amount
+        }))
+      })
+    ]);
+    revalidatePath(`/dashboard/hr/${id}`);
+    return { success: true };
+  } catch (error: any) {
+    return { success: false, message: error.message };
   }
 }
 
@@ -278,6 +420,7 @@ export async function deleteEmployee(id: string) {
 
 export async function submitLeaveRequest(data: {
   employeeId: string
+  type: string
   startDate: string
   endDate: string
   days: number
@@ -300,9 +443,15 @@ export async function submitLeaveRequest(data: {
       throw new Error(`Insufficient leave balance. Remaining: ${employee.leaveBalance} days.`)
     }
 
+    // Generate unique reference number
+    const count = await prisma.leaveRequest.count()
+    const referenceNumber = `LR-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`
+
     const leaveRequest = await prisma.leaveRequest.create({
       data: {
+        referenceNumber,
         employeeId: data.employeeId,
+        type: data.type || "Annual Leave",
         startDate: new Date(data.startDate),
         endDate: new Date(data.endDate),
         days: data.days,
@@ -313,6 +462,7 @@ export async function submitLeaveRequest(data: {
     })
 
     revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${data.employeeId}`)
     return { success: true, leaveRequest }
   } catch (error: any) {
     console.error("Error submitting leave request:", error)

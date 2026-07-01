@@ -15,6 +15,7 @@ export type LedgerAccountRow = {
   type: string
   subType: string | null
   isActive: boolean
+  balance: number
 }
 
 export const columns: ColumnDef<LedgerAccountRow>[] = [
@@ -103,6 +104,20 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
                <XCircle className="h-4 w-4" /> Inactive
              </div>
           )}
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "balance",
+    header: () => <div className="text-right">Balance (AED)</div>,
+    cell: ({ row }) => {
+      const balance = row.original.balance
+      const formatted = balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+      const isNegative = balance < 0
+      return (
+        <div className={`text-right py-1 text-[13px] font-bold ${isNegative ? 'text-rose-500' : 'text-[#1D3534]'}`}>
+          {formatted}
         </div>
       )
     },

@@ -48,7 +48,7 @@ export default function VATReturnPage() {
           icon={Calculator}
         />
         <div className="ml-auto flex items-center gap-2">
-          <Button variant="outline" className="h-10 rounded-xl gap-2 font-bold text-xs uppercase tracking-widest text-slate-600">
+          <Button variant="outline" onClick={() => window.print()} className="h-10 rounded-xl gap-2 font-bold text-xs uppercase tracking-widest text-slate-600">
             <Download className="h-4 w-4" /> Export PDF
           </Button>
         </div>

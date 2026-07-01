@@ -1,11 +1,12 @@
 "use client"
 
 import React, { useState } from "react"
-import { Search, ChevronDown, Check, X, Building, ShieldAlert, Users, Plus, PenTool, Trash2, Calendar, Download, RefreshCw, FileText, Settings, UploadCloud } from "lucide-react"
+import { Search, ChevronDown, Check, X, Building, ShieldAlert, Users, Plus, PenTool, Trash2, Calendar, Download, RefreshCw, FileText, Settings, UploadCloud, Eye } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import Link from "next/link"
 
 interface HRSpreadsheetProps {
   employees: any[]
@@ -78,73 +79,23 @@ export function HRSpreadsheet({ employees, onEdit, onDelete, searchQuery, setSea
         </div>
       </div>
 
-      {/* Spreadsheet Table Container */}
-      <div className="flex-1 overflow-auto relative scrollbar-thin scrollbar-thumb-slate-300">
-        <table className="w-full text-left text-sm border-collapse whitespace-nowrap min-w-max">
-          <thead className="sticky top-0 z-20 bg-slate-100 shadow-[0_1px_0_0_#e2e8f0]">
-            {/* Super Headers */}
-            <tr>
-              <th colSpan={6} className="px-4 py-2 text-center text-[10px] font-black uppercase tracking-widest text-slate-500 border-r border-b border-slate-200 bg-slate-100/80">
-                Core Identity
-              </th>
-              <th colSpan={7} className="px-4 py-2 text-center text-[10px] font-black uppercase tracking-widest text-[#17686F] border-r border-b border-slate-200 bg-[#17686F]/5">
-                Personal Information
-              </th>
-              <th colSpan={4} className="px-4 py-2 text-center text-[10px] font-black uppercase tracking-widest text-indigo-600 border-r border-b border-slate-200 bg-indigo-50/50">
-                Passport Details
-              </th>
-              <th colSpan={5} className="px-4 py-2 text-center text-[10px] font-black uppercase tracking-widest text-emerald-600 border-r border-b border-slate-200 bg-emerald-50/50">
-                Visa & National ID
-              </th>
-              <th colSpan={4} className="px-4 py-2 text-center text-[10px] font-black uppercase tracking-widest text-amber-600 border-b border-slate-200 bg-amber-50/50">
-                Operational Details
-              </th>
-            </tr>
-            {/* Sub Headers */}
-            <tr className="text-[10px] font-bold text-slate-600 uppercase tracking-wider bg-white">
-              {/* Core Identity */}
-              <th className="px-4 py-3 border-b border-r border-slate-200 sticky left-0 z-30 bg-white shadow-[1px_0_0_0_#e2e8f0]">Sl. No</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200 sticky left-[60px] z-30 bg-white shadow-[1px_0_0_0_#e2e8f0]">Actions</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Status</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Name</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Emp. No</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Designation</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Branch/Location</th>
-              
-              {/* Personal Info */}
-              <th className="px-4 py-3 border-b border-r border-slate-200">Religion</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Gender</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Marital Status</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Joining Date</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Nationality</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Date of Birth</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Contact Details</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Emergency Contact</th>
-              
-              {/* Passport */}
-              <th className="px-4 py-3 border-b border-r border-slate-200">Passport Number</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Issue Date</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Expiry Date</th>
-              
-              {/* Visa & ID */}
-              <th className="px-4 py-3 border-b border-r border-slate-200">UAE Visa Number</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Visa Expiry Date</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">EID No</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Traffic File No</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">EID Expiry Date</th>
-              
-              {/* Operational */}
-              <th className="px-4 py-3 border-b border-r border-slate-200">Insurance Expiry</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Labour Card ID</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Labour Card Expiry</th>
-              <th className="px-4 py-3 border-b border-r border-slate-200">Access Door Card No</th>
-              <th className="px-4 py-3 border-b border-slate-200">Machine Operating Details</th>
+      {/* Modern Compact Table Container */}
+      <div className="flex-1 overflow-auto relative scrollbar-thin scrollbar-thumb-slate-300 bg-slate-50/30">
+        <table className="w-full text-left text-sm border-collapse">
+          <thead className="sticky top-0 z-20 bg-white shadow-sm">
+            <tr className="text-[10px] font-bold text-slate-500 uppercase tracking-widest border-b border-slate-200">
+              <th className="px-6 py-4">Employee Profile</th>
+              <th className="px-6 py-4">Role & Location</th>
+              <th className="px-6 py-4">Compliance & IDs</th>
+              <th className="px-6 py-4">Contract & Comp</th>
+              <th className="px-6 py-4 text-center">Status</th>
+              <th className="px-6 py-4 text-right">Actions</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-100 bg-white">
             {employees.length === 0 ? (
               <tr>
-                <td colSpan={27} className="px-4 py-12 text-center text-slate-400">
+                <td colSpan={6} className="px-6 py-12 text-center text-slate-400">
                   <div className="flex flex-col items-center justify-center gap-2">
                     <Users className="h-8 w-8 text-slate-300" />
                     <span className="text-xs font-bold uppercase tracking-widest">No matching records found</span>
@@ -152,82 +103,119 @@ export function HRSpreadsheet({ employees, onEdit, onDelete, searchQuery, setSea
                 </td>
               </tr>
             ) : (
-              employees.map((emp, index) => {
+              employees.map((emp) => {
                 const stat = getStatus(emp)
                 return (
-                  <tr key={emp.id} className="hover:bg-slate-50 transition-colors group">
-                    <td className="px-4 py-3 border-r border-slate-100 font-mono text-[10px] text-slate-400 sticky left-0 z-10 bg-white group-hover:bg-slate-50 shadow-[1px_0_0_0_#e2e8f0]">
-                      {(index + 1).toString().padStart(3, '0')}
-                    </td>
-                    <td className="px-4 py-3 border-r border-slate-100 sticky left-[60px] z-10 bg-white group-hover:bg-slate-50 shadow-[1px_0_0_0_#e2e8f0]">
-                      <div className="flex items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
-                        <Button variant="ghost" size="icon" onClick={() => onEdit(emp)} className="h-7 w-7 text-indigo-600 hover:bg-indigo-50 hover:text-indigo-700">
-                          <PenTool className="h-3 w-3" />
-                        </Button>
-                        <Button variant="ghost" size="icon" onClick={() => onDelete(emp.id)} className="h-7 w-7 text-rose-500 hover:bg-rose-50 hover:text-rose-600">
-                          <Trash2 className="h-3 w-3" />
-                        </Button>
+                  <tr key={emp.id} className="hover:bg-slate-50/80 transition-colors group">
+                    
+                    {/* 1. Employee Profile Group */}
+                    <td className="px-6 py-4 align-top">
+                      <div className="flex items-start gap-4">
+                        <Avatar className="h-12 w-12 rounded-2xl shadow-sm border border-slate-100 shrink-0">
+                          <AvatarImage src={emp.photoFileId ? `/api/files/${emp.photoFileId}` : ""} />
+                          <AvatarFallback className="bg-indigo-50 text-indigo-700 text-xs font-bold uppercase rounded-2xl">
+                            {emp.name.substring(0, 2)}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2">
+                            <span className="font-black text-slate-900 text-sm">{emp.name} {emp.lastName || ""}</span>
+                            <span className="text-[9px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-2 py-0.5 rounded-md">
+                              {emp.internalId || emp.employeeCode}
+                            </span>
+                          </div>
+                          <div className="flex flex-col text-[11px] text-slate-500 font-medium">
+                            <span>{emp.personalEmail}</span>
+                            <span>{emp.personalPhone}</span>
+                          </div>
+                        </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 border-r border-slate-100">
-                      <Badge variant="outline" className={`text-[9px] font-bold px-1.5 py-0 ${stat.color}`}>
+
+                    {/* 2. Role & Location Group */}
+                    <td className="px-6 py-4 align-top">
+                      <div className="space-y-1">
+                        <p className="font-bold text-slate-800 text-xs">{emp.designation || emp.department || "—"}</p>
+                        <p className="text-[11px] text-slate-500 flex items-center gap-1">
+                          <Building className="h-3 w-3" /> {emp.company}
+                        </p>
+                        <p className="text-[11px] text-slate-400">{emp.location || "—"}</p>
+                      </div>
+                    </td>
+
+                    {/* 3. Compliance & IDs Group */}
+                    <td className="px-6 py-4 align-top">
+                      <div className="space-y-2">
+                        <div className="flex justify-between items-center max-w-[200px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Emirates ID</span>
+                          <span className="text-[11px] font-mono font-medium text-slate-700">{emp.eid || "—"}</span>
+                        </div>
+                        <div className="flex justify-between items-center max-w-[200px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">EID Expiry</span>
+                          <span className={`text-[11px] font-mono font-bold ${
+                            getStatus({ eidExpiryDate: emp.eidExpiryDate }).label === 'ACTIVE' ? 'text-emerald-600' : 'text-rose-500'
+                          }`}>
+                            {formatDate(emp.eidExpiryDate)}
+                          </span>
+                        </div>
+                        <div className="flex justify-between items-center max-w-[200px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Passport Exp</span>
+                          <span className="text-[11px] font-mono text-slate-600">{formatDate(emp.passportExpiryDate)}</span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* NEW: Contract & Comp */}
+                    <td className="px-6 py-4 align-middle">
+                      <div className="flex flex-col gap-1.5 min-w-[150px]">
+                        <div className="flex justify-between items-center max-w-[200px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Country</span>
+                          <span className="text-[11px] font-medium text-slate-700">{emp.country || "—"}</span>
+                        </div>
+                        <div className="flex justify-between items-center max-w-[200px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Contract No</span>
+                          <span className="text-[11px] font-mono font-medium text-slate-700">{emp.contractNumber || "—"}</span>
+                        </div>
+                        <div className="flex justify-between items-center max-w-[200px]">
+                          <span className="text-[10px] font-bold text-slate-400 uppercase">Total Salary</span>
+                          <span className="text-[11px] font-bold text-[#17686F]">
+                            {(emp.salary + (emp.allowances?.reduce((sum: any, a: any) => sum + a.amount, 0) || 0)).toLocaleString()} AED
+                          </span>
+                        </div>
+                      </div>
+                    </td>
+
+                    {/* 4. Status Badge */}
+                    <td className="px-6 py-4 align-middle text-center">
+                      <Badge variant="outline" className={`text-[10px] font-black uppercase tracking-widest px-3 py-1 ${stat.color}`}>
                         {stat.label}
                       </Badge>
                     </td>
-                    <td className="px-4 py-3 border-r border-slate-100 font-bold text-slate-800 flex items-center gap-3 w-64">
-                      <Avatar className="h-8 w-8 rounded-lg shrink-0">
-                        <AvatarImage src={emp.photoFileId ? `/api/files/${emp.photoFileId}` : ""} />
-                        <AvatarFallback className="bg-indigo-50 text-indigo-700 text-[10px] uppercase rounded-lg">
-                          {emp.name.substring(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div className="truncate">
-                        <p className="truncate text-xs">{emp.name} {emp.lastName || ""}</p>
-                        <p className="text-[9px] font-medium text-slate-400">{emp.company}</p>
+
+                    {/* 5. Actions */}
+                    <td className="px-6 py-4 align-middle text-right">
+                      <div className="flex items-center justify-end gap-2">
+                        <Link href={`/dashboard/hr/${emp.id}`}>
+                          <Button variant="outline" size="sm" className="h-8 border-indigo-200 text-indigo-700 hover:bg-indigo-50 font-bold text-[10px] uppercase tracking-wider rounded-lg gap-2">
+                            <Eye className="h-3 w-3" /> View Profile
+                          </Button>
+                        </Link>
+                        <div className="flex items-center gap-1 opacity-50 group-hover:opacity-100 transition-opacity ml-2">
+                          <Button variant="ghost" size="icon" onClick={() => onEdit(emp)} className="h-8 w-8 text-slate-400 hover:bg-slate-100 hover:text-slate-700 rounded-lg">
+                            <PenTool className="h-3.5 w-3.5" />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => onDelete(emp.id)} className="h-8 w-8 text-slate-400 hover:bg-rose-50 hover:text-rose-600 rounded-lg">
+                            <Trash2 className="h-3.5 w-3.5" />
+                          </Button>
+                        </div>
                       </div>
                     </td>
-                    <td className="px-4 py-3 border-r border-slate-100 font-mono text-xs text-[#17686F] font-bold">{emp.employeeCode}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-semibold text-slate-700">{emp.designation || emp.department || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">{emp.location || "—"}</td>
-                    
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">{emp.religion || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">{emp.gender || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">{emp.maritalStatus || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.joiningDate)}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">{emp.country || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.birthDate)}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">
-                      <div className="flex flex-col gap-0.5">
-                        <span className="truncate max-w-[150px]" title={emp.personalEmail}>{emp.personalEmail}</span>
-                        <span className="font-mono text-[10px] text-slate-400">{emp.personalPhone}</span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600">{emp.emergencyContactDetails || "—"}</td>
-                    
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-mono font-medium text-indigo-700">{emp.passportId || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.passportIssueDate)}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.passportExpiryDate)}</td>
-                    
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-mono font-medium text-emerald-700">{emp.visaNumber || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.visaExpiryDate)}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-mono font-medium text-emerald-700">{emp.eid || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-mono text-slate-600">{emp.trafficFileNo || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.eidExpiryDate)}</td>
-                    
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.insuranceExpiryDate)}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-mono text-slate-600">{emp.labourCardId || "—"}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs text-slate-600 font-mono">{formatDate(emp.labourCardExpiryDate)}</td>
-                    <td className="px-4 py-3 border-r border-slate-100 text-xs font-mono text-slate-600">{emp.accessDoorCardNo || "—"}</td>
-                    <td className="px-4 py-3 text-xs text-slate-600">{emp.machineOperatingDetails || "—"}</td>
                   </tr>
                 )
               })
             )}
           </tbody>
         </table>
-      </div>
-      <div className="p-2 border-t border-slate-200 bg-slate-50 text-[10px] text-slate-400 font-medium text-center flex items-center justify-center gap-4">
-        <span>Scroll horizontally to view all fields</span>
       </div>
     </div>
   )

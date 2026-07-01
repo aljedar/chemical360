@@ -1,0 +1,599 @@
+"use client"
+
+import React, { useState } from "react"
+import { ArrowLeft, Edit2, ShieldAlert, Building, Save, Briefcase, Download, Trash2, Plus, PenTool, Upload, Check, X, FileText } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Input } from "@/components/ui/input"
+import { Badge } from "@/components/ui/badge"
+import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
+import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
+import { PageHeader } from "@/components/layout/page-header"
+import Link from "next/link"
+import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest } from "@/app/actions/hr"
+import { toast } from "sonner"
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Label } from "@/components/ui/label"
+import { Textarea } from "@/components/ui/textarea"
+import { SignaturePad } from "@/components/ui/signature-pad"
+
+export function EmployeeProfileClient({ employee }: { employee: any }) {
+  const [bankingForm, setBankingForm] = useState({
+    bankName: employee.bankName || "",
+    bankAccountNumber: employee.bankAccountNumber || "",
+    bankIban: employee.bankIban || ""
+  })
+  
+  const [contractForm, setContractForm] = useState({
+    contractNumber: employee.contractNumber || ""
+  })
+  
+  const [assetForm, setAssetForm] = useState({
+    category: "Laptop",
+    details: ""
+  })
+  
+  const [allowanceForm, setAllowanceForm] = useState({
+    type: "Housing Allowance",
+    amount: 0
+  })
+
+  const [leaveForm, setLeaveForm] = useState({
+    type: "Annual Leave",
+    startDate: "",
+    endDate: "",
+    reason: "",
+    signature: null as string | null
+  })
+
+  // Action states
+  const [isUpdatingBank, setIsUpdatingBank] = useState(false)
+  const [isUpdatingContract, setIsUpdatingContract] = useState(false)
+  
+  // Handlers
+  const handleUpdateBanking = async () => {
+    setIsUpdatingBank(true)
+    const res = await updateEmployeeBanking(employee.id, bankingForm)
+    if (res.success) toast.success("Bank details updated")
+    else toast.error("Failed to update bank details")
+    setIsUpdatingBank(false)
+  }
+
+  const handleUpdateContract = async () => {
+    setIsUpdatingContract(true)
+    const res = await updateEmployee(employee.id, {
+      ...employee,
+      contractNumber: contractForm.contractNumber
+    })
+    if (res.success) toast.success("Contract details updated")
+    else toast.error("Failed to update contract details")
+    setIsUpdatingContract(false)
+  }
+
+  const handleAddAsset = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!assetForm.details) return toast.error("Asset details required")
+    const res = await addEmployeeAsset(employee.id, assetForm)
+    if (res.success) {
+      toast.success("Asset assigned")
+      setAssetForm({ category: "Laptop", details: "" })
+    } else toast.error("Failed to assign asset")
+  }
+
+  const handleRemoveAsset = async (assetId: string) => {
+    if (!confirm("Remove this asset?")) return
+    const res = await removeEmployeeAsset(assetId, employee.id)
+    if (res.success) toast.success("Asset removed")
+    else toast.error("Failed to remove asset")
+  }
+
+  const handleAddAllowance = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (allowanceForm.amount <= 0) return toast.error("Amount must be greater than 0")
+    
+    // Add to existing allowances and save
+    const updatedAllowances = [...employee.allowances, allowanceForm]
+    const res = await updateEmployeeAllowances(employee.id, updatedAllowances)
+    if (res.success) {
+      toast.success("Allowance added")
+      setAllowanceForm({ type: "Housing Allowance", amount: 0 })
+    } else toast.error("Failed to add allowance")
+  }
+  
+  const handleRemoveAllowance = async (index: number) => {
+    const updatedAllowances = employee.allowances.filter((_: any, i: number) => i !== index)
+    const res = await updateEmployeeAllowances(employee.id, updatedAllowances)
+    if (res.success) toast.success("Allowance removed")
+    else toast.error("Failed to remove allowance")
+  }
+
+  const handleRequestLeave = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!leaveForm.signature) return toast.error("Signature required")
+    
+    const sDate = new Date(leaveForm.startDate)
+    const eDate = new Date(leaveForm.endDate)
+    const days = Math.ceil(Math.abs(eDate.getTime() - sDate.getTime()) / (1000 * 60 * 60 * 24)) + 1
+    
+    if (days <= 0 || isNaN(days)) return toast.error("Invalid dates")
+
+    const res = await submitLeaveRequest({
+      employeeId: employee.id,
+      type: leaveForm.type,
+      startDate: leaveForm.startDate,
+      endDate: leaveForm.endDate,
+      days,
+      reason: leaveForm.reason,
+      signature: leaveForm.signature
+    })
+
+    if (res.success) toast.success("Leave requested successfully")
+    else toast.error(res.message || "Failed to request leave")
+  }
+
+  const handleApproveLeave = async (id: string) => {
+    if (!confirm("Approve this leave request? This will deduct the balance.")) return
+    const res = await approveLeaveRequest(id)
+    if (res.success) toast.success("Leave approved")
+    else toast.error(res.message || "Failed to approve")
+  }
+
+  const handleRejectLeave = async (id: string) => {
+    if (!confirm("Reject this leave request?")) return
+    const res = await rejectLeaveRequest(id)
+    if (res.success) toast.success("Leave rejected")
+    else toast.error(res.message || "Failed to reject")
+  }
+
+  const handleDownloadLeaveForm = (id: string) => {
+    window.open(`/api/hr/leave/${id}/pdf`, '_blank')
+  }
+
+  const totalSalary = employee.salary + employee.allowances.reduce((acc: number, curr: any) => acc + curr.amount, 0)
+
+  return (
+    <div className="space-y-6 py-4 px-10">
+      <PageHeader 
+        tagline={`Employee ID: ${employee.employeeCode}`}
+        title={`${employee.name} ${employee.lastName || ""}`}
+        description={`${employee.designation || "Employee"} | ${employee.department} | ${employee.location}`}
+        icon={Briefcase}
+      >
+        <div className="flex items-center gap-3">
+          <Link href="/dashboard/hr">
+            <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
+              <ArrowLeft className="h-4 w-4" /> Back to Directory
+            </Button>
+          </Link>
+        </div>
+      </PageHeader>
+
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        {/* Left Column: Quick Profile & Banking */}
+        <div className="space-y-6">
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardContent className="p-8 flex flex-col items-center text-center">
+              <div className="relative group cursor-pointer" onClick={() => document.getElementById('photo-upload')?.click()}>
+                <Avatar className="h-32 w-32 border-4 border-white shadow-lg mb-4 relative overflow-hidden transition-all duration-300">
+                  <AvatarImage src={employee.photoFileId ? `/api/files/${employee.photoFileId}` : ""} className="object-cover" />
+                  <AvatarFallback className="text-2xl bg-indigo-50 text-indigo-700 font-bold tracking-widest uppercase">
+                    {employee.name.substring(0,2)}
+                  </AvatarFallback>
+                </Avatar>
+                <div className="absolute inset-0 bg-black/40 rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex flex-col items-center justify-center text-white text-[10px] font-bold uppercase tracking-widest mb-4">
+                  <Upload className="h-6 w-6 mb-1" />
+                  Upload
+                </div>
+                <input 
+                  type="file" 
+                  id="photo-upload" 
+                  className="hidden" 
+                  accept="image/*"
+                  onChange={async (e) => {
+                    const file = e.target.files?.[0]
+                    if (!file) return
+                    const formData = new FormData()
+                    formData.append("file", file)
+                    const res = await uploadEmployeePhoto(employee.id, formData)
+                    if (res.success) {
+                      toast.success("Photo updated successfully!")
+                    } else {
+                      toast.error("Failed to upload photo")
+                    }
+                  }}
+                />
+              </div>
+              <h2 className="text-xl font-black text-slate-900">{employee.name} {employee.lastName}</h2>
+              <p className="text-slate-500 font-medium mt-1">{employee.company}</p>
+              <Badge variant="outline" className="mt-4 bg-emerald-50 text-emerald-700 border-emerald-200">ACTIVE</Badge>
+              
+              <div className="w-full mt-8 space-y-4">
+                <div className="flex justify-between border-b pb-2">
+                  <span className="text-xs text-slate-400 font-bold">Email</span>
+                  <span className="text-xs text-slate-700">{employee.personalEmail}</span>
+                </div>
+                <div className="flex justify-between border-b pb-2">
+                  <span className="text-xs text-slate-400 font-bold">Phone</span>
+                  <span className="text-xs text-slate-700">{employee.personalPhone}</span>
+                </div>
+                <div className="flex justify-between border-b pb-2">
+                  <span className="text-xs text-slate-400 font-bold">Emirates ID</span>
+                  <span className="text-xs text-slate-700">{employee.eid}</span>
+                </div>
+                <div className="flex justify-between border-b pb-2">
+                  <span className="text-xs text-slate-400 font-bold">Joining Date</span>
+                  <span className="text-xs text-slate-700">{employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
+                </div>
+                <div className="flex justify-between pb-2">
+                  <span className="text-xs text-slate-400 font-bold">Birthday</span>
+                  <span className="text-xs text-slate-700">{employee.birthDate ? new Date(employee.birthDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Corporate & Banking</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-4">
+              <div className="space-y-2">
+                <Label>JSF Contract Number</Label>
+                <div className="flex gap-2">
+                  <Input value={contractForm.contractNumber} onChange={e => setContractForm(p => ({ ...p, contractNumber: e.target.value }))} placeholder="JSF-CONT-001" />
+                  <Button onClick={handleUpdateContract} disabled={isUpdatingContract} size="icon" className="shrink-0 bg-[#17686F] hover:bg-[#125358]">
+                    <Save className="h-4 w-4" />
+                  </Button>
+                </div>
+              </div>
+
+              <div className="space-y-2 pt-4">
+                <Label>Bank Name</Label>
+                <Input value={bankingForm.bankName} onChange={e => setBankingForm(p => ({ ...p, bankName: e.target.value }))} placeholder="Emirates NBD" />
+              </div>
+              <div className="space-y-2">
+                <Label>Account Number</Label>
+                <Input value={bankingForm.bankAccountNumber} onChange={e => setBankingForm(p => ({ ...p, bankAccountNumber: e.target.value }))} placeholder="1010101010" />
+              </div>
+              <div className="space-y-2">
+                <Label>IBAN Number</Label>
+                <Input value={bankingForm.bankIban} onChange={e => setBankingForm(p => ({ ...p, bankIban: e.target.value }))} placeholder="AE00000000000000" />
+              </div>
+              <Button onClick={handleUpdateBanking} disabled={isUpdatingBank} className="w-full bg-[#17686F] hover:bg-[#125358] uppercase text-xs tracking-widest font-black h-12 rounded-xl">
+                Update Bank Details
+              </Button>
+            </CardContent>
+          </Card>
+        </div>
+
+        {/* Middle Column: Salary & Assets */}
+        <div className="space-y-6 lg:col-span-2">
+          
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardHeader className="flex flex-row items-center justify-between pb-2">
+              <div>
+                <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Salary Breakdown (UAE Law)</CardTitle>
+                <CardDescription>Basic Salary & Allowances</CardDescription>
+              </div>
+              <div className="text-right">
+                <p className="text-[10px] text-slate-400 font-bold uppercase">Total Salary</p>
+                <p className="text-2xl font-black text-slate-900">AED {totalSalary.toLocaleString()}</p>
+              </div>
+            </CardHeader>
+            <CardContent>
+              <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 mb-6">
+                <div className="flex justify-between items-center">
+                  <span className="font-bold text-slate-700">Basic Salary</span>
+                  <span className="font-black text-slate-900">AED {employee.salary.toLocaleString()}</span>
+                </div>
+              </div>
+
+              <form onSubmit={handleAddAllowance} className="flex gap-4 items-end mb-6">
+                <div className="flex-1 space-y-2">
+                  <Label>Allowance Type</Label>
+                  <Select value={allowanceForm.type} onValueChange={(val) => setAllowanceForm(p => ({...p, type: val}))}>
+                    <SelectTrigger><SelectValue/></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Housing Allowance">Housing Allowance</SelectItem>
+                      <SelectItem value="Transport Allowance">Transport Allowance</SelectItem>
+                      <SelectItem value="Food Allowance">Food Allowance</SelectItem>
+                      <SelectItem value="Communication Allowance">Communication Allowance</SelectItem>
+                      <SelectItem value="Other Allowance">Other Allowance</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex-1 space-y-2">
+                  <Label>Amount (AED)</Label>
+                  <Input type="number" required min="0" value={allowanceForm.amount || ""} onChange={e => setAllowanceForm(p => ({...p, amount: parseFloat(e.target.value)}))} />
+                </div>
+                <Button type="submit" className="bg-[#17686F] hover:bg-[#125358] h-10 w-10 shrink-0 p-0 rounded-xl">
+                  <Plus className="h-4 w-4" />
+                </Button>
+              </form>
+
+              <div className="space-y-2">
+                {employee.allowances.map((al: any, idx: number) => (
+                  <div key={al.id} className="flex justify-between items-center p-3 border rounded-xl bg-white shadow-sm group">
+                    <span className="text-sm font-semibold text-slate-700">{al.type}</span>
+                    <div className="flex items-center gap-4">
+                      <span className="font-black text-slate-900">AED {al.amount.toLocaleString()}</span>
+                      <Button variant="ghost" size="icon" onClick={() => handleRemoveAllowance(idx)} className="h-8 w-8 text-red-500 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <Trash2 className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Asset Registration</CardTitle>
+              <CardDescription>Track company equipment assigned to personnel</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <form onSubmit={handleAddAsset} className="flex gap-4 items-end mb-6">
+                <div className="flex-1 space-y-2">
+                  <Label>Asset Category</Label>
+                  <Select value={assetForm.category} onValueChange={(val) => setAssetForm(p => ({...p, category: val}))}>
+                    <SelectTrigger><SelectValue/></SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Laptop">Laptop / PC</SelectItem>
+                      <SelectItem value="Phone">Phone / SIM</SelectItem>
+                      <SelectItem value="Car">Company Car</SelectItem>
+                      <SelectItem value="Safety">Safety Equipment</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="flex-1 space-y-2">
+                  <Label>Details (Make/Model/Serial)</Label>
+                  <Input required value={assetForm.details} onChange={e => setAssetForm(p => ({...p, details: e.target.value}))} />
+                </div>
+                <Button type="submit" className="bg-[#17686F] hover:bg-[#125358] h-10 rounded-xl px-6 text-xs uppercase font-bold tracking-wider">
+                  Assign
+                </Button>
+              </form>
+
+              <div className="border rounded-2xl overflow-hidden">
+                <table className="w-full text-sm text-left">
+                  <thead className="bg-slate-50 text-slate-500 font-bold uppercase text-[10px] tracking-widest">
+                    <tr>
+                      <th className="px-4 py-3 border-b">Category</th>
+                      <th className="px-4 py-3 border-b">Details</th>
+                      <th className="px-4 py-3 border-b">Assigned Date</th>
+                      <th className="px-4 py-3 border-b">Action</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y">
+                    {employee.assets.length === 0 ? (
+                      <tr><td colSpan={4} className="text-center py-6 text-slate-400">No assets assigned</td></tr>
+                    ) : employee.assets.map((ast: any) => (
+                      <tr key={ast.id} className="hover:bg-slate-50">
+                        <td className="px-4 py-3 font-semibold text-slate-700">{ast.category}</td>
+                        <td className="px-4 py-3 text-slate-600">{ast.details}</td>
+                        <td className="px-4 py-3 font-mono text-[10px]">{new Date(ast.assignedDate).toLocaleDateString()}</td>
+                        <td className="px-4 py-3">
+                          <Button variant="ghost" size="icon" onClick={() => handleRemoveAsset(ast.id)} className="h-7 w-7 text-red-500">
+                            <Trash2 className="h-4 w-4" />
+                          </Button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-white mb-8">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-800">Operational Matrix Details</CardTitle>
+              <CardDescription>Safety, Car, and Tech specifics</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                {/* Safety Details */}
+                <div className="space-y-4">
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-emerald-600 border-b border-emerald-100 pb-2">Safety & Additional</h4>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <Label className="text-[10px] text-slate-500">UAE Driving License</Label>
+                      <Input defaultValue={employee.uaeDrivingLicense || ""} placeholder="License No." className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Safety Shoes No.</Label>
+                      <Input defaultValue={employee.safetyShoesNo || ""} placeholder="Size/No" className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Uniform Size</Label>
+                      <Input defaultValue={employee.safetyUniformSize || ""} placeholder="S/M/L/XL" className="h-8 text-xs font-bold" />
+                    </div>
+                    <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
+                      <Label className="text-[10px] font-bold">PPE (High Viz Vest)</Label>
+                      <Badge variant="outline" className={employee.ppeHighVizVest ? "bg-emerald-50 text-emerald-600" : "bg-slate-100"}>
+                        {employee.ppeHighVizVest ? "ISSUED" : "PENDING"}
+                      </Badge>
+                    </div>
+                    <div className="flex items-center justify-between bg-slate-50 p-2 rounded-lg border">
+                      <Label className="text-[10px] font-bold">ID Card</Label>
+                      <Badge variant="outline" className={employee.idCardIssued ? "bg-emerald-50 text-emerald-600" : "bg-slate-100"}>
+                        {employee.idCardIssued ? "ISSUED" : "PENDING"}
+                      </Badge>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Car Details */}
+                <div className="space-y-4">
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-indigo-600 border-b border-indigo-100 pb-2">Car Details</h4>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Car Plate No.</Label>
+                      <Input defaultValue={employee.carPlate || ""} placeholder="Plate Number" className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Mulkiya No.</Label>
+                      <Input defaultValue={employee.mulkiya || ""} placeholder="Registration No." className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Car Insurance</Label>
+                      <Input defaultValue={employee.carInsurance || ""} placeholder="Insurance Provider/No" className="h-8 text-xs font-bold" />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tech Details */}
+                <div className="space-y-4">
+                  <h4 className="text-[10px] font-bold uppercase tracking-widest text-sky-600 border-b border-sky-100 pb-2">Tech Details</h4>
+                  
+                  <div className="space-y-3">
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Laptop ID</Label>
+                      <Input defaultValue={employee.laptopId || ""} placeholder="Serial/ID" className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Email Address</Label>
+                      <Input defaultValue={employee.techEmail || ""} placeholder="user@domain.com" className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">SIM Card Number</Label>
+                      <Input defaultValue={employee.simCardNumber || ""} placeholder="05x-xxxxxxx" className="h-8 text-xs font-bold" />
+                    </div>
+                    <div>
+                      <Label className="text-[10px] text-slate-500">Deployment Month</Label>
+                      <Input defaultValue={employee.deploymentMonth || ""} placeholder="e.g. Jan 2026" className="h-8 text-xs font-bold" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-gradient-to-br from-indigo-50 to-white">
+            <CardHeader className="flex flex-row items-center justify-between">
+              <div>
+                <CardTitle className="text-sm font-black uppercase tracking-widest text-indigo-700">Leave Registration</CardTitle>
+                <CardDescription>Track yearly leave balances and requests</CardDescription>
+              </div>
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">Request Leave</Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-2xl bg-white rounded-[2rem]">
+                  <DialogHeader>
+                    <DialogTitle>Register Leave Application</DialogTitle>
+                  </DialogHeader>
+                  <form onSubmit={handleRequestLeave} className="space-y-6 mt-4">
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Leave Category</Label>
+                        <Select value={leaveForm.type} onValueChange={(val) => setLeaveForm(p => ({...p, type: val}))}>
+                          <SelectTrigger><SelectValue/></SelectTrigger>
+                          <SelectContent>
+                            <SelectItem value="Annual Leave">Annual Leave</SelectItem>
+                            <SelectItem value="Sick Leave">Sick Leave</SelectItem>
+                            <SelectItem value="Maternity Leave">Maternity Leave</SelectItem>
+                            <SelectItem value="Unpaid Leave">Unpaid Leave</SelectItem>
+                          </SelectContent>
+                        </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label>Reason</Label>
+                        <Input required value={leaveForm.reason} onChange={e => setLeaveForm(p => ({...p, reason: e.target.value}))} />
+                      </div>
+                    </div>
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label>Start Date</Label>
+                        <Input type="date" required value={leaveForm.startDate} onChange={e => setLeaveForm(p => ({...p, startDate: e.target.value}))} />
+                      </div>
+                      <div className="space-y-2">
+                        <Label>End Date</Label>
+                        <Input type="date" required value={leaveForm.endDate} onChange={e => setLeaveForm(p => ({...p, endDate: e.target.value}))} />
+                      </div>
+                    </div>
+                    <div className="space-y-2">
+                      <Label>Employee Signature</Label>
+                      <SignaturePad value={leaveForm.signature} onChange={(data) => setLeaveForm(p => ({...p, signature: data}))} />
+                    </div>
+                    <Button type="submit" className="w-full bg-indigo-600 hover:bg-indigo-700 h-12 rounded-xl text-xs font-black tracking-widest uppercase">
+                      Submit JSF Leave Form
+                    </Button>
+                  </form>
+                </DialogContent>
+              </Dialog>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-3 gap-4 mb-8">
+                <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Annual</p>
+                  <p className="text-2xl font-black text-indigo-700">{employee.maxAnnualLeave} Days</p>
+                </div>
+                <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Sick</p>
+                  <p className="text-2xl font-black text-rose-500">{employee.maxSickLeave} Days</p>
+                </div>
+                <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
+                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Maternity</p>
+                  <p className="text-2xl font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
+                </div>
+              </div>
+
+              <h4 className="text-xs font-bold uppercase tracking-widest text-slate-500 mb-4">Leave Request History</h4>
+              <div className="space-y-3">
+                {employee.leaveRequests.length === 0 ? (
+                  <p className="text-center text-slate-400 text-sm py-4">No leave history</p>
+                ) : employee.leaveRequests.map((req: any) => (
+                  <div key={req.id} className="bg-white p-4 rounded-2xl border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2">
+                        <span className="font-bold text-slate-800">{req.type}</span>
+                        <Badge variant="outline" className={
+                          req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600' :
+                          req.status === 'REJECTED' ? 'bg-rose-50 text-rose-600' :
+                          'bg-amber-50 text-amber-600'
+                        }>{req.status}</Badge>
+                        <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">{req.referenceNumber || "PENDING"}</span>
+                      </div>
+                      <p className="text-[11px] text-slate-500 font-medium mt-1">
+                        {new Date(req.startDate).toLocaleDateString()} to {new Date(req.endDate).toLocaleDateString()} 
+                        <span className="font-black text-indigo-500 ml-2">({req.days} days)</span>
+                      </p>
+                      <p className="text-[10px] text-slate-400 mt-1 italic">"{req.reason}"</p>
+                    </div>
+                    
+                    <div className="flex items-center gap-2">
+                      <Button variant="outline" size="sm" onClick={() => handleDownloadLeaveForm(req.id)} className="h-8 text-xs font-bold gap-2 text-indigo-600 border-indigo-200 hover:bg-indigo-50">
+                        <FileText className="h-3 w-3" /> Form
+                      </Button>
+                      
+                      {req.status === 'PENDING' && (
+                        <>
+                          <Button variant="outline" size="sm" onClick={() => handleApproveLeave(req.id)} className="h-8 text-xs font-bold gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
+                            <Check className="h-3 w-3" /> Approve
+                          </Button>
+                          <Button variant="outline" size="sm" onClick={() => handleRejectLeave(req.id)} className="h-8 w-8 p-0 text-rose-600 border-rose-200 hover:bg-rose-50">
+                            <X className="h-4 w-4" />
+                          </Button>
+                        </>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </CardContent>
+          </Card>
+        </div>
+      </div>
+    </div>
+  )
+}

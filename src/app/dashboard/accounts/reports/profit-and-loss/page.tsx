@@ -15,11 +15,32 @@ export default async function ProfitAndLossPage() {
         icon={TrendingUp}
       >
         <div className="flex items-center gap-3">
-          <Button variant="outline" className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center gap-3">
+          <Button variant="outline" onClick={() => window.print()} className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 border-slate-200 text-slate-500 hover:bg-slate-50 flex items-center gap-3">
             <Printer className="h-4 w-4" /> Print Report
           </Button>
         </div>
       </PageHeader>
+
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 max-w-5xl mx-auto mb-6">
+        <div className="bg-white rounded-[2rem] p-6 border border-slate-100 shadow-xl shadow-slate-200/20 text-center flex flex-col justify-center h-32">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Total Income</p>
+          <p className="text-3xl font-black text-[#17686F] font-mono">
+            {pnl.totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </p>
+        </div>
+        <div className="bg-white rounded-[2rem] p-6 border border-slate-100 shadow-xl shadow-slate-200/20 text-center flex flex-col justify-center h-32">
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Total Expenses</p>
+          <p className="text-3xl font-black text-rose-500 font-mono">
+            {(pnl.totalCogs + pnl.totalOperatingExpenses).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </p>
+        </div>
+        <div className={`bg-white rounded-[2rem] p-6 border shadow-xl shadow-slate-200/20 text-center flex flex-col justify-center h-32 ${pnl.netProfit >= 0 ? 'border-emerald-200' : 'border-rose-200'}`}>
+          <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mb-1">Net Profit</p>
+          <p className={`text-3xl font-black font-mono ${pnl.netProfit >= 0 ? 'text-emerald-600' : 'text-rose-600'}`}>
+            {pnl.netProfit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+          </p>
+        </div>
+      </div>
 
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden max-w-5xl mx-auto">
         <div className="p-8 text-center border-b border-slate-100">

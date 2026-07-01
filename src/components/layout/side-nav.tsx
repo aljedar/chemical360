@@ -27,11 +27,12 @@ interface SideNavProps {
 
 const SECTION_ICONS: Record<string, any> = {
   "Control Panel": LayoutDashboard,
-  "CRM & Commerce": Briefcase,
+  "Sales": Briefcase,
+  "Purchases": ShoppingCart,
   "Engineering & Production": Cog,
-  "Supply Chain & Stock": ShoppingCart,
-  "Finance & Human Resources": Receipt,
-  "Accounting": BookOpen,
+  "Accountant": BookOpen,
+  "Reports": Receipt,
+  "Human Resources": Briefcase,
   "Administration": Settings
 }
 

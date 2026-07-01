@@ -10,6 +10,9 @@ export default async function ChartOfAccountsPage() {
   let accounts = await prisma.ledgerAccount.findMany({
     orderBy: {
       createdAt: 'desc'
+    },
+    include: {
+      journalLines: true
     }
   });
 
@@ -75,7 +78,8 @@ export default async function ChartOfAccountsPage() {
     );
 
     accounts = await prisma.ledgerAccount.findMany({
-      orderBy: { createdAt: 'desc' }
+      orderBy: { createdAt: 'desc' },
+      include: { journalLines: true }
     });
   }
 
@@ -116,6 +120,23 @@ export default async function ChartOfAccountsPage() {
   // We only pass the main categories to the dialog so users can select them.
   const mainCategoriesList = accounts.filter(a => a.isControlAccount);
 
+  const dataWithBalances = groupedAccounts.map(account => {
+    const totalDebit = account.journalLines.reduce((sum, line) => sum + line.debit, 0);
+    const totalCredit = account.journalLines.reduce((sum, line) => sum + line.credit, 0);
+    let balance = 0;
+    
+    if (account.type === "ASSET" || account.type === "EXPENSE") {
+      balance = totalDebit - totalCredit;
+    } else {
+      balance = totalCredit - totalDebit;
+    }
+
+    return {
+      ...account,
+      balance
+    };
+  });
+
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
@@ -140,7 +161,7 @@ export default async function ChartOfAccountsPage() {
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         <DataTable 
           columns={columns} 
-          data={groupedAccounts} 
+          data={dataWithBalances} 
           filterColumn="name" 
           searchPlaceholder="Search accounts by name or code..." 
         />
