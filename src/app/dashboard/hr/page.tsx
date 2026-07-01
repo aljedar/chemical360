@@ -23,6 +23,9 @@ export default async function HRPage() {
     const serializedEmployees = employees.map(emp => ({
       ...emp,
       birthDate: emp.birthDate ? emp.birthDate.toISOString() : null,
+      joiningDate: emp.joiningDate ? emp.joiningDate.toISOString() : null,
+      visaExpiryDate: emp.visaExpiryDate ? emp.visaExpiryDate.toISOString() : null,
+      insuranceExpiryDate: emp.insuranceExpiryDate ? emp.insuranceExpiryDate.toISOString() : null,
       eidExpiryDate: emp.eidExpiryDate ? emp.eidExpiryDate.toISOString() : null,
       contractExpiryDate: emp.contractExpiryDate ? emp.contractExpiryDate.toISOString() : null,
       passportIssueDate: emp.passportIssueDate ? emp.passportIssueDate.toISOString() : null,

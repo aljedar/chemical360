@@ -7,8 +7,6 @@ import { ChevronRight, Home } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 const NON_CLICKABLE_PATHS = new Set([
-  "/dashboard/accounts",
-  "/dashboard/accounts/reports",
   "/dashboard/engineering"
 ])
 

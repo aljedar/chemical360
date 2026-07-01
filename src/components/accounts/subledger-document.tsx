@@ -200,7 +200,7 @@ export function SubledgerDocument({ data, startDate, endDate, generatedAt }: Sub
 
           {Object.entries(
             data.reduce((acc, row) => {
-              const group = row.subType || "Uncategorized";
+              const group = row.parentCode ? `${row.parentCode} ${row.parentName || ''}`.trim() : (row.subType || "UNCATEGORIZED");
               if (!acc[group]) acc[group] = [];
               acc[group].push(row);
               return acc;

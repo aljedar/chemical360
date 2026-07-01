@@ -212,8 +212,9 @@ export function CreateJournalDialog({ accounts }: { accounts: { id: string, name
                               className={`${inputStyle} text-right tabular-nums`} 
                               {...field} 
                               onChange={e => {
-                                field.onChange(e);
-                                if (Number(e.target.value) > 0) form.setValue(`lines.${index}.credit`, 0);
+                                const val = Number(e.target.value);
+                                field.onChange(val);
+                                if (val > 0) form.setValue(`lines.${index}.credit`, 0);
                               }}
                             />
                           )}
@@ -230,8 +231,9 @@ export function CreateJournalDialog({ accounts }: { accounts: { id: string, name
                               className={`${inputStyle} text-right tabular-nums`} 
                               {...field} 
                               onChange={e => {
-                                field.onChange(e);
-                                if (Number(e.target.value) > 0) form.setValue(`lines.${index}.debit`, 0);
+                                const val = Number(e.target.value);
+                                field.onChange(val);
+                                if (val > 0) form.setValue(`lines.${index}.debit`, 0);
                               }}
                             />
                           )}

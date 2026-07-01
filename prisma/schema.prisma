@@ -609,12 +609,25 @@ model Employee {
   address              String
   department           String                // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
   
-  // New High-Fidelity HR Portal Fields
+  // High-Fidelity HR Portal Fields
   company              String                @default("Al Jedar Tr. LLC")
   location             String                @default("Dubai Main Office")
   gender               String                @default("Male")
   country              String                @default("India")
   birthDate            DateTime?
+  
+  // New Matrix Spreadsheet Fields
+  designation          String?
+  religion             String?
+  maritalStatus        String?
+  joiningDate          DateTime?
+  emergencyContactDetails String?
+  visaNumber           String?
+  trafficFileNo        String?
+  visaExpiryDate       DateTime?
+  insuranceExpiryDate  DateTime?
+  accessDoorCardNo     String?
+  machineOperatingDetails String?
   
   photoFileId          String?               // Reference to FileStorage
   eid                  String                // Emirates ID

@@ -13,7 +13,13 @@ export type AccountBalance = {
   netBalance: number;
 };
 
-export async function getTrialBalance(asOfDate?: Date) {
+export async function getTrialBalance(asOfDateRaw?: Date | string) {
+  let asOfDate: Date | undefined;
+  if (asOfDateRaw) {
+    asOfDate = new Date(asOfDateRaw);
+    asOfDate.setUTCHours(23, 59, 59, 999);
+  }
+
   // Fetch all accounts
   const accounts = await prisma.ledgerAccount.findMany({
     orderBy: { accountNumber: 'asc' }
@@ -65,7 +71,7 @@ export async function getTrialBalance(asOfDate?: Date) {
   return balances.filter(b => Math.abs(b.totalDebit) > 0 || Math.abs(b.totalCredit) > 0);
 }
 
-export async function getProfitAndLoss(startDate?: Date, endDate?: Date) {
+export async function getProfitAndLoss(startDate?: Date | string, endDate?: Date | string) {
   const trialBalance = await getTrialBalance(endDate);
   
   // Only interested in Income and Expenses
@@ -93,7 +99,7 @@ export async function getProfitAndLoss(startDate?: Date, endDate?: Date) {
   };
 }
 
-export async function getBalanceSheet(asOfDate?: Date) {
+export async function getBalanceSheet(asOfDate?: Date | string) {
   const trialBalance = await getTrialBalance(asOfDate);
   
   const assets = trialBalance.filter(b => b.type === "ASSET");
@@ -128,7 +134,19 @@ export type SubledgerTransaction = {
   runningBalance: number;
 };
 
-export async function getSubledgerTransactions(accountId: string, startDate?: Date, endDate?: Date) {
+export async function getSubledgerTransactions(accountId: string, startDateRaw?: Date | string, endDateRaw?: Date | string) {
+  let startDate: Date | undefined;
+  if (startDateRaw) {
+    startDate = new Date(startDateRaw);
+    startDate.setUTCHours(0, 0, 0, 0); // Start of UTC day
+  }
+
+  let endDate: Date | undefined;
+  if (endDateRaw) {
+    endDate = new Date(endDateRaw);
+    endDate.setUTCHours(23, 59, 59, 999); // End of UTC day
+  }
+
   const account = await prisma.ledgerAccount.findUnique({ where: { id: accountId } });
   if (!account) return { account: null, openingBalance: 0, transactions: [] };
 
@@ -213,10 +231,26 @@ export type SubledgerSummaryItem = {
   totalDebit: number;
   totalCredit: number;
   closingBalance: number;
+  parentCode?: string;
+  parentName?: string;
 };
 
-export async function getSubledgerSummary(startDate?: Date, endDate?: Date) {
+export async function getSubledgerSummary(startDateRaw?: Date | string, endDateRaw?: Date | string) {
+  let startDate: Date | undefined;
+  if (startDateRaw) {
+    startDate = new Date(startDateRaw);
+    startDate.setUTCHours(0, 0, 0, 0); // Start of UTC day
+  }
+
+  let endDate: Date | undefined;
+  if (endDateRaw) {
+    endDate = new Date(endDateRaw);
+    endDate.setUTCHours(23, 59, 59, 999); // End of UTC day
+  }
+
   const accounts = await prisma.ledgerAccount.findMany({
+    where: { isControlAccount: false },
+    include: { parent: true },
     orderBy: { accountNumber: 'asc' }
   });
 
@@ -278,9 +312,11 @@ export async function getSubledgerSummary(startDate?: Date, endDate?: Date) {
       openingBalance,
       totalDebit,
       totalCredit,
-      closingBalance
+      closingBalance,
+      parentCode: acc.parent?.accountNumber,
+      parentName: acc.parent?.name
     };
   });
 
-  return summary.filter(s => Math.abs(s.openingBalance) > 0 || s.totalDebit > 0 || s.totalCredit > 0 || Math.abs(s.closingBalance) > 0);
+  return summary;
 }

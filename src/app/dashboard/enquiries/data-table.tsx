@@ -45,12 +45,13 @@ export function DataTable<TData, TValue>({
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
+  const [globalFilter, setGlobalFilter] = React.useState("")
 
   React.useEffect(() => {
     if (externalSearch !== undefined) {
-      table.getColumn(filterColumn)?.setFilterValue(externalSearch)
+      setGlobalFilter(externalSearch)
     }
-  }, [externalSearch, filterColumn])
+  }, [externalSearch])
 
   const table = useReactTable({
     data,
@@ -61,9 +62,11 @@ export function DataTable<TData, TValue>({
     getSortedRowModel: getSortedRowModel(),
     onColumnFiltersChange: setColumnFilters,
     getFilteredRowModel: getFilteredRowModel(),
+    onGlobalFilterChange: setGlobalFilter,
     state: {
       sorting,
       columnFilters,
+      globalFilter,
     },
   })
 
@@ -76,10 +79,8 @@ export function DataTable<TData, TValue>({
             <SearchIcon className="absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-300 group-focus-within:text-[#17686F] transition-colors" />
             <Input
               placeholder={searchPlaceholder}
-              value={(table.getColumn(filterColumn)?.getFilterValue() as string) ?? ""}
-              onChange={(event) =>
-                table.getColumn(filterColumn)?.setFilterValue(event.target.value)
-              }
+              value={table.getState().globalFilter ?? ""}
+              onChange={(event) => table.setGlobalFilter(event.target.value)}
               className="w-full pl-12 pr-4 py-3 bg-white border border-slate-100 rounded-2xl text-sm font-medium focus-visible:ring-4 focus-visible:ring-[#17686F]/5 focus-visible:border-[#17686F]/40 transition-all shadow-sm h-12"
             />
           </div>

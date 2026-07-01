@@ -9,13 +9,13 @@ import { Button } from "@/components/ui/button"
 export default async function ChartOfAccountsPage() {
   let accounts = await prisma.ledgerAccount.findMany({
     orderBy: {
-      accountNumber: 'asc'
+      createdAt: 'desc'
     }
   });
 
   // Auto-seed main categories if the ledger is completely empty
   if (accounts.length === 0) {
-    const mainCategories = [
+    const mainCategoriesList = [
       { accountNumber: "1101", name: "FURNITURE & FIXTURES", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
       { accountNumber: "1104", name: "MACHINERY & EQUIPMENT", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
       { accountNumber: "1105", name: "MOTOR VEHICLES", type: "ASSET", subType: "FIXED_ASSET", isControlAccount: true },
@@ -69,15 +69,49 @@ export default async function ChartOfAccountsPage() {
     ];
 
     await prisma.$transaction(
-      mainCategories.map(acc => 
+      mainCategoriesList.map(acc => 
         prisma.ledgerAccount.create({ data: { ...acc, isActive: true } })
       )
     );
 
     accounts = await prisma.ledgerAccount.findMany({
-      orderBy: { accountNumber: 'asc' }
+      orderBy: { createdAt: 'desc' }
     });
   }
+
+  // Group sub-ledgers under their main categories so the tree structure is maintained
+  const mainCategories = accounts.filter(a => a.isControlAccount);
+  const subCategories = accounts.filter(a => !a.isControlAccount);
+
+  // Helper to get the most recent creation date for a main category OR any of its sub-ledgers
+  const getLatestDateForGroup = (mainAcc: any) => {
+    const subs = subCategories.filter(sub => 
+      sub.parentId === mainAcc.id || sub.accountNumber.startsWith(mainAcc.accountNumber)
+    );
+    const dates = [new Date(mainAcc.createdAt).getTime(), ...subs.map(s => new Date(s.createdAt).getTime())];
+    return Math.max(...dates);
+  };
+
+  // Sort main categories so the ones with the most recently created items (either itself or a sub) appear first
+  mainCategories.sort((a, b) => getLatestDateForGroup(b) - getLatestDateForGroup(a));
+
+  let groupedAccounts: typeof accounts = [];
+  
+  // Build the final array: Main category followed by its sub-categories
+  for (const main of mainCategories) {
+    groupedAccounts.push(main);
+    // Find and attach its sub-ledgers, sorted by account number
+    const subs = subCategories.filter(sub => 
+      sub.parentId === main.id || sub.accountNumber.startsWith(main.accountNumber)
+    );
+    subs.sort((a, b) => a.accountNumber.localeCompare(b.accountNumber));
+    groupedAccounts.push(...subs);
+  }
+
+  // Append any orphaned sub-categories at the very end just in case
+  const groupedSubIds = new Set(groupedAccounts.filter(a => !a.isControlAccount).map(a => a.id));
+  const orphanedSubs = subCategories.filter(a => !groupedSubIds.has(a.id));
+  groupedAccounts.push(...orphanedSubs);
 
   // We only pass the main categories to the dialog so users can select them.
   const mainCategoriesList = accounts.filter(a => a.isControlAccount);
@@ -106,7 +140,7 @@ export default async function ChartOfAccountsPage() {
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         <DataTable 
           columns={columns} 
-          data={accounts} 
+          data={groupedAccounts} 
           filterColumn="name" 
           searchPlaceholder="Search accounts by name or code..." 
         />

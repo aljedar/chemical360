@@ -23,7 +23,11 @@ export function SubledgerClient() {
   const handleGenerate = async () => {
     setLoading(true)
     try {
-      const result = await getSubledgerSummary(startDate, endDate)
+      // Pass dates as ISO strings if available, to prevent timezone shifts on the server
+      const result = await getSubledgerSummary(
+        startDate ? startDate.toISOString() as any : undefined,
+        endDate ? endDate.toISOString() as any : undefined
+      )
       setData(result)
     } catch (e) {
       toast.error("Failed to generate report")
@@ -153,7 +157,7 @@ export function SubledgerClient() {
             ) : (
               Object.entries(
                 data.reduce((acc, row) => {
-                  const group = row.subType || "Uncategorized";
+                  const group = row.parentCode ? `${row.parentCode} ${row.parentName || ''}`.trim() : (row.subType || "UNCATEGORIZED");
                   if (!acc[group]) acc[group] = [];
                   acc[group].push(row);
                   return acc;
