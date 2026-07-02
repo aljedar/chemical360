@@ -1,10 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
-import { Document, Page, Text, View, StyleSheet, Image, Svg, Path } from "@react-pdf/renderer"
+import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
-
-
-
 
 const styles = StyleSheet.create({
   page: {
@@ -12,7 +9,7 @@ const styles = StyleSheet.create({
     paddingBottom: 95,
     paddingHorizontal: 40,
     fontFamily: "Helvetica",
-    fontWeight: "light",
+    fontWeight: "normal",
     fontSize: 8,
     color: "#000000",
     backgroundColor: "#ffffff",
@@ -22,200 +19,194 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     width: 595,
-    height: 82,
+    height: 107,
   },
   footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
     width: 595,
-    height: 79,
+    height: 82,
   },
-  watermark: {
-    position: "absolute",
-    top: "30%",
-    left: "25%",
-    width: "50%",
-    opacity: 0.07,
-  },
-  titleSection: {
+  metaContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "center",
-    marginBottom: 20,
-    marginTop: 5,
-  },
-  title: {
-    fontSize: 22,
-    fontWeight: "bold",
-    color: "#0f5156",
-    letterSpacing: 0.5,
-  },
-  headerRow: {
-    display: "flex",
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
     marginBottom: 20,
   },
-  metaTable: {
-    width: "50%",
+  metaTableLeft: {
+    width: "48%",
     borderWidth: 1,
-    borderColor: "#1e293b",
+    borderColor: "#000000",
+  },
+  metaTableRight: {
+    width: "48%",
+    borderWidth: 1,
+    borderColor: "#000000",
   },
   metaRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#1e293b",
-    minHeight: 16,
-    alignItems: "center",
+    borderBottomColor: "#000000",
+    minHeight: 18,
+    alignItems: "stretch",
   },
   metaRowLast: {
     flexDirection: "row",
-    minHeight: 16,
-    alignItems: "center",
+    minHeight: 18,
+    alignItems: "stretch",
   },
   metaLabelDark: {
-    width: "35%",
     backgroundColor: "#17686F",
     color: "#ffffff",
-    fontSize: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
     fontWeight: "bold",
-    padding: 4,
+    fontSize: 8,
+    justifyContent: "center",
     textAlign: "center",
-    borderRightWidth: 1,
-    borderRightColor: "#ffffff",
   },
   metaValueDark: {
-    width: "45%",
     backgroundColor: "#17686F",
     color: "#ffffff",
-    fontSize: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
     fontWeight: "bold",
-    padding: 4,
+    fontSize: 8,
+    justifyContent: "center",
     textAlign: "center",
-    borderRightWidth: 1,
-    borderRightColor: "#ffffff",
+    flex: 1,
   },
   metaRevDark: {
-    width: "20%",
     backgroundColor: "#17686F",
     color: "#ffffff",
-    fontSize: 8,
+    paddingHorizontal: 6,
+    paddingVertical: 4,
     fontWeight: "bold",
-    padding: 4,
+    fontSize: 8,
+    justifyContent: "center",
     textAlign: "center",
   },
-  metaLabelWhite: {
-    width: "35%",
+  metaLabelCell: {
+    backgroundColor: "#ffffff",
+    color: "#000000",
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    fontWeight: "normal",
     fontSize: 8,
-    padding: 4,
-    textAlign: "center",
-    borderRightWidth: 1,
-    borderRightColor: "#1e293b",
-  },
-  metaValueWhite: {
-    width: "65%",
-    fontSize: 8,
-    padding: 4,
+    justifyContent: "center",
     textAlign: "center",
   },
-  metaValueWhiteLink: {
-    width: "65%",
+  metaValueCell: {
+    paddingHorizontal: 6,
+    paddingVertical: 4,
+    color: "#000000",
     fontSize: 8,
-    padding: 4,
+    fontWeight: "normal",
+    justifyContent: "center",
     textAlign: "center",
-    color: "#17686F",
-    textDecoration: "underline",
+    flex: 1,
   },
   table: {
     width: "100%",
     borderWidth: 1,
-    borderColor: "#1e293b",
+    borderColor: "#000000",
     marginBottom: 15,
   },
   tableHeader: {
     flexDirection: "row",
     backgroundColor: "#17686F",
     borderBottomWidth: 1,
-    borderBottomColor: "#1e293b",
+    borderBottomColor: "#000000",
     alignItems: "stretch",
   },
   tableHeaderCol: {
     color: "#ffffff",
     fontSize: 7.5,
-    fontWeight: "normal",
+    fontWeight: "bold",
     textTransform: "uppercase",
     paddingHorizontal: 4,
     paddingVertical: 6,
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
+    justifyContent: "center",
+    textAlign: "center",
   },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#1e293b",
-    minHeight: 22,
+    borderBottomColor: "#000000",
+    minHeight: 20,
     alignItems: "stretch",
   },
   tableRowEven: {
-    backgroundColor: "#fafafa",
+    backgroundColor: "#f8fafc",
   },
-  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
-  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6, paddingVertical: 6 },
-  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
-  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
-  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b", paddingVertical: 6 },
-  colAmount: { width: "15%", textAlign: "center", paddingVertical: 6 },
-  
-  colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#1e293b", paddingHorizontal: 6, textAlign: "center" },
-  colUnitHeader: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colPriceHeader: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colQtyHeader: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#1e293b" },
-  colAmountHeader: { width: "15%", textAlign: "center" },
-
+  tableCol: {
+    fontSize: 7.5,
+    paddingHorizontal: 4,
+    paddingVertical: 5,
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
+    justifyContent: "center",
+    textAlign: "center",
+  },
+  colNoHeader: { width: "8%" },
+  colDescHeader: { width: "48%", textAlign: "left" },
+  colUnitHeader: { width: "10%" },
+  colPriceHeader: { width: "12%" },
+  colQtyHeader: { width: "10%" },
+  colAmountHeader: { width: "12%", borderRightWidth: 0 },
+  colNo: { width: "8%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
+  colDesc: { width: "48%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "left" },
+  colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
+  colPrice: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "right" },
+  colQty: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
+  colAmount: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, textAlign: "right" },
   summaryRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
-    borderBottomColor: "#1e293b",
+    borderBottomColor: "#000000",
     backgroundColor: "#17686F",
     minHeight: 20,
     alignItems: "stretch",
   },
   summaryLabelCell: {
-    width: "85%",
+    width: "88%",
     color: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: "bold",
     fontSize: 8,
     textAlign: "center",
     paddingRight: 10,
     borderRightWidth: 1,
-    borderRightColor: "#1e293b",
+    borderRightColor: "#000000",
     paddingVertical: 4,
   },
   summaryValueCell: {
-    width: "15%",
-    color: "#1e293b",
+    width: "12%",
     backgroundColor: "#ffffff",
+    color: "#000000",
     fontWeight: "normal",
     fontSize: 8,
-    textAlign: "center",
+    textAlign: "right",
+    paddingRight: 4,
     paddingVertical: 4,
   },
   wordsRow: {
     flexDirection: "row",
-    alignItems: "stretch",
     minHeight: 20,
+    alignItems: "stretch",
   },
   wordsLabelCell: {
     width: "35%",
     backgroundColor: "#07292A",
     color: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: "bold",
     fontSize: 8,
-    textAlign: "center",
-    borderRightWidth: 1,
-    borderRightColor: "#1e293b",
+    paddingHorizontal: 6,
     paddingVertical: 4,
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
+    textAlign: "center",
   },
   wordsValueCell: {
     width: "65%",
@@ -228,72 +219,66 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   beneficiarySection: {
-    marginTop: 5,
+    marginTop: 15,
   },
   beneficiaryTitle: {
-    fontSize: 9,
-    fontWeight: "bold",
-    color: "#1e293b",
+    fontSize: 10,
+    fontWeight: "normal",
+    color: "#000000",
     textTransform: "uppercase",
-    marginBottom: 4,
+    marginBottom: 6,
   },
   beneficiaryItem: {
     flexDirection: "row",
-    marginBottom: 2,
-    paddingLeft: 5,
+    alignItems: "center",
+    marginBottom: 3,
   },
   beneficiaryBullet: {
     width: 10,
     fontSize: 8,
+    color: "#000000",
   },
   beneficiaryLabel: {
     width: 100,
     fontSize: 7.5,
     fontWeight: "bold",
+    color: "#000000",
   },
   beneficiaryValue: {
     flex: 1,
     fontSize: 7.5,
-    color: "#1e293b",
+    color: "#000000",
   },
   paymentTermsBox: {
     borderWidth: 1,
-    borderColor: "#1e293b",
+    borderColor: "#000000",
     padding: 6,
     marginTop: 8,
     minHeight: 45,
   },
-  customPaymentTermsBox: {
-    borderWidth: 1,
-    borderColor: "#1e293b",
-    padding: 6,
-    marginTop: 8,
-    marginBottom: 8,
-  },
   paymentTermsText: {
     fontSize: 7.5,
-    
   },
   signatureContainer: {
     flexDirection: "row",
     borderWidth: 1,
-    borderColor: "#1e293b",
+    borderColor: "#000000",
     marginTop: 15,
   },
   signatureHeaderCell: {
     width: "50%",
-    backgroundColor: "#17686F",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "bold",
-    fontSize: 7.5,
+    fontSize: 8,
     textAlign: "center",
     paddingVertical: 4,
     borderBottomWidth: 1,
-    borderBottomColor: "#1e293b",
+    borderBottomColor: "#000000",
   },
   signatureLeftHeader: {
     borderRightWidth: 1,
-    borderRightColor: "#1e293b",
+    borderRightColor: "#000000",
   },
   signatureAreaRow: {
     flexDirection: "row",
@@ -302,7 +287,7 @@ const styles = StyleSheet.create({
   signatureBoxLeft: {
     width: "50%",
     borderRightWidth: 1,
-    borderRightColor: "#1e293b",
+    borderRightColor: "#000000",
   },
   signatureBoxRight: {
     width: "50%",
@@ -321,9 +306,10 @@ interface PurchaseOrderDocumentProps {
   headerUrl?: string
   footerUrl?: string
   logoUrl?: string
+  sealUrl?: string
 }
 
-export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: PurchaseOrderDocumentProps) => {
+export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealUrl }: PurchaseOrderDocumentProps) => {
   const supplier = po.supplier
   const items = po.items?.map((i: any) => ({
     description: i.description || i.itemMaster?.description || "Unknown",
@@ -350,66 +336,58 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
         {/* Absolute Footer Overlay */}
         {footerUrl ? <Image src={footerUrl} style={styles.footerImage} fixed /> : null}
 
-        {/* Background Watermark Removed per user request */}
-
-        {/* Header Section */}
-        <View style={styles.headerRow}>
-          {/* JSF Info Left */}
-          <View style={{ width: "45%", display: "flex", flexDirection: "column", gap: 10 }}>
-            <Text style={{ fontSize: 16, color: "#1e293b", fontFamily: "Helvetica-Bold" }}>Jedar Steel Factory <Text style={{ fontSize: 10 }}>®</Text></Text>
-            
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Svg viewBox="0 0 24 24" width="10" height="10">
-                <Path fill="#17686F" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
-              </Svg>
-              <Text style={{ fontSize: 8, color: "#1e293b" }}>Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</Text>
+        {/* META TABLES CONTAINER */}
+        <View style={styles.metaContainer}>
+          {/* LEFT TABLE: SUPPLIER DETAILS */}
+          <View style={styles.metaTableLeft}>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Supplier</Text></View>
+              <View style={styles.metaValueDark}><Text>{supplier?.name || "N/A"}</Text></View>
             </View>
-            
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Svg viewBox="0 0 24 24" width="10" height="10">
-                <Path fill="#17686F" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
-              </Svg>
-              <Text style={{ fontSize: 8, color: "#0284c7", textDecoration: "underline" }}>info@jsf.ae</Text>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>TRN N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.trn || "N/A"}</Text></View>
             </View>
-            
-            <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
-              <Svg viewBox="0 0 24 24" width="10" height="10">
-                <Path fill="#17686F" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
-              </Svg>
-              <Text style={{ fontSize: 8, color: "#1e293b" }}>+971 56 225 9998</Text>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Address</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.address || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>E-mail</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.email || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRowLast}>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Phone Number</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.phone || "N/A"}</Text></View>
             </View>
           </View>
 
-          {/* Meta Table Right */}
-          <View style={styles.metaTable}>
+          {/* RIGHT TABLE: PO METADATA */}
+          <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelDark}>LPO N°</Text>
-              <Text style={styles.metaValueDark}>{po.poNumber}</Text>
-              <Text style={styles.metaRevDark}>REV{po.revision || 0}</Text>
+              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Purchase Order N°</Text></View>
+              <View style={styles.metaValueDark}><Text>{po.poNumber}</Text></View>
+              <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{po.revision || 0}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelWhite}>Date of Issue</Text>
-              <Text style={styles.metaValueWhite}>{new Date(po.createdAt).toLocaleDateString("en-GB")}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Date of Issue</Text></View>
+              <View style={styles.metaValueCell}><Text>{new Date(po.createdAt).toLocaleDateString("en-GB")}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelWhite}>Company</Text>
-              <Text style={styles.metaValueWhite}>{supplier?.name || "N/A"}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Job Order N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{po.jobOrder?.jobOrderNumber || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelWhite}>TRN N°</Text>
-              <Text style={styles.metaValueWhite}>{supplier?.trn || "N/A"}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Project</Text></View>
+              <View style={styles.metaValueCell}><Text>{po.project || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelWhite}>Address</Text>
-              <Text style={styles.metaValueWhite}>{supplier?.address || "N/A"}</Text>
-            </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabelWhite}>E-mail</Text>
-              <Text style={styles.metaValueWhiteLink}>{supplier?.email || "N/A"}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Delivery Date</Text></View>
+              <View style={styles.metaValueCell}><Text>{po.deliveryDate ? new Date(po.deliveryDate).toLocaleDateString("en-GB") : "N/A"}</Text></View>
             </View>
             <View style={styles.metaRowLast}>
-              <Text style={styles.metaLabelWhite}>Phone Number</Text>
-              <Text style={styles.metaValueWhite}>{supplier?.phone || "N/A"}</Text>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Place of Delivery</Text></View>
+              <View style={styles.metaValueCell}><Text>{po.deliveryPlace || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398"}</Text></View>
             </View>
           </View>
         </View>
@@ -438,19 +416,15 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
             </View>
           ))}
 
-          {/* SUBTOTAL */}
+          {/* TOTALS */}
           <View style={styles.summaryRow} wrap={false}>
             <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
             <Text style={styles.summaryValueCell}>{formatNum(subtotal)}</Text>
           </View>
-
-          {/* TAX */}
           <View style={styles.summaryRow} wrap={false}>
             <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
             <Text style={styles.summaryValueCell}>{formatNum(tax)}</Text>
           </View>
-
-          {/* TOTALS */}
           <View style={styles.summaryRow} wrap={false}>
             <Text style={styles.summaryLabelCell}>Total Amount After Tax</Text>
             <Text style={styles.summaryValueCell}>{formatNum(total)}</Text>
@@ -463,44 +437,39 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
           </View>
         </View>
 
-        {/* TERMS & CONDITIONS SECTION */}
-        <View style={[styles.beneficiarySection, { marginTop: 15 }]} wrap={false}>
-          <Text style={[styles.beneficiaryTitle, { fontSize: 11, textAlign: "center", marginBottom: 10 }]}>TERMS AND CONDITIONS</Text>
+        {/* TERMS AND CONDITIONS */}
+        <View style={styles.beneficiarySection} wrap={false}>
+          <Text style={styles.beneficiaryTitle}>Terms and Conditions</Text>
           {po.paymentTerms && (
             <View style={styles.beneficiaryItem}>
-              <Text style={styles.beneficiaryBullet}>o</Text>
+              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
               <Text style={styles.beneficiaryLabel}>Payment Terms:</Text>
               <Text style={styles.beneficiaryValue}>{po.paymentTerms}</Text>
             </View>
           )}
           {po.deliveryTerms && (
             <View style={styles.beneficiaryItem}>
-              <Text style={styles.beneficiaryBullet}>o</Text>
+              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
               <Text style={styles.beneficiaryLabel}>Delivery Terms:</Text>
               <Text style={styles.beneficiaryValue}>{po.deliveryTerms}</Text>
             </View>
           )}
           {po.leadTime && (
             <View style={styles.beneficiaryItem}>
-              <Text style={styles.beneficiaryBullet}>o</Text>
+              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
               <Text style={styles.beneficiaryLabel}>Lead Time:</Text>
               <Text style={styles.beneficiaryValue}>{po.leadTime}</Text>
             </View>
           )}
         </View>
 
-        {/* GENERAL REMARKS BOX */}
+        {/* REMARKS BOX */}
         {po.generalRemarks && (
-          <View wrap={false}>
-            <View style={[styles.beneficiaryItem, { marginTop: 10, marginBottom: 5 }]}>
-              <Text style={styles.beneficiaryBullet}>o</Text>
-              <Text style={styles.beneficiaryLabel}>Remarks:</Text>
-            </View>
-            <View style={[styles.paymentTermsBox, { minHeight: 40 }]}>
-              {po.generalRemarks.split('\n').map((line: string, i: number) => (
-                <Text key={i} style={styles.paymentTermsText}>{line}</Text>
-              ))}
-            </View>
+          <View style={styles.paymentTermsBox} wrap={false}>
+            <Text style={{ fontSize: 7.5, color: "#000000", marginBottom: 3 }}>Remarks:</Text>
+            {po.generalRemarks.split('\n').map((line: string, i: number) => (
+              <Text key={i} style={styles.paymentTermsText}>{line}</Text>
+            ))}
           </View>
         )}
 
@@ -508,18 +477,30 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl }: Pur
         <View style={styles.signatureContainer} wrap={false}>
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Prepared by</Text></View>
-              <View style={{ height: 50, padding: 5 }}><Text style={{fontSize: 8}}>{po.authorizedBy || ""}</Text></View>
+              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared by</Text></View>
+              <View style={{ height: 50 }} />
             </View>
             <View style={[styles.signatureBoxRight]}>
               <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Approved by</Text></View>
-              <View style={{ height: 50, padding: 5 }}><Text style={{fontSize: 8}}>{po.approvedBy || ""}</Text></View>
+              <View style={{ height: 50 }} />
             </View>
+            {/* STAMP OVERLAY */}
+            {sealUrl ? (
+              <Image 
+                src={sealUrl} 
+                style={{ 
+                  position: "absolute", 
+                  top: "20%", 
+                  left: "50%", 
+                  width: 60, 
+                  height: 60, 
+                  marginLeft: -30,
+                  opacity: 0.9,
+                }} 
+              />
+            ) : null}
           </View>
         </View>
-
-        {/* BRANDED FOOTER IMAGE */}
-        {footerUrl && <Image src={footerUrl} style={styles.footerImage} fixed />}
 
         {/* PAGE NUMBER */}
         <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (

@@ -45,10 +45,12 @@ export async function GET(
     const headerPath = path.join(process.cwd(), 'src', 'assets', 'po-header.png');
     const footerPath = path.join(process.cwd(), 'src', 'assets', 'po-footer.png');
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
+    const sealPath = path.join(process.cwd(), 'public', 'jsf-seal.png');
 
     const headerUrl = getBase64Image(headerPath);
     const footerUrl = getBase64Image(footerPath);
     const logoUrl = getBase64Image(logoPath);
+    const sealUrl = getBase64Image(sealPath);
 
     const buffer = await renderToBuffer(
       <PurchaseOrderDocument 
@@ -56,6 +58,7 @@ export async function GET(
         headerUrl={headerUrl}
         footerUrl={footerUrl}
         logoUrl={logoUrl}
+        sealUrl={sealUrl}
       />
     )
     
