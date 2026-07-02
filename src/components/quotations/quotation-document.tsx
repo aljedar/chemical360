@@ -2,16 +2,16 @@
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image, Svg, Path, Circle } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
-import { registerPdfFonts } from "@/lib/pdf-fonts"
 
-registerPdfFonts()
+
+
 
 const styles = StyleSheet.create({
   page: {
     paddingTop: 125,
     paddingBottom: 95,
     paddingHorizontal: 40,
-    fontFamily: "Calibri",
+    fontFamily: "Helvetica",
     fontWeight: "light",
     fontSize: 8,
     color: "#000000",
