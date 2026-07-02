@@ -419,6 +419,7 @@ model Invoice {
   id              String         @id @default(cuid())
   invoiceNumber   String         @unique
   type            InvoiceType    @default(TAX)
+  revision        Int            @default(0)
   jobOrderId      String?
   quotationId     String?
   deliveryOrderId String?
@@ -429,6 +430,7 @@ model Invoice {
   issuedAt        DateTime       @default(now())
   dueDate         DateTime?
   paymentTerms    String?        // Custom terms/installments
+  deliveryTerms   String?
   bankDetails     String?        // Snapshot of bank info used
   remarks         String?        // Custom remarks for beneficiary details
   

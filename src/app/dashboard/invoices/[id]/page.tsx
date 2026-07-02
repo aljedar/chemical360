@@ -11,6 +11,7 @@ import { ProformaInvoiceView } from "@/components/documents/proforma-invoice-vie
 import { RecordPaymentDialog } from "@/components/accounts/record-payment-dialog"
 import { Receipt } from "lucide-react"
 import { MarkSentButton } from "@/components/invoices/mark-sent-button"
+import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -63,6 +64,9 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                 </button>
               }
             />
+          )}
+          {invoice.type === "PROFORMA" && invoice.status !== "SUPERSEDED" && (
+            <ReviseProformaDialog invoice={invoice} />
           )}
           {invoice.status === "DRAFT" && (
             <MarkSentButton invoiceId={invoice.id} />

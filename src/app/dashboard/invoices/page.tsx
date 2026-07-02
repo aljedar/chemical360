@@ -17,6 +17,8 @@ export default async function InvoicesPage() {
       select: {
         id: true,
         invoiceNumber: true,
+        type: true,
+        revision: true,
         amount: true,
         status: true,
         issuedAt: true,
@@ -108,6 +110,9 @@ export default async function InvoicesPage() {
     })
   ])
 
+  const taxInvoices = invoices.filter(i => i.type === "TAX")
+  const proformaInvoices = invoices.filter(i => i.type === "PROFORMA")
+
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
@@ -133,9 +138,10 @@ export default async function InvoicesPage() {
 
       {/* REGISTRY SECTION */}
       <Tabs defaultValue="delivery-orders" className="w-full">
-        <TabsList className="grid w-full max-w-md grid-cols-2 mb-8 bg-slate-100 rounded-2xl p-1 h-14">
+        <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-8 bg-slate-100 rounded-2xl p-1 h-14">
           <TabsTrigger value="delivery-orders" className="rounded-xl text-[11px] font-bold tracking-widest uppercase data-[state=active]:bg-white data-[state=active]:text-[#17686F] data-[state=active]:shadow-sm transition-all h-full">Delivery Orders</TabsTrigger>
-          <TabsTrigger value="invoices" className="rounded-xl text-[11px] font-bold tracking-widest uppercase data-[state=active]:bg-white data-[state=active]:text-amber-600 data-[state=active]:shadow-sm transition-all h-full">Invoices</TabsTrigger>
+          <TabsTrigger value="tax-invoices" className="rounded-xl text-[11px] font-bold tracking-widest uppercase data-[state=active]:bg-white data-[state=active]:text-amber-600 data-[state=active]:shadow-sm transition-all h-full">Tax Invoices</TabsTrigger>
+          <TabsTrigger value="proforma-invoices" className="rounded-xl text-[11px] font-bold tracking-widest uppercase data-[state=active]:bg-white data-[state=active]:text-blue-600 data-[state=active]:shadow-sm transition-all h-full">Proforma Invoices</TabsTrigger>
         </TabsList>
 
         <TabsContent value="delivery-orders">
@@ -144,9 +150,15 @@ export default async function InvoicesPage() {
           </div>
         </TabsContent>
 
-        <TabsContent value="invoices">
+        <TabsContent value="tax-invoices">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-            <DataTable columns={columns} data={invoices} filterColumn="invoiceNumber" searchPlaceholder="Search invoices..." />
+            <DataTable columns={columns} data={taxInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search tax invoices..." />
+          </div>
+        </TabsContent>
+
+        <TabsContent value="proforma-invoices">
+          <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
+            <DataTable columns={columns} data={proformaInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search proforma invoices..." />
           </div>
         </TabsContent>
       </Tabs>

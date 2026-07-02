@@ -79,7 +79,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
                 <tr className="border-b border-slate-800">
                   <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Proforma Invoice N°</td>
                   <td className="p-2 text-[11px] font-black text-[#17686F] align-middle">{invoice.invoiceNumber}</td>
-                  <td className="w-16 bg-[#17686F] text-white font-black text-[10px] text-center p-2 border-l border-slate-800 align-middle">REV0</td>
+                  <td className="w-16 bg-[#17686F] text-white font-black text-[10px] text-center p-2 border-l border-slate-800 align-middle">REV{invoice.revision || 0}</td>
                 </tr>
                 <tr className="border-b border-slate-800">
                   <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Date of Issue</td>
@@ -98,8 +98,8 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
                   <td colSpan={2} className="p-2 text-[11px] font-bold text-slate-700 align-middle">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
                 </tr>
                 <tr>
-                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">Place of Delivery</td>
-                  <td colSpan={2} className="p-2 text-[10px] font-medium text-slate-600 align-middle leading-relaxed">{client?.address || "Zone Industrielle des Gatines, France"}</td>
+                  <td className="w-36 bg-[#17686F] text-white font-black text-[10px] uppercase tracking-wider p-2 border-r border-slate-800 align-middle">{invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</td>
+                  <td colSpan={2} className="p-2 text-[10px] font-medium text-slate-600 align-middle leading-relaxed">{invoice.deliveryTerms ? invoice.deliveryTerms : (client?.address || "Zone Industrielle des Gatines, France")}</td>
                 </tr>
               </tbody>
             </table>

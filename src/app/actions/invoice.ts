@@ -250,6 +250,68 @@ export async function deleteInvoice(id: string) {
   return { success: true }
 }
 
+export async function reviseProformaInvoice(id: string, updates: { 
+  paymentTerms?: string
+  deliveryTerms?: string
+  dueDate?: Date
+  remarks?: string
+}) {
+  const existing = await prisma.invoice.findUnique({
+    where: { id },
+    include: { items: true }
+  })
+
+  if (!existing) throw new Error("Invoice not found")
+  if (existing.type !== "PROFORMA") throw new Error("Can only revise Proforma Invoices")
+
+  // Mark old as superseded
+  await prisma.invoice.update({
+    where: { id },
+    data: { status: "SUPERSEDED" }
+  })
+
+  // Create new revision
+  const newInvoice = await prisma.invoice.create({
+    data: {
+      invoiceNumber: existing.invoiceNumber,
+      type: "PROFORMA",
+      revision: existing.revision + 1,
+      jobOrderId: existing.jobOrderId,
+      quotationId: existing.quotationId,
+      amount: existing.amount,
+      vatAmount: existing.vatAmount,
+      status: "DRAFT",
+      issuedAt: new Date(),
+      dueDate: updates.dueDate ?? existing.dueDate,
+      paymentTerms: updates.paymentTerms ?? existing.paymentTerms,
+      deliveryTerms: updates.deliveryTerms ?? existing.deliveryTerms,
+      remarks: updates.remarks ?? existing.remarks,
+      clientName: existing.clientName,
+      clientTrn: existing.clientTrn,
+      clientAddress: existing.clientAddress,
+      clientEmail: existing.clientEmail,
+      clientPhone: existing.clientPhone,
+      lpoNumber: existing.lpoNumber,
+      items: {
+        create: existing.items.map(i => ({
+          jobOrderItemId: i.jobOrderItemId,
+          description: i.description,
+          unit: i.unit,
+          unitPrice: i.unitPrice,
+          quantity: i.quantity,
+          total: i.total
+        }))
+      }
+    }
+  })
+
+  revalidatePath("/dashboard/invoices")
+  revalidatePath(`/dashboard/invoices/${existing.id}`)
+  
+  return newInvoice
+}
+
+
 export async function handleInvoiceUpdateAction(invoiceId: string, status: string) {
   await updateInvoiceStatus(invoiceId, status)
 }
