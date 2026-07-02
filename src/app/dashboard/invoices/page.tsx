@@ -1,5 +1,7 @@
 import { prisma } from "@/lib/prisma"
 import { DataTable } from "../enquiries/data-table"
+
+export const dynamic = 'force-dynamic'
 import { columns } from "./columns"
 import { doColumns } from "./do-columns"
 import { CreateInvoiceDialog } from "@/components/invoices/create-invoice-dialog"
