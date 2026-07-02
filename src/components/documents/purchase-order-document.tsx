@@ -453,32 +453,6 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           </View>
         </View>
 
-        {/* TERMS AND CONDITIONS */}
-        <View style={styles.beneficiarySection} wrap={false}>
-          <Text style={styles.beneficiaryTitle}>Terms and Conditions</Text>
-          {po.paymentTerms && (
-            <View style={styles.beneficiaryItem}>
-              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-              <Text style={styles.beneficiaryLabel}>Payment Terms:</Text>
-              <Text style={styles.beneficiaryValue}>{po.paymentTerms}</Text>
-            </View>
-          )}
-          {po.deliveryTerms && (
-            <View style={styles.beneficiaryItem}>
-              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-              <Text style={styles.beneficiaryLabel}>Delivery Terms:</Text>
-              <Text style={styles.beneficiaryValue}>{po.deliveryTerms}</Text>
-            </View>
-          )}
-          {po.leadTime && (
-            <View style={styles.beneficiaryItem}>
-              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-              <Text style={styles.beneficiaryLabel}>Lead Time:</Text>
-              <Text style={styles.beneficiaryValue}>{po.leadTime}</Text>
-            </View>
-          )}
-        </View>
-
         {/* BENEFICIARY DETAILS */}
         <View style={styles.beneficiarySection} wrap={false}>
           <Text style={styles.beneficiaryTitle}>Beneficiary Details</Text>
@@ -514,15 +488,29 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           </View>
         </View>
 
-        {/* REMARKS BOX */}
-        {po.generalRemarks && (
+        {/* TERMS & REMARKS BOX */}
+        {(po.paymentTerms || po.deliveryTerms || po.leadTime || po.generalRemarks) ? (
           <View style={styles.paymentTermsBox} wrap={false}>
-            <Text style={{ fontSize: 7.5, color: "#000000", marginBottom: 3 }}>Remarks:</Text>
-            {po.generalRemarks.split('\n').map((line: string, i: number) => (
-              <Text key={i} style={styles.paymentTermsText}>{line}</Text>
-            ))}
+            <Text style={{ fontSize: 8, fontWeight: "bold", color: "#000000", marginBottom: 4 }}>Terms and Conditions:</Text>
+            {po.paymentTerms && (
+              <Text style={styles.paymentTermsText}>- Payment Terms: {po.paymentTerms}</Text>
+            )}
+            {po.deliveryTerms && (
+              <Text style={styles.paymentTermsText}>- Delivery Terms: {po.deliveryTerms}</Text>
+            )}
+            {po.leadTime && (
+              <Text style={styles.paymentTermsText}>- Lead Time: {po.leadTime}</Text>
+            )}
+            {po.generalRemarks && (
+              <>
+                <Text style={[styles.paymentTermsText, { marginTop: 4, fontWeight: "bold" }]}>Remarks:</Text>
+                {po.generalRemarks.split('\n').map((line: string, i: number) => (
+                  <Text key={i} style={styles.paymentTermsText}>{line}</Text>
+                ))}
+              </>
+            )}
           </View>
-        )}
+        ) : null}
 
         {/* SIGNATURE CONTAINER */}
         <View style={styles.signatureContainer} wrap={false}>
