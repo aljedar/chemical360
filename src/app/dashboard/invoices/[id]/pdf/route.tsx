@@ -1,4 +1,5 @@
 export const dynamic = "force-dynamic"
+import React from 'react'
 import { renderToBuffer } from "@react-pdf/renderer"
 import { InvoiceDocument } from "@/components/documents/invoice-document"
 import { NextResponse } from "next/server"
