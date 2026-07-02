@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
   },
   paymentTermsText: {
     fontSize: 7.5,
-    fontStyle: "italic",
+    
   },
   signatureContainer: {
     flexDirection: "row",

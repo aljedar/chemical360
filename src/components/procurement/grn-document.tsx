@@ -156,7 +156,7 @@ export const GRNDocument = ({ grn, supplier, po, items, headerUrl, footerUrl }: 
         {grn.notes && (
           <View style={{ marginTop: 20 }} wrap={false}>
             <Text style={styles.label}>Execution Remarks</Text>
-            <Text style={{ fontSize: 8, color: "#475569", fontStyle: "italic" }}>{grn.notes}</Text>
+            <Text style={{ fontSize: 8, color: "#475569",  }}>{grn.notes}</Text>
           </View>
         )}
 
