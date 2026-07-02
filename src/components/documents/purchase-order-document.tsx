@@ -479,6 +479,41 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           )}
         </View>
 
+        {/* BENEFICIARY DETAILS */}
+        <View style={styles.beneficiarySection} wrap={false}>
+          <Text style={styles.beneficiaryTitle}>Beneficiary Details</Text>
+          <View style={styles.beneficiaryItem}>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Beneficiary Name:</Text>
+            <Text style={styles.beneficiaryValue}>Jedar Steel Factory LLC</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Bank Name:</Text>
+            <Text style={styles.beneficiaryValue}>The National Bank of Ras Al Khaimah (P.S.C.)</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Account N°:</Text>
+            <Text style={styles.beneficiaryValue}>0573646683001</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Swift Code:</Text>
+            <Text style={styles.beneficiaryValue}>NRAKAEAK</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
+            <Text style={styles.beneficiaryLabel}>IBAN N°:</Text>
+            <Text style={styles.beneficiaryValue}>AE82 0400 0005 7364 6683 001</Text>
+          </View>
+          <View style={styles.beneficiaryItem}>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
+            <Text style={styles.beneficiaryLabel}>Remarks:</Text>
+            <Text style={styles.beneficiaryValue}>-</Text>
+          </View>
+        </View>
+
         {/* REMARKS BOX */}
         {po.generalRemarks && (
           <View style={styles.paymentTermsBox} wrap={false}>
@@ -494,27 +529,35 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared by</Text></View>
-              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
-                {po.authorizedBySignature ? (
-                  <Image src={po.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
-                ) : null}
-                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.authorizedBy || "Authorized Representative"}</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+              {po.authorizedBy ? (
+                <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
+                  {po.authorizedBySignature ? (
+                    <Image src={po.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                  ) : null}
+                  <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                    <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.authorizedBy}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                  </View>
                 </View>
-              </View>
+              ) : (
+                <View style={{ height: 50 }} />
+              )}
             </View>
             <View style={[styles.signatureBoxRight]}>
               <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Approved by</Text></View>
-              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
-                {po.approvedBySignature ? (
-                  <Image src={po.approvedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
-                ) : null}
-                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.approvedBy || "Approved Signatory"}</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+              {po.approvedBy ? (
+                <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
+                  {po.approvedBySignature ? (
+                    <Image src={po.approvedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                  ) : null}
+                  <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                    <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.approvedBy}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                  </View>
                 </View>
-              </View>
+              ) : (
+                <View style={{ height: 50 }} />
+              )}
             </View>
             {/* STAMP OVERLAY */}
             {sealUrl ? (
