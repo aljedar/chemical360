@@ -35,12 +35,16 @@ const styles = StyleSheet.create({
   },
   metaTableLeft: {
     width: "48%",
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderColor: "#000000",
   },
   metaTableRight: {
     width: "48%",
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
+    borderRightWidth: 1,
     borderColor: "#000000",
   },
   metaRow: {
@@ -54,6 +58,8 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     minHeight: 18,
     alignItems: "stretch",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
   },
   metaLabelDark: {
     backgroundColor: "#17686F",
