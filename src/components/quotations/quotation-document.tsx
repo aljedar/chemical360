@@ -119,7 +119,7 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "30%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "70%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",

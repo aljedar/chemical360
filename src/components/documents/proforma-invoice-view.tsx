@@ -147,8 +147,8 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
               </tr>
               {/* WORDS */}
               <tr className="text-[11px]">
-                <td className="p-2 bg-[#17686F] text-white font-black text-center border-r border-slate-800 w-32" colSpan={1}>Total in Words</td>
-                <td className="p-2 text-left bg-slate-50 italic font-black text-slate-800 tracking-wide uppercase text-[10px]" colSpan={5}>
+                <td className="p-2 bg-[#07292A] text-white font-black text-center border-r border-slate-800 w-32" colSpan={1}>Total in Words</td>
+                <td className="p-2 text-left bg-[#07292A] text-white italic font-black tracking-wide uppercase text-[10px]" colSpan={5}>
                   {totalInWords}
                 </td>
               </tr>
