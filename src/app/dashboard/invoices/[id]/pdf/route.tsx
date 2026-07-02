@@ -59,8 +59,8 @@ export async function GET(
       }
     };
 
-    const headerFile = type === 'TAX' ? 'tax-header.png' : 'pdf-header.png';
-    const footerFile = type === 'TAX' ? 'tax-footer.png' : 'pdf-footer.png';
+    const headerFile = type === 'TAX' ? 'tax-header.png' : 'po-header.png';
+    const footerFile = type === 'TAX' ? 'tax-footer.png' : 'po-footer.png';
     const headerPath = path.join(process.cwd(), 'src', 'assets', headerFile);
     const footerPath = path.join(process.cwd(), 'src', 'assets', footerFile);
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');

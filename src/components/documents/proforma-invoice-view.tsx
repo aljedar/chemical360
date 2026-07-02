@@ -37,7 +37,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
     <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
-        <img src="/pdf-header.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
+        <img src="/po-header.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
       </div>
 
       <div className="p-10 space-y-8">
