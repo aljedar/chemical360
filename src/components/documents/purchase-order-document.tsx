@@ -19,7 +19,7 @@ const styles = StyleSheet.create({
     top: 0,
     left: 0,
     width: 595,
-    height: 107,
+    height: 79,
   },
   footerImage: {
     position: "absolute",
@@ -327,6 +327,22 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
 
   const formatNum = (num: number) => num.toLocaleString('en-US', { minimumFractionDigits: 2 }).replace(/,/g, ' ')
 
+  const formatSignatureDate = (dateVal: any) => {
+    try {
+      const d = new Date(dateVal);
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const mm = pad(d.getMonth() + 1);
+      const dd = pad(d.getDate());
+      const hh = pad(d.getHours());
+      const min = pad(d.getMinutes());
+      const ss = pad(d.getSeconds());
+      return `${yyyy}.dots${mm}.${dd} ${hh}:${min}:${ss} +04'00'`;
+    } catch (e) {
+      return "";
+    }
+  }
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
@@ -442,21 +458,21 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           <Text style={styles.beneficiaryTitle}>Terms and Conditions</Text>
           {po.paymentTerms && (
             <View style={styles.beneficiaryItem}>
-              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
               <Text style={styles.beneficiaryLabel}>Payment Terms:</Text>
               <Text style={styles.beneficiaryValue}>{po.paymentTerms}</Text>
             </View>
           )}
           {po.deliveryTerms && (
             <View style={styles.beneficiaryItem}>
-              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
               <Text style={styles.beneficiaryLabel}>Delivery Terms:</Text>
               <Text style={styles.beneficiaryValue}>{po.deliveryTerms}</Text>
             </View>
           )}
           {po.leadTime && (
             <View style={styles.beneficiaryItem}>
-              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+              <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
               <Text style={styles.beneficiaryLabel}>Lead Time:</Text>
               <Text style={styles.beneficiaryValue}>{po.leadTime}</Text>
             </View>
@@ -478,11 +494,27 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared by</Text></View>
-              <View style={{ height: 50 }} />
+              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
+                {po.authorizedBySignature ? (
+                  <Image src={po.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                ) : null}
+                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.authorizedBy || "Authorized Representative"}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                </View>
+              </View>
             </View>
             <View style={[styles.signatureBoxRight]}>
               <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Approved by</Text></View>
-              <View style={{ height: 50 }} />
+              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
+                {po.approvedBySignature ? (
+                  <Image src={po.approvedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                ) : null}
+                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.approvedBy || "Approved Signatory"}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                </View>
+              </View>
             </View>
             {/* STAMP OVERLAY */}
             {sealUrl ? (

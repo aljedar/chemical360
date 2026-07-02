@@ -313,6 +313,22 @@ export const QuotationDocument = ({
   const words = numberToWords(total)
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
+  const formatSignatureDate = (dateVal: any) => {
+    try {
+      const d = new Date(dateVal);
+      const pad = (n: number) => n.toString().padStart(2, '0');
+      const yyyy = d.getFullYear();
+      const mm = pad(d.getMonth() + 1);
+      const dd = pad(d.getDate());
+      const hh = pad(d.getHours());
+      const min = pad(d.getMinutes());
+      const ss = pad(d.getSeconds());
+      return `${yyyy}.${mm}.${dd} ${hh}:${min}:${ss} +04'00'`;
+    } catch (e) {
+      return "";
+    }
+  }
+
   const mappedItems = safeItems.map(i => ({
     description: i.name + (i.spec ? ` (${i.spec})` : ""),
     unit: i.unit || "PCS",
@@ -499,22 +515,30 @@ export const QuotationDocument = ({
         <View style={styles.signatureContainer} wrap={false}>
           <View style={styles.sigBoxLeft}>
             <View style={styles.sigHeader}>
-              <Text style={styles.sigHeaderText}>Prepared By: {quotation?.preparedBy || ""}</Text>
+              <Text style={styles.sigHeaderText}>Prepared By</Text>
             </View>
-            <View style={styles.sigBodyArea}>
+            <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
               {quotation?.preparedBySignature ? (
-                <Image src={quotation.preparedBySignature} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                <Image src={quotation.preparedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
               ) : null}
+              <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation?.preparedBy || "Authorized Representative"}</Text>
+                <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation?.createdAt)}</Text>
+              </View>
             </View>
           </View>
           <View style={styles.sigBoxRight}>
             <View style={styles.sigHeader}>
-              <Text style={styles.sigHeaderText}>Approved By: {quotation?.approvedBy || ""}</Text>
+              <Text style={styles.sigHeaderText}>Approved By</Text>
             </View>
-            <View style={styles.sigBodyArea}>
+            <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
               {quotation?.approvedBySignature ? (
-                <Image src={quotation.approvedBySignature} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+                <Image src={quotation.approvedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
               ) : null}
+              <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation?.approvedBy || "Approved Signatory"}</Text>
+                <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation?.createdAt)}</Text>
+              </View>
             </View>
           </View>
         </View>
