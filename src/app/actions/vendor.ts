@@ -122,6 +122,10 @@ export async function recordVendorPayment(data: {
   });
   if (!apAccount) throw new Error("Accounts Payable (2000) not found in Chart of Accounts");
 
+  const supplier = await prisma.supplier.findFirst({
+    where: { name: bill.vendorName }
+  });
+
   // 1. Double Entry
   const journalDescription = `Payment to Vendor ${bill.vendorName} for Bill ${bill.billNumber}${data.reference ? ' - Ref: ' + data.reference : ''}`;
   
