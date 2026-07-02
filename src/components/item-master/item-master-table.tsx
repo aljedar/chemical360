@@ -139,8 +139,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Category / Company</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Drawing & REV</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Title (Description)</th>
-            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Cost / Price</th>
-            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Overhead</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Quoting Price</th>
           </>
         )
       case 'PSI':
@@ -227,16 +226,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             </td>
             <td className="font-bold text-sm text-[#1D3534] tracking-tight">{item.description}</td>
             <td>
-                <div className="flex flex-col">
-                    <span className="text-sm font-black text-[#17686F]">AED {(item.totalCost || 0).toLocaleString()}</span>
-                    <span className="text-[10px] font-bold text-emerald-600">Price: AED {(item.sellingPrice || 0).toLocaleString()}</span>
-                </div>
-            </td>
-            <td>
-                <div className="flex items-center gap-2">
-                    <TrendingUp className="h-3.5 w-3.5 text-emerald-500" />
-                    <span className="text-sm font-black text-emerald-600">{(item.overhead || 0).toFixed(0)}%</span>
-                </div>
+                <span className="text-sm font-black text-[#17686F]">AED {(item.sellingPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
             </td>
           </>
         )

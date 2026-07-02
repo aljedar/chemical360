@@ -166,8 +166,10 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
   const totalCalculated = materialCost + opCost
 
   React.useEffect(() => {
-    form.setValue("totalCost", totalCalculated)
-  }, [totalCalculated, form])
+    if (watched.family !== 'MAP') {
+      form.setValue("totalCost", totalCalculated)
+    }
+  }, [totalCalculated, form, watched.family])
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     setIsPending(true)
@@ -464,13 +466,9 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                                         <Input type="number" {...field} className={`${inputStyle} pl-12 text-emerald-700`} onChange={e => {
                                                             const newOverhead = Number(e.target.value)
                                                             field.onChange(newOverhead)
-                                                            if (watched.family === 'MAP') {
-                                                                const currentCost = form.getValues('totalCost') || 0
-                                                                if (currentCost > 0) {
-                                                                    const newPrice = currentCost * (1 + (newOverhead / 100))
-                                                                    form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
-                                                                }
-                                                            }
+                                                            // For MAP, overhead is computed automatically from Cost and Price, 
+                                                            // but if user manually changes it here, we don't reverse-calculate Price anymore
+                                                            // as per user requirement: "The overhead is calculated automatically based on the ratio between the cost and the selling price."
                                                         }} />
                                                     </div>
                                                 </FormControl>
@@ -522,7 +520,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                              </div>
 
                              <div className="col-span-3 space-y-2">
-                                <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">AVG PURCHASE COST (AED)</label>
+                                <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">{watched.family === 'MAP' ? 'MANUFACTURING COST (AED)' : 'AVG PURCHASE COST (AED)'}</label>
                                 <FormField control={form.control} name="totalCost" render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
@@ -530,12 +528,8 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                                                 const newCost = Number(e.target.value)
                                                 field.onChange(newCost)
                                                 if (watched.family === 'MAP' && newCost > 0) {
-                                                    const currentOverhead = form.getValues('overhead') || 0
                                                     const currentPrice = form.getValues('sellingPrice') || 0
-                                                    if (currentOverhead !== 0) {
-                                                        const newPrice = newCost * (1 + (currentOverhead / 100))
-                                                        form.setValue('sellingPrice', Number(newPrice.toFixed(2)))
-                                                    } else if (currentPrice > 0) {
+                                                    if (currentPrice > 0) {
                                                         const newOverhead = ((currentPrice - newCost) / newCost) * 100
                                                         form.setValue('overhead', Number(newOverhead.toFixed(2)))
                                                     }
@@ -557,7 +551,7 @@ export function NewItemDialog({ defaultFamily, customTrigger }: { defaultFamily?
                              </div>
 
                              <div className="col-span-4 space-y-2">
-                                <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">Target Selling Price</label>
+                                <label className="text-[8px] font-black uppercase tracking-wider text-slate-400 ml-1 whitespace-nowrap">{watched.family === 'MAP' ? 'QUOTING PRICE (AED)' : 'Target Selling Price'}</label>
                                 <FormField control={form.control} name="sellingPrice" render={({ field }) => (
                                     <FormItem>
                                         <FormControl>
