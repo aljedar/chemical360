@@ -5,8 +5,8 @@ import { numberToWords } from "@/lib/utils/number-to-words"
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 125,
-    paddingBottom: 95,
+    paddingTop: 100,
+    paddingBottom: 85,
     paddingHorizontal: 40,
     fontFamily: "Helvetica",
     fontWeight: "normal",
@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   metaContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 20,
+    marginBottom: 10,
   },
   metaTableLeft: {
     width: "48%",
@@ -110,7 +110,7 @@ const styles = StyleSheet.create({
     width: "100%",
     borderWidth: 1,
     borderColor: "#000000",
-    marginBottom: 15,
+    marginBottom: 10,
   },
   tableHeader: {
     flexDirection: "row",
@@ -219,7 +219,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   beneficiarySection: {
-    marginTop: 15,
+    marginTop: 8,
   },
   beneficiaryTitle: {
     fontSize: 10,
@@ -253,8 +253,8 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "#000000",
     padding: 6,
-    marginTop: 8,
-    minHeight: 45,
+    marginTop: 5,
+    minHeight: 20,
   },
   paymentTermsText: {
     fontSize: 7.5,
@@ -263,7 +263,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderWidth: 1,
     borderColor: "#000000",
-    marginTop: 15,
+    marginTop: 10,
   },
   signatureHeaderCell: {
     width: "50%",
