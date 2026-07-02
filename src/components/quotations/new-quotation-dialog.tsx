@@ -117,13 +117,14 @@ function SuggestionDropdown({
   )
 }
 
-export function NewQuotationDialog({ quotations = [], itemMasters = [], users = [], customTrigger, loggedInUser = "", clients = [] }: { quotations?: Quotation[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null, lastName?: string | null }[], customTrigger?: React.ReactNode, loggedInUser?: string, clients?: { id: string, name: string, clientCode: string | null }[] }) {
+export function NewQuotationDialog({ quotations = [], enquiries = [], itemMasters = [], users = [], customTrigger, loggedInUser = "", clients = [] }: { quotations?: Quotation[], enquiries?: any[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null, lastName?: string | null }[], customTrigger?: React.ReactNode, loggedInUser?: string, clients?: { id: string, name: string, clientCode: string | null }[] }) {
   const [open, setOpen] = React.useState(false)
   const [activeSuggestion, setActiveSuggestion] = React.useState<{index: number, type: 'code' | 'name' | 'drawing'} | null>(null)
   const router = useRouter()
 
   const formSchema = React.useMemo(() => z.object({
     clientId: z.string().min(1, "Required"),
+    enquiryId: z.string().optional(),
     baseQuotationId: z.string().optional(),
     status: z.string().min(1, "Required"),
     preparedBy: z.string().min(1, "Prepared by is required to submit for approval"),
@@ -152,6 +153,7 @@ export function NewQuotationDialog({ quotations = [], itemMasters = [], users = 
     resolver: zodResolver(formSchema),
     defaultValues: {
       clientId: "",
+      enquiryId: "",
       baseQuotationId: "",
       status: "DRAFT",
       preparedBy: loggedInUser,
@@ -263,7 +265,7 @@ export function NewQuotationDialog({ quotations = [], itemMasters = [], users = 
                 <div className="p-5 md:px-8 md:py-5 space-y-4">
 
                   {/* TOP FIELDS */}
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                       <FormField
                         control={form.control}
                         name="clientId"
@@ -295,10 +297,41 @@ export function NewQuotationDialog({ quotations = [], itemMasters = [], users = 
                       />
                       <FormField
                         control={form.control}
+                        name="enquiryId"
+                        render={({ field }) => (
+                          <FormItem className="space-y-1">
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Source Enquiry (Optional)</FormLabel>
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <FormControl>
+                                <SelectTrigger className={inputStyle}>
+                                  <SelectValue placeholder="LINK TO ENQUIRY..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl">
+                                {enquiries.filter(e => form.watch('clientId') ? e.clientId === form.watch('clientId') : true).map((enq) => (
+                                  <SelectItem key={enq.id} value={enq.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5">
+                                    <div className="flex flex-col">
+                                      <span className="text-[11px] font-black text-[#1D3534]">{enq.enquiryNumber}</span>
+                                      {enq.client?.name && (
+                                        <span className="text-[9px] font-bold text-[#17686F] uppercase tracking-wider">
+                                          {enq.client.name}
+                                        </span>
+                                      )}
+                                    </div>
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                            <FormMessage className="text-[10px] uppercase font-bold tracking-widest text-rose-500" />
+                          </FormItem>
+                        )}
+                      />
+                      <FormField
+                        control={form.control}
                         name="baseQuotationId"
                         render={({ field }) => (
                           <FormItem className="space-y-1">
-                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Source Quotation (Optional)</FormLabel>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Base Quotation (For Revision)</FormLabel>
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
                                 <SelectTrigger className={inputStyle}>
