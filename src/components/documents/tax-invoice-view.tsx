@@ -168,10 +168,10 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
             <h3 className="text-sm font-medium uppercase text-black mb-2 tracking-wide">BENEFICIARY DETAILS</h3>
             <ul className="text-[12px] space-y-1 text-black font-medium pl-1 mb-4 leading-snug">
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> Jedar Steel Factory LLC</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> National Bank of Umm Al Quwain</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> 0186463292</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Swift Code:</span> UMMQAEADXXX</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">IBAN N°:</span> AE37042000000186463292</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> The National Bank of Ras Al Khaimah (P.S.C.)</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> 0573646683001</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Swift Code:</span> NRAKAEAK</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">IBAN N°:</span> AE82 0400 0005 7364 6683 001</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Remarks:</span></span></li>
             </ul>
             

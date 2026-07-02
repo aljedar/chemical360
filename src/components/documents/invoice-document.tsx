@@ -350,7 +350,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
               <View style={styles.metaValueCell}><Text>{client?.name}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>TRN N°</Text></View>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>TRN / SIREN N°</Text></View>
               <View style={styles.metaValueCell}><Text>{client?.trn || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
@@ -370,7 +370,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
           {/* RIGHT TABLE: DOCUMENT INFO */}
           <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Tax Invoice N°</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
               <View style={styles.metaValueCell}><Text>{invoice.invoiceNumber}</Text></View>
               <View style={styles.revCell}><Text>REV0</Text></View>
             </View>
@@ -383,8 +383,8 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
               <View style={styles.metaValueCell}><Text>{invoice.jobOrder?.clientPurchaseOrder || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Delivery Order N°</Text></View>
-              <View style={styles.metaValueCell}><Text>{invoice.deliveryOrder?.doNumber || "N/A"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>{type === "PROFORMA" ? "Quotation N°" : "Delivery Order N°"}</Text></View>
+              <View style={styles.metaValueCell}><Text>{type === "PROFORMA" ? (invoice.quotation?.quotationNumber || "N/A") : (invoice.deliveryOrder?.doNumber || "N/A")}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#1e293b" }]}><Text>Due Date</Text></View>
@@ -463,22 +463,22 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl }
           <View style={styles.beneficiaryItem}>
             <Text style={styles.beneficiaryBullet}>o</Text>
             <Text style={styles.beneficiaryLabel}>Bank Name:</Text>
-            <Text style={styles.beneficiaryValue}>National Bank of Umm Al Quwain</Text>
+            <Text style={styles.beneficiaryValue}>The National Bank of Ras Al Khaimah (P.S.C.)</Text>
           </View>
           <View style={styles.beneficiaryItem}>
             <Text style={styles.beneficiaryBullet}>o</Text>
             <Text style={styles.beneficiaryLabel}>Account N°:</Text>
-            <Text style={styles.beneficiaryValue}>0186463292</Text>
+            <Text style={styles.beneficiaryValue}>0573646683001</Text>
           </View>
           <View style={styles.beneficiaryItem}>
             <Text style={styles.beneficiaryBullet}>o</Text>
             <Text style={styles.beneficiaryLabel}>Swift Code:</Text>
-            <Text style={styles.beneficiaryValue}>UMMQAEADXXX</Text>
+            <Text style={styles.beneficiaryValue}>NRAKAEAK</Text>
           </View>
           <View style={styles.beneficiaryItem}>
             <Text style={styles.beneficiaryBullet}>o</Text>
             <Text style={styles.beneficiaryLabel}>IBAN N°:</Text>
-            <Text style={styles.beneficiaryValue}>AE37042000000186463292</Text>
+            <Text style={styles.beneficiaryValue}>AE82 0400 0005 7364 6683 001</Text>
           </View>
           <View style={styles.beneficiaryItem}>
             <Text style={styles.beneficiaryBullet}>o</Text>
