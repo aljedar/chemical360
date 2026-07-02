@@ -69,7 +69,7 @@ export async function GET(
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${fileName}"`,
+        "Content-Disposition": `inline; filename="${fileName}"`,
         "Content-Length": buffer.length.toString(),
       },
     })

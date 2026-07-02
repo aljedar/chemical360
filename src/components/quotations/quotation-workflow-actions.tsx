@@ -126,14 +126,70 @@ export function QuotationWorkflowActions({
       {/* Draft Stage */}
       {(currentStatus === "DRAFT" || currentStatus === "REJECTED") && (
         <div className="flex flex-col gap-3">
-          <Button 
-            onClick={handleSendForApproval}
-            disabled={isPending}
-            className="w-full h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#17686F]/30 border-0"
-          >
-            <Clock className="h-4 w-4 mr-2" />
-            Send for Approval
-          </Button>
+          <Dialog>
+            <DialogTrigger asChild>
+              <Button 
+                disabled={isPending}
+                className="w-full h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#17686F]/30 border-0"
+              >
+                <Clock className="h-4 w-4 mr-2" />
+                Send for Approval
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[400px] rounded-[2.5rem] border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
+              <div className="p-10">
+                <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
+                  <DialogTitle className="text-2xl font-extrabold text-[#1D3534] tracking-tight">Submit Quotation</DialogTitle>
+                  <p className="text-[10px] text-[#17686F] uppercase font-bold tracking-[0.2em] mt-2">Sign to send for approval</p>
+                </DialogHeader>
+                
+                <div className="space-y-6">
+                  <div className="space-y-2">
+                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Your Signature</Label>
+                    <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden relative">
+                       <input 
+                         type="file" 
+                         className="absolute inset-0 opacity-0 cursor-pointer" 
+                         accept="image/*"
+                         onChange={(e) => {
+                           const file = e.target.files?.[0];
+                           if (file) {
+                             const reader = new FileReader();
+                             reader.onloadend = () => {
+                               setSignatureImage(reader.result as string);
+                             };
+                             reader.readAsDataURL(file);
+                           }
+                         }}
+                       />
+                       {signatureImage ? (
+                         <img src={signatureImage} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
+                       ) : (
+                         <div className="text-center space-y-2 opacity-30">
+                           <Plus className="h-6 w-6 mx-auto text-[#17686F]" />
+                           <p className="text-[9px] font-black uppercase tracking-widest">Upload Signature</p>
+                         </div>
+                       )}
+                    </div>
+                  </div>
+
+                  <Button 
+                    onClick={() => {
+                      if (!signatureImage) {
+                        toast.error("Signature image is required for submission")
+                        return
+                      }
+                      handleAction(() => submitQuotationForApproval(quotationId, signatureImage), "Sent for approval")
+                    }} 
+                    disabled={isPending || !signatureImage}
+                    className="w-full h-14 bg-[#1D3534] hover:bg-[#17686F] text-white rounded-2xl font-black uppercase tracking-widest shadow-xl shadow-[#1D3534]/20 text-[10px]"
+                  >
+                    {isPending ? "Submitting..." : "Sign & Submit"}
+                  </Button>
+                </div>
+              </div>
+            </DialogContent>
+          </Dialog>
           
           <Link href={`/dashboard/quotations/new?enquiryId=${enquiryId}&version=${version + 1}&baseQuotationId=${quotationId}`} className="w-full">
             <Button 

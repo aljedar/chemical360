@@ -292,7 +292,7 @@ export async function signQuotationRevision(quotationId: string, signatureData: 
   return { success: true }
 }
 
-export async function submitQuotationForApproval(quotationId: string) {
+export async function submitQuotationForApproval(quotationId: string, signatureData?: string) {
   const session = await getServerSession(authOptions)
   
   await prisma.$transaction(async (tx) => {
@@ -300,7 +300,8 @@ export async function submitQuotationForApproval(quotationId: string) {
       where: { id: quotationId },
       data: { 
         status: "AWAITING_APPROVAL",
-        finalStatus: "PENDING"
+        finalStatus: "PENDING",
+        ...(signatureData ? { preparedBySignature: signatureData } : {})
       }
     })
 
