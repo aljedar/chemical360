@@ -2,13 +2,17 @@
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image, Svg, Path, Circle } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
+import { registerPdfFonts } from "@/lib/pdf-fonts"
+
+registerPdfFonts()
 
 const styles = StyleSheet.create({
   page: {
     paddingTop: 125,
     paddingBottom: 95,
     paddingHorizontal: 40,
-    fontFamily: "Helvetica",
+    fontFamily: "Calibri",
+    fontWeight: "light",
     fontSize: 8,
     color: "#000000",
     backgroundColor: "#ffffff",
@@ -128,7 +132,7 @@ const styles = StyleSheet.create({
   tableHeaderCell: {
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: "normal",
     textAlign: "center",
   },
   tableDataRow: {
@@ -165,7 +169,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: "normal",
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: "#000000",
@@ -176,7 +180,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     color: "#000000",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: "normal",
     textAlign: "center",
     padding: 4,
   },
@@ -191,7 +195,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: "normal",
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: "#ffffff",
@@ -202,7 +206,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: "normal",
     textAlign: "center",
     padding: 4,
   },
