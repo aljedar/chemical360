@@ -196,8 +196,8 @@ export function CreateJournalDialog({
                   {fields.map((field, index) => {
                     const lineAccountId = watchLines[index]?.accountId;
                     const acc = accounts.find(a => a.id === lineAccountId);
-                    const isDebtor = acc?.accountNumber.startsWith("1205");
-                    const isCreditor = acc?.accountNumber.startsWith("2205"); // Creditors is 2205, not 2101
+                    const isDebtor = acc?.accountNumber.startsWith("1205") || acc?.accountNumber.startsWith("1203");
+                    const isCreditor = acc?.accountNumber.startsWith("2205") || acc?.accountNumber.startsWith("2103"); // Creditors is 2205, not 2101
                     const isBankOrPDC = ["1201", "1202", "1203"].some(prefix => acc?.accountNumber.startsWith(prefix));
                     const selectedClientId = watchLines[index]?.contactId;
                     const selectedVendorId = watchLines[index]?.contactId;
