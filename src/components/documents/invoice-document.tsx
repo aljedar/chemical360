@@ -491,32 +491,32 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         <View style={styles.beneficiarySection} wrap={false}>
           <Text style={styles.beneficiaryTitle}>Beneficiary Details</Text>
           <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>Beneficiary Name:</Text>
             <Text style={styles.beneficiaryValue}>Jedar Steel Factory LLC</Text>
           </View>
           <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>Bank Name:</Text>
             <Text style={styles.beneficiaryValue}>The National Bank of Ras Al Khaimah (P.S.C.)</Text>
           </View>
           <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>Account N°:</Text>
             <Text style={styles.beneficiaryValue}>0573646683001</Text>
           </View>
           <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>Swift Code:</Text>
             <Text style={styles.beneficiaryValue}>NRAKAEAK</Text>
           </View>
           <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>IBAN N°:</Text>
             <Text style={styles.beneficiaryValue}>AE82 0400 0005 7364 6683 001</Text>
           </View>
           <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>○</Text>
+            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>Remarks:</Text>
             <Text style={styles.beneficiaryValue}></Text>
           </View>
