@@ -491,6 +491,30 @@ export const QuotationDocument = ({
           </View>
         ) : null}
 
+        {/* Signatures */}
+        <View style={styles.signatureContainer} wrap={false}>
+          <View style={styles.sigBoxLeft}>
+            <View style={styles.sigHeader}>
+              <Text style={styles.sigHeaderText}>Prepared By: {quotation?.preparedBy || ""}</Text>
+            </View>
+            <View style={styles.sigBodyArea}>
+              {quotation?.preparedBySignature ? (
+                <Image src={quotation.preparedBySignature} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              ) : null}
+            </View>
+          </View>
+          <View style={styles.sigBoxRight}>
+            <View style={styles.sigHeader}>
+              <Text style={styles.sigHeaderText}>Approved By: {quotation?.approvedBy || ""}</Text>
+            </View>
+            <View style={styles.sigBodyArea}>
+              {quotation?.approvedBySignature ? (
+                <Image src={quotation.approvedBySignature} style={{ width: "100%", height: "100%", objectFit: "contain" }} />
+              ) : null}
+            </View>
+          </View>
+        </View>
+
 
       </Page>
     </Document>

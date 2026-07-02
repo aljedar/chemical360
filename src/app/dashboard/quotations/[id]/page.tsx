@@ -7,6 +7,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { ArrowLeft, FileText, Calendar, Landmark, Activity, User, Globe } from "lucide-react"
 import Link from "next/link"
 import { PDFDownloadButton } from "@/components/quotations/pdf-download-button"
+import { PDFViewButton } from "@/components/quotations/pdf-view-button"
 import { StatusChangeBadge } from "@/components/quotations/status-change-button"
 import { QuotationWorkflowActions } from "@/components/quotations/quotation-workflow-actions"
 import { getServerSession } from "next-auth"
@@ -68,6 +69,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
         <div className="flex items-center gap-4">
           <ProformaInvoiceDialog quotation={quotation} />
           <StatusChangeBadge currentStatus={quotation.status} />
+          <PDFViewButton quotation={quotation} />
           <PDFDownloadButton quotation={quotation} client={quotation.enquiry.client} items={items} />
         </div>
       </div>
