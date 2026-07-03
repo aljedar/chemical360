@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   revCell: {
-    backgroundcolor: "#000000",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundcolor: "#000000",
+    backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     alignItems: "stretch",
@@ -187,13 +187,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    backgroundcolor: "#000000",
+    backgroundColor: "#17686F",
     minHeight: 20,
     alignItems: "stretch",
   },
   summaryLabelCell: {
     width: "85%",
-    color: "#000000",
+    color: "#17686F",
     fontWeight: "normal",
     fontSize: 8,
     textAlign: "center",

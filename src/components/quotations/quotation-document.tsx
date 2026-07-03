@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundcolor: "#000000",
+    backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    backgroundcolor: "#000000",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",

@@ -12,7 +12,7 @@ const styles = StyleSheet.create({
   header: {
     marginBottom: 40,
     borderBottomWidth: 3,
-    borderBottomcolor: "#000000",
+    borderBottomColor: "#17686F",
     paddingBottom: 20,
   },
   title: {
@@ -23,7 +23,7 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     fontSize: 10,
-    color: "#000000",
+    color: "#17686F",
     textTransform: "uppercase",
     letterSpacing: 4,
     fontWeight: "bold",
@@ -34,12 +34,12 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 14,
     fontWeight: "bold",
-    color: "#000000",
+    color: "#17686F",
     textTransform: "uppercase",
     letterSpacing: 1,
     marginBottom: 12,
     borderLeftWidth: 4,
-    borderLeftcolor: "#000000",
+    borderLeftColor: "#17686F",
     paddingLeft: 10,
   },
   description: {
@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
   bullet: {
     width: 10,
     fontSize: 10,
-    color: "#000000",
+    color: "#17686F",
   },
   pointText: {
     fontSize: 9,
