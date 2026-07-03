@@ -389,7 +389,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Address</Text></View>
-              <View style={styles.metaValueCell}><Text>{client?.address || "N/A"}</Text></View>
+              <View style={styles.metaValueCell}><Text>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>E-mail</Text></View>

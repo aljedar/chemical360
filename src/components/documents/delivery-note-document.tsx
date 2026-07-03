@@ -237,7 +237,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Address</Text>
-              <Text style={styles.metaValue}>{client?.address || "N/A"}</Text>
+              <Text style={styles.metaValue}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>E-mail</Text>
@@ -270,7 +270,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
             </View>
             <View style={[styles.metaRow, styles.metaRowLast]}>
               <Text style={styles.metaLabel}>Place of Delivery</Text>
-              <Text style={styles.metaValue}>{client?.address || "N/A"}</Text>
+              <Text style={styles.metaValue}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
             </View>
           </View>
         </View>

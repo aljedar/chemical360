@@ -389,7 +389,7 @@ export const QuotationDocument = ({
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabelWhite}>Address</Text>
-              <Text style={styles.metaValueWhite}>{client?.address || "N/A"}</Text>
+              <Text style={styles.metaValueWhite}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabelWhite}>E-mail</Text>
