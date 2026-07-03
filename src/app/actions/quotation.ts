@@ -535,7 +535,15 @@ export async function createJobOrderFromQuotation(quotationId: string, checkpoin
 
   if (!quotation) throw new Error("Quotation not found")
   if (quotation.status !== "APPROVED") throw new Error("Quotation must be approved to create a job order")
-  if (quotation.finalStatus !== "WON") throw new Error("Quotation must be WON to create a job order")
+  if (quotation.clientResponse !== "APPROVED") throw new Error("Quotation client response must be APPROVED to create a job order")
+
+  // Auto-mark quotation as WON if not already
+  if (quotation.finalStatus !== "WON") {
+    await prisma.quotation.update({
+      where: { id: quotationId },
+      data: { finalStatus: "WON" }
+    })
+  }
 
   // Check if JO already exists
   const existingJo = await prisma.jobOrder.findFirst({

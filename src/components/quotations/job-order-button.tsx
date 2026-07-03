@@ -29,7 +29,7 @@ export function JobOrderButton({
 }) {
   const [isPending, startTransition] = useTransition()
   const [open, setOpen] = useState(false)
-  const [checkpoints, setCheckpoints] = useState<string[]>([])
+  const [checkpoints, setCheckpoints] = useState<string[]>(STANDARD_CHECKPOINTS)
 
   const handleCreate = () => {
     startTransition(async () => {
@@ -68,6 +68,7 @@ export function JobOrderButton({
           size="sm"
           variant="outline"
           className="h-8 rounded-lg border-[#17686F] text-[#17686F] hover:bg-[#17686F] hover:text-white text-[9px] font-black uppercase tracking-widest gap-2 bg-transparent transition-all shadow-sm shadow-[#17686F]/5"
+          onClick={(e) => e.stopPropagation()}
         >
           <Briefcase className="h-3 w-3" />
           Create JO
