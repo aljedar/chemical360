@@ -40,7 +40,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
     marginBottom: 20,
     textDecoration: "underline",
-    color: "#17686F",
+    color: "#000000",
   },
   section: {
     marginBottom: 20,

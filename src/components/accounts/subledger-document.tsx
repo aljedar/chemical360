@@ -209,7 +209,7 @@ export function SubledgerDocument({ data, startDate, endDate, generatedAt }: Sub
           ).map(([groupName, rows]) => (
             <React.Fragment key={groupName}>
               <View style={[styles.tableRow, { backgroundColor: '#f8fafc', borderBottomColor: '#cbd5e1' }]}>
-                <Text style={[styles.headerText, { width: '100%', paddingLeft: 4, color: '#17686F' }]}>{groupName}</Text>
+                <Text style={[styles.headerText, { width: '100%', paddingLeft: 4, color: "#000000" }]}>{groupName}</Text>
               </View>
               {rows.map((row) => (
                 <View key={row.id} style={styles.tableRow}>
