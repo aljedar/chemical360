@@ -189,7 +189,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
               <div className="h-full"></div>
 
               {/* PREMIUM STAMP OVERLAY */}
-              <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
+              <div className="absolute left-1/2 top-0 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
                 <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-24 h-24 object-contain drop-shadow-sm" />
               </div>
             </div>

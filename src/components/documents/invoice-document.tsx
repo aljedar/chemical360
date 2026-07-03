@@ -547,11 +547,12 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 src={sealUrl} 
                 style={{ 
                   position: "absolute", 
-                  bottom: -30, 
+                  top: 16, 
                   left: "50%", 
                   width: 60, 
                   height: 60, 
                   marginLeft: -30,
+                  marginTop: -30,
                   opacity: 0.9,
                 }} 
               />
