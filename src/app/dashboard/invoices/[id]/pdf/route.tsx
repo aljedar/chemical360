@@ -60,9 +60,10 @@ export async function GET(
       }
     };
 
-    const headerFile = type === 'TAX' ? 'tax-header.png' : 'po-header.png';
+    const headerFile = type === 'TAX' ? 'tax-header.png' : 'piheader.png';
+    const footerFile = type === 'TAX' ? 'pdf-footer.png' : 'pifooter.png';
     const headerPath = path.join(process.cwd(), 'src', 'assets', headerFile);
-    const footerPath = path.join(process.cwd(), 'src', 'assets', 'pdf-footer.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', footerFile);
     const sealPath = path.join(process.cwd(), 'public', 'jsf-seal.png');
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
 
