@@ -198,7 +198,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
              </table>
 
              {/* SEAL */}
-             <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90 mt-2">
+             <div className="absolute left-1/2 top-full -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
                 <img src="/jsf-seal.png" alt="Seal" className="w-24 h-24 object-contain" />
              </div>
           </div>
