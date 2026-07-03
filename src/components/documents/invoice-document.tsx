@@ -55,24 +55,14 @@ const styles = StyleSheet.create({
     justifyContent: "space-between",
     marginBottom: 20,
   },
-  metaTableLeftWrapper: {
+  metaTableLeft: {
     width: "48%",
-    borderWidth: 1.5,
-    borderColor: "#000000",
-    padding: 1.5,
-  },
-  metaTableLeftInner: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: "#000000",
   },
-  metaTableRightWrapper: {
+  metaTableRight: {
     width: "48%",
-    borderWidth: 1.5,
-    borderColor: "#000000",
-    padding: 1.5,
-  },
-  metaTableRightInner: {
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: "#000000",
   },
   metaRow: {
@@ -96,7 +86,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaLabelDark: {
-    backgroundColor: "#07292A",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -106,7 +96,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaValueDark: {
-    backgroundColor: "#07292A",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -149,15 +139,10 @@ const styles = StyleSheet.create({
     textAlign: "center",
     width: 45,
   },
-  tableWrapper: {
-    borderWidth: 1.5,
+  table: {
+    borderWidth: 1,
     borderColor: "#000000",
-    padding: 1.5,
     marginBottom: 15,
-  },
-  tableInner: {
-    borderWidth: 1.5,
-    borderColor: "#000000",
   },
   tableHeader: {
     flexDirection: "row",
@@ -299,16 +284,11 @@ const styles = StyleSheet.create({
     fontSize: 7.5,
     
   },
-  signatureContainerWrapper: {
-    borderWidth: 1.5,
-    borderColor: "#000000",
-    padding: 1.5,
-    marginTop: 15,
-  },
-  signatureContainerInner: {
+  signatureContainer: {
     flexDirection: "row",
-    borderWidth: 1.5,
+    borderWidth: 1,
     borderColor: "#000000",
+    marginTop: 15,
   },
   signatureHeaderCell: {
     width: "50%",
@@ -386,133 +366,116 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
 
   return (
     <Document>
-      <Page size="A4" style={[styles.page, { paddingTop: 145, paddingBottom: 125 }]}>
+      <Page size="A4" style={[styles.page, { paddingTop: type === "TAX" ? 145 : 40, paddingBottom: type === "TAX" ? 125 : 40 }]}>
         {/* Absolute Header Overlay */}
-        {headerUrl ? <Image src={headerUrl} style={[styles.headerImage, { height: 131 }]} fixed /> : null}
+        {headerUrl && type !== "PROFORMA" ? <Image src={headerUrl} style={[styles.headerImage, { height: 131 }]} fixed /> : null}
 
         {/* Absolute Footer Overlay */}
-        {footerUrl ? <Image src={footerUrl} style={[styles.footerImage, { height: 112 }]} fixed /> : null}
+        {footerUrl && type !== "PROFORMA" ? <Image src={footerUrl} style={[styles.footerImage, { height: 112 }]} fixed /> : null}
 
         {/* Background Watermark Removed per user request */}
 
         {/* META TABLES CONTAINER */}
         <View style={styles.metaContainer}>
           {/* LEFT TABLE: BILL TO */}
-          <View style={styles.metaTableLeftWrapper}>
-          <View style={styles.metaTableLeftInner}>
+          <View style={styles.metaTableLeft}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1.5, borderRightColor: "#ffffff", backgroundColor: "#17686F" }]}><Text>Bill to</Text></View>
-              <View style={[styles.metaValueDark, { backgroundColor: "#17686F" }]}><Text>{client?.name}</Text></View>
+              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Bill to</Text></View>
+              <View style={styles.metaValueDark}><Text>{client?.name}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>TRN N°</Text></View>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>TRN / SIREN N°</Text></View>
               <View style={styles.metaValueCell}><Text>{client?.trn || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>Address</Text></View>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Address</Text></View>
               <View style={styles.metaValueCell}><Text>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>E-mail</Text></View>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>E-mail</Text></View>
               <View style={styles.metaValueCell}><Text>{client?.email || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>Phone Number</Text></View>
+              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Phone Number</Text></View>
               <View style={styles.metaValueCell}><Text>{client?.phone || "N/A"}</Text></View>
             </View>
           </View>
-          </View>
 
           {/* RIGHT TABLE: DOCUMENT INFO */}
-          <View style={styles.metaTableRightWrapper}>
-          <View style={styles.metaTableRightInner}>
+          <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1.5, borderRightColor: "#ffffff", backgroundColor: "#17686F" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
-              <View style={[styles.metaValueDark, { backgroundColor: "#ffffff", color: "#000000" }]}><Text>{invoice.invoiceNumber}</Text></View>
-              <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1.5, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
+              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
+              <View style={styles.metaValueDark}><Text>{invoice.invoiceNumber}</Text></View>
+              {type === "PROFORMA" && (
+                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
+              )}
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>Date of Issue</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Date of Issue</Text></View>
               <View style={styles.metaValueCell}><Text>{new Date(invoice.issuedAt).toLocaleDateString()}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>LPO N°</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>LPO N°</Text></View>
               <View style={styles.metaValueCell}><Text>{invoice.jobOrder?.clientPurchaseOrder || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" ? "Quotation N°" : "Delivery Order N°"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" ? "Quotation N°" : "Delivery Order N°"}</Text></View>
               <View style={styles.metaValueCell}><Text>{type === "PROFORMA" ? (invoice.quotation?.quotationNumber || "N/A") : (invoice.deliveryOrder?.doNumber || "N/A")}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>Due Date</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Due Date</Text></View>
               <View style={styles.metaValueCell}><Text>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</Text></View>
             </View>
             <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1.5, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" && invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" && invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</Text></View>
               <View style={styles.metaValueCell}><Text>{(type === "PROFORMA" && invoice.deliveryTerms) ? invoice.deliveryTerms : (client?.address || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398")}</Text></View>
             </View>
-          </View>
           </View>
         </View>
 
         {/* ITEMS TABLE */}
-        <View style={styles.tableWrapper}>
-        <View style={styles.tableInner}>
+        <View style={styles.table}>
           {/* TABLE HEADER */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCol, styles.colNoHeader, { borderRightWidth: 1.5 }]}>Item N°</Text>
-            <Text style={[styles.tableHeaderCol, styles.colDescHeader, { borderRightWidth: 1.5 }]}>Item Description</Text>
-            <Text style={[styles.tableHeaderCol, styles.colUnitHeader, { borderRightWidth: 1.5 }]}>Unit</Text>
-            <Text style={[styles.tableHeaderCol, styles.colPriceHeader, { borderRightWidth: 1.5 }]}>Unit Price (AED)</Text>
-            <Text style={[styles.tableHeaderCol, styles.colQtyHeader, { borderRightWidth: 1.5 }]}>Quantity</Text>
+            <Text style={[styles.tableHeaderCol, styles.colNoHeader]}>Item N°</Text>
+            <Text style={[styles.tableHeaderCol, styles.colDescHeader]}>Item Description</Text>
+            <Text style={[styles.tableHeaderCol, styles.colUnitHeader]}>Unit</Text>
+            <Text style={[styles.tableHeaderCol, styles.colPriceHeader]}>Unit Price (AED)</Text>
+            <Text style={[styles.tableHeaderCol, styles.colQtyHeader]}>Quantity</Text>
             <Text style={[styles.tableHeaderCol, styles.colAmountHeader]}>Amount (AED)</Text>
           </View>
 
           {/* TABLE ROWS */}
           {items.map((item: any, idx: number) => (
-            <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven, { borderBottomWidth: 1.5 }]} wrap={false}>
-              <View style={[styles.colNo, { borderRightWidth: 1.5 }]}><Text>{idx + 1}</Text></View>
-              <View style={[styles.colDesc, { borderRightWidth: 1.5 }]}><Text>{item.description}</Text></View>
-              <View style={[styles.colUnit, { borderRightWidth: 1.5 }]}><Text>{item.unit}</Text></View>
-              <View style={[styles.colPrice, { borderRightWidth: 1.5 }]}><Text>{formatNum(item.price)} AED</Text></View>
-              <View style={[styles.colQty, { borderRightWidth: 1.5 }]}><Text>{formatNum(item.qty)}</Text></View>
-              <View style={styles.colAmount}><Text>{formatNum(item.price * item.qty)} AED</Text></View>
-            </View>
-          ))}
-          
-          {/* Fill Empty Rows to Push Footer Down if Needed */}
-          {items.length < 5 && Array.from({ length: 5 - items.length }).map((_, i) => (
-            <View key={`empty-${i}`} style={[styles.tableRow, { borderBottomWidth: 1.5, minHeight: 25 }]} wrap={false}>
-              <View style={[styles.colNo, { borderRightWidth: 1.5 }]} />
-              <View style={[styles.colDesc, { borderRightWidth: 1.5 }]} />
-              <View style={[styles.colUnit, { borderRightWidth: 1.5 }]} />
-              <View style={[styles.colPrice, { borderRightWidth: 1.5 }]} />
-              <View style={[styles.colQty, { borderRightWidth: 1.5 }]} />
-              <View style={styles.colAmount} />
+            <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven]} wrap={false}>
+              <Text style={styles.colNo}>{idx + 1}</Text>
+              <Text style={styles.colDesc}>{item.description}</Text>
+              <Text style={styles.colUnit}>{item.unit}</Text>
+              <Text style={styles.colPrice}>{formatNum(item.price)}</Text>
+              <Text style={styles.colQty}>{formatNum(item.qty)}</Text>
+              <Text style={styles.colAmount}>{formatNum(item.price * item.qty)}</Text>
             </View>
           ))}
 
-          {/* SUB-TOTAL */}
-          <View style={[styles.summaryRow, { borderBottomWidth: 1.5 }]} wrap={false}>
-            <View style={[styles.summaryLabelCell, { borderRightWidth: 1.5 }]}><Text>Subtotal Before Tax</Text></View>
-            <View style={styles.summaryValueCell}><Text>{formatNum(subtotal)} AED</Text></View>
+          {/* TOTALS */}
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
+            <Text style={styles.summaryValueCell}>{formatNum(subtotal)}</Text>
           </View>
-          {/* VAT */}
-          <View style={[styles.summaryRow, { borderBottomWidth: 1.5 }]} wrap={false}>
-            <View style={[styles.summaryLabelCell, { borderRightWidth: 1.5 }]}><Text>Tax (VAT 5%)</Text></View>
-            <View style={styles.summaryValueCell}><Text>{formatNum(invoice.vatAmount)} AED</Text></View>
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
+            <Text style={styles.summaryValueCell}>{formatNum(invoice.vatAmount)}</Text>
           </View>
-          {/* TOTAL */}
-          <View style={[styles.summaryRow, { borderBottomWidth: 1.5 }]} wrap={false}>
-            <View style={[styles.summaryLabelCell, { borderRightWidth: 1.5 }]}><Text>Total Amount After Tax</Text></View>
-            <View style={styles.summaryValueCell}><Text>{formatNum(total)} AED</Text></View>
+          <View style={styles.summaryRow} wrap={false}>
+            <Text style={styles.summaryLabelCell}>Total Amount After Tax</Text>
+            <Text style={styles.summaryValueCell}>{formatNum(total)}</Text>
           </View>
-          {/* WORDS */}
+
+          {/* TOTAL IN WORDS */}
           <View style={styles.wordsRow} wrap={false}>
-            <View style={[styles.wordsLabelCell, { borderRightWidth: 1.5 }]}><Text>Total in Words</Text></View>
-            <View style={styles.wordsValueCell}><Text style={{ fontStyle: "italic", textTransform: "uppercase" }}>{totalInWords}</Text></View>
+            <View style={styles.wordsLabelCell}><Text>Total in Words</Text></View>
+            <View style={styles.wordsValueCell}><Text>{totalInWords}</Text></View>
           </View>
-        </View>
         </View>
 
         {/* PAYMENT TERMS (Custom Installments / Rules) */}
@@ -568,16 +531,15 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         </View>
 
         {/* SIGNATURE CONTAINER */}
-        <View style={styles.signatureContainerWrapper} wrap={false}>
-        <View style={styles.signatureContainerInner}>
+        <View style={styles.signatureContainer} wrap={false}>
           <View style={{ flexDirection: "row", width: "100%" }}>
-            <View style={[styles.signatureBoxLeft, { borderRightWidth: 1.5 }]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1.5, borderRightColor: "#000000", borderBottomWidth: 1.5, borderBottomColor: "#000000" }]}><Text>Beneficiary Signature</Text></View>
-              <View style={{ height: 60 }} />
+            <View style={[styles.signatureBoxLeft]}>
+              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Beneficiary Signature</Text></View>
+              <View style={{ height: 50 }} />
             </View>
             <View style={[styles.signatureBoxRight]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%", borderBottomWidth: 1.5, borderBottomColor: "#000000" }]}><Text>Client's Signature</Text></View>
-              <View style={{ height: 60 }} />
+              <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Client's Signature</Text></View>
+              <View style={{ height: 50 }} />
             </View>
             {/* STAMP OVERLAY */}
             {sealUrl ? (
@@ -585,17 +547,16 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 src={sealUrl} 
                 style={{ 
                   position: "absolute", 
-                  top: "30%", 
-                  left: "25%", 
-                  transform: "translateX(-50%)", 
-                  width: 90, 
-                  height: 90, 
-                  opacity: 0.9 
+                  top: "20%", 
+                  left: "50%", 
+                  width: 60, 
+                  height: 60, 
+                  marginLeft: -30,
+                  opacity: 0.9,
                 }} 
               />
             ) : null}
           </View>
-        </View>
         </View>
 
         {/* BRANDED FOOTER IMAGE */}

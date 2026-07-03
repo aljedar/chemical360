@@ -44,61 +44,61 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
         {/* META TABLES CONTAINER */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* LEFT TABLE: BILL TO */}
-          <div className="border-[1.5px] border-slate-900 p-[2px]">
-            <table className="w-full border-collapse border-[1.5px] border-slate-900 text-center text-[11px] font-bold">
+          <div>
+            <table className="w-full border-collapse border border-slate-900 text-center text-[11px] font-bold">
               <tbody>
                 <tr>
-                  <td className="w-[30%] bg-[#17686F] text-white p-1.5 border-[1.5px] border-slate-900">Bill to</td>
-                  <td className="w-[70%] bg-[#17686F] text-white p-1.5 border-[1.5px] border-slate-900 leading-tight">{client?.name}</td>
+                  <td className="w-[30%] bg-[#17686F] text-white p-1.5 border border-slate-900">Bill to</td>
+                  <td className="w-[70%] bg-[#17686F] text-white p-1.5 border border-slate-900 leading-tight">{client?.name}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">TRN N°</td>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{client?.trn || "N/A"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">TRN N°</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">{client?.trn || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">Address</td>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900 leading-tight">{client?.address || "N/A"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">Address</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900 leading-tight">{client?.address || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">E-mail</td>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{client?.email || "N/A"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">E-mail</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">{client?.email || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">Phone Number</td>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{client?.phone || "N/A"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">Phone Number</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">{client?.phone || "N/A"}</td>
                 </tr>
               </tbody>
             </table>
           </div>
 
           {/* RIGHT TABLE: DOCUMENT INFO */}
-          <div className="border-[1.5px] border-slate-900 p-[2px]">
-            <table className="w-full border-collapse border-[1.5px] border-slate-900 text-center text-[11px] font-bold">
+          <div>
+            <table className="w-full border-collapse border border-slate-900 text-center text-[11px] font-bold">
               <tbody>
                 <tr>
-                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border-[1.5px] border-slate-900">Proforma Invoice N°</td>
-                  <td className="w-[40%] bg-white text-black p-1.5 border-[1.5px] border-slate-900">{invoice.invoiceNumber}</td>
-                  <td className="w-[20%] bg-[#17686F] text-white p-1.5 border-[1.5px] border-slate-900">REV{invoice.revision || 0}</td>
+                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-slate-900">Proforma Invoice N°</td>
+                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-slate-900">{invoice.invoiceNumber}</td>
+                  <td className="w-[20%] bg-[#17686F] text-white p-1.5 border border-slate-900">REV{invoice.revision || 0}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">Date of Issue</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{new Date(invoice.issuedAt).toLocaleDateString()}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">Date of Issue</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-slate-900">{new Date(invoice.issuedAt).toLocaleDateString()}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">LPO N°</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{invoice.lpoNumber || "N/A"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">LPO N°</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-slate-900">{invoice.lpoNumber || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">Quotation N°</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{invoice.quotation?.enquiry?.enquiryNumber || "N/A"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">Quotation N°</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-slate-900">{invoice.quotation?.enquiry?.enquiryNumber || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">Due Date</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">Due Date</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-slate-900">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border-[1.5px] border-slate-900">{invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border-[1.5px] border-slate-900 leading-tight">{invoice.deliveryTerms ? invoice.deliveryTerms : (client?.address || "N/A")}</td>
+                  <td className="bg-white text-black p-1.5 border border-slate-900">{invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-slate-900 leading-tight">{invoice.deliveryTerms ? invoice.deliveryTerms : (client?.address || "N/A")}</td>
                 </tr>
               </tbody>
             </table>
@@ -106,48 +106,48 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
         </div>
 
         {/* ITEMS TABLE */}
-        <div className="border-[1.5px] border-slate-900 p-[2px]">
-          <table className="w-full border-collapse border-[1.5px] border-slate-900 text-center text-[11px] font-bold">
+        <div>
+          <table className="w-full border-collapse border border-slate-900 text-center text-[11px] font-bold">
             <thead>
               <tr className="bg-[#17686F] text-white">
-                <th className="p-1.5 border-[1.5px] border-slate-900 w-16">Item N°</th>
-                <th className="p-1.5 border-[1.5px] border-slate-900">Item Description</th>
-                <th className="p-1.5 border-[1.5px] border-slate-900 w-16">Unit</th>
-                <th className="p-1.5 border-[1.5px] border-slate-900 w-32">Unit Price (AED)</th>
-                <th className="p-1.5 border-[1.5px] border-slate-900 w-20">Quantity</th>
-                <th className="p-1.5 border-[1.5px] border-slate-900 w-32">Amount (AED)</th>
+                <th className="p-1.5 border border-slate-900 w-16">Item N°</th>
+                <th className="p-1.5 border border-slate-900">Item Description</th>
+                <th className="p-1.5 border border-slate-900 w-16">Unit</th>
+                <th className="p-1.5 border border-slate-900 w-32">Unit Price (AED)</th>
+                <th className="p-1.5 border border-slate-900 w-20">Quantity</th>
+                <th className="p-1.5 border border-slate-900 w-32">Amount (AED)</th>
               </tr>
             </thead>
             <tbody>
               {items.map((item: any, idx: number) => (
                 <tr key={idx} className="bg-white text-black">
-                  <td className="p-1.5 border-[1.5px] border-slate-900">{idx + 1}</td>
-                  <td className="p-1.5 border-[1.5px] border-slate-900 text-center leading-tight">{item.description}</td>
-                  <td className="p-1.5 border-[1.5px] border-slate-900">{item.unit}</td>
-                  <td className="p-1.5 border-[1.5px] border-slate-900">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
-                  <td className="p-1.5 border-[1.5px] border-slate-900">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1.5 border-[1.5px] border-slate-900">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                  <td className="p-1.5 border border-slate-900">{idx + 1}</td>
+                  <td className="p-1.5 border border-slate-900 text-center leading-tight">{item.description}</td>
+                  <td className="p-1.5 border border-slate-900">{item.unit}</td>
+                  <td className="p-1.5 border border-slate-900">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                  <td className="p-1.5 border border-slate-900">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1.5 border border-slate-900">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
                 </tr>
               ))}
               {/* SUB-TOTAL */}
               <tr className="bg-[#17686F] text-white">
-                <td colSpan={5} className="p-1.5 border-[1.5px] border-slate-900 text-center">Subtotal Before Tax</td>
-                <td className="p-1.5 bg-white text-black border-[1.5px] border-slate-900">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                <td colSpan={5} className="p-1.5 border border-slate-900 text-center">Subtotal Before Tax</td>
+                <td className="p-1.5 bg-white text-black border border-slate-900">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
               </tr>
               {/* VAT */}
               <tr className="bg-[#17686F] text-white">
-                <td colSpan={5} className="p-1.5 border-[1.5px] border-slate-900 text-center">Tax (VAT 5%)</td>
-                <td className="p-1.5 bg-white text-black border-[1.5px] border-slate-900">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                <td colSpan={5} className="p-1.5 border border-slate-900 text-center">Tax (VAT 5%)</td>
+                <td className="p-1.5 bg-white text-black border border-slate-900">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
               </tr>
               {/* TOTAL */}
               <tr className="bg-[#17686F] text-white">
-                <td colSpan={5} className="p-1.5 border-[1.5px] border-slate-900 text-center">Total Amount After Tax</td>
-                <td className="p-1.5 bg-white text-black border-[1.5px] border-slate-900">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                <td colSpan={5} className="p-1.5 border border-slate-900 text-center">Total Amount After Tax</td>
+                <td className="p-1.5 bg-white text-black border border-slate-900">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
               </tr>
               {/* WORDS */}
               <tr className="bg-[#07292A] text-white">
-                <td className="p-1.5 border-[1.5px] border-slate-900 text-center w-32" colSpan={2}>Total in Words</td>
-                <td className="p-1.5 border-[1.5px] border-slate-900 text-center italic" colSpan={4}>
+                <td className="p-1.5 border border-slate-900 text-center w-32" colSpan={2}>Total in Words</td>
+                <td className="p-1.5 border border-slate-900 text-center italic" colSpan={4}>
                   {totalInWords}
                 </td>
               </tr>
@@ -167,7 +167,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
             <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Remarks:</span> <span></span></li>
           </ul>
           
-          <div className="border-[1.5px] border-slate-900 p-3 text-[12px] text-black bg-white mt-4 min-h-[100px]">
+          <div className="border border-slate-900 p-3 text-[12px] text-black bg-white mt-4 min-h-[100px]">
             <div className="mb-1">Payment terms:</div>
             {invoice.paymentTerms ? (
               <div className="whitespace-pre-line">{invoice.paymentTerms}</div>
@@ -178,14 +178,14 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
         </div>
 
         {/* SIGNATURES BLOCK */}
-        <div className="border-[1.5px] border-slate-900 p-[2px] mt-4">
-          <div className="relative border-[1.5px] border-slate-900 flex flex-col h-28">
+        <div>
+          <div className="relative border border-slate-900 flex flex-col h-28">
             <div className="grid grid-cols-2 text-center text-white text-[11px] font-bold bg-[#07292A]">
-              <div className="p-1.5 border-r-[1.5px] border-b-[1.5px] border-slate-900">Beneficiary Signature</div>
-              <div className="p-1.5 border-b-[1.5px] border-slate-900">Client's Signature</div>
+              <div className="p-1.5 border-r border-b border-slate-900">Beneficiary Signature</div>
+              <div className="p-1.5 border-b border-slate-900">Client's Signature</div>
             </div>
             <div className="flex-1 grid grid-cols-2 relative bg-white">
-              <div className="border-r-[1.5px] border-slate-900 h-full"></div>
+              <div className="border-r border-slate-900 h-full"></div>
               <div className="h-full"></div>
 
               {/* PREMIUM STAMP OVERLAY */}
