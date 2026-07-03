@@ -86,7 +86,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaLabelDark: {
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaValueDark: {
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metaRevDark: {
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   revCell: {
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -146,7 +146,7 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     alignItems: "stretch",
@@ -187,13 +187,13 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     minHeight: 20,
     alignItems: "stretch",
   },
   summaryLabelCell: {
     width: "85%",
-    color: "#ffffff",
+    color: "#17686F",
     fontWeight: "normal",
     fontSize: 8,
     textAlign: "center",
@@ -218,7 +218,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "35%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
@@ -229,7 +229,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "65%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
@@ -292,7 +292,7 @@ const styles = StyleSheet.create({
   },
   signatureHeaderCell: {
     width: "50%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
@@ -407,7 +407,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
               <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
               <View style={styles.metaValueDark}><Text>{invoice.invoiceNumber}</Text></View>
               {type === "PROFORMA" && (
-                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#134645", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
+                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#07292A", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
               )}
             </View>
             <View style={styles.metaRow}>

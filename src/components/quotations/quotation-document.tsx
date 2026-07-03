@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   },
   metaLabelDark: {
     width: "35%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -76,7 +76,7 @@ const styles = StyleSheet.create({
   },
   metaValueDark: {
     width: "45%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -87,7 +87,7 @@ const styles = StyleSheet.create({
   },
   metaRevDark: {
     width: "20%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "bold",
@@ -124,7 +124,7 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    backgroundColor: "#134645",
+    backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "30%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",
@@ -204,7 +204,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "70%",
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",
@@ -273,7 +273,7 @@ const styles = StyleSheet.create({
     width: "50%",
   },
   sigHeader: {
-    backgroundColor: "#134645",
+    backgroundColor: "#07292A",
     padding: 5,
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
@@ -344,27 +344,27 @@ export const QuotationDocument = ({
         <View style={styles.headerRow}>
           {/* JSF Info Left */}
           <View style={{ width: "45%", display: "flex", flexDirection: "column", gap: 10 }}>
-            <Text style={{ fontSize: 16, color: "#134645", fontFamily: "Helvetica-Bold" }}>Jedar Steel Factory <Text style={{ fontSize: 10 }}>®</Text></Text>
+            <Text style={{ fontSize: 16, color: "#17686F", fontFamily: "Helvetica-Bold" }}>Jedar Steel Factory <Text style={{ fontSize: 10 }}>®</Text></Text>
             
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Svg viewBox="0 0 24 24" width="10" height="10">
-                <Path fill="#134645" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
+                <Path fill="#17686F" d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z" />
               </Svg>
-              <Text style={{ fontSize: 8, color: "#134645" }}>Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</Text>
+              <Text style={{ fontSize: 8, color: "#17686F" }}>Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</Text>
             </View>
             
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Svg viewBox="0 0 24 24" width="10" height="10">
-                <Path fill="#134645" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
+                <Path fill="#17686F" d="M20 4H4c-1.1 0-1.99.9-1.99 2L2 18c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 4l-8 5-8-5V6l8 5 8-5v2z" />
               </Svg>
               <Text style={{ fontSize: 8, color: "#0284c7", textDecoration: "underline" }}>info@jsf.ae</Text>
             </View>
             
             <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
               <Svg viewBox="0 0 24 24" width="10" height="10">
-                <Path fill="#134645" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
+                <Path fill="#17686F" d="M6.62 10.79c1.44 2.83 3.76 5.14 6.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z" />
               </Svg>
-              <Text style={{ fontSize: 8, color: "#134645" }}>+971 56 225 9998</Text>
+              <Text style={{ fontSize: 8, color: "#17686F" }}>+971 56 225 9998</Text>
             </View>
           </View>
 
