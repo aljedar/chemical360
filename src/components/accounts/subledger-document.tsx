@@ -1,4 +1,5 @@
 import * as React from "react"
+import { formatSignatureDate } from "@/lib/utils/format-signature-date"
 import { Document, Page, Text, View, StyleSheet, Font, Image } from "@react-pdf/renderer"
 import { format } from "date-fns"
 import type { SubledgerSummaryItem } from "@/app/actions/reports"
@@ -208,7 +209,7 @@ export function SubledgerDocument({ data, startDate, endDate, generatedAt }: Sub
           ).map(([groupName, rows]) => (
             <React.Fragment key={groupName}>
               <View style={[styles.tableRow, { backgroundColor: '#f8fafc', borderBottomColor: '#cbd5e1' }]}>
-                <Text style={[styles.headerText, { width: '100%', paddingLeft: 4, color: '#17686F' }]}>{groupName}</Text>
+                <Text style={[styles.headerText, { width: '100%', paddingLeft: 4, color: '#134645' }]}>{groupName}</Text>
               </View>
               {rows.map((row) => (
                 <View key={row.id} style={styles.tableRow}>
@@ -242,9 +243,12 @@ export function SubledgerDocument({ data, startDate, endDate, generatedAt }: Sub
 
         <View style={styles.footer} fixed>
           <View style={styles.signatureSection}>
-            <Image src="https://utfs.io/f/b45eb38e-0b0c-43f1-b1e6-4299b9cf9540-n7x57f.png" style={styles.signatureImage} />
-            <View style={styles.signatureLine}>
-              <Text style={styles.signatureText}>Authorized Signature</Text>
+            <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
+              <Image src="https://utfs.io/f/b45eb38e-0b0c-43f1-b1e6-4299b9cf9540-n7x57f.png" style={{ width: 60, height: 40, objectFit: "contain" }} />
+              <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by Authorized Representative</Text>
+                <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
+              </View>
             </View>
           </View>
           <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (

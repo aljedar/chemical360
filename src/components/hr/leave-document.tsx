@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
+import { formatSignatureDate } from "@/lib/utils/format-signature-date"
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 
 const styles = StyleSheet.create({
@@ -147,7 +148,13 @@ export const LeaveDocument = ({
         <View style={styles.signatureContainer}>
           <View>
             {leaveRequest.signature ? (
-              <Image src={leaveRequest.signature} style={styles.signatureImage} />
+              <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
+                <Image src={leaveRequest.signature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {employee.name} {employee.lastName || ""}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(leaveRequest.createdAt)}</Text>
+                </View>
+              </View>
             ) : (
               <View style={{ height: 50 }} />
             )}

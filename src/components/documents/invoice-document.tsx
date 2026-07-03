@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { formatSignatureDate } from "@/lib/utils/format-signature-date";
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
@@ -85,7 +86,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaLabelDark: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -95,7 +96,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaValueDark: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -106,7 +107,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metaRevDark: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -126,7 +127,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   revCell: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -145,7 +146,7 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     alignItems: "stretch",
@@ -186,7 +187,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     minHeight: 20,
     alignItems: "stretch",
   },
@@ -217,7 +218,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "35%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
@@ -228,7 +229,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "65%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
@@ -291,7 +292,7 @@ const styles = StyleSheet.create({
   },
   signatureHeaderCell: {
     width: "50%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
@@ -406,7 +407,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
               <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
               <View style={styles.metaValueDark}><Text>{invoice.invoiceNumber}</Text></View>
               {type === "PROFORMA" && (
-                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
+                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#134645", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
               )}
             </View>
             <View style={styles.metaRow}>

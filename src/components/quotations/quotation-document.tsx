@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { formatSignatureDate } from "@/lib/utils/format-signature-date";
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image, Svg, Path, Circle } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
@@ -123,7 +124,7 @@ const styles = StyleSheet.create({
   },
   tableHeaderRow: {
     flexDirection: "row",
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
@@ -166,7 +167,7 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",
@@ -192,7 +193,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "30%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",
@@ -203,7 +204,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "70%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontSize: 8,
     fontWeight: "normal",
@@ -313,21 +314,7 @@ export const QuotationDocument = ({
   const words = numberToWords(total)
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
-  const formatSignatureDate = (dateVal: any) => {
-    try {
-      const d = new Date(dateVal);
-      const pad = (n: number) => n.toString().padStart(2, '0');
-      const yyyy = d.getFullYear();
-      const mm = pad(d.getMonth() + 1);
-      const dd = pad(d.getDate());
-      const hh = pad(d.getHours());
-      const min = pad(d.getMinutes());
-      const ss = pad(d.getSeconds());
-      return `${yyyy}.${mm}.${dd} ${hh}:${min}:${ss} +04'00'`;
-    } catch (e) {
-      return "";
-    }
-  }
+  
 
   const mappedItems = safeItems.map(i => ({
     description: i.name + (i.spec ? ` (${i.spec})` : ""),
@@ -521,10 +508,12 @@ export const QuotationDocument = ({
               {quotation?.preparedBySignature ? (
                 <Image src={quotation.preparedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
               ) : null}
-              <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation?.preparedBy || "Authorized Representative"}</Text>
-                <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation?.createdAt)}</Text>
-              </View>
+              {quotation?.preparedBy ? (
+                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.preparedBy}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.createdAt)}</Text>
+                </View>
+              ) : null}
             </View>
           </View>
           <View style={styles.sigBoxRight}>
@@ -535,10 +524,12 @@ export const QuotationDocument = ({
               {quotation?.approvedBySignature ? (
                 <Image src={quotation.approvedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
               ) : null}
-              <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation?.approvedBy || "Approved Signatory"}</Text>
-                <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation?.createdAt)}</Text>
-              </View>
+              {quotation?.approvedBy ? (
+                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.approvedBy}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.createdAt)}</Text>
+                </View>
+              ) : null}
             </View>
           </View>
         </View>

@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { formatSignatureDate } from "@/lib/utils/format-signature-date";
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
@@ -62,7 +63,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#000000",
   },
   metaLabelDark: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -72,7 +73,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaValueDark: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -83,7 +84,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   metaRevDark: {
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     color: "#ffffff",
     paddingHorizontal: 6,
     paddingVertical: 4,
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
   },
   tableHeader: {
     flexDirection: "row",
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     alignItems: "stretch",
@@ -172,7 +173,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    backgroundColor: "#17686F",
+    backgroundColor: "#134645",
     minHeight: 20,
     alignItems: "stretch",
   },
@@ -204,7 +205,7 @@ const styles = StyleSheet.create({
   },
   wordsLabelCell: {
     width: "35%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
@@ -216,7 +217,7 @@ const styles = StyleSheet.create({
   },
   wordsValueCell: {
     width: "65%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
@@ -273,7 +274,7 @@ const styles = StyleSheet.create({
   },
   signatureHeaderCell: {
     width: "50%",
-    backgroundColor: "#07292A",
+    backgroundColor: "#134645",
     color: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
@@ -333,21 +334,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
 
   const formatNum = (num: number) => num.toLocaleString('en-US', { minimumFractionDigits: 2 }).replace(/,/g, ' ')
 
-  const formatSignatureDate = (dateVal: any) => {
-    try {
-      const d = new Date(dateVal);
-      const pad = (n: number) => n.toString().padStart(2, '0');
-      const yyyy = d.getFullYear();
-      const mm = pad(d.getMonth() + 1);
-      const dd = pad(d.getDate());
-      const hh = pad(d.getHours());
-      const min = pad(d.getMinutes());
-      const ss = pad(d.getSeconds());
-      return `${yyyy}.dots${mm}.${dd} ${hh}:${min}:${ss} +04'00'`;
-    } catch (e) {
-      return "";
-    }
-  }
+  
 
   return (
     <Document>
@@ -389,7 +376,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Purchase Order N°</Text></View>
               <View style={styles.metaValueDark}><Text>{po.poNumber}</Text></View>
-              <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{po.revision || 0}</Text></View>
+              <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#134645", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{po.revision || 0}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Date of Issue</Text></View>
@@ -528,10 +515,12 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
                   {po.authorizedBySignature ? (
                     <Image src={po.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                   ) : null}
-                  <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                    <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.authorizedBy}</Text>
-                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
-                  </View>
+                  {po?.authorizedBy ? (
+                    <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                      <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.authorizedBy}</Text>
+                      <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                    </View>
+                  ) : null}
                 </View>
               ) : (
                 <View style={{ height: 50 }} />
@@ -544,10 +533,12 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
                   {po.approvedBySignature ? (
                     <Image src={po.approvedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                   ) : null}
-                  <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                    <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.approvedBy}</Text>
-                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
-                  </View>
+                  {po?.approvedBy ? (
+                    <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                      <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.approvedBy}</Text>
+                      <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                    </View>
+                  ) : null}
                 </View>
               ) : (
                 <View style={{ height: 50 }} />
