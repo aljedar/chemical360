@@ -30,15 +30,15 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
     }
   }
 
-  // PROFORMA invoices can toggle between DRAFT, PENDING, and APPROVED manually via this dropdown
-  const isEditable = type === "PROFORMA" && (status === "PENDING" || status === "APPROVED" || status === "DRAFT")
+  // PROFORMA invoices can toggle between NOT SIGNED, PENDING, and APPROVED manually via this dropdown
+  const isEditable = type === "PROFORMA" && (status === "PENDING" || status === "APPROVED" || status === "DRAFT" || status === "NOT SIGNED")
 
   const badgeProps = {
     className: `rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border border-current/10 transition-all ${
       status === "PAID" || status === "APPROVED" ? "bg-emerald-50/80 text-emerald-600 shadow-sm shadow-emerald-100" :
       status === "PENDING" ? "bg-amber-50 text-amber-600 shadow-sm shadow-amber-100" :
       status === "SENT" ? "bg-[#17686F]/10 text-[#17686F] shadow-sm shadow-[#17686F]/5" :
-      status === "DRAFT" ? "bg-slate-50 text-slate-500" :
+      status === "DRAFT" || status === "NOT SIGNED" ? "bg-slate-50 text-slate-500" :
       "bg-slate-50 text-slate-400"
     }`
   }
@@ -59,10 +59,10 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40 rounded-xl p-2 font-bold uppercase tracking-widest text-[10px]" onClick={(e) => e.stopPropagation()}>
         <DropdownMenuItem 
-          onSelect={() => handleStatusChange("DRAFT")}
+          onSelect={() => handleStatusChange("NOT SIGNED")}
           className="text-slate-500 focus:bg-slate-50 focus:text-slate-700 py-2 cursor-pointer"
         >
-          DRAFT
+          NOT SIGNED
         </DropdownMenuItem>
         <DropdownMenuItem 
           onSelect={() => handleStatusChange("PENDING")}

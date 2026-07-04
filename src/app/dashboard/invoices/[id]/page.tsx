@@ -69,7 +69,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
           {invoice.type === "PROFORMA" && invoice.status !== "SUPERSEDED" && (
             <ReviseProformaDialog invoice={invoice} />
           )}
-          {invoice.status === "DRAFT" && (
+          {(invoice.status === "DRAFT" || invoice.status === "NOT SIGNED") && (
             <MarkSentButton invoiceId={invoice.id} />
           )}
           {invoice.status === "PENDING" && invoice.type === "PROFORMA" && (
