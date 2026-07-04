@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { format } from "date-fns"
+import { InvoiceStatusDropdown } from "@/components/invoices/invoice-status-dropdown"
 
 export type InvoiceRow = {
   id: string
@@ -100,15 +101,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
       
       return (
         <div className="flex items-center gap-2 py-1">
-          <Badge className={`rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border border-current/10 transition-all ${
-            inv.status === "PAID" || inv.status === "APPROVED" ? "bg-emerald-50/80 text-emerald-600 shadow-sm shadow-emerald-100" :
-            inv.status === "PENDING" ? "bg-amber-50 text-amber-600 shadow-sm shadow-amber-100" :
-            inv.status === "SENT" ? "bg-[#17686F]/10 text-[#17686F] shadow-sm shadow-[#17686F]/5" :
-            inv.status === "DRAFT" ? "bg-slate-50 text-slate-500" :
-            "bg-slate-50 text-slate-400"
-          }`}>
-            {inv.status}
-          </Badge>
+          <InvoiceStatusDropdown invoiceId={inv.id} currentStatus={inv.status} type={inv.type} />
           {isOverdue && (
             <Badge className="rounded-xl bg-orange-50 text-orange-600 border border-orange-200 font-black uppercase text-[8px] tracking-[0.2em] px-2.5 py-1 animate-pulse">
               Overdue
