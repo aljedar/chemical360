@@ -172,6 +172,7 @@ export function ReviseProformaDialog({ invoice, customTrigger }: {
             </div>
           </div>
         </div>
+        </div>
 
         <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
           <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={isSubmitting} className="h-12 flex-1 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400">Cancel</Button>
