@@ -11,6 +11,9 @@ import { format } from "date-fns"
 export type InvoiceRow = {
   id: string
   invoiceNumber: string
+  type: string
+  revision: number
+  authorizedBySignature: string | null
   amount: number
   status: string
   issuedAt: Date
@@ -73,6 +76,21 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     },
   },
   {
+    id: "revision",
+    header: () => <div className="text-left text-[#636E72] font-bold text-[10px] uppercase tracking-widest pl-2">Revision / Issue</div>,
+    cell: ({ row }) => {
+      const inv = row.original
+      if (inv.type !== "PROFORMA") return <div className="pl-2">-</div>
+      
+      const isSigned = !!inv.authorizedBySignature
+      return (
+        <div className="flex flex-col py-1 pl-2">
+          <span className="text-[11px] font-bold text-[#1D3534]">REV {inv.revision} - <span className={isSigned ? "text-emerald-600" : "text-amber-600"}>{isSigned ? "Issued" : "NOT SIGNED"}</span></span>
+        </div>
+      )
+    }
+  },
+  {
     accessorKey: "status",
     header: "Status",
     cell: ({ row }) => {
@@ -83,7 +101,8 @@ export const columns: ColumnDef<InvoiceRow>[] = [
       return (
         <div className="flex items-center gap-2 py-1">
           <Badge className={`rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border border-current/10 transition-all ${
-            inv.status === "PAID" ? "bg-emerald-50/80 text-emerald-600 shadow-sm shadow-emerald-100" :
+            inv.status === "PAID" || inv.status === "APPROVED" ? "bg-emerald-50/80 text-emerald-600 shadow-sm shadow-emerald-100" :
+            inv.status === "PENDING" ? "bg-amber-50 text-amber-600 shadow-sm shadow-amber-100" :
             inv.status === "SENT" ? "bg-[#17686F]/10 text-[#17686F] shadow-sm shadow-[#17686F]/5" :
             inv.status === "DRAFT" ? "bg-slate-50 text-slate-500" :
             "bg-slate-50 text-slate-400"

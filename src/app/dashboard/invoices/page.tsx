@@ -21,6 +21,7 @@ export default async function InvoicesPage() {
         invoiceNumber: true,
         type: true,
         revision: true,
+        authorizedBySignature: true,
         amount: true,
         status: true,
         issuedAt: true,
