@@ -535,14 +535,15 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Beneficiary Signature</Text></View>
-              <View style={{ height: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 2, borderRightWidth: 1, borderRightColor: "#000000" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
                 {invoice.authorizedBySignature ? (
-                  <Image src={invoice.authorizedBySignature} style={{ height: 35, width: "80%", objectFit: "contain", opacity: 0.9 }} />
+                  <Image src={invoice.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                 ) : null}
                 {invoice.authorizedByName ? (
-                  <Text style={{ fontSize: 6, fontWeight: "bold", marginTop: 2, textTransform: "uppercase", color: "#333" }}>
-                    {invoice.authorizedByName}
-                  </Text>
+                  <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                    <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.authorizedByName}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.createdAt)}</Text>
+                  </View>
                 ) : null}
               </View>
             </View>

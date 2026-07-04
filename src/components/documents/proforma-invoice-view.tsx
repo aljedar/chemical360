@@ -1,6 +1,7 @@
 "use client"
 
 import { numberToWords } from "@/lib/utils/number-to-words"
+import { formatSignatureDate } from "@/lib/utils/format-signature-date"
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -185,13 +186,14 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
               <div className="p-1.5 border-b border-slate-900">Client's Signature</div>
             </div>
             <div className="flex-1 grid grid-cols-2 relative bg-white">
-              <div className="border-r border-slate-900 h-full flex flex-col items-center justify-center p-2 relative">
+              <div className="border-r border-slate-900 h-full flex flex-row items-center px-2 py-1 relative">
                 {invoice.authorizedBySignature && (
-                   <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[90%] object-contain mix-blend-multiply opacity-90" />
+                   <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
                 )}
                 {invoice.authorizedByName && (
-                   <div className="mt-1 text-center text-[9px] font-bold text-slate-800 uppercase tracking-tight">
-                     {invoice.authorizedByName}
+                   <div className="flex-1 ml-2 flex flex-col justify-center">
+                     <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {invoice.authorizedByName}</div>
+                     <div className="text-[8px] text-slate-600 mt-0.5">Date: {formatSignatureDate(invoice.createdAt)}</div>
                    </div>
                 )}
               </div>
