@@ -441,6 +441,9 @@ model Invoice {
   clientPhone     String?
   lpoNumber       String?
 
+  authorizedByName      String?
+  authorizedBySignature String?
+
   jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
   quotation       Quotation?     @relation(fields: [quotationId], references: [id])
   deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])

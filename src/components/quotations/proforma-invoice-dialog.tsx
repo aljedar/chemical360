@@ -11,7 +11,8 @@ import {
   Settings2,
   CheckCircle2,
   Loader2,
-  AlertCircle
+  AlertCircle,
+  Plus
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -40,6 +41,9 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
   const [open, setOpen] = React.useState(false)
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false)
   const [isPending, setIsPending] = React.useState(false)
+  const [lpoNumber, setLpoNumber] = React.useState(quotation?.clientPurchaseOrder || "")
+  const [authorizedName, setAuthorizedName] = React.useState("")
+  const [signatureImage, setSignatureImage] = React.useState<string | null>(null)
   const router = useRouter()
   const inputStyle = "h-12 rounded-xl border-slate-100 font-bold text-sm bg-slate-50/50"
 
@@ -58,6 +62,14 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
   })
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
+    if (!signatureImage) {
+      toast.error("Signature image is required to issue Proforma")
+      return
+    }
+    if (!authorizedName) {
+      toast.error("Authorized person name is required")
+      return
+    }
     setIsPending(true)
     try {
       const inv = await createProformaInvoice(quotation.id, {
@@ -65,7 +77,10 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
         vatAmount: values.vatAmount,
         paymentTerms: values.paymentTerms || "100% Advance Payment",
         remarks: values.remarks,
-        dueDate: new Date(values.dueDate)
+        dueDate: new Date(values.dueDate),
+        lpoNumber: lpoNumber || undefined,
+        authorizedByName: authorizedName,
+        authorizedBySignature: signatureImage
       })
       toast.success("Proforma Invoice issued")
       setOpen(false)
@@ -144,6 +159,15 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
                     </FormItem>
                   )}
                 />
+                <div className="space-y-2">
+                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Optional LPO Number</FormLabel>
+                  <Input 
+                    value={lpoNumber} 
+                    onChange={(e) => setLpoNumber(e.target.value)} 
+                    className={inputStyle} 
+                    placeholder="Enter LPO..." 
+                  />
+                </div>
               </div>
 
               <FormField
@@ -182,6 +206,46 @@ export function ProformaInvoiceDialog({ quotation, customTrigger }: {
                   </FormItem>
                 )}
               />
+
+              <div className="grid grid-cols-2 gap-6">
+                <div className="space-y-2">
+                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Authorized Person</FormLabel>
+                  <Input 
+                    value={authorizedName} 
+                    onChange={(e) => setAuthorizedName(e.target.value)} 
+                    className={inputStyle} 
+                    placeholder="Enter full name" 
+                  />
+                </div>
+                <div className="space-y-2">
+                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Signature Upload</FormLabel>
+                  <div className="h-12 w-full bg-slate-50/50 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative cursor-pointer hover:bg-slate-100 transition-colors">
+                     <input 
+                       type="file" 
+                       className="absolute inset-0 opacity-0 cursor-pointer" 
+                       accept="image/*"
+                       onChange={(e) => {
+                         const file = e.target.files?.[0];
+                         if (file) {
+                           const reader = new FileReader();
+                           reader.onloadend = () => {
+                             setSignatureImage(reader.result as string);
+                           };
+                           reader.readAsDataURL(file);
+                         }
+                       }}
+                     />
+                     {signatureImage ? (
+                       <img src={signatureImage} alt="Signature" className="h-full w-auto object-contain mix-blend-multiply" />
+                     ) : (
+                       <div className="flex items-center gap-2 text-slate-400 opacity-60">
+                         <Plus className="h-4 w-4 text-[#17686F]" />
+                         <span className="text-[10px] font-black uppercase tracking-widest">Upload Signature</span>
+                       </div>
+                     )}
+                  </div>
+                </div>
+              </div>
 
               <div className="flex items-start gap-4 p-4 bg-amber-50 rounded-2xl border border-amber-100">
                 <AlertCircle className="h-5 w-5 text-amber-500 mt-0.5" />

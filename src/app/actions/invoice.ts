@@ -51,7 +51,10 @@ export async function createProformaInvoice(quotationId: string, data: {
   vatAmount: number,
   paymentTerms: string,
   remarks?: string,
-  dueDate: Date
+  dueDate: Date,
+  lpoNumber?: string,
+  authorizedByName?: string,
+  authorizedBySignature?: string
 }) {
   const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
@@ -68,7 +71,10 @@ export async function createProformaInvoice(quotationId: string, data: {
       dueDate: data.dueDate,
       status: "DRAFT",
       issuedAt: new Date(),
-      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery)."
+      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
+      lpoNumber: data.lpoNumber,
+      authorizedByName: data.authorizedByName,
+      authorizedBySignature: data.authorizedBySignature
     }
   })
 
@@ -255,6 +261,8 @@ export async function reviseProformaInvoice(id: string, updates: {
   deliveryTerms?: string
   dueDate?: Date
   remarks?: string
+  authorizedByName?: string
+  authorizedBySignature?: string
 }) {
   const existing = await prisma.invoice.findUnique({
     where: { id },
@@ -292,6 +300,8 @@ export async function reviseProformaInvoice(id: string, updates: {
       clientEmail: existing.clientEmail,
       clientPhone: existing.clientPhone,
       lpoNumber: existing.lpoNumber,
+      authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
+      authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
       items: {
         create: existing.items.map(i => ({
           jobOrderItemId: i.jobOrderItemId,

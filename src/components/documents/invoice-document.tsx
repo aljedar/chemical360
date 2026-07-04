@@ -535,7 +535,16 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Beneficiary Signature</Text></View>
-              <View style={{ height: 50 }} />
+              <View style={{ height: 50, display: "flex", alignItems: "center", justifyContent: "center", padding: 2, borderRightWidth: 1, borderRightColor: "#000000" }}>
+                {invoice.authorizedBySignature ? (
+                  <Image src={invoice.authorizedBySignature} style={{ height: 35, width: "80%", objectFit: "contain", opacity: 0.9 }} />
+                ) : null}
+                {invoice.authorizedByName ? (
+                  <Text style={{ fontSize: 6, fontWeight: "bold", marginTop: 2, textTransform: "uppercase", color: "#333" }}>
+                    {invoice.authorizedByName}
+                  </Text>
+                ) : null}
+              </View>
             </View>
             <View style={[styles.signatureBoxRight]}>
               <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Client's Signature</Text></View>

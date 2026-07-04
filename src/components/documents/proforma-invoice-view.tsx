@@ -185,7 +185,16 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
               <div className="p-1.5 border-b border-slate-900">Client's Signature</div>
             </div>
             <div className="flex-1 grid grid-cols-2 relative bg-white">
-              <div className="border-r border-slate-900 h-full"></div>
+              <div className="border-r border-slate-900 h-full flex flex-col items-center justify-center p-2 relative">
+                {invoice.authorizedBySignature && (
+                   <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[90%] object-contain mix-blend-multiply opacity-90" />
+                )}
+                {invoice.authorizedByName && (
+                   <div className="mt-1 text-center text-[9px] font-bold text-slate-800 uppercase tracking-tight">
+                     {invoice.authorizedByName}
+                   </div>
+                )}
+              </div>
               <div className="h-full"></div>
 
               {/* PREMIUM STAMP OVERLAY */}

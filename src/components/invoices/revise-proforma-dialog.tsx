@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
-import { Copy, FileEdit, CalendarIcon } from "lucide-react"
+import { Copy, FileEdit, CalendarIcon, Plus } from "lucide-react"
 import { format } from "date-fns"
 import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -28,6 +28,10 @@ export function ReviseProformaDialog({ invoice, customTrigger }: {
   const [paymentTerms, setPaymentTerms] = useState(invoice.paymentTerms || "")
   const [deliveryTerms, setDeliveryTerms] = useState(invoice.deliveryTerms || "")
   const [remarks, setRemarks] = useState(invoice.remarks || "")
+  
+  const [authorizedName, setAuthorizedName] = useState(invoice.authorizedByName || "")
+  const [signatureImage, setSignatureImage] = useState<string | null>(invoice.authorizedBySignature || null)
+  const inputStyle = "h-12 rounded-xl border-slate-100 font-bold text-sm bg-slate-50/50"
 
   async function onSubmit() {
     try {
@@ -36,7 +40,9 @@ export function ReviseProformaDialog({ invoice, customTrigger }: {
         dueDate: date,
         paymentTerms,
         deliveryTerms,
-        remarks
+        remarks,
+        authorizedByName: authorizedName,
+        authorizedBySignature: signatureImage || undefined
       })
       toast.success("Proforma Invoice revised successfully")
       setOpen(false)
@@ -57,16 +63,25 @@ export function ReviseProformaDialog({ invoice, customTrigger }: {
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-2xl bg-white/95 backdrop-blur-xl border-slate-200">
-        <DialogHeader>
-          <DialogTitle className="text-xl font-black uppercase tracking-tight">Revise Proforma Invoice</DialogTitle>
-          <div className="text-sm text-slate-500">
-            Create a new revision based on <span className="font-bold">{invoice.invoiceNumber} REV{invoice.revision || 0}</span>.
+      <DialogContent className="max-w-2xl bg-white border-0 shadow-2xl rounded-[2rem] p-0 overflow-hidden">
+        {/* HEADER */}
+        <div className="bg-[#17686F] p-8 text-white flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
+              <FileEdit className="h-6 w-6" />
+            </div>
+            <div>
+              <DialogTitle className="text-xl font-black uppercase tracking-tight">Revise Proforma Invoice</DialogTitle>
+              <p className="text-[10px] text-white/60 font-bold uppercase tracking-widest mt-1">
+                Create a new revision based on {invoice.invoiceNumber} REV{invoice.revision || 0}
+              </p>
+            </div>
           </div>
-        </DialogHeader>
+        </div>
 
-        <div className="grid grid-cols-2 gap-6 py-4">
-          <div className="col-span-2 md:col-span-1 space-y-2">
+        <div className="p-8 space-y-8">
+          <div className="grid grid-cols-2 gap-6">
+            <div className="col-span-2 md:col-span-1 space-y-2">
             <Label className="text-xs font-bold uppercase text-slate-500">New Due Date</Label>
             <Popover>
               <PopoverTrigger asChild>
@@ -107,26 +122,67 @@ export function ReviseProformaDialog({ invoice, customTrigger }: {
           </div>
 
           <div className="col-span-2 space-y-2">
-            <Label className="text-xs font-bold uppercase text-slate-500">Remarks</Label>
+            <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Remarks</Label>
             <Textarea 
-              className="bg-slate-50 font-medium text-sm border-slate-200" 
+              className="bg-slate-50 font-bold text-sm border-slate-100 rounded-xl p-4" 
               rows={3}
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
               placeholder="Any additional remarks..."
             />
           </div>
+
+          <div className="col-span-2 grid grid-cols-2 gap-6">
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Authorized Person</Label>
+              <Input 
+                value={authorizedName} 
+                onChange={(e) => setAuthorizedName(e.target.value)} 
+                className={inputStyle} 
+                placeholder="Enter full name" 
+              />
+            </div>
+            <div className="space-y-2">
+              <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Signature Upload</Label>
+              <div className="h-12 w-full bg-slate-50/50 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative cursor-pointer hover:bg-slate-100 transition-colors">
+                 <input 
+                   type="file" 
+                   className="absolute inset-0 opacity-0 cursor-pointer" 
+                   accept="image/*"
+                   onChange={(e) => {
+                     const file = e.target.files?.[0];
+                     if (file) {
+                       const reader = new FileReader();
+                       reader.onloadend = () => {
+                         setSignatureImage(reader.result as string);
+                       };
+                       reader.readAsDataURL(file);
+                     }
+                   }}
+                 />
+                 {signatureImage ? (
+                   <img src={signatureImage} alt="Signature" className="h-full w-auto object-contain mix-blend-multiply" />
+                 ) : (
+                   <div className="flex items-center gap-2 text-slate-400 opacity-60">
+                     <Plus className="h-4 w-4 text-[#17686F]" />
+                     <span className="text-[10px] font-black uppercase tracking-widest">Upload Signature</span>
+                   </div>
+                 )}
+              </div>
+            </div>
+          </div>
         </div>
 
-        <div className="flex justify-end gap-3 mt-4">
-          <Button variant="outline" onClick={() => setOpen(false)} disabled={isSubmitting}>Cancel</Button>
+        <div className="p-8 bg-slate-50 border-t border-slate-100 flex gap-4">
+          <Button type="button" variant="ghost" onClick={() => setOpen(false)} disabled={isSubmitting} className="h-12 flex-1 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-400">Cancel</Button>
           <Button 
-            className="bg-[#17686F] hover:bg-[#134645] text-white gap-2 shadow-lg" 
+            className="h-12 flex-1 rounded-xl bg-[#1D3534] text-white font-black uppercase text-[10px] tracking-widest shadow-lg shadow-[#1D3534]/20 border-0" 
             onClick={onSubmit} 
             disabled={isSubmitting}
           >
-            <Copy className="h-4 w-4" /> 
-            {isSubmitting ? "Revising..." : `Create Revision ${invoice.revision ? invoice.revision + 1 : 1}`}
+            {isSubmitting ? "Revising..." : (
+              <><Copy className="h-4 w-4 mr-2" /> Create Revision {invoice.revision ? invoice.revision + 1 : 1}</>
+            )}
           </Button>
         </div>
       </DialogContent>
