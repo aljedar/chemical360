@@ -193,7 +193,8 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "85%",
-    color: "#17686F",
+    backgroundColor: "#17686F",
+    color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
     textAlign: "center",
@@ -214,21 +215,21 @@ const styles = StyleSheet.create({
   wordsRow: {
     flexDirection: "row",
     alignItems: "stretch",
-    minHeight: 20,
+    minHeight: 18,
   },
   wordsLabelCell: {
-    width: "35%",
+    width: "30%",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "normal",
     fontSize: 8,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
     paddingVertical: 4,
   },
   wordsValueCell: {
-    width: "65%",
+    width: "70%",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontWeight: "normal",
@@ -366,12 +367,12 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
 
   return (
     <Document>
-      <Page size="A4" style={[styles.page, { paddingTop: type === "TAX" ? 145 : 40, paddingBottom: type === "TAX" ? 125 : 40 }]}>
+      <Page size="A4" style={[styles.page, { paddingTop: 145, paddingBottom: 125 }]}>
         {/* Absolute Header Overlay */}
-        {headerUrl && type !== "PROFORMA" ? <Image src={headerUrl} style={[styles.headerImage, { height: 131 }]} fixed /> : null}
+        {headerUrl ? <Image src={headerUrl} style={[styles.headerImage, { height: 131 }]} fixed /> : null}
 
         {/* Absolute Footer Overlay */}
-        {footerUrl && type !== "PROFORMA" ? <Image src={footerUrl} style={[styles.footerImage, { height: 112 }]} fixed /> : null}
+        {footerUrl ? <Image src={footerUrl} style={[styles.footerImage, { height: 112 }]} fixed /> : null}
 
         {/* Background Watermark Removed per user request */}
 
