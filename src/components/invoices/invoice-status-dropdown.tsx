@@ -30,8 +30,8 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
     }
   }
 
-  // Only PROFORMA invoices can toggle between PENDING and APPROVED manually via this dropdown
-  const isEditable = type === "PROFORMA" && (status === "PENDING" || status === "APPROVED")
+  // PROFORMA invoices can toggle between DRAFT, PENDING, and APPROVED manually via this dropdown
+  const isEditable = type === "PROFORMA" && (status === "PENDING" || status === "APPROVED" || status === "DRAFT")
 
   const badgeProps = {
     className: `rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border border-current/10 transition-all ${
@@ -58,6 +58,12 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
         </button>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40 rounded-xl p-2 font-bold uppercase tracking-widest text-[10px]">
+        <DropdownMenuItem 
+          onClick={() => handleStatusChange("DRAFT")}
+          className="text-slate-500 focus:bg-slate-50 focus:text-slate-700 py-2 cursor-pointer"
+        >
+          DRAFT
+        </DropdownMenuItem>
         <DropdownMenuItem 
           onClick={() => handleStatusChange("PENDING")}
           className="text-amber-600 focus:bg-amber-50 focus:text-amber-700 py-2 cursor-pointer"
