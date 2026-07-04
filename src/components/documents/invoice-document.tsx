@@ -542,7 +542,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 {invoice.authorizedByName ? (
                   <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                     <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.authorizedByName}</Text>
-                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.createdAt)}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.issuedAt)}</Text>
                   </View>
                 ) : null}
               </View>

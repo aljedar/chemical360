@@ -193,7 +193,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
                 {invoice.authorizedByName && (
                    <div className="flex-1 ml-2 flex flex-col justify-center">
                      <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {invoice.authorizedByName}</div>
-                     <div className="text-[8px] text-slate-600 mt-0.5">Date: {formatSignatureDate(invoice.createdAt)}</div>
+                     <div className="text-[8px] text-slate-600 mt-0.5">Date: {formatSignatureDate(invoice.issuedAt)}</div>
                    </div>
                 )}
               </div>
