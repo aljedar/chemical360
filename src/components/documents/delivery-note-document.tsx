@@ -299,7 +299,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
           ))}
         </View>
 
-        {/* Terms and Conditions */}
+        {/* TERMS AND CONDITIONS */}
         <View style={styles.termsSection}>
           <Text style={styles.termsTitle}>TERMS AND CONDITIONS</Text>
           <View style={styles.termItem}>

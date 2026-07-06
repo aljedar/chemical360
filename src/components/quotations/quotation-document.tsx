@@ -466,8 +466,8 @@ export const QuotationDocument = ({
           </View>
         </View>
 
-        {/* Terms and Conditions */}
-        <Text style={styles.termsTitle}>Terms and Conditions</Text>
+        {/* TERMS AND CONDITIONS */}
+        <Text style={styles.termsTitle}>TERMS AND CONDITIONS</Text>
         <View style={styles.termsList}>
           {quotation?.paymentTerms ? (
             <View style={styles.termItem}>

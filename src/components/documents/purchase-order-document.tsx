@@ -482,7 +482,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
         {/* TERMS & REMARKS BOX */}
         {(po.paymentTerms || po.deliveryTerms || po.leadTime || po.generalRemarks) ? (
           <View style={styles.paymentTermsBox} wrap={false}>
-            <Text style={{ fontSize: 8, fontWeight: "bold", color: "#000000", marginBottom: 4 }}>Terms and Conditions:</Text>
+            <Text style={{ fontSize: 8, fontWeight: "bold", color: "#000000", marginBottom: 4 }}>TERMS AND CONDITIONS:</Text>
             {po.paymentTerms && (
               <Text style={styles.paymentTermsText}>- Payment Terms: {po.paymentTerms}</Text>
             )}
