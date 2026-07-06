@@ -49,19 +49,19 @@ const styles = StyleSheet.create({
   metaTable: {
     width: "50%",
     borderWidth: 1,
-    borderColor: "#000000",
+    borderRightColor: "#000000",
   },
   metaRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 16,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   metaRowLast: {
     flexDirection: "row",
     minHeight: 16,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   metaLabelDark: {
     width: "35%",
@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     padding: 4,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#ffffff",
+    borderRightColor: "#000000",
   },
   metaValueDark: {
     width: "45%",
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     padding: 4,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#ffffff",
+    borderRightColor: "#000000",
   },
   metaRevDark: {
     width: "20%",
@@ -128,7 +128,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   tableHeaderCell: {
     color: "#ffffff",
@@ -141,7 +141,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 22,
-    alignItems: "center",
+    alignItems: "stretch",
     backgroundColor: "#ffffff",
   },
   col1: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
@@ -151,11 +151,11 @@ const styles = StyleSheet.create({
   col5: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
   col6: { width: "15%", textAlign: "center", padding: 4 },
 
-  col1Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#ffffff", textAlign: "center", padding: 4 },
-  col2Header: { width: "40%", borderRightWidth: 1, borderRightColor: "#ffffff", textAlign: "center", padding: 4 },
-  col3Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#ffffff", textAlign: "center", padding: 4 },
-  col4Header: { width: "15%", borderRightWidth: 1, borderRightColor: "#ffffff", textAlign: "center", padding: 4 },
-  col5Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#ffffff", textAlign: "center", padding: 4 },
+  col1Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col2Header: { width: "40%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col3Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col4Header: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col5Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
   col6Header: { width: "15%", textAlign: "center", padding: 4 },
 
   summaryRow: {
@@ -163,7 +163,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 18,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   summaryLabelCell: {
     width: "85%",
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
   wordsRow: {
     flexDirection: "row",
     minHeight: 18,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   wordsLabelCell: {
     width: "30%",
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     fontWeight: "normal",
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#ffffff",
+    borderRightColor: "#000000",
     padding: 4,
   },
   wordsValueCell: {
@@ -263,6 +263,21 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderWidth: 1,
     borderColor: "#000000",
+  },
+  signatureDataRow: {
+    flexDirection: "row",
+    minHeight: 60,
+    alignItems: "stretch",
+  },
+  signatureDataCell: {
+    width: "50%",
+    padding: 10,
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
+  },
+  signatureDataCellLast: {
+    width: "50%",
+    padding: 10,
   },
   sigBoxLeft: {
     width: "50%",
@@ -510,7 +525,7 @@ export const QuotationDocument = ({
               ) : null}
               {quotation?.preparedBy ? (
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.preparedBy}</Text>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.preparedBy.name}</Text>
                   <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.createdAt)}</Text>
                 </View>
               ) : null}
@@ -526,8 +541,8 @@ export const QuotationDocument = ({
               ) : null}
               {quotation?.approvedBy ? (
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.approvedBy}</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.createdAt)}</Text>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.approvedBy.name}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.approvedAt)}</Text>
                 </View>
               ) : null}
             </View>

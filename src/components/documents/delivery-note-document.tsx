@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
     minHeight: 18,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   metaRowLast: {
     borderBottomWidth: 0,
@@ -105,6 +105,7 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.primary,
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
+    alignItems: "stretch",
   },
   tableHeaderCol: {
     color: "#ffffff",
@@ -120,7 +121,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
     minHeight: 20,
-    alignItems: "center",
+    alignItems: "stretch",
   },
   tableRowLast: {
     borderBottomWidth: 0,

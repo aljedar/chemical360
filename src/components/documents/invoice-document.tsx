@@ -70,10 +70,12 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     minHeight: 20,
+    alignItems: "stretch",
   },
   metaRowLast: {
     flexDirection: "row",
     minHeight: 20,
+    alignItems: "stretch",
   },
   metaLabelCell: {
     backgroundColor: "#ffffff",
@@ -155,7 +157,6 @@ const styles = StyleSheet.create({
     color: "#ffffff",
     fontSize: 7.5,
     fontWeight: "normal",
-    textTransform: "uppercase",
     paddingHorizontal: 4,
     paddingVertical: 6,
   },
@@ -245,7 +246,6 @@ const styles = StyleSheet.create({
     fontSize: 10,
     fontWeight: "normal",
     color: "#000000",
-    textTransform: "uppercase",
     marginBottom: 6,
   },
   beneficiaryItem: {
