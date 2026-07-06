@@ -50,10 +50,10 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
 
   return (
     <Select value={status} onValueChange={handleStatusChange} disabled={loading}>
-      <SelectTrigger className="border-none p-0 focus:ring-0 focus:ring-offset-0 bg-transparent h-auto shadow-none w-auto [&>svg]:hidden">
-        <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80`}>
+      <SelectTrigger className="border-none p-0 focus:ring-0 focus:ring-offset-0 bg-transparent h-auto shadow-none w-auto [&>svg]:hidden [&>span]:line-clamp-none [&>span]:overflow-visible [&>span]:w-full">
+        <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80 whitespace-nowrap`}>
           {status}
-          <ChevronDown className="h-3 w-3 opacity-50" />
+          <ChevronDown className="h-3 w-3 opacity-50 shrink-0" />
         </Badge>
       </SelectTrigger>
       <SelectContent align="end" className="w-40 rounded-xl font-bold uppercase tracking-widest text-[10px]">
