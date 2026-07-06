@@ -5,11 +5,12 @@ import { Badge } from "@/components/ui/badge"
 import { updateInvoiceStatus } from "@/app/actions/invoice"
 import { toast } from "sonner"
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { ChevronDown } from "lucide-react"
 
 export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invoiceId: string, currentStatus: string, type: string }) {
@@ -49,33 +50,33 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
   }
 
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger disabled={loading} className="focus:outline-none flex items-center gap-1.5 active:scale-95 transition-transform border-none bg-transparent p-0">
+    <Select value={status} onValueChange={handleStatusChange} disabled={loading}>
+      <SelectTrigger className="border-none p-0 focus:ring-0 focus:ring-offset-0 bg-transparent h-auto shadow-none w-auto [&>svg]:hidden">
         <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80`}>
-          {status}
+          <SelectValue placeholder={status} />
           <ChevronDown className="h-3 w-3 opacity-50" />
         </Badge>
-      </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40 rounded-xl p-2 font-bold uppercase tracking-widest text-[10px]">
-        <DropdownMenuItem 
-          onClick={() => handleStatusChange("NOT SIGNED")}
+      </SelectTrigger>
+      <SelectContent align="end" className="w-40 rounded-xl font-bold uppercase tracking-widest text-[10px]">
+        <SelectItem 
+          value="NOT SIGNED"
           className="text-slate-500 focus:bg-slate-50 focus:text-slate-700 py-2 cursor-pointer"
         >
           NOT SIGNED
-        </DropdownMenuItem>
-        <DropdownMenuItem 
-          onClick={() => handleStatusChange("PENDING")}
+        </SelectItem>
+        <SelectItem 
+          value="PENDING"
           className="text-amber-600 focus:bg-amber-50 focus:text-amber-700 py-2 cursor-pointer"
         >
           PENDING
-        </DropdownMenuItem>
-        <DropdownMenuItem 
-          onClick={() => handleStatusChange("APPROVED")}
+        </SelectItem>
+        <SelectItem 
+          value="APPROVED"
           className="text-emerald-600 focus:bg-emerald-50 focus:text-emerald-700 py-2 cursor-pointer"
         >
           APPROVED
-        </DropdownMenuItem>
-      </DropdownMenuContent>
-    </DropdownMenu>
+        </SelectItem>
+      </SelectContent>
+    </Select>
   )
 }
