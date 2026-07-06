@@ -51,14 +51,14 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild disabled={loading}>
-        <button type="button" className="focus:outline-none flex items-center gap-1.5 active:scale-95 transition-transform" onClick={(e) => e.stopPropagation()}>
+        <button type="button" className="focus:outline-none flex items-center gap-1.5 active:scale-95 transition-transform">
           <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80`}>
             {status}
             <ChevronDown className="h-3 w-3 opacity-50" />
           </Badge>
         </button>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-40 rounded-xl p-2 font-bold uppercase tracking-widest text-[10px]" onClick={(e) => e.stopPropagation()}>
+      <DropdownMenuContent align="end" className="w-40 rounded-xl p-2 font-bold uppercase tracking-widest text-[10px]">
         <DropdownMenuItem 
           onSelect={() => handleStatusChange("NOT SIGNED")}
           className="text-slate-500 focus:bg-slate-50 focus:text-slate-700 py-2 cursor-pointer"
