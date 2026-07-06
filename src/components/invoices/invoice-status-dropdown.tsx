@@ -50,29 +50,27 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger asChild disabled={loading}>
-        <button type="button" className="focus:outline-none flex items-center gap-1.5 active:scale-95 transition-transform">
-          <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80`}>
-            {status}
-            <ChevronDown className="h-3 w-3 opacity-50" />
-          </Badge>
-        </button>
+      <DropdownMenuTrigger disabled={loading} className="focus:outline-none flex items-center gap-1.5 active:scale-95 transition-transform border-none bg-transparent p-0">
+        <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80`}>
+          {status}
+          <ChevronDown className="h-3 w-3 opacity-50" />
+        </Badge>
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" className="w-40 rounded-xl p-2 font-bold uppercase tracking-widest text-[10px]">
         <DropdownMenuItem 
-          onSelect={() => handleStatusChange("NOT SIGNED")}
+          onClick={() => handleStatusChange("NOT SIGNED")}
           className="text-slate-500 focus:bg-slate-50 focus:text-slate-700 py-2 cursor-pointer"
         >
           NOT SIGNED
         </DropdownMenuItem>
         <DropdownMenuItem 
-          onSelect={() => handleStatusChange("PENDING")}
+          onClick={() => handleStatusChange("PENDING")}
           className="text-amber-600 focus:bg-amber-50 focus:text-amber-700 py-2 cursor-pointer"
         >
           PENDING
         </DropdownMenuItem>
         <DropdownMenuItem 
-          onSelect={() => handleStatusChange("APPROVED")}
+          onClick={() => handleStatusChange("APPROVED")}
           className="text-emerald-600 focus:bg-emerald-50 focus:text-emerald-700 py-2 cursor-pointer"
         >
           APPROVED
