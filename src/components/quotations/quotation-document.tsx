@@ -72,7 +72,7 @@ const styles = StyleSheet.create({
     padding: 4,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
   },
   metaValueDark: {
     width: "45%",
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     padding: 4,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
   },
   metaRevDark: {
     width: "20%",
@@ -199,7 +199,7 @@ const styles = StyleSheet.create({
     fontWeight: "normal",
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
     padding: 4,
   },
   wordsValueCell: {

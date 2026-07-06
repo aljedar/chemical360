@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 4,
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
     textAlign: "center",
   },
   wordsValueCell: {
