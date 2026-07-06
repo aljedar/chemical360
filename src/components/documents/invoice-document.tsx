@@ -69,12 +69,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    minHeight: 20,
+    
     alignItems: "stretch",
   },
   metaRowLast: {
     flexDirection: "row",
-    minHeight: 20,
+    
     alignItems: "stretch",
   },
   metaLabelCell: {
@@ -164,7 +164,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    minHeight: 22,
+    
     alignItems: "stretch",
   },
   tableRowEven: {
@@ -189,7 +189,7 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     backgroundColor: "#17686F",
-    minHeight: 20,
+    
     alignItems: "stretch",
   },
   summaryLabelCell: {
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
   wordsRow: {
     flexDirection: "row",
     alignItems: "stretch",
-    minHeight: 18,
+    
   },
   wordsLabelCell: {
     width: "30%",
@@ -272,7 +272,7 @@ const styles = StyleSheet.create({
     borderColor: "#000000",
     padding: 6,
     marginTop: 8,
-    minHeight: 45,
+    
   },
   customPaymentTermsBox: {
     borderWidth: 1,
@@ -438,43 +438,43 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         <View style={styles.table}>
           {/* TABLE HEADER */}
           <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCol, styles.colNoHeader]}>Item N°</Text>
-            <Text style={[styles.tableHeaderCol, styles.colDescHeader]}>Item Description</Text>
-            <Text style={[styles.tableHeaderCol, styles.colUnitHeader]}>Unit</Text>
-            <Text style={[styles.tableHeaderCol, styles.colPriceHeader]}>Unit Price (AED)</Text>
-            <Text style={[styles.tableHeaderCol, styles.colQtyHeader]}>Quantity</Text>
-            <Text style={[styles.tableHeaderCol, styles.colAmountHeader]}>Amount (AED)</Text>
+            <View style={styles.colNoHeader}><Text style={styles.tableHeaderCol}>Item N°</Text></View>
+            <View style={styles.colDescHeader}><Text style={styles.tableHeaderCol}>Item Description</Text></View>
+            <View style={styles.colUnitHeader}><Text style={styles.tableHeaderCol}>Unit</Text></View>
+            <View style={styles.colPriceHeader}><Text style={styles.tableHeaderCol}>Unit Price (AED)</Text></View>
+            <View style={styles.colQtyHeader}><Text style={styles.tableHeaderCol}>Quantity</Text></View>
+            <View style={styles.colAmountHeader}><Text style={styles.tableHeaderCol}>Amount (AED)</Text></View>
           </View>
 
           {/* TABLE ROWS */}
           {items.map((item: any, idx: number) => (
             <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven]} wrap={false}>
-              <Text style={styles.colNo}>{idx + 1}</Text>
-              <Text style={styles.colDesc}>{item.description}</Text>
-              <Text style={styles.colUnit}>{item.unit}</Text>
-              <Text style={styles.colPrice}>{formatNum(item.price)}</Text>
-              <Text style={styles.colQty}>{formatNum(item.qty)}</Text>
-              <Text style={styles.colAmount}>{formatNum(item.price * item.qty)}</Text>
+              <View style={styles.colNo}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{idx + 1}</Text></View>
+              <View style={styles.colDesc}><Text style={{ textAlign: "left", fontSize: 7.5, color: "#000000" }}>{item.description}</Text></View>
+              <View style={styles.colUnit}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.unit}</Text></View>
+              <View style={styles.colPrice}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{formatNum(item.price)}</Text></View>
+              <View style={styles.colQty}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{formatNum(item.qty)}</Text></View>
+              <View style={styles.colAmount}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{formatNum(item.price * item.qty)}</Text></View>
             </View>
           ))}
 
           {/* TOTALS */}
           <View style={styles.summaryRow} wrap={false}>
-            <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
-            <Text style={styles.summaryValueCell}>{formatNum(subtotal)}</Text>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Subtotal Before Tax</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(subtotal)}</Text></View>
           </View>
           <View style={styles.summaryRow} wrap={false}>
-            <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
-            <Text style={styles.summaryValueCell}>{formatNum(invoice.vatAmount)}</Text>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Tax (VAT 5%)</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(invoice.vatAmount)}</Text></View>
           </View>
           <View style={styles.summaryRow} wrap={false}>
-            <Text style={styles.summaryLabelCell}>Total Amount After Tax</Text>
-            <Text style={styles.summaryValueCell}>{formatNum(total)}</Text>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total Amount After Tax</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(total)}</Text></View>
           </View>
 
           {/* TOTAL IN WORDS */}
           <View style={styles.wordsRow} wrap={false}>
-            <View style={styles.wordsLabelCell}><Text>Total in Words</Text></View>
+            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text>Total in Words</Text></View>
             <View style={styles.wordsValueCell}><Text>{totalInWords}</Text></View>
           </View>
         </View>

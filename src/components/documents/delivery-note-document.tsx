@@ -64,7 +64,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
-    minHeight: 18,
+    
     alignItems: "stretch",
   },
   metaRowLast: {
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
-    minHeight: 20,
+    
     alignItems: "stretch",
   },
   tableRowLast: {
@@ -172,7 +172,7 @@ const styles = StyleSheet.create({
   remarksBox: {
     borderWidth: 1,
     borderColor: THEME.border,
-    minHeight: 60,
+    
     marginTop: 2,
     marginBottom: 15,
   },

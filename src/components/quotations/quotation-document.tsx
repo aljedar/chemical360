@@ -55,12 +55,12 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    minHeight: 16,
+    
     alignItems: "stretch",
   },
   metaRowLast: {
     flexDirection: "row",
-    minHeight: 16,
+    
     alignItems: "stretch",
   },
   metaLabelDark: {
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    minHeight: 22,
+    
     alignItems: "stretch",
   },
   tableHeaderCell: {
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    minHeight: 22,
+    
     alignItems: "stretch",
     backgroundColor: "#ffffff",
   },
@@ -162,7 +162,7 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    minHeight: 18,
+    
     alignItems: "stretch",
   },
   summaryLabelCell: {
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   
   wordsRow: {
     flexDirection: "row",
-    minHeight: 18,
+    
     alignItems: "stretch",
   },
   wordsLabelCell: {
@@ -266,7 +266,7 @@ const styles = StyleSheet.create({
   },
   signatureDataRow: {
     flexDirection: "row",
-    minHeight: 60,
+    
     alignItems: "stretch",
   },
   signatureDataCell: {
@@ -421,48 +421,48 @@ export const QuotationDocument = ({
         <View style={styles.table}>
           {/* Header */}
           <View style={styles.tableHeaderRow}>
-            <Text style={[styles.tableHeaderCell, styles.col1Header]}>Item N°</Text>
-            <Text style={[styles.tableHeaderCell, styles.col2Header]}>Item Description</Text>
-            <Text style={[styles.tableHeaderCell, styles.col3Header]}>Unit</Text>
-            <Text style={[styles.tableHeaderCell, styles.col4Header]}>Unit Price (AED)</Text>
-            <Text style={[styles.tableHeaderCell, styles.col5Header]}>Quantity</Text>
-            <Text style={[styles.tableHeaderCell, styles.col6Header]}>Amount (AED)</Text>
+            <View style={styles.col1Header}><Text style={styles.tableHeaderCell}>Item N°</Text></View>
+            <View style={styles.col2Header}><Text style={styles.tableHeaderCell}>Item Description</Text></View>
+            <View style={styles.col3Header}><Text style={styles.tableHeaderCell}>Unit</Text></View>
+            <View style={styles.col4Header}><Text style={styles.tableHeaderCell}>Unit Price (AED)</Text></View>
+            <View style={styles.col5Header}><Text style={styles.tableHeaderCell}>Quantity</Text></View>
+            <View style={styles.col6Header}><Text style={styles.tableHeaderCell}>Amount (AED)</Text></View>
           </View>
 
           {/* Rows */}
           {mappedItems.map((item, idx) => (
             <View key={idx} style={styles.tableDataRow} wrap={false}>
-              <Text style={styles.col1}>{idx + 1}</Text>
-              <Text style={styles.col2}>{item.description}</Text>
-              <Text style={styles.col3}>{item.unit}</Text>
-              <Text style={styles.col4}>{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
-              <Text style={styles.col5}>{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
-              <Text style={styles.col6}>{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+              <View style={styles.col1}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{idx + 1}</Text></View>
+              <View style={styles.col2}><Text style={{ textAlign: "left", fontSize: 7.5, color: "#000000" }}>{item.description}</Text></View>
+              <View style={styles.col3}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.unit}</Text></View>
+              <View style={styles.col4}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
+              <View style={styles.col5}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
+              <View style={styles.col6}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
             </View>
           ))}
 
           {/* Subtotal */}
           <View style={styles.summaryRow} wrap={false}>
-            <Text style={styles.summaryLabelCell}>Subtotal Before Tax</Text>
-            <Text style={styles.summaryValueCell}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Subtotal Before Tax</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
           </View>
 
           {/* VAT */}
           <View style={styles.summaryRow} wrap={false}>
-            <Text style={styles.summaryLabelCell}>Tax (VAT 5%)</Text>
-            <Text style={styles.summaryValueCell}>{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Tax (VAT 5%)</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
           </View>
 
           {/* Total */}
           <View style={styles.summaryRow} wrap={false}>
-            <Text style={styles.summaryLabelCell}>Total Amount</Text>
-            <Text style={styles.summaryValueCell}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total Amount</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
           </View>
 
           {/* Words */}
           <View style={styles.wordsRow} wrap={false}>
-            <Text style={styles.wordsLabelCell}>Total in Words</Text>
-            <Text style={styles.wordsValueCell}>{totalInWords}</Text>
+            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total in Words</Text></View>
+            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>{totalInWords}</Text></View>
           </View>
         </View>
 
