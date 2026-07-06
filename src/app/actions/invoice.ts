@@ -272,47 +272,53 @@ export async function reviseProformaInvoice(id: string, updates: {
   if (!existing) throw new Error("Invoice not found")
   if (existing.type !== "PROFORMA") throw new Error("Can only revise Proforma Invoices")
 
-  // Mark old as superseded
-  await prisma.invoice.update({
-    where: { id },
-    data: { status: "SUPERSEDED" }
-  })
+  const baseNumber = existing.invoiceNumber.split('-REV')[0]
+  const newRevisionNumber = existing.revision + 1
+  const newInvoiceNumber = `${baseNumber}-REV${newRevisionNumber}`
 
-  // Create new revision
-  const newInvoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber: existing.invoiceNumber,
-      type: "PROFORMA",
-      revision: existing.revision + 1,
-      jobOrderId: existing.jobOrderId,
-      quotationId: existing.quotationId,
-      amount: existing.amount,
-      vatAmount: existing.vatAmount,
-      status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "NOT SIGNED",
-      issuedAt: new Date(),
-      dueDate: updates.dueDate ?? existing.dueDate,
-      paymentTerms: updates.paymentTerms ?? existing.paymentTerms,
-      deliveryTerms: updates.deliveryTerms ?? existing.deliveryTerms,
-      remarks: updates.remarks ?? existing.remarks,
-      clientName: existing.clientName,
-      clientTrn: existing.clientTrn,
-      clientAddress: existing.clientAddress,
-      clientEmail: existing.clientEmail,
-      clientPhone: existing.clientPhone,
-      lpoNumber: existing.lpoNumber,
-      authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
-      authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
-      items: {
-        create: existing.items.map(i => ({
-          jobOrderItemId: i.jobOrderItemId,
-          description: i.description,
-          unit: i.unit,
-          unitPrice: i.unitPrice,
-          quantity: i.quantity,
-          total: i.total
-        }))
+  const newInvoice = await prisma.$transaction(async (tx) => {
+    // Mark old as superseded
+    await tx.invoice.update({
+      where: { id },
+      data: { status: "SUPERSEDED" }
+    })
+
+    // Create new revision
+    return await tx.invoice.create({
+      data: {
+        invoiceNumber: newInvoiceNumber,
+        type: "PROFORMA",
+        revision: newRevisionNumber,
+        jobOrderId: existing.jobOrderId,
+        quotationId: existing.quotationId,
+        amount: existing.amount,
+        vatAmount: existing.vatAmount,
+        status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "NOT SIGNED",
+        issuedAt: new Date(),
+        dueDate: updates.dueDate ?? existing.dueDate,
+        paymentTerms: updates.paymentTerms ?? existing.paymentTerms,
+        deliveryTerms: updates.deliveryTerms ?? existing.deliveryTerms,
+        remarks: updates.remarks ?? existing.remarks,
+        clientName: existing.clientName,
+        clientTrn: existing.clientTrn,
+        clientAddress: existing.clientAddress,
+        clientEmail: existing.clientEmail,
+        clientPhone: existing.clientPhone,
+        lpoNumber: existing.lpoNumber,
+        authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
+        authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
+        items: {
+          create: existing.items.map(i => ({
+            jobOrderItemId: i.jobOrderItemId,
+            description: i.description,
+            unit: i.unit,
+            unitPrice: i.unitPrice,
+            quantity: i.quantity,
+            total: i.total
+          }))
+        }
       }
-    }
+    })
   })
 
   revalidatePath("/dashboard/invoices")

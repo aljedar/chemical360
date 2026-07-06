@@ -31,7 +31,7 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
   }
 
   // PROFORMA invoices can toggle between NOT SIGNED, PENDING, and APPROVED manually via this dropdown
-  const isEditable = type === "PROFORMA" && (status === "PENDING" || status === "APPROVED" || status === "DRAFT" || status === "NOT SIGNED")
+  const isEditable = type === "PROFORMA" && (status === "PENDING" || status === "APPROVED" || status === "DRAFT" || status === "NOT SIGNED" || status === "SUPERSEDED")
 
   const badgeProps = {
     className: `rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border border-current/10 transition-all ${
@@ -39,6 +39,7 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
       status === "PENDING" ? "bg-amber-50 text-amber-600 shadow-sm shadow-amber-100" :
       status === "SENT" ? "bg-[#17686F]/10 text-[#17686F] shadow-sm shadow-[#17686F]/5" :
       status === "DRAFT" || status === "NOT SIGNED" ? "bg-slate-50 text-slate-500" :
+      status === "SUPERSEDED" ? "bg-slate-50 text-slate-400" :
       "bg-slate-50 text-slate-400"
     }`
   }
