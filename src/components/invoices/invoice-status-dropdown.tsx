@@ -9,7 +9,6 @@ import {
   SelectContent,
   SelectItem,
   SelectTrigger,
-  SelectValue,
 } from "@/components/ui/select"
 import { ChevronDown } from "lucide-react"
 
@@ -53,7 +52,7 @@ export function InvoiceStatusDropdown({ invoiceId, currentStatus, type }: { invo
     <Select value={status} onValueChange={handleStatusChange} disabled={loading}>
       <SelectTrigger className="border-none p-0 focus:ring-0 focus:ring-offset-0 bg-transparent h-auto shadow-none w-auto [&>svg]:hidden">
         <Badge {...badgeProps} className={`${badgeProps.className} flex items-center gap-1.5 hover:opacity-80`}>
-          <SelectValue placeholder={status} />
+          {status}
           <ChevronDown className="h-3 w-3 opacity-50" />
         </Badge>
       </SelectTrigger>
