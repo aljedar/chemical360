@@ -402,12 +402,18 @@ export async function createJournalEntry(data: {
       throw new Error(`Cannot post journal entry. The accounting period '${closedPeriod.name}' for this date is CLOSED.`);
     }
 
-    const totalDebit = data.lines.reduce((sum, l) => sum + l.debit, 0);
+    // 1a. Reject empty lines (both debit=0 and credit=0)
+    const emptyLine = data.lines.find(l => l.debit === 0 && l.credit === 0);
+    if (emptyLine) {
+      throw new Error("Empty lines not allowed");
+    }
+
+    const totalDebit  = data.lines.reduce((sum, l) => sum + l.debit,  0);
     const totalCredit = data.lines.reduce((sum, l) => sum + l.credit, 0);
 
-    // Strict Double-Entry validation (math using EPSILON for floats)
+    // 1b. Reject unbalanced entries
     if (Math.abs(totalDebit - totalCredit) > 0.01) {
-      throw new Error(`Debits and Credits must balance. Debits: ${totalDebit}, Credits: ${totalCredit}`);
+      throw new Error("Journal is not balanced");
     }
 
     const entry = await prisma.journalEntry.create({
@@ -529,8 +535,9 @@ export async function deleteJournalEntry(id: string) {
 
     if (!entry) throw new Error("Journal entry not found");
 
+    // POSTED entries are immutable — must use reverseJournalEntry instead
     if (entry.status === "POSTED") {
-      throw new Error("Cannot delete a POSTED journal entry. Please reverse it instead.");
+      throw new Error("Posted entries cannot be modified");
     }
 
     // 1. Revert Invoices / Bills if they were affected
@@ -718,11 +725,13 @@ export async function reverseJournalEntry(originalId: string, reversalDate: Date
 
     const reversalEntry = await prisma.journalEntry.create({
       data: {
-        date: reversalDate,
+        date:        reversalDate,
         description: `Reversal: ${original.description} - ${reason}`,
-        reference: `REV-${original.reference || original.id.substring(0,6)}`,
-        status: "POSTED",
-        createdBy: "SYSTEM",
+        reference:   `REV-${original.reference || original.id.substring(0, 6)}`,
+        status:      "POSTED",
+        sourceType:  "MANUAL",
+        reversalOf:  originalId,   // ← links back to the original entry
+        createdBy:   "SYSTEM",
         lines: {
           create: reversedLines
         }
