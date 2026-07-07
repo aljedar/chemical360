@@ -7,25 +7,29 @@ export async function createInvoice(jobOrderId: string, remarks?: string) {
   const jobOrder = await prisma.jobOrder.findUnique({
     where: { id: jobOrderId },
     include: {
+      client: true,
       quotation: {
         include: {
-          quotationItems: true
+          quotationItems: true,
+          enquiry: { include: { client: true } }
         }
       }
     }
   })
 
   if (!jobOrder) throw new Error("Job Order not found")
-  
+
+  // Snapshot client details at time of invoice creation
+  const client = jobOrder.quotation?.enquiry?.client || jobOrder.client
+
   // Calculate amounts from Job Order Totals
   const subtotal = jobOrder.totalPrice || 0
   const vatAmount = subtotal * 0.05
   const total = subtotal + vatAmount
 
-  // Generate unique invoice number: INV-YEAR-RANDOM
   const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-  const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
+  const invoiceNumber = `JSF-TINV-${year}-${randomSuffix}`
 
   const invoice = await prisma.invoice.create({
     data: {
@@ -37,7 +41,13 @@ export async function createInvoice(jobOrderId: string, remarks?: string) {
       status: "DRAFT",
       issuedAt: new Date(),
       dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-      remarks: remarks || "- CDC (100 % payment by cheque on delivery)."
+      remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
+      // Always snapshot client info so AR Aging, PDC list, ledger never show "Unknown"
+      clientName:    client?.name    || null,
+      clientEmail:   client?.email   || null,
+      clientTrn:     client?.trn     || null,
+      clientAddress: client?.address || null,
+      clientPhone:   client?.phone   || null,
     }
   })
 
@@ -58,7 +68,14 @@ export async function createProformaInvoice(quotationId: string, data: {
 }) {
   const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-  const invoiceNumber = `JSF-PRO-25-${randomSuffix}`
+  const invoiceNumber = `JSF-PRO-${year}-${randomSuffix}`
+
+  // Resolve client from quotation chain — snapshot so it always shows correctly
+  const quotation = await prisma.quotation.findUnique({
+    where: { id: quotationId },
+    include: { enquiry: { include: { client: true } } }
+  })
+  const client = quotation?.enquiry?.client
 
   const invoice = await prisma.invoice.create({
     data: {
@@ -74,7 +91,13 @@ export async function createProformaInvoice(quotationId: string, data: {
       remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
       lpoNumber: data.lpoNumber,
       authorizedByName: data.authorizedByName,
-      authorizedBySignature: data.authorizedBySignature
+      authorizedBySignature: data.authorizedBySignature,
+      // Always snapshot client info on creation
+      clientName:    client?.name    || null,
+      clientEmail:   client?.email   || null,
+      clientTrn:     client?.trn     || null,
+      clientAddress: client?.address || null,
+      clientPhone:   client?.phone   || null,
     }
   })
 
