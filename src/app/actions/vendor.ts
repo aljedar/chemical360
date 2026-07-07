@@ -47,44 +47,12 @@ export async function createVendorBill(data: {
     }
   });
 
-  // Fetch Accounts Payable and VAT Input
-  const apAccount = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2000" } }); // Typical AP
-  const vatInputAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1300" } }); // Typical VAT Input
-  const expenseAcc = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
-
-  if (apAccount && expenseAcc) {
-    const lines = [];
-    const expenseSubtotal = data.amount - data.vatAmount;
-
-    // Debit Expense
-    lines.push({ accountId: expenseAcc.id, debit: expenseSubtotal, credit: 0 });
-
-    // Debit VAT Input
-    if (data.vatAmount > 0 && vatInputAcc) {
-      lines.push({ accountId: vatInputAcc.id, debit: data.vatAmount, credit: 0 });
-    }
-
-    // Credit Accounts Payable
-    lines.push({ accountId: apAccount.id, debit: 0, credit: data.amount });
-
-    const journalResult = await createJournalEntry({
-      date: data.date,
-      description: `Vendor Bill: ${data.billNumber} from ${data.vendorName}`,
-      reference: data.billNumber,
-      lines
-    });
-
-    if (journalResult.success && journalResult.entry) {
-      await prisma.vendorBill.update({
-        where: { id: bill.id },
-        data: { journalEntryId: journalResult.entry.id }
-      });
-    }
-  }
+  const { generateVendorBillJournalEntry } = await import("@/app/actions/accounting");
+  await generateVendorBillJournalEntry(bill.id);
 
   revalidatePath("/dashboard/accounts/vendor-bills");
   revalidatePath("/dashboard/accounts/journals");
-  return bill;
+  return { success: true, bill };
 }
 
 export async function getVendorPayments() {

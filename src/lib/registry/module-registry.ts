@@ -57,6 +57,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     section: "Control Panel",
     status: "ACTIVE"
   },
+  {
+    id: "approvals",
+    name: "Approvals",
+    href: "/dashboard/approvals",
+    icon: ShieldCheck,
+    roles: ["ADMIN", "MANAGER"],
+    section: "Control Panel",
+    status: "ACTIVE"
+  },
 
   // 2. Sales (CRM & Commerce)
   {

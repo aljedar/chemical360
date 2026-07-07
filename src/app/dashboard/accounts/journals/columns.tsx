@@ -98,21 +98,23 @@ export const columns: ColumnDef<JournalEntryRow>[] = [
     id: "actions",
     cell: ({ row }) => {
       const entryId = row.original.id;
-      return <JournalActions id={entryId} />;
+      const status = row.original.status;
+      return <JournalActions id={entryId} status={status} />;
     },
   },
 ]
 
 import { useState } from "react"
 import { toast } from "sonner"
-import { deleteJournalEntry } from "@/app/actions/accounting"
-import { Trash2, Loader2 } from "lucide-react"
+import { deleteJournalEntry, reverseJournalEntry } from "@/app/actions/accounting"
+import { Trash2, Loader2, RotateCcw } from "lucide-react"
 
-function JournalActions({ id }: { id: string }) {
+function JournalActions({ id, status }: { id: string, status: string }) {
   const [isDeleting, setIsDeleting] = useState(false);
+  const [isReversing, setIsReversing] = useState(false);
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this journal entry? This will reverse any linked invoices/bills.")) return;
+    if (!confirm("Are you sure you want to delete this DRAFT journal entry?")) return;
     
     setIsDeleting(true);
     try {
@@ -129,17 +131,50 @@ function JournalActions({ id }: { id: string }) {
     }
   };
 
+  const handleReverse = async () => {
+    if (!confirm("Are you sure you want to reverse this POSTED journal entry?")) return;
+
+    setIsReversing(true);
+    try {
+      const res = await reverseJournalEntry(id);
+      if (res?.success) {
+        toast.success("Journal entry reversed successfully");
+      } else {
+        toast.error(res?.error || "Failed to reverse journal entry");
+      }
+    } catch (e) {
+      toast.error("Failed to reverse journal entry");
+    } finally {
+      setIsReversing(false);
+    }
+  };
+
   return (
-    <div className="flex items-center justify-end">
-      <Button
-        variant="ghost"
-        size="icon"
-        onClick={handleDelete}
-        disabled={isDeleting}
-        className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-      >
-        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-      </Button>
+    <div className="flex items-center justify-end gap-2">
+      {status === "POSTED" && (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleReverse}
+          disabled={isReversing}
+          title="Reverse Entry"
+          className="h-8 w-8 text-amber-500 hover:text-amber-600 hover:bg-amber-50 transition-colors"
+        >
+          {isReversing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
+        </Button>
+      )}
+      {status === "DRAFT" && (
+        <Button
+          variant="ghost"
+          size="icon"
+          onClick={handleDelete}
+          disabled={isDeleting}
+          title="Delete Entry"
+          className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+        >
+          {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+        </Button>
+      )}
     </div>
   );
 }

@@ -176,7 +176,21 @@ export async function seedChartOfAccounts(accounts: any[]) {
 
 export async function generateInvoiceJournalEntry(invoiceId: string) {
   const invoice = await prisma.invoice.findUnique({
-    where: { id: invoiceId }
+    where: { id: invoiceId },
+    include: {
+      items: {
+        include: {
+          jobOrderItem: {
+            include: {
+              itemMaster: true
+            }
+          }
+        }
+      },
+      quotation: { include: { enquiry: true } },
+      jobOrder: { include: { quotation: { include: { enquiry: true } } } },
+      deliveryOrder: { include: { jobOrder: { include: { quotation: { include: { enquiry: true } } } } } }
+    }
   });
 
   if (!invoice || invoice.type !== "TAX") return null;
@@ -187,17 +201,55 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
   });
   if (existing) return existing;
 
-  // Fetch accounts by code
-  const debtorsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1205" } });
-  const salesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "4101" } });
-  const vatAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2909" } });
+  // Fetch accounts by code or fallback
+  let debtorsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1205" } });
+  if (!debtorsAcc) debtorsAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Receivable", mode: "insensitive" } } });
+  
+  let salesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "4101" } });
+  if (!salesAcc) salesAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Sales", mode: "insensitive" } } });
+  
+  let vatAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2909" } });
+  if (!vatAcc) vatAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "VAT", mode: "insensitive" }, type: "LIABILITY" } });
+  
+  let cogsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "51010001" } });
+  if (!cogsAcc) cogsAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Cost of Sales", mode: "insensitive" } } });
+  
+  let inventoryAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "12060001" } });
+  if (!inventoryAcc) inventoryAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Inventory", mode: "insensitive" } } });
 
   if (!debtorsAcc || !salesAcc || !vatAcc) {
-    console.error("Missing core ledger accounts for invoicing. Make sure to seed 1205, 4101, and 2909.");
+    console.error("Missing core ledger accounts for invoicing. Cannot generate journal.");
     return null;
   }
 
   const salesAmount = invoice.amount - (invoice.vatAmount || 0);
+
+  // Calculate Total COGS
+  let totalCogs = 0;
+  for (const item of invoice.items) {
+    if (item.jobOrderItem?.itemMaster?.totalCost) {
+      totalCogs += item.quantity * item.jobOrderItem.itemMaster.totalCost;
+    }
+  }
+
+  // Determine lines
+  const lines = [
+    // Debit Debtors (Total Amount)
+    { accountId: debtorsAcc.id, debit: invoice.amount, credit: 0 },
+    // Credit Sales (Subtotal)
+    { accountId: salesAcc.id, debit: 0, credit: salesAmount },
+    // Credit VAT (VAT Amount)
+    { accountId: vatAcc.id, debit: 0, credit: invoice.vatAmount || 0 }
+  ];
+
+  if (totalCogs > 0 && cogsAcc && inventoryAcc) {
+    lines.push(
+      // Debit COGS
+      { accountId: cogsAcc.id, debit: totalCogs, credit: 0 },
+      // Credit Inventory
+      { accountId: inventoryAcc.id, debit: 0, credit: totalCogs }
+    );
+  }
 
   const entry = await prisma.journalEntry.create({
     data: {
@@ -206,19 +258,31 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
       status: "POSTED",
       createdBy: "SYSTEM",
       lines: {
-        create: [
-          // Debit Debtors (Total Amount)
-          { accountId: debtorsAcc.id, debit: invoice.amount, credit: 0 },
-          // Credit Sales (Subtotal)
-          { accountId: salesAcc.id, debit: 0, credit: salesAmount },
-          // Credit VAT (VAT Amount)
-          { accountId: vatAcc.id, debit: 0, credit: invoice.vatAmount || 0 }
-        ]
+        create: lines
       }
     }
   });
 
+  // Post CustomerTransaction if we can determine the client
+  const clientId = invoice.quotation?.enquiry?.clientId ||
+                   invoice.jobOrder?.quotation?.enquiry?.clientId ||
+                   invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId;
+
+  if (clientId) {
+    await prisma.customerTransaction.create({
+      data: {
+        clientId,
+        type: "INVOICE",
+        reference: invoice.invoiceNumber,
+        amount: invoice.amount, // Positive for invoices
+        invoiceId: invoice.id,
+        journalEntryId: entry.id
+      }
+    });
+  }
+
   revalidatePath("/dashboard/accounts/journals");
+  revalidatePath("/dashboard/accounts/clients"); // If you have a clients page
   return entry;
 }
 
@@ -418,6 +482,10 @@ export async function deleteJournalEntry(id: string) {
 
     if (!entry) throw new Error("Journal entry not found");
 
+    if (entry.status === "POSTED") {
+      throw new Error("Cannot delete a POSTED journal entry. Please reverse it instead.");
+    }
+
     // 1. Revert Invoices / Bills if they were affected
     for (const l of entry.lines) {
       if (l.invoiceId && l.credit > 0) {
@@ -465,6 +533,133 @@ export async function deleteJournalEntry(id: string) {
     revalidatePath("/dashboard/sales/invoices");
 
     return { success: true };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function generateVendorBillJournalEntry(billId: string) {
+  const bill = await prisma.vendorBill.findUnique({
+    where: { id: billId }
+  });
+
+  if (!bill) return null;
+
+  // Prevent duplicate journals
+  const existing = await prisma.journalEntry.findFirst({
+    where: { reference: bill.billNumber }
+  });
+  if (existing) return existing;
+
+  // Fetch accounts by code or fallback
+  let inventoryAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "12060001" } }); // Inventory
+  if (!inventoryAcc) inventoryAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Inventory", mode: "insensitive" } } });
+  
+  let vatRecAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1209" } }); // Assuming 1209 for VAT Receivable
+  if (!vatRecAcc) vatRecAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "VAT", mode: "insensitive" }, type: "ASSET" } });
+  
+  let apAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2101" } }); // Assuming 2101 for Accounts Payable
+  if (!apAcc) apAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Payable", mode: "insensitive" } } });
+
+  if (!inventoryAcc || !apAcc) {
+    console.error("Missing core ledger accounts for vendor bills. Cannot generate journal.");
+    return null;
+  }
+
+  const subtotal = bill.amount - (bill.vatAmount || 0);
+
+  const lines = [
+    // Debit Inventory (Subtotal)
+    { accountId: inventoryAcc.id, debit: subtotal, credit: 0 },
+    // Credit AP (Total Amount)
+    { accountId: apAcc.id, debit: 0, credit: bill.amount }
+  ];
+
+  if ((bill.vatAmount || 0) > 0 && vatRecAcc) {
+    // Debit VAT Receivable (VAT Amount)
+    lines.push({ accountId: vatRecAcc.id, debit: bill.vatAmount, credit: 0 });
+  }
+
+  const entry = await prisma.journalEntry.create({
+    data: {
+      description: `Purchase Bill: ${bill.billNumber}`,
+      reference: bill.billNumber,
+      status: "POSTED",
+      createdBy: "SYSTEM",
+      lines: {
+        create: lines
+      }
+    }
+  });
+
+  // Link journal to bill
+  await prisma.vendorBill.update({
+    where: { id: bill.id },
+    data: { journalEntryId: entry.id }
+  });
+
+  revalidatePath("/dashboard/accounts/journals");
+  return entry;
+}
+
+export async function reverseJournalEntry(originalId: string, reversalDate: Date = new Date(), reason: string = "Reversal") {
+  try {
+    const original = await prisma.journalEntry.findUnique({
+      where: { id: originalId },
+      include: { lines: true }
+    });
+
+    if (!original) throw new Error("Original journal entry not found");
+    if (original.status === "VOIDED") throw new Error("Journal entry is already reversed/voided");
+
+    // 1. Validate Accounting Period Locks for Reversal Date
+    const closedPeriod = await prisma.accountingPeriod.findFirst({
+      where: {
+        status: "CLOSED",
+        startDate: { lte: reversalDate },
+        endDate: { gte: reversalDate }
+      }
+    });
+
+    if (closedPeriod) {
+      throw new Error(`Cannot reverse entry on this date. The accounting period '${closedPeriod.name}' is CLOSED.`);
+    }
+
+    // 2. Create the reversal entry
+    const reversedLines = original.lines.map(line => ({
+      accountId: line.accountId,
+      debit: line.credit, // Swap debit and credit
+      credit: line.debit, // Swap debit and credit
+      description: `Reversal of: ${line.description || ''}`,
+      contactId: line.contactId,
+      invoiceId: line.invoiceId,
+      billId: line.billId
+    }));
+
+    const reversalEntry = await prisma.journalEntry.create({
+      data: {
+        date: reversalDate,
+        description: `Reversal: ${original.description} - ${reason}`,
+        reference: `REV-${original.reference || original.id.substring(0,6)}`,
+        status: "POSTED",
+        createdBy: "SYSTEM",
+        lines: {
+          create: reversedLines
+        }
+      }
+    });
+
+    // 3. Mark the original as voided
+    await prisma.journalEntry.update({
+      where: { id: original.id },
+      data: { status: "VOIDED" }
+    });
+
+    revalidatePath("/dashboard/accounts/journals");
+    revalidatePath("/dashboard/accounts/reports/subledger");
+    revalidatePath("/dashboard/accounts/reports/trial-balance");
+    revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+    return { success: true, entry: reversalEntry };
   } catch (error: any) {
     return { success: false, error: error.message };
   }

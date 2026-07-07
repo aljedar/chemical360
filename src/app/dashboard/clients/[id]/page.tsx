@@ -29,6 +29,9 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
           items: { include: { itemMaster: true } },
           invoices: { include: { items: true } }
         }
+      },
+      customerTransactions: {
+        orderBy: { date: 'desc' }
       }
     }
   })
@@ -102,6 +105,20 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
       clientPo: inv.lpoNumber || "",
       itemsSummary: inv.items ? (inv.items as any[]).map(ii => ({ qty: ii.quantity, description: ii.description, price: ii.unitPrice })) : [],
       totalValue: inv.amount
+    })
+  })
+
+  // Add customer transactions (e.g. accounting journals, receipts)
+  client.customerTransactions.forEach(ct => {
+    pipelineData.push({
+      id: `ct-${ct.id}`,
+      date: ct.date,
+      type: "ACCOUNTING_TX",
+      refNumber: ct.reference || ct.type,
+      status: "POSTED",
+      clientPo: "",
+      itemsSummary: [{ qty: 1, description: `${ct.type} Transaction`, price: ct.amount }],
+      totalValue: ct.amount
     })
   })
 

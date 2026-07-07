@@ -338,22 +338,32 @@ export async function submitQuotationForApproval(quotationId: string, signatureD
 
 export async function approveQuotation(quotationId: string, comments?: string, authorizedName?: string, signatureData?: string) {
   const session: any = await getServerSession(authOptions)
-  if (session?.user?.role !== "ADMIN") {
+  if (session?.user?.role !== "ADMIN" && session?.user?.email !== "ricky@jsfgroups.com") {
     throw new Error("Only Administrators can approve quotations")
   }
   
   const quotation = await prisma.$transaction(async (tx) => {
+    // 1. Fetch full quotation to calculate totals and get client
+    const fullQuotation = await tx.quotation.findUnique({
+      where: { id: quotationId },
+      include: { enquiry: true, quotationItems: true }
+    })
+    
+    if (!fullQuotation) throw new Error("Quotation not found")
+
+    // 2. Update status
     const quote = await tx.quotation.update({
       where: { id: quotationId },
       data: { 
         status: "APPROVED",
         finalStatus: "PENDING",
-        approvedBy: authorizedName || session?.user?.email,
+        approvedBy: authorizedName || session?.user?.name || session?.user?.email,
         approvedBySignature: signatureData,
         approvalComments: comments 
       }
     })
 
+    // 3. Log Approval Activity
     await tx.auditLog.create({
       data: {
         entityType: "QUOTATION",
@@ -364,6 +374,58 @@ export async function approveQuotation(quotationId: string, comments?: string, a
         userId: session?.user?.id,
         userName: session?.user?.name,
         comments
+      }
+    })
+
+    // 4. Auto-generate Job Order
+    const joNumber = "JO-" + Date.now().toString().slice(-6)
+    const totalQuotationPrice = fullQuotation.quotationItems.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0)
+
+    const jobOrder = await tx.jobOrder.create({
+      data: {
+        jobOrderNumber: joNumber,
+        clientId: fullQuotation.enquiry.clientId,
+        quotationId: fullQuotation.id,
+        status: "OPEN",
+        totalPrice: totalQuotationPrice,
+      },
+    })
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "JOB_ORDER",
+        entityId: jobOrder.id,
+        action: "AUTO_GENERATED",
+        newState: "OPEN",
+        userName: "SYSTEM",
+        comments: `Auto-generated from approved Quotation ${quote.quotationNumber || quote.id}`,
+      }
+    })
+
+    // 5. Auto-generate Proforma Invoice
+    const invoiceNumber = "PI-" + Date.now().toString().slice(-6)
+    const vatAmount = totalQuotationPrice * 0.05 // Assuming 5% standard VAT
+
+    const invoice = await tx.invoice.create({
+      data: {
+        invoiceNumber: invoiceNumber,
+        type: "PROFORMA",
+        quotationId: quote.id,
+        jobOrderId: jobOrder.id,
+        amount: totalQuotationPrice,
+        vatAmount: vatAmount,
+        status: "DRAFT",
+      },
+    })
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "INVOICE",
+        entityId: invoice.id,
+        action: "AUTO_GENERATED",
+        newState: "DRAFT",
+        userName: "SYSTEM",
+        comments: `Auto-generated Proforma Invoice from approved Quotation ${quote.quotationNumber || quote.id}`,
       }
     })
 

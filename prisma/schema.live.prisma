@@ -1,0 +1,246 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model User {
+  id            String    @id @default(cuid())
+  name          String?
+  email         String    @unique
+  emailVerified DateTime?
+  image         String?
+  role          String    @default("ADMIN")
+  accounts      Account[]
+  sessions      Session[]
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+}
+
+model Contact {
+  id          String   @id @default(cuid())
+  clientId    String?
+  name        String
+  email       String?
+  phone       String?
+  designation String?
+  createdAt   DateTime @default(now())
+  companyName String?
+  type        String   @default("LEAD")
+  Client      Client?  @relation(fields: [clientId], references: [id], onDelete: Cascade)
+}
+
+model AuditLog {
+  id            String    @id @default(cuid())
+  entityType    String
+  entityId      String
+  action        String
+  previousState String?
+  newState      String?
+  userId        String?
+  userName      String?
+  comments      String?
+  createdAt     DateTime  @default(now())
+  Quotation     Quotation @relation(fields: [entityId], references: [id], onDelete: Cascade)
+}
+
+model BOQItem {
+  id         String   @id
+  jobOrderId String
+  material   String
+  quantity   Float
+  unit       String
+  inStock    Boolean  @default(false)
+  JobOrder   JobOrder @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+}
+
+model Client {
+  id         String    @id
+  name       String
+  email      String?   @unique
+  phone      String?
+  createdAt  DateTime  @default(now())
+  category   String?
+  clientCode String?   @unique
+  country    String?
+  website    String?
+  trn        String?
+  Contact    Contact[]
+  Enquiry    Enquiry[]
+}
+
+model Enquiry {
+  id            String      @id
+  clientId      String
+  enquiryNumber String      @unique
+  status        String      @default("NEW")
+  description   String?
+  reviewNotes   String?
+  createdAt     DateTime    @default(now())
+  Client        Client      @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  Quotation     Quotation[]
+}
+
+model Invoice {
+  id            String    @id
+  invoiceNumber String    @unique
+  jobOrderId    String
+  amount        Float
+  vatAmount     Float     @default(0.0)
+  status        String    @default("DRAFT")
+  issuedAt      DateTime  @default(now())
+  dueDate       DateTime?
+  JobOrder      JobOrder  @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+}
+
+model ItemBOQ {
+  id                  String     @id
+  itemId              String
+  qty                 Float      @default(1)
+  materialDescription String
+  cost                Float      @default(0)
+  stockCode           String?
+  additionalInfo      String?
+  ItemMaster          ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+model ItemMaster {
+  id            String          @id
+  itemCode      String          @unique
+  drawingNo     String?
+  revision      Int             @default(0)
+  description   String?
+  totalCost     Float           @default(0)
+  createdAt     DateTime        @default(now())
+  updatedAt     DateTime
+  pdfUrl        String?
+  type          String?
+  unit          String?
+  sellingPrice  Float           @default(0)
+  ItemBOQ       ItemBOQ[]
+  ItemOperation ItemOperation[]
+}
+
+model ItemOperation {
+  id             String     @id
+  itemId         String
+  stepNo         Int
+  process        String
+  cost           Float      @default(0)
+  processCode    String?
+  processDetails String?
+  ItemMaster     ItemMaster @relation(fields: [itemId], references: [id], onDelete: Cascade)
+}
+
+model JobOrder {
+  id            String          @id
+  quotationId   String
+  status        String          @default("OPEN")
+  assignedTo    String?
+  startDate     DateTime?
+  operations    String?         @default("[]")
+  BOQItem       BOQItem[]
+  Invoice       Invoice[]
+  Quotation     Quotation       @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  PurchaseOrder PurchaseOrder[]
+}
+
+model PurchaseOrder {
+  id         String   @id
+  supplierId String
+  jobOrderId String
+  status     String   @default("SENT")
+  items      String
+  totalCost  Float
+  createdAt  DateTime @default(now())
+  JobOrder   JobOrder @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  Supplier   Supplier @relation(fields: [supplierId], references: [id], onDelete: Cascade)
+}
+
+model Quotation {
+  id                  String          @id
+  enquiryId           String
+  version             Int             @default(1)
+  status              String          @default("DRAFT")
+  sentAt              DateTime?
+  expiresAt           DateTime?
+  approvalComments    String?
+  approvedBy          String?
+  createdAt           DateTime        @default(now())
+  submittedBy         String?
+  updatedAt           DateTime        @default(now())
+  approvedBySignature String?
+  preparedBy          String?
+  preparedBySignature String?
+  finalStatus         String          @default("PENDING")
+  clientResponse      String?         @default("PENDING")
+  AuditLog            AuditLog[]
+  JobOrder            JobOrder[]
+  Enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  QuotationItem       QuotationItem[]
+}
+
+model QuotationItem {
+  id          String    @id
+  quotationId String
+  itemCode    String
+  name        String
+  spec        String?
+  unitPrice   Float
+  qty         Int
+  Quotation   Quotation @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+}
+
+model StockMovement {
+  id          String   @id
+  material    String
+  type        String
+  quantity    Float
+  referenceId String?
+  date        DateTime @default(now())
+}
+
+model Supplier {
+  id            String          @id
+  name          String
+  contact       String?
+  email         String?
+  leadTimeDays  Int             @default(0)
+  createdAt     DateTime        @default(now())
+  PurchaseOrder PurchaseOrder[]
+}

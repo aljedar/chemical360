@@ -71,12 +71,54 @@ export async function getTrialBalance(asOfDateRaw?: Date | string) {
   return balances.filter(b => Math.abs(b.totalDebit) > 0 || Math.abs(b.totalCredit) > 0);
 }
 
-export async function getProfitAndLoss(startDate?: Date | string, endDate?: Date | string) {
-  const trialBalance = await getTrialBalance(endDate);
+export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?: Date | string) {
+  let startDate: Date | undefined;
+  if (startDateRaw) {
+    startDate = new Date(startDateRaw);
+    startDate.setUTCHours(0, 0, 0, 0);
+  }
   
-  // Only interested in Income and Expenses
-  const revenues = trialBalance.filter(b => b.type === "REVENUE");
-  const expenses = trialBalance.filter(b => b.type === "EXPENSE");
+  let endDate: Date | undefined;
+  if (endDateRaw) {
+    endDate = new Date(endDateRaw);
+    endDate.setUTCHours(23, 59, 59, 999);
+  }
+
+  // Fetch only REVENUE and EXPENSE accounts
+  const accounts = await prisma.ledgerAccount.findMany({
+    where: { type: { in: ["REVENUE", "EXPENSE"] } },
+    orderBy: { accountNumber: 'asc' }
+  });
+
+  const lines = await prisma.journalLine.groupBy({
+    by: ['accountId'],
+    where: {
+      journalEntry: {
+        status: "POSTED",
+        ...(startDate || endDate ? {
+          date: {
+            ...(startDate ? { gte: startDate } : {}),
+            ...(endDate ? { lte: endDate } : {})
+          }
+        } : {})
+      }
+    },
+    _sum: { debit: true, credit: true }
+  });
+
+  const balances = accounts.map(acc => {
+    const lineSums = lines.find(l => l.accountId === acc.id)?._sum || { debit: 0, credit: 0 };
+    const debit = Number(lineSums.debit) || 0;
+    const credit = Number(lineSums.credit) || 0;
+    
+    // Normal balances: EXPENSE -> Debit, REVENUE -> Credit
+    let netBalance = acc.type === "EXPENSE" ? debit - credit : credit - debit;
+
+    return { ...acc, totalDebit: debit, totalCredit: credit, netBalance };
+  });
+
+  const revenues = balances.filter(b => b.type === "REVENUE");
+  const expenses = balances.filter(b => b.type === "EXPENSE");
   const cogs = expenses.filter(b => b.subType === "COGS");
   const operatingExpenses = expenses.filter(b => b.subType !== "COGS");
 
@@ -319,4 +361,116 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
   });
 
   return summary;
+}
+
+export async function getARAgingReport(asOfDateRaw?: Date | string) {
+  let asOfDate = new Date();
+  if (asOfDateRaw) {
+    asOfDate = new Date(asOfDateRaw);
+    asOfDate.setUTCHours(23, 59, 59, 999);
+  }
+
+  // Get all TAX invoices that were issued on or before asOfDate
+  const invoices = await prisma.invoice.findMany({
+    where: {
+      type: "TAX",
+      status: { notIn: ["DRAFT", "VOIDED"] }, // assuming OPEN, PARTIAL, PAID
+      issuedAt: { lte: asOfDate }
+    },
+    include: {
+      payments: {
+        where: {
+          date: { lte: asOfDate }
+        }
+      }
+    }
+  });
+
+  const aging = invoices.map((inv: any) => {
+    const totalPaid = inv.payments.reduce((sum: number, p: any) => sum + p.amount, 0);
+    const balance = inv.amount - totalPaid;
+
+    const dueDate = inv.dueDate || inv.issuedAt; // Fallback to issuedAt if no dueDate
+    const daysOverdue = Math.floor((asOfDate.getTime() - dueDate.getTime()) / (1000 * 3600 * 24));
+
+    let bucket = "Current";
+    if (balance > 0) {
+      if (daysOverdue > 90) bucket = "> 90 Days";
+      else if (daysOverdue > 60) bucket = "61-90 Days";
+      else if (daysOverdue > 30) bucket = "31-60 Days";
+      else if (daysOverdue > 0) bucket = "1-30 Days";
+    }
+
+    return {
+      invoiceNumber: inv.invoiceNumber,
+      clientName: inv.clientName || 'Unknown',
+      issuedAt: inv.issuedAt,
+      dueDate: inv.dueDate,
+      amount: inv.amount,
+      balance,
+      daysOverdue,
+      bucket
+    };
+  }).filter(inv => inv.balance > 0);
+
+  // Group by bucket
+  const summary = {
+    "Current": 0,
+    "1-30 Days": 0,
+    "31-60 Days": 0,
+    "61-90 Days": 0,
+    "> 90 Days": 0,
+    Total: 0
+  };
+
+  aging.forEach(a => {
+    // @ts-ignore
+    summary[a.bucket] += a.balance;
+    summary.Total += a.balance;
+  });
+
+  return { details: aging, summary };
+}
+
+export async function getVatReturnReport(startDateRaw: Date | string, endDateRaw: Date | string) {
+  let startDate = new Date(startDateRaw);
+  startDate.setUTCHours(0, 0, 0, 0);
+  
+  let endDate = new Date(endDateRaw);
+  endDate.setUTCHours(23, 59, 59, 999);
+
+  // Output VAT (Sales) - Typically Credit balance in 2909
+  const outputVatLines = await prisma.journalLine.aggregate({
+    where: {
+      account: { accountNumber: "2909" }, 
+      journalEntry: {
+        status: "POSTED",
+        date: { gte: startDate, lte: endDate }
+      }
+    },
+    _sum: { credit: true, debit: true }
+  });
+
+  const outputVat = (Number(outputVatLines._sum.credit) || 0) - (Number(outputVatLines._sum.debit) || 0);
+
+  // Input VAT (Purchases) - Typically Debit balance in 1209
+  const inputVatLines = await prisma.journalLine.aggregate({
+    where: {
+      account: { accountNumber: "1209" }, 
+      journalEntry: {
+        status: "POSTED",
+        date: { gte: startDate, lte: endDate }
+      }
+    },
+    _sum: { debit: true, credit: true }
+  });
+
+  const inputVat = (Number(inputVatLines._sum.debit) || 0) - (Number(inputVatLines._sum.credit) || 0);
+
+  return {
+    period: { startDate, endDate },
+    outputVat,
+    inputVat,
+    netVatPayable: outputVat - inputVat
+  };
 }

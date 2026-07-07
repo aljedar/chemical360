@@ -81,6 +81,7 @@ model Client {
   contacts   Contact[]
   enquiries  Enquiry[]
   jobOrders  JobOrder[]
+  customerTransactions CustomerTransaction[]
 }
 
 model Contact {
@@ -164,6 +165,20 @@ model AuditLog {
   userName      String?
   comments      String?
   createdAt     DateTime  @default(now())
+}
+
+model ApprovalRequest {
+  id           String   @id @default(cuid())
+  entityType   String   // 'QUOTATION', 'PURCHASE_ORDER', etc.
+  entityId     String
+  requestedBy  String
+  level        Int      @default(1)
+  status       String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  comments     String?
+  signature    String?
+  approvedBy   String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
 }
 
 model JobOrder {
@@ -450,6 +465,7 @@ model Invoice {
   items           InvoiceItem[]
   payments        PaymentReceipt[]
   journalLines    JournalLine[]
+  customerTransactions CustomerTransaction[]
 }
 
 model InvoiceItem {
@@ -797,6 +813,7 @@ model JournalEntry {
   paymentReceipt  PaymentReceipt?
   vendorPayment   VendorPayment?
   vendorBill      VendorBill?
+  customerTransactions CustomerTransaction[]
 }
 
 model JournalLine {
@@ -910,4 +927,23 @@ model VendorBillItem {
   total         Float
   
   bill          VendorBill  @relation(fields: [billId], references: [id], onDelete: Cascade)
+}
+
+model CustomerTransaction {
+  id          String   @id @default(cuid())
+  clientId    String
+  client      Client   @relation(fields: [clientId], references: [id])
+  type        String   // INVOICE, RECEIPT, REFUND, CREDIT_NOTE
+  reference   String?
+  amount      Float
+  date        DateTime @default(now())
+  
+  invoiceId   String?
+  invoice     Invoice? @relation(fields: [invoiceId], references: [id])
+  
+  journalEntryId String?
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }

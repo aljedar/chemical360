@@ -7,7 +7,7 @@ import { Search, Filter } from "lucide-react"
 type PipelineItem = {
   id: string
   date: Date
-  type: "ENQUIRY" | "QUOTATION" | "JOB_ORDER" | "INVOICE"
+  type: "ENQUIRY" | "QUOTATION" | "JOB_ORDER" | "INVOICE" | "ACCOUNTING_TX"
   refNumber: string
   status: string
   clientPo: string
@@ -86,6 +86,7 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
       case "QUOTATION": return "bg-blue-50 text-blue-600"
       case "JOB_ORDER": return "bg-purple-50 text-purple-600"
       case "INVOICE": return "bg-emerald-50 text-emerald-600"
+      case "ACCOUNTING_TX": return "bg-indigo-50 text-indigo-600"
       default: return "bg-slate-50 text-slate-600"
     }
   }

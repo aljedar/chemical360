@@ -13,6 +13,7 @@ import { QuotationWorkflowActions } from "@/components/quotations/quotation-work
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { ProformaInvoiceDialog } from "@/components/quotations/proforma-invoice-dialog"
+import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 
 export default async function QuotationDetailPage({ params }: { params: { id: string } }) {
   const quotation = await prisma.quotation.findUnique({
@@ -258,6 +259,11 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
               )}
             </CardContent>
           </Card>
+
+          {/* Activity Timeline */}
+          <div className="mt-8">
+            <ActivityTimeline entityId={quotation.id} />
+          </div>
         </div>
       </div>
     </div>

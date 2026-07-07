@@ -15,6 +15,7 @@ import { toast } from "sonner"
 
 const lineSchema = z.object({
   accountId: z.string().min(1, "Account is required"),
+  description: z.string().min(1, "Line narration is required"),
   contactId: z.string().optional(),
   invoiceId: z.string().optional(),
   billId: z.string().optional(),
@@ -65,8 +66,8 @@ export function CreateJournalDialog({
       reference: "",
       description: "",
       lines: [
-        { accountId: "", debit: 0, credit: 0 },
-        { accountId: "", debit: 0, credit: 0 }
+        { accountId: "", description: "", debit: 0, credit: 0 },
+        { accountId: "", description: "", debit: 0, credit: 0 }
       ]
     },
   })
@@ -186,10 +187,11 @@ export function CreateJournalDialog({
 
               <div className="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
                 <div className="grid grid-cols-12 gap-4 p-4 border-b border-slate-100 bg-slate-50/50 text-[10px] font-black uppercase tracking-widest text-slate-500">
-                  <div className="col-span-6">Account</div>
+                  <div className="col-span-3">Account</div>
+                  <div className="col-span-4">Line Narration</div>
                   <div className="col-span-2 text-right">Debit</div>
                   <div className="col-span-2 text-right">Credit</div>
-                  <div className="col-span-2"></div>
+                  <div className="col-span-1"></div>
                 </div>
 
                 <div className="p-4 space-y-3">
@@ -205,7 +207,7 @@ export function CreateJournalDialog({
                     return (
                     <div key={field.id} className="space-y-2 border-b border-slate-100 pb-4 mb-4 last:border-0 last:pb-0 last:mb-0">
                       <div className="grid grid-cols-12 gap-4 items-center">
-                        <div className="col-span-6">
+                        <div className="col-span-3">
                           <FormField
                             control={form.control}
                             name={`lines.${index}.accountId`}
@@ -225,6 +227,20 @@ export function CreateJournalDialog({
                                   ))}
                                 </SelectContent>
                               </Select>
+                            )}
+                          />
+                        </div>
+                        <div className="col-span-4">
+                          <FormField
+                            control={form.control}
+                            name={`lines.${index}.description`}
+                            render={({ field }) => (
+                              <Input 
+                                placeholder="Line narration..." 
+                                className={inputStyle} 
+                                {...field} 
+                                value={field.value || ""}
+                              />
                             )}
                           />
                         </div>
@@ -266,7 +282,7 @@ export function CreateJournalDialog({
                             )}
                           />
                         </div>
-                        <div className="col-span-2 flex justify-end">
+                        <div className="col-span-1 flex justify-end">
                           {fields.length > 2 && (
                             <Button 
                               type="button" 
@@ -372,7 +388,7 @@ export function CreateJournalDialog({
                     type="button" 
                     variant="outline" 
                     className="mt-4 w-full border-dashed border-2 border-slate-200 text-slate-500 font-bold uppercase tracking-widest text-[10px] h-10 hover:border-[#17686F]/30 hover:text-[#17686F] hover:bg-slate-50"
-                    onClick={() => append({ accountId: "", debit: 0, credit: 0 })}
+                    onClick={() => append({ accountId: "", description: "", debit: 0, credit: 0 })}
                   >
                     <Plus className="h-4 w-4 mr-2" /> Add Line
                   </Button>
@@ -395,6 +411,12 @@ export function CreateJournalDialog({
                     <div>
                       <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Total Credit</div>
                       <div className="font-mono text-lg font-black text-slate-700">{totalCredit.toFixed(2)}</div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Difference</div>
+                      <div className={`font-mono text-lg font-black ${isBalanced ? 'text-emerald-500' : 'text-rose-500'}`}>
+                        {Math.abs(totalDebit - totalCredit).toFixed(2)}
+                      </div>
                     </div>
                   </div>
                 </div>
