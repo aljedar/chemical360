@@ -271,6 +271,7 @@ model Supplier {
   trn              String?
   purchaseOrders   PurchaseOrder[]
   auditLogs        SupplierAudit[]
+  vendorBills      VendorBill[]
 }
 
 model SupplierAudit {
@@ -864,8 +865,9 @@ model PaymentReceipt {
   journalEntryId  String?        @unique
   journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
 
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt            DateTime               @default(now())
+  updatedAt            DateTime               @updatedAt
+  customerTransactions CustomerTransaction[]
 }
 
 model VendorPayment {
@@ -904,6 +906,9 @@ model VendorBill {
   status          String         @default("DRAFT") // DRAFT, OPEN, PARTIAL, PAID
   notes           String?
 
+  supplierId      String?        // FK to Supplier — enables contactId on AP journal line
+  supplier        Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+
   items           VendorBillItem[]
   payments        VendorPayment[]
 
@@ -930,20 +935,20 @@ model VendorBillItem {
 }
 
 model CustomerTransaction {
-  id          String   @id @default(cuid())
-  clientId    String
-  client      Client   @relation(fields: [clientId], references: [id])
-  type        String   // INVOICE, RECEIPT, REFUND, CREDIT_NOTE
-  reference   String?
-  amount      Float
-  date        DateTime @default(now())
-  
-  invoiceId   String?
-  invoice     Invoice? @relation(fields: [invoiceId], references: [id])
-  
+  id             String   @id @default(cuid())
+  clientId       String
+  date           DateTime @default(now())
+  type           String   // INVOICE | PAYMENT | CREDIT_NOTE | JOURNAL
+  reference      String?
+  description    String?
+  amount         Float
+  runningBalance Float?
+  invoiceId      String?
+  paymentId      String?
   journalEntryId String?
-  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
-
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt      DateTime @default(now())
+  client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  invoice        Invoice?        @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  payment        PaymentReceipt? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  journalEntry   JournalEntry?   @relation(fields: [journalEntryId], references: [id], onDelete: SetNull)
 }

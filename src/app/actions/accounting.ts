@@ -195,94 +195,141 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
 
   if (!invoice || invoice.type !== "TAX") return null;
 
-  // Prevent duplicate journals
   const existing = await prisma.journalEntry.findFirst({
     where: { reference: invoice.invoiceNumber }
   });
   if (existing) return existing;
 
-  // Fetch accounts by code or fallback
-  let debtorsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1205" } });
-  if (!debtorsAcc) debtorsAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Receivable", mode: "insensitive" } } });
-  
-  let salesAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "4101" } });
-  if (!salesAcc) salesAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Sales", mode: "insensitive" } } });
-  
-  let vatAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2909" } });
-  if (!vatAcc) vatAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "VAT", mode: "insensitive" }, type: "LIABILITY" } });
-  
-  let cogsAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "51010001" } });
-  if (!cogsAcc) cogsAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Cost of Sales", mode: "insensitive" } } });
-  
-  let inventoryAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "12060001" } });
-  if (!inventoryAcc) inventoryAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Inventory", mode: "insensitive" } } });
+  // ── Look up accounts by name (no hardcoded account numbers) ──────────────
+  const arAcc = await prisma.ledgerAccount.findFirst({
+    where: { name: { contains: "Receivable", mode: "insensitive" }, isActive: true }
+  });
+  const salesAcc = await prisma.ledgerAccount.findFirst({
+    where: { name: { contains: "Sales Revenue", mode: "insensitive" }, isActive: true }
+  });
+  const vatAcc = await prisma.ledgerAccount.findFirst({
+    where: { name: { contains: "VAT Payable", mode: "insensitive" }, isActive: true }
+  });
+  const cogsAcc = await prisma.ledgerAccount.findFirst({
+    where: {
+      OR: [
+        { name: { contains: "Cost of Goods", mode: "insensitive" } },
+        { name: { contains: "COGS",          mode: "insensitive" } },
+      ],
+      isActive: true
+    }
+  });
+  const inventoryAcc = await prisma.ledgerAccount.findFirst({
+    where: {
+      OR: [
+        { name: { contains: "Inventory", mode: "insensitive" } },
+        { name: { contains: "Stock",     mode: "insensitive" } },
+      ],
+      isActive: true
+    }
+  });
 
-  if (!debtorsAcc || !salesAcc || !vatAcc) {
-    console.error("Missing core ledger accounts for invoicing. Cannot generate journal.");
+  if (!arAcc || !salesAcc || !vatAcc) {
+    console.error(
+      `generateInvoiceJournalEntry: Missing core accounts — ` +
+      `AR=${!!arAcc} Sales=${!!salesAcc} VAT=${!!vatAcc}. ` +
+      `Ensure your Chart of Accounts has "Receivable", "Sales Revenue", and "VAT Payable" entries.`
+    );
     return null;
   }
 
-  const salesAmount = invoice.amount - (invoice.vatAmount || 0);
+  // ── Amounts ───────────────────────────────────────────────────────────────
+  const vatAmount  = invoice.vatAmount || 0;
+  const subtotal   = invoice.amount - vatAmount;           // net before VAT
+  const totalDebit = invoice.amount;                       // full AR debit (subtotal + VAT)
 
-  // Calculate Total COGS
-  let totalCogs = 0;
-  for (const item of invoice.items) {
-    if (item.jobOrderItem?.itemMaster?.totalCost) {
-      totalCogs += item.quantity * item.jobOrderItem.itemMaster.totalCost;
-    }
-  }
+  // Line 4 & 5: cost = itemMaster.totalCost × qty for each item
+  const totalCogs = invoice.items.reduce(
+    (sum, item) => sum + (item.quantity * (item.jobOrderItem?.itemMaster?.totalCost ?? 0)),
+    0
+  );
 
-  // Determine lines
-  const lines = [
-    // Debit Debtors (Total Amount)
-    { accountId: debtorsAcc.id, debit: invoice.amount, credit: 0 },
-    // Credit Sales (Subtotal)
-    { accountId: salesAcc.id, debit: 0, credit: salesAmount },
-    // Credit VAT (VAT Amount)
-    { accountId: vatAcc.id, debit: 0, credit: invoice.vatAmount || 0 }
-  ];
+  // ── Resolve clientId through chain ────────────────────────────────────────
+  const clientId =
+    invoice.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+    null;
 
-  if (totalCogs > 0 && cogsAcc && inventoryAcc) {
-    lines.push(
-      // Debit COGS
-      { accountId: cogsAcc.id, debit: totalCogs, credit: 0 },
-      // Credit Inventory
-      { accountId: inventoryAcc.id, debit: 0, credit: totalCogs }
-    );
-  }
-
+  // ── Create POSTED journal with exactly 5 lines ────────────────────────────
   const entry = await prisma.journalEntry.create({
     data: {
+      date:        new Date(),
       description: `Sales Invoice: ${invoice.invoiceNumber}`,
-      reference: invoice.invoiceNumber,
-      status: "POSTED",
-      createdBy: "SYSTEM",
+      reference:   invoice.invoiceNumber,
+      status:      "POSTED",
+      sourceType:  "INVOICE",
+      sourceId:    invoice.id,
+      createdBy:   "SYSTEM",
       lines: {
-        create: lines
+        create: [
+          // Line 1 — DR Accounts Receivable (subtotal + VAT)
+          {
+            accountId:   arAcc.id,
+            debit:       totalDebit,
+            credit:      0,
+            description: `AR — ${invoice.invoiceNumber}`,
+            contactId:   clientId ?? undefined,
+          },
+          // Line 2 — CR Sales Revenue (subtotal only)
+          {
+            accountId:   salesAcc.id,
+            debit:       0,
+            credit:      subtotal,
+            description: `Sales — ${invoice.invoiceNumber}`,
+          },
+          // Line 3 — CR VAT Payable (subtotal × 5%)
+          {
+            accountId:   vatAcc.id,
+            debit:       0,
+            credit:      vatAmount,
+            description: `VAT Payable — ${invoice.invoiceNumber}`,
+          },
+          // Line 4 — DR Cost of Goods Sold
+          {
+            accountId:   cogsAcc?.id ?? arAcc.id,
+            debit:       totalCogs,
+            credit:      0,
+            description: `COGS — ${invoice.invoiceNumber}`,
+          },
+          // Line 5 — CR Inventory / Stock Account
+          {
+            accountId:   inventoryAcc?.id ?? salesAcc.id,
+            debit:       0,
+            credit:      totalCogs,
+            description: `Inventory relief — ${invoice.invoiceNumber}`,
+          },
+        ]
       }
     }
   });
 
-  // Post CustomerTransaction if we can determine the client
-  const clientId = invoice.quotation?.enquiry?.clientId ||
-                   invoice.jobOrder?.quotation?.enquiry?.clientId ||
-                   invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId;
-
+  // ── CustomerTransaction record ────────────────────────────────────────────
   if (clientId) {
     await prisma.customerTransaction.create({
       data: {
         clientId,
-        type: "INVOICE",
-        reference: invoice.invoiceNumber,
-        amount: invoice.amount, // Positive for invoices
-        invoiceId: invoice.id,
-        journalEntryId: entry.id
+        type:           "INVOICE",
+        reference:      invoice.invoiceNumber,
+        description:    `Tax Invoice ${invoice.invoiceNumber}`,
+        amount:         invoice.amount,
+        invoiceId:      invoice.id,
+        journalEntryId: entry.id,
+        date:           invoice.issuedAt,
       }
     });
   }
 
   revalidatePath("/dashboard/accounts/journals");
-  revalidatePath("/dashboard/accounts/clients"); // If you have a clients page
+  revalidatePath("/dashboard/accounts/reports/trial-balance");
+  revalidatePath("/dashboard/accounts/reports/balance-sheet");
+  revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+  revalidatePath("/dashboard/invoices");
   return entry;
 }
 
@@ -540,65 +587,98 @@ export async function deleteJournalEntry(id: string) {
 
 export async function generateVendorBillJournalEntry(billId: string) {
   const bill = await prisma.vendorBill.findUnique({
-    where: { id: billId }
+    where: { id: billId },
+    include: { supplier: true }
   });
 
   if (!bill) return null;
 
-  // Prevent duplicate journals
+  // Idempotency — never create a duplicate journal for the same bill
   const existing = await prisma.journalEntry.findFirst({
     where: { reference: bill.billNumber }
   });
   if (existing) return existing;
 
-  // Fetch accounts by code or fallback
-  let inventoryAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "12060001" } }); // Inventory
-  if (!inventoryAcc) inventoryAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Inventory", mode: "insensitive" } } });
-  
-  let vatRecAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "1209" } }); // Assuming 1209 for VAT Receivable
-  if (!vatRecAcc) vatRecAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "VAT", mode: "insensitive" }, type: "ASSET" } });
-  
-  let apAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: "2101" } }); // Assuming 2101 for Accounts Payable
-  if (!apAcc) apAcc = await prisma.ledgerAccount.findFirst({ where: { name: { contains: "Payable", mode: "insensitive" } } });
+  // ── Look up accounts by name (no hardcoded account numbers) ──────────────
+  const inventoryAcc = await prisma.ledgerAccount.findFirst({
+    where: {
+      OR: [
+        { name: { contains: "Inventory", mode: "insensitive" } },
+        { name: { contains: "Stock",     mode: "insensitive" } },
+      ],
+      isActive: true
+    }
+  });
+  const vatReceivableAcc = await prisma.ledgerAccount.findFirst({
+    where: { name: { contains: "VAT Receivable", mode: "insensitive" }, isActive: true }
+  });
+  const apAcc = await prisma.ledgerAccount.findFirst({
+    where: { name: { contains: "Accounts Payable", mode: "insensitive" }, isActive: true }
+  });
 
   if (!inventoryAcc || !apAcc) {
-    console.error("Missing core ledger accounts for vendor bills. Cannot generate journal.");
+    console.error(
+      `generateVendorBillJournalEntry: Missing core accounts — ` +
+      `Inventory=${!!inventoryAcc} AP=${!!apAcc}. ` +
+      `Ensure your Chart of Accounts has "Inventory"/"Stock" and "Accounts Payable" entries.`
+    );
     return null;
   }
 
-  const subtotal = bill.amount - (bill.vatAmount || 0);
+  // ── Amounts ───────────────────────────────────────────────────────────────
+  const vatAmount  = bill.vatAmount || 0;
+  const subtotal   = bill.amount - vatAmount;  // bill amount excluding VAT
+  const totalAmount = bill.amount;             // subtotal + VAT = full AP credit
 
-  const lines = [
-    // Debit Inventory (Subtotal)
-    { accountId: inventoryAcc.id, debit: subtotal, credit: 0 },
-    // Credit AP (Total Amount)
-    { accountId: apAcc.id, debit: 0, credit: bill.amount }
-  ];
-
-  if ((bill.vatAmount || 0) > 0 && vatRecAcc) {
-    // Debit VAT Receivable (VAT Amount)
-    lines.push({ accountId: vatRecAcc.id, debit: bill.vatAmount, credit: 0 });
-  }
-
+  // ── Create POSTED journal with exactly 3 lines ────────────────────────────
   const entry = await prisma.journalEntry.create({
     data: {
+      date:        new Date(),
       description: `Purchase Bill: ${bill.billNumber}`,
-      reference: bill.billNumber,
-      status: "POSTED",
-      createdBy: "SYSTEM",
+      reference:   bill.billNumber,
+      status:      "POSTED",
+      sourceType:  "BILL",
+      sourceId:    bill.id,
+      createdBy:   "SYSTEM",
       lines: {
-        create: lines
+        create: [
+          // Line 1 — DR Inventory Account (subtotal excl. VAT)
+          {
+            accountId:   inventoryAcc.id,
+            debit:       subtotal,
+            credit:      0,
+            description: `Inventory — ${bill.billNumber} (${bill.vendorName})`,
+          },
+          // Line 2 — DR VAT Receivable (input tax, subtotal × 0.05)
+          {
+            accountId:   (vatReceivableAcc ?? inventoryAcc).id,
+            debit:       vatAmount,
+            credit:      0,
+            description: `VAT Receivable — ${bill.billNumber}`,
+          },
+          // Line 3 — CR Accounts Payable (full bill total incl. VAT)
+          {
+            accountId:   apAcc.id,
+            debit:       0,
+            credit:      totalAmount,
+            description: `AP — ${bill.billNumber} (${bill.vendorName})`,
+            contactId:   bill.supplierId ?? undefined,
+          },
+        ]
       }
     }
   });
 
-  // Link journal to bill
+  // ── Link journal entry back to the bill ───────────────────────────────────
   await prisma.vendorBill.update({
     where: { id: bill.id },
-    data: { journalEntryId: entry.id }
+    data:  { journalEntryId: entry.id }
   });
 
   revalidatePath("/dashboard/accounts/journals");
+  revalidatePath("/dashboard/accounts/reports/trial-balance");
+  revalidatePath("/dashboard/accounts/reports/balance-sheet");
+  revalidatePath("/dashboard/accounts/reports/profit-and-loss");
   return entry;
 }
 
