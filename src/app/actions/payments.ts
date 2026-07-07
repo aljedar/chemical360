@@ -37,39 +37,59 @@ export async function recordPaymentReceipt(data: {
   dueDate?: Date;
   notes?: string;
 }) {
+  // ── Fetch invoice with full client chain for CustomerTransaction ──────────
   const invoice = await prisma.invoice.findUnique({
     where: { id: data.invoiceId },
-    include: { items: true }
+    include: {
+      items: true,
+      jobOrder: { include: { quotation: { include: { enquiry: true } } } },
+      quotation: { include: { enquiry: true } },
+      deliveryOrder: { include: { jobOrder: { include: { quotation: { include: { enquiry: true } } } } } }
+    }
   });
 
   if (!invoice) throw new Error("Invoice not found");
 
+  // ── Resolve clientId from chain ───────────────────────────────────────────
+  const clientId =
+    invoice.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.quotation?.enquiry?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+    null;
+
   const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
   if (!bankAccount) throw new Error("Bank Account not found");
 
-  // Get Accounts Receivable
+  // ── AR account lookup by name (not hardcoded number) ─────────────────────
   const arAccount = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: "1205" } // DEBTORS
+    where: { name: { contains: "Receivable", mode: "insensitive" }, isActive: true }
   });
-  if (!arAccount) throw new Error("Accounts Receivable (1205) not found in Chart of Accounts");
+  if (!arAccount) throw new Error("Accounts Receivable account not found in Chart of Accounts. Please create one.");
 
-  // 1. Create the Double Entry Journal
-  const journalDescription = `Payment Received for Invoice ${invoice.invoiceNumber}${data.reference ? ' - Ref: ' + data.reference : ''}`;
-  
+  // ── 1. Create Double-Entry Journal ────────────────────────────────────────
+  const journalDescription = `Payment Received: ${invoice.invoiceNumber}${data.reference ? ' — ' + data.reference : ''}`;
+
   const journalResult = await createJournalEntry({
-    date: data.date,
+    date:        data.date,
     description: journalDescription,
-    reference: data.reference,
+    reference:   data.reference ?? `RCPT-${invoice.invoiceNumber}`,
+    sourceType:  "PAYMENT",
+    sourceId:    invoice.id,
     lines: [
       {
-        accountId: bankAccount.id, // Debit Bank
-        debit: data.amount,
-        credit: 0
+        accountId:   bankAccount.id,       // DR Bank / Cash
+        debit:       data.amount,
+        credit:      0,
+        description: `${data.paymentMode} — ${invoice.invoiceNumber}`,
+        invoiceId:   invoice.id,
       },
       {
-        accountId: arAccount.id, // Credit AR
-        debit: 0,
-        credit: data.amount
+        accountId:   arAccount.id,         // CR Accounts Receivable
+        debit:       0,
+        credit:      data.amount,
+        description: `AR cleared — ${invoice.invoiceNumber}`,
+        invoiceId:   invoice.id,
+        contactId:   clientId ?? undefined,
       }
     ]
   });
@@ -78,48 +98,65 @@ export async function recordPaymentReceipt(data: {
     throw new Error(journalResult.error || "Failed to create journal entry for payment");
   }
 
-  // 2. Calculate New Invoice Status
+  // ── 2. Compute new invoice status ─────────────────────────────────────────
   const newAmountPaid = invoice.amountPaid + data.amount;
   let newStatus = invoice.status;
-  // Account for floating point precision issues
   if (newAmountPaid >= invoice.amount - 0.01) {
     newStatus = "PAID";
   } else if (newAmountPaid > 0) {
     newStatus = "PARTIAL";
   }
 
-  // 3. Generate Receipt Number
+  // ── 3. Generate Receipt Number ────────────────────────────────────────────
   const count = await prisma.paymentReceipt.count();
   const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
 
-  // 4. Save Payment Receipt
+  // ── 4. Save Payment Receipt ───────────────────────────────────────────────
   const receipt = await prisma.paymentReceipt.create({
     data: {
       receiptNumber,
-      date: data.date,
-      amount: data.amount,
-      reference: data.reference,
-      paymentMode: data.paymentMode,
-      dueDate: data.dueDate,
-      notes: data.notes,
-      invoiceId: invoice.id,
-      accountId: bankAccount.id,
+      date:           data.date,
+      amount:         data.amount,
+      reference:      data.reference,
+      paymentMode:    data.paymentMode,
+      dueDate:        data.dueDate,
+      notes:          data.notes,
+      invoiceId:      invoice.id,
+      accountId:      bankAccount.id,
       journalEntryId: journalResult.entry.id
     }
   });
 
-  // 5. Update Invoice
+  // ── 5. Update Invoice ─────────────────────────────────────────────────────
   await prisma.invoice.update({
     where: { id: invoice.id },
-    data: {
-      amountPaid: newAmountPaid,
-      status: newStatus
-    }
+    data:  { amountPaid: newAmountPaid, status: newStatus }
   });
+
+  // ── 6. CustomerTransaction for payment ───────────────────────────────────
+  if (clientId) {
+    await prisma.customerTransaction.create({
+      data: {
+        clientId,
+        type:           "PAYMENT",
+        reference:      receiptNumber,
+        description:    `Payment received — ${invoice.invoiceNumber}`,
+        amount:         data.amount,
+        invoiceId:      invoice.id,
+        paymentId:      receipt.id,
+        journalEntryId: journalResult.entry.id,
+        date:           data.date,
+      }
+    });
+  }
 
   revalidatePath("/dashboard/accounts/payments-received");
   revalidatePath(`/dashboard/invoices/${invoice.id}`);
   revalidatePath("/dashboard/invoices");
+  revalidatePath("/dashboard/accounts/reports/ar-aging");
+  revalidatePath("/dashboard/accounts/reports/vat-return");
+  revalidatePath("/dashboard/accounts/journals");
+  revalidatePath("/dashboard/clients");
 
   return receipt;
 }

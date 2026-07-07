@@ -48,14 +48,12 @@ const styles = StyleSheet.create({
   },
   metaTable: {
     width: "50%",
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
     borderRightColor: "#000000",
   },
   metaRow: {
     flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000",
-    
     alignItems: "stretch",
   },
   metaRowLast: {
@@ -64,7 +62,7 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
   },
   metaLabelDark: {
-    width: "35%",
+    width: "35%", borderBottomWidth: 1, borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -75,7 +73,7 @@ const styles = StyleSheet.create({
     borderRightColor: "#ffffff",
   },
   metaValueDark: {
-    width: "45%",
+    width: "45%", borderBottomWidth: 1, borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -86,7 +84,7 @@ const styles = StyleSheet.create({
     borderRightColor: "#ffffff",
   },
   metaRevDark: {
-    width: "20%",
+    width: "20%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -95,7 +93,7 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaLabelWhite: {
-    width: "35%",
+    width: "35%", borderBottomWidth: 1, borderBottomColor: "#000000",
     fontSize: 8,
     padding: 4,
     textAlign: "center",
@@ -103,13 +101,13 @@ const styles = StyleSheet.create({
     borderRightColor: "#000000",
   },
   metaValueWhite: {
-    width: "65%",
+    width: "65%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
     fontSize: 8,
     padding: 4,
     textAlign: "center",
   },
   metaValueWhiteLink: {
-    width: "65%",
+    width: "65%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
     fontSize: 8,
     padding: 4,
     textAlign: "center",
@@ -118,16 +116,14 @@ const styles = StyleSheet.create({
   },
   
   table: {
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
     borderColor: "#000000",
     marginBottom: 20,
   },
   tableHeaderRow: {
     flexDirection: "row",
     backgroundColor: "#17686F",
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000",
-    
     alignItems: "stretch",
   },
   tableHeaderCell: {
@@ -138,35 +134,29 @@ const styles = StyleSheet.create({
   },
   tableDataRow: {
     flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000",
-    
     alignItems: "stretch",
     backgroundColor: "#ffffff",
   },
-  col1: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col2: { width: "40%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col3: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col4: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col5: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col6: { width: "15%", textAlign: "center", padding: 4 },
+  col1: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col2: { width: "40%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col3: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col4: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col5: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col6: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
 
-  col1Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col2Header: { width: "40%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col3Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col4Header: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col5Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col6Header: { width: "15%", textAlign: "center", padding: 4 },
+  col1Header: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col2Header: { width: "40%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col3Header: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col4Header: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col5Header: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col6Header: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
 
   summaryRow: {
     flexDirection: "row",
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000",
-    
     alignItems: "stretch",
   },
   summaryLabelCell: {
-    width: "85%",
+    width: "85%", borderBottomWidth: 1, borderBottomColor: "#000000",
     backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
@@ -177,7 +167,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   summaryValueCell: {
-    width: "15%",
+    width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
     backgroundColor: "#ffffff",
     color: "#000000",
     fontSize: 8,
@@ -192,7 +182,7 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
   },
   wordsLabelCell: {
-    width: "30%",
+    width: "30%", borderBottomWidth: 1, borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -203,7 +193,7 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   wordsValueCell: {
-    width: "70%",
+    width: "70%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -261,7 +251,8 @@ const styles = StyleSheet.create({
 
   signatureContainer: {
     flexDirection: "row",
-    borderWidth: 1,
+    borderTopWidth: 1,
+    borderLeftWidth: 1,
     borderColor: "#000000",
   },
   signatureDataRow: {
@@ -270,29 +261,27 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
   },
   signatureDataCell: {
-    width: "50%",
+    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000",
     padding: 10,
     borderRightWidth: 1,
     borderRightColor: "#000000",
   },
   signatureDataCellLast: {
-    width: "50%",
+    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
     padding: 10,
   },
   sigBoxLeft: {
-    width: "50%",
+    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000",
     borderRightWidth: 1,
     borderRightColor: "#000000",
   },
   sigBoxRight: {
-    width: "50%",
+    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
   },
   sigHeader: {
     backgroundColor: "#07292A",
     padding: 5,
-    borderBottomWidth: 1,
-    borderBottomColor: "#000000",
-  },
+    },
   sigHeaderText: {
     color: "#ffffff",
     fontSize: 8,

@@ -275,6 +275,7 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
             credit:      0,
             description: `AR — ${invoice.invoiceNumber}`,
             contactId:   clientId ?? undefined,
+            invoiceId:   invoice.id,
           },
           // Line 2 — CR Sales Revenue (subtotal only)
           {
@@ -282,13 +283,15 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
             debit:       0,
             credit:      subtotal,
             description: `Sales — ${invoice.invoiceNumber}`,
+            invoiceId:   invoice.id,
           },
           // Line 3 — CR VAT Payable (subtotal × 5%)
           {
             accountId:   vatAcc.id,
             debit:       0,
             credit:      vatAmount,
-            description: `VAT Payable — ${invoice.invoiceNumber}`,
+            description: `VAT Output — ${invoice.invoiceNumber}`,
+            invoiceId:   invoice.id,
           },
           // Line 4 — DR Cost of Goods Sold
           {
@@ -296,6 +299,7 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
             debit:       totalCogs,
             credit:      0,
             description: `COGS — ${invoice.invoiceNumber}`,
+            invoiceId:   invoice.id,
           },
           // Line 5 — CR Inventory / Stock Account
           {
@@ -303,6 +307,7 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
             debit:       0,
             credit:      totalCogs,
             description: `Inventory relief — ${invoice.invoiceNumber}`,
+            invoiceId:   invoice.id,
           },
         ]
       }
@@ -655,13 +660,16 @@ export async function generateVendorBillJournalEntry(billId: string) {
             debit:       subtotal,
             credit:      0,
             description: `Inventory — ${bill.billNumber} (${bill.vendorName})`,
+            billId:      bill.id,
           },
-          // Line 2 — DR VAT Receivable (input tax, subtotal × 0.05)
+          // Line 2 — DR VAT Receivable (input tax)
+          // Falls back to Inventory account if VAT Receivable not in CoA
           {
             accountId:   (vatReceivableAcc ?? inventoryAcc).id,
             debit:       vatAmount,
             credit:      0,
-            description: `VAT Receivable — ${bill.billNumber}`,
+            description: `VAT Input — ${bill.billNumber}`,
+            billId:      bill.id,
           },
           // Line 3 — CR Accounts Payable (full bill total incl. VAT)
           {
@@ -670,6 +678,7 @@ export async function generateVendorBillJournalEntry(billId: string) {
             credit:      totalAmount,
             description: `AP — ${bill.billNumber} (${bill.vendorName})`,
             contactId:   bill.supplierId ?? undefined,
+            billId:      bill.id,
           },
         ]
       }

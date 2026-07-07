@@ -4,7 +4,7 @@ export const dynamic = "force-dynamic"
 import { notFound } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
 import { getInvoice } from "@/app/actions/invoice"
-import { ArrowLeft } from "lucide-react"
+import { ArrowLeft, CreditCard, BookOpen, CheckCircle, Clock, AlertCircle } from "lucide-react"
 import Link from "next/link"
 import { TaxInvoiceView } from "@/components/documents/tax-invoice-view"
 import { ProformaInvoiceView } from "@/components/documents/proforma-invoice-view"
@@ -13,6 +13,7 @@ import { Receipt } from "lucide-react"
 import { MarkSentButton } from "@/components/invoices/mark-sent-button"
 import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
 import { ApproveProformaButton } from "@/components/invoices/approve-proforma-button"
+import { format } from "date-fns"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -24,16 +25,43 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
   const isTax = invoice.type === "TAX"
   const isProforma = invoice.type === "PROFORMA"
   
-  // Prepare data for payment dialog
-  const canRecordPayment = (invoice.status === "SENT" || invoice.status === "PARTIAL") && invoice.amount > invoice.amountPaid;
+  // ── Allow payment recording for any unpaid TAX invoice (DRAFT/ISSUED/SENT/PARTIAL) ──
+  const canRecordPayment = isTax && invoice.amount > (invoice.amountPaid ?? 0)
+
+  // ── Fetch linked accounts for payment dialog ──────────────────────────────
   const accounts = canRecordPayment ? await prisma.ledgerAccount.findMany({
     where: { subType: { in: ["CASH", "BANK", "CURRENT_ASSET"] } },
     select: { id: true, name: true, accountNumber: true, subType: true },
     orderBy: { accountNumber: 'asc' }
-  }) : [];
+  }) : []
+
+  // ── Fetch linked journal entry ────────────────────────────────────────────
+  const journalEntry = await prisma.journalEntry.findFirst({
+    where: {
+      OR: [
+        { sourceId: invoice.id },
+        { reference: invoice.invoiceNumber }
+      ]
+    },
+    include: {
+      lines: {
+        include: {
+          account: { select: { name: true, accountNumber: true } }
+        },
+        orderBy: [{ debit: 'desc' }, { credit: 'desc' }]
+      }
+    }
+  })
+
+  // ── Payments come from getInvoice (invoice.payments) ─────────────────────
+  const payments = (invoice as any).payments ?? []
+
+  const totalPaid   = invoice.amountPaid ?? 0
+  const outstanding = invoice.amount - totalPaid
 
   return (
-    <div className="space-y-12 py-4">
+    <div className="space-y-8 py-4">
+      {/* ── Header ── */}
       <div className="flex items-center justify-between print:hidden">
         <div className="flex items-center gap-8">
           <Link href="/dashboard/invoices" className="h-12 w-12 flex items-center justify-center bg-white border border-[#17686F]/20 shadow-xl shadow-slate-200/40 rounded-2xl hover:translate-x-1 hover:translate-y-1 hover:shadow-[#17686F]/10 transition-all duration-200 ease-out group active:scale-95">
@@ -46,7 +74,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             <div className="flex items-center gap-4">
                 <div className="h-[3px] w-12 bg-[#17686F]" />
                 <p className="text-slate-400 text-[11px] font-black uppercase tracking-[0.4em]">
-                   {invoice.invoiceNumber} {"//"} {invoice.type} RECORD
+                   {invoice.invoiceNumber} {"//"}  {invoice.type} RECORD
                 </p>
             </div>
           </div>
@@ -81,6 +109,44 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
         </div>
       </div>
 
+      {/* ── Financial summary strip ── */}
+      {isTax && (
+        <div className="print:hidden grid grid-cols-3 gap-4">
+          <div className="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 flex items-center gap-4">
+            <div className="h-10 w-10 rounded-xl bg-slate-50 flex items-center justify-center">
+              <BookOpen className="h-5 w-5 text-slate-400" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Invoice Total</p>
+              <p className="text-lg font-black text-slate-900 font-mono">AED {invoice.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+            </div>
+          </div>
+          <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 flex items-center gap-4">
+            <div className="h-10 w-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+              <CheckCircle className="h-5 w-5 text-emerald-500" />
+            </div>
+            <div>
+              <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Amount Paid</p>
+              <p className="text-lg font-black text-emerald-700 font-mono">AED {totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+            </div>
+          </div>
+          <div className={`bg-white rounded-2xl border shadow-sm p-5 flex items-center gap-4 ${outstanding > 0 ? "border-red-100" : "border-slate-100"}`}>
+            <div className={`h-10 w-10 rounded-xl flex items-center justify-center ${outstanding > 0 ? "bg-red-50" : "bg-slate-50"}`}>
+              {outstanding > 0
+                ? <AlertCircle className="h-5 w-5 text-red-400" />
+                : <CheckCircle className="h-5 w-5 text-emerald-500" />}
+            </div>
+            <div>
+              <p className={`text-[10px] font-black uppercase tracking-widest ${outstanding > 0 ? "text-red-400" : "text-slate-400"}`}>Outstanding</p>
+              <p className={`text-lg font-black font-mono ${outstanding > 0 ? "text-red-600" : "text-slate-400"}`}>
+                AED {outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </p>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ── Invoice document ── */}
       <div className="print:m-0">
         {isTax ? (
             <TaxInvoiceView invoice={invoice} />
@@ -88,6 +154,119 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             <ProformaInvoiceView invoice={invoice} />
         )}
       </div>
+
+      {/* ── Payment History panel ── */}
+      {isTax && payments.length > 0 && (
+        <div className="print:hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+            <CreditCard className="h-4 w-4 text-[#17686F]" />
+            <h2 className="font-black text-sm uppercase tracking-widest text-slate-700">Payment History</h2>
+            <span className="ml-auto text-[10px] font-black uppercase tracking-widest text-slate-400">{payments.length} receipt{payments.length !== 1 ? "s" : ""}</span>
+          </div>
+          <div className="divide-y divide-slate-50">
+            {payments.map((p: any) => (
+              <div key={p.id} className="grid grid-cols-[auto_1fr_auto_auto_auto] items-center gap-4 px-6 py-4 hover:bg-slate-50/50 transition-colors">
+                <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center">
+                  <CheckCircle className="h-4 w-4 text-emerald-500" />
+                </div>
+                <div>
+                  <p className="font-black text-sm text-slate-900">{p.receiptNumber}</p>
+                  <p className="text-[10px] text-slate-400 font-medium">{p.account?.name ?? "—"} · {p.paymentMode.replace("_", " ")}{p.reference ? ` · ${p.reference}` : ""}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-black text-sm font-mono text-emerald-700">AED {p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                </div>
+                <div className="text-right">
+                  {p.dueDate && (
+                    <span className="text-[10px] font-medium text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md">
+                      <Clock className="h-3 w-3 inline mr-1" />
+                      Due {format(new Date(p.dueDate), "dd MMM yyyy")}
+                    </span>
+                  )}
+                </div>
+                <div>
+                  <span className="text-[10px] font-black text-slate-400">{format(new Date(p.date), "dd MMM yyyy")}</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
+
+      {/* ── Journal Entry panel ── */}
+      {isTax && journalEntry && (
+        <div className="print:hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
+          <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+            <BookOpen className="h-4 w-4 text-[#17686F]" />
+            <h2 className="font-black text-sm uppercase tracking-widest text-slate-700">Accounting Journal</h2>
+            <span className="ml-auto">
+              <Link
+                href="/dashboard/accounts/journals"
+                className="text-[10px] font-black uppercase tracking-widest text-[#17686F] hover:underline"
+              >
+                {journalEntry.reference} →
+              </Link>
+            </span>
+          </div>
+          <div className="overflow-x-auto">
+            <table className="w-full text-[11px]">
+              <thead>
+                <tr className="border-b border-slate-100 bg-slate-50/60">
+                  <th className="text-left px-6 py-2.5 font-black uppercase tracking-widest text-[8px] text-slate-400">Account</th>
+                  <th className="text-right px-4 py-2.5 font-black uppercase tracking-widest text-[8px] text-sky-500">Debit (DR)</th>
+                  <th className="text-right px-6 py-2.5 font-black uppercase tracking-widest text-[8px] text-emerald-600">Credit (CR)</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-50">
+                {journalEntry.lines.map((line: any) => (
+                  <tr key={line.id} className="hover:bg-slate-50/50 transition-colors">
+                    <td className="px-6 py-3">
+                      <p className="font-semibold text-slate-800">{line.account?.name ?? "—"}</p>
+                      <p className="text-[9px] text-slate-400 font-mono">{line.account?.accountNumber}</p>
+                      {line.description && <p className="text-[9px] text-slate-400 mt-0.5 italic">{line.description}</p>}
+                    </td>
+                    <td className="text-right px-4 py-3 font-mono font-bold text-sky-700">
+                      {line.debit > 0 ? line.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "—"}
+                    </td>
+                    <td className="text-right px-6 py-3 font-mono font-bold text-emerald-600">
+                      {line.credit > 0 ? line.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+              <tfoot>
+                <tr className="border-t border-slate-200 bg-slate-50">
+                  <td className="px-6 py-3 font-black text-[9px] uppercase tracking-widest text-slate-500">Totals</td>
+                  <td className="text-right px-4 py-3 font-mono font-black text-sky-700">
+                    {journalEntry.lines.reduce((s: number, l: any) => s + l.debit, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </td>
+                  <td className="text-right px-6 py-3 font-mono font-black text-emerald-600">
+                    {journalEntry.lines.reduce((s: number, l: any) => s + l.credit, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+          <div className="px-6 py-3 border-t border-slate-50 bg-slate-50/40 flex items-center gap-6 text-[9px] text-slate-400 font-medium">
+            <span>Source: <span className="font-black text-slate-600 uppercase">{journalEntry.sourceType}</span></span>
+            <span>Status: <span className="font-black text-slate-600 uppercase">{journalEntry.status}</span></span>
+            <span>Date: <span className="font-black text-slate-600">{format(new Date(journalEntry.date), "dd MMM yyyy")}</span></span>
+          </div>
+        </div>
+      )}
+
+      {/* ── Journal missing notice ── */}
+      {isTax && !journalEntry && (
+        <div className="print:hidden bg-amber-50 border border-amber-200 rounded-2xl px-6 py-4 flex items-center gap-3">
+          <AlertCircle className="h-5 w-5 text-amber-500 shrink-0" />
+          <p className="text-sm text-amber-700 font-medium">
+            No accounting journal has been generated for this invoice yet. 
+            {invoice.status === "DRAFT" 
+              ? " Mark the invoice as Sent to auto-generate the journal entry."
+              : " The journal will be generated automatically when the invoice is posted."}
+          </p>
+        </div>
+      )}
     </div>
   )
 }

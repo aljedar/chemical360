@@ -67,12 +67,21 @@ export async function generateVATReturn(startDate: Date, endDate: Date): Promise
   for (const line of lines) {
     const accountName = line.account.name.toUpperCase()
     const accNo       = line.account.accountNumber
+    const lineDesc    = (line.description ?? "").toUpperCase()
 
-    const isVatPayable    = accountName.includes("VAT PAYABLE")
-    const isVatReceivable = accountName.includes("VAT RECEIVABLE")
+    const isVatPayable    = accountName.includes("VAT PAYABLE") || accountName.includes("OUTPUT VAT")
+    const isVatReceivable = accountName.includes("VAT RECEIVABLE") || accountName.includes("INPUT VAT")
+    // Fallback: bill journal line with "VAT" in description = Input VAT even if CoA account has no "VAT" in name
+    const isBillVatLine   = (line.billId != null || line.journalEntry.sourceType === "BILL") &&
+                             line.debit > 0 &&
+                             (lineDesc.includes("VAT") || accountName.includes("VAT"))
     const isVatAny        = accountName.includes("VAT") || accNo === "29090001" || accNo === "2100"
     const isRevenue       = accNo.startsWith("4")
     const isExpense       = accNo.startsWith("5") || accNo.startsWith("6")
+
+    // Resolve billId / invoiceId — use line FK first, fall back to journalEntry.sourceId
+    const resolvedInvoiceId = line.invoiceId ?? (line.journalEntry.sourceType === "INVOICE" ? line.journalEntry.sourceId : null)
+    const resolvedBillId    = line.billId    ?? (line.journalEntry.sourceType === "BILL"    ? line.journalEntry.sourceId : null)
 
     const baseDetail: VATLine = {
       journalEntryId: line.journalEntry.id,
@@ -81,31 +90,35 @@ export async function generateVATReturn(startDate: Date, endDate: Date): Promise
       description:    line.description,
       amount:         0,
       sourceType:     line.journalEntry.sourceType,
-      invoiceId:      line.invoiceId ?? (line.journalEntry.sourceType === "INVOICE" ? line.journalEntry.sourceId : null),
+      invoiceId:      resolvedInvoiceId,
       invoiceNumber:  line.invoice?.invoiceNumber ?? null,
-      billId:         line.billId   ?? (line.journalEntry.sourceType === "BILL"    ? line.journalEntry.sourceId : null),
+      billId:         resolvedBillId,
       billNumber:     line.bill?.billNumber ?? null,
     }
 
-    // Output VAT — credit side of VAT Payable account
-    if ((isVatPayable || (!isVatReceivable && isVatAny)) && line.credit > 0) {
+    // ── Output VAT (Sales): credit side of VAT Payable account ───────────────
+    if ((isVatPayable || (!isVatReceivable && !isBillVatLine && isVatAny)) && line.credit > 0) {
       salesVat += line.credit
       outputLines.push({ ...baseDetail, amount: line.credit })
     }
 
-    // Input VAT — debit side of VAT Receivable account
-    if (isVatReceivable && line.debit > 0) {
-      purchasesVat += line.debit
-      inputLines.push({ ...baseDetail, amount: line.debit })
+    // ── Input VAT (Purchases): debit VAT Receivable OR any bill debit with "VAT" ─
+    if ((isVatReceivable && line.debit > 0) || isBillVatLine) {
+      // Avoid double-counting if already captured by isVatReceivable
+      const alreadyCounted = isVatReceivable && isBillVatLine
+      if (!alreadyCounted || isVatReceivable) {
+        purchasesVat += line.debit
+        inputLines.push({ ...baseDetail, amount: line.debit })
+      }
     }
 
-    // Revenue totals (sales base amount)
+    // ── Revenue totals (sales base excl. VAT) ────────────────────────────────
     if (isRevenue) {
       if (line.credit > 0) salesAmount += line.credit
       if (line.debit  > 0) salesAmount -= line.debit
     }
 
-    // Expense totals (purchase base amount)
+    // ── Expense / purchase base amount ────────────────────────────────────────
     if (isExpense) {
       if (line.debit  > 0) purchasesAmount += line.debit
       if (line.credit > 0) purchasesAmount -= line.credit

@@ -166,7 +166,14 @@ export async function getInvoice(id: string) {
             include: { jobOrderItem: { include: { itemMaster: true } } }
           }
         }
-      }
+      },
+      payments: {
+        include: {
+          account: { select: { name: true, accountNumber: true } }
+        },
+        orderBy: { date: 'desc' }
+      },
+      items: true,
     }
   })
 }
@@ -237,6 +244,17 @@ export async function createManualInvoice(data: {
 
   revalidatePath("/dashboard/invoices")
   revalidatePath(`/dashboard/job-orders/${data.jobOrderId}`)
+
+  // AUTO-JOURNAL: fire for ISSUED/SENT invoices immediately
+  if (data.status !== "DRAFT") {
+    try {
+      const { generateInvoiceJournalEntry } = await import("@/app/actions/accounting")
+      await generateInvoiceJournalEntry(invoice.id)
+    } catch (err) {
+      console.error("Auto-journal failed for manual invoice", invoice.invoiceNumber, err)
+    }
+  }
+
   return invoice
 }
 
