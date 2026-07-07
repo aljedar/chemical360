@@ -8,7 +8,12 @@ export async function getVendorBills() {
   return await prisma.vendorBill.findMany({
     include: {
       account: { select: { name: true } },
+      supplier: { select: { id: true, name: true } },
       items: true,
+      payments: {
+        include: { account: { select: { name: true, accountNumber: true } } },
+        orderBy: { date: "desc" }
+      },
       journalEntry: {
         include: {
           lines: {
@@ -19,7 +24,7 @@ export async function getVendorBills() {
         }
       }
     },
-    orderBy: { date: 'desc' }
+    orderBy: { date: "desc" }
   });
 }
 
@@ -30,14 +35,11 @@ export async function createVendorBill(data: {
   dueDate?: Date;
   amount: number;
   vatAmount: number;
-  accountId: string; // The expense or AP account for the bill
+  accountId: string;
   notes?: string;
   items: { description: string; quantity: number; unitPrice: number; total: number }[];
 }) {
-  // Check for duplicate bill number
-  const existing = await prisma.vendorBill.findUnique({
-    where: { billNumber: data.billNumber }
-  });
+  const existing = await prisma.vendorBill.findUnique({ where: { billNumber: data.billNumber } });
   if (existing) throw new Error(`Bill number ${data.billNumber} already exists`);
 
   const bill = await prisma.vendorBill.create({
@@ -51,9 +53,7 @@ export async function createVendorBill(data: {
       accountId: data.accountId,
       notes: data.notes,
       status: "OPEN",
-      items: {
-        create: data.items
-      }
+      items: { create: data.items }
     }
   });
 
@@ -80,7 +80,7 @@ export async function getVendorPayments() {
         }
       }
     },
-    orderBy: { date: 'desc' }
+    orderBy: { date: "desc" }
   });
 }
 
@@ -88,49 +88,50 @@ export async function recordVendorPayment(data: {
   billId: string;
   amount: number;
   date: Date;
-  accountId: string; // The bank/cash account
+  accountId: string;   // Bank / Cash account to pay FROM
   paymentMode: string;
   reference?: string;
   dueDate?: Date;
   notes?: string;
 }) {
   const bill = await prisma.vendorBill.findUnique({
-    where: { id: data.billId }
+    where:   { id: data.billId },
+    include: { supplier: true }
   });
-
   if (!bill) throw new Error("Vendor Bill not found");
 
   const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
-  if (!bankAccount) throw new Error("Bank Account not found");
+  if (!bankAccount) throw new Error("Bank / Cash account not found");
 
-  // Get Accounts Payable
+  // ── AP account by name, not hardcoded number ───────────────────────────────
   const apAccount = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: "2000" } // Assuming 2000 is AP
+    where: { name: { contains: "Accounts Payable", mode: "insensitive" }, isActive: true }
   });
-  if (!apAccount) throw new Error("Accounts Payable (2000) not found in Chart of Accounts");
+  if (!apAccount) throw new Error("Accounts Payable account not found in Chart of Accounts.");
 
-  const supplier = await prisma.supplier.findFirst({
-    where: { name: bill.vendorName }
-  });
-
-  // 1. Double Entry
-  const journalDescription = `Payment to Vendor ${bill.vendorName} for Bill ${bill.billNumber}${data.reference ? ' - Ref: ' + data.reference : ''}`;
-  
+  // ── Double-entry: DR AP / CR Bank ─────────────────────────────────────────
   const journalResult = await createJournalEntry({
-    date: data.date,
-    description: journalDescription,
-    reference: data.reference,
+    date:        data.date,
+    description: `Vendor Payment: ${bill.vendorName} — ${bill.billNumber}${data.reference ? " · " + data.reference : ""}`,
+    reference:   data.reference ?? `VPAY-${bill.billNumber}`,
+    sourceType:  "PAYMENT",
+    sourceId:    bill.id,
     lines: [
       {
-        accountId: apAccount.id, // Debit AP
-        debit: data.amount,
-        credit: 0
+        accountId:   apAccount.id,     // DR Accounts Payable (clears the liability)
+        debit:       data.amount,
+        credit:      0,
+        description: `AP cleared — ${bill.billNumber}`,
+        contactId:   bill.supplierId ?? undefined,
+        billId:      bill.id,
       },
       {
-        accountId: bankAccount.id, // Credit Bank
-        debit: 0,
-        credit: data.amount
-      }
+        accountId:   bankAccount.id,   // CR Bank / Cash
+        debit:       0,
+        credit:      data.amount,
+        description: `Payment to ${bill.vendorName} — ${bill.billNumber}`,
+        billId:      bill.id,
+      },
     ]
   });
 
@@ -138,47 +139,45 @@ export async function recordVendorPayment(data: {
     throw new Error(journalResult.error || "Failed to create journal entry for vendor payment");
   }
 
-  // 2. Update Bill Status
+  // ── Bill status ────────────────────────────────────────────────────────────
   const newAmountPaid = bill.amountPaid + data.amount;
-  let newStatus = bill.status;
-  if (newAmountPaid >= bill.amount - 0.01) {
-    newStatus = "PAID";
-  } else if (newAmountPaid > 0) {
-    newStatus = "PARTIAL";
-  }
+  const newStatus     = newAmountPaid >= bill.amount - 0.01 ? "PAID"
+                      : newAmountPaid > 0                   ? "PARTIAL"
+                      : bill.status;
 
-  // 3. Generate Payment Number
-  const count = await prisma.vendorPayment.count();
-  const paymentNumber = `VPAY-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+  // ── Payment number ─────────────────────────────────────────────────────────
+  const count         = await prisma.vendorPayment.count();
+  const paymentNumber = `VPAY-${new Date().getFullYear()}-${String(count + 1).padStart(4, "0")}`;
 
-  // 4. Save Payment
+  // ── Save VendorPayment ─────────────────────────────────────────────────────
   const payment = await prisma.vendorPayment.create({
     data: {
       paymentNumber,
-      date: data.date,
-      amount: data.amount,
-      reference: data.reference,
-      paymentMode: data.paymentMode,
-      dueDate: data.dueDate,
-      notes: data.notes,
-      billId: bill.id,
-      accountId: bankAccount.id,
-      journalEntryId: journalResult.entry.id
+      date:           data.date,
+      amount:         data.amount,
+      reference:      data.reference,
+      paymentMode:    data.paymentMode,
+      dueDate:        data.dueDate,
+      notes:          data.notes,
+      billId:         bill.id,
+      accountId:      bankAccount.id,
+      journalEntryId: journalResult.entry.id,
     }
   });
 
-  // 5. Update Bill
+  // ── Update bill ────────────────────────────────────────────────────────────
   await prisma.vendorBill.update({
     where: { id: bill.id },
-    data: {
-      amountPaid: newAmountPaid,
-      status: newStatus
-    }
+    data:  { amountPaid: newAmountPaid, status: newStatus }
   });
 
   revalidatePath("/dashboard/accounts/vendor-payments");
   revalidatePath("/dashboard/accounts/vendor-bills");
   revalidatePath("/dashboard/accounts/journals");
+  revalidatePath("/dashboard/accounts/reports/trial-balance");
+  revalidatePath("/dashboard/accounts/reports/balance-sheet");
+  revalidatePath("/dashboard/accounts/reports/vat-return");
+  revalidatePath("/dashboard/accounts/reports/profit-and-loss");
 
-  return payment;
+  return { success: true, payment };
 }
