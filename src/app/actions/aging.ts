@@ -16,16 +16,42 @@ export type AgingEntry = {
 }
 
 export async function getARAgingReport(): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
-  // Get all outstanding Invoices
+  // All non-DRAFT invoices with outstanding balance — include all chains to resolve client name
   const invoices = await prisma.invoice.findMany({
-    where: { status: { in: ["SENT", "PARTIAL", "OVERDUE"] } }
+    where: { status: { notIn: ["DRAFT", "PAID"] } },
+    include: {
+      jobOrder: {
+        include: {
+          quotation: { include: { enquiry: { include: { client: { select: { id: true, name: true } } } } } }
+        }
+      },
+      quotation: {
+        include: { enquiry: { include: { client: { select: { id: true, name: true } } } } }
+      },
+      deliveryOrder: {
+        include: {
+          jobOrder: {
+            include: {
+              quotation: { include: { enquiry: { include: { client: { select: { id: true, name: true } } } } } }
+            }
+          }
+        }
+      }
+    }
   });
 
   const now = new Date();
   const customerMap = new Map<string, AgingEntry>();
 
   invoices.forEach(inv => {
-    const clientName = inv.clientName || "Unknown Client";
+    // Walk all chains — snapshot first, then relations
+    const clientName =
+      inv.clientName ||
+      inv.jobOrder?.quotation?.enquiry?.client?.name ||
+      inv.quotation?.enquiry?.client?.name ||
+      inv.deliveryOrder?.jobOrder?.quotation?.enquiry?.client?.name ||
+      "Unknown Client";
+
     if (!customerMap.has(clientName)) {
       customerMap.set(clientName, { id: clientName, name: clientName, total: 0, current: 0, days_1_30: 0, days_31_60: 0, days_61_90: 0, days_90_plus: 0 });
     }

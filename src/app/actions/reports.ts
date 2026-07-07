@@ -374,33 +374,41 @@ export async function getArAgingReport() {
   const today = new Date();
   today.setUTCHours(23, 59, 59, 999);
 
-  // All invoices that are not DRAFT and still have an outstanding balance
   const invoices = await prisma.invoice.findMany({
-    where: {
-      status: { not: "DRAFT" },
-    },
+    where: { status: { notIn: ["DRAFT", "PAID"] } },
     include: {
       jobOrder: {
         include: {
-          quotation: {
-            include: { enquiry: { include: { client: true } } }
+          quotation: { include: { enquiry: { include: { client: { select: { id: true, name: true } } } } } }
+        }
+      },
+      quotation: {
+        include: { enquiry: { include: { client: { select: { id: true, name: true } } } } }
+      },
+      deliveryOrder: {
+        include: {
+          jobOrder: {
+            include: {
+              quotation: { include: { enquiry: { include: { client: { select: { id: true, name: true } } } } } }
+            }
           }
         }
       }
     },
-    orderBy: { issuedAt: 'desc' }
+    orderBy: { issuedAt: "desc" }
   });
 
-  // Filter to only invoices with outstanding balance (amountPaid < amount)
   const outstanding = invoices.filter(inv => inv.amountPaid < inv.amount - 0.01);
 
   const details = outstanding.map(inv => {
     const balance = inv.amount - inv.amountPaid;
 
-    // Resolve client name: snapshot field first, then through relation chain
+    // Walk all chains — snapshot field first, then every relation path
     const clientName =
       inv.clientName ||
       inv.jobOrder?.quotation?.enquiry?.client?.name ||
+      inv.quotation?.enquiry?.client?.name ||
+      inv.deliveryOrder?.jobOrder?.quotation?.enquiry?.client?.name ||
       "Unknown";
 
     // daysOutstanding = today - dueDate (fallback to issuedAt)

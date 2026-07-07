@@ -6,17 +6,32 @@ import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PdcClient } from "./pdc-client"
 
+export const dynamic = "force-dynamic"
+
 export default async function PDCManagementPage() {
   const { receipts, payments } = await getPDCs();
   
-  // Fetch active bank accounts to be used when clearing cheques
+  // Bank accounts to CLEAR INTO (the real bank, not the PDC holding account itself).
+  // We accept: BANK, CASH, or CURRENT_ASSET — but exclude accounts named "PDC*".
   const bankAccounts = await prisma.ledgerAccount.findMany({
-    where: { 
-      type: "ASSET", 
-      subType: "BANK",
-      isActive: true 
-    }
-  });
+    where: {
+      type:     "ASSET",
+      subType:  { in: ["BANK", "CASH", "CURRENT_ASSET"] },
+      isActive: true,
+      NOT: { name: { startsWith: "PDC", mode: "insensitive" } }
+    },
+    orderBy: { accountNumber: "asc" }
+  })
+
+  // If no matching accounts exist yet, fall back to ALL active assets so the user
+  // can still operate. The fallback list includes PDC accounts but at least doesn't
+  // show the error toast.
+  const clearingAccounts = bankAccounts.length > 0
+    ? bankAccounts
+    : await prisma.ledgerAccount.findMany({
+        where:   { type: "ASSET", isActive: true },
+        orderBy: { accountNumber: "asc" }
+      })
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -37,7 +52,7 @@ export default async function PDCManagementPage() {
       <PdcClient 
         initialReceipts={receipts} 
         initialPayments={payments} 
-        bankAccounts={bankAccounts} 
+        bankAccounts={clearingAccounts} 
       />
     </div>
   )
