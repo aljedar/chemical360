@@ -518,9 +518,33 @@ export function ProductionStatusActions({ joId, currentStatus, initialOps = "[]"
     <div className="space-y-4">
       <label className="text-[9px] font-bold text-muted-foreground/40 uppercase tracking-[0.15em]">Registry Lifecycle</label>
       {!isFinal && next && (
-        <div className="space-y-2">
+        <div className="space-y-3">
+          {/* Progress indicator — only show when checkpoints are required */}
+          {requiresCompletion && totalOps > 0 && (
+            <div className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-[9px] font-bold uppercase tracking-widest text-muted-foreground/50">
+                  Checkpoint Progress
+                </span>
+                <span className={`text-[9px] font-black uppercase tracking-widest ${isProgress100 ? 'text-emerald-600' : 'text-amber-600'}`}>
+                  {completedOps} / {totalOps} Done
+                </span>
+              </div>
+              <div className="w-full h-1.5 bg-muted/20 rounded-full overflow-hidden">
+                <div
+                  className={`h-full rounded-full transition-all duration-500 ${isProgress100 ? 'bg-emerald-500' : 'bg-amber-400'}`}
+                  style={{ width: `${totalOps > 0 ? (completedOps / totalOps) * 100 : 0}%` }}
+                />
+              </div>
+            </div>
+          )}
+          {requiresCompletion && totalOps === 0 && (
+            <p className="text-center text-[10px] text-amber-600/70 font-bold tracking-wide">
+              Add at least one checkpoint to proceed.
+            </p>
+          )}
           <Button 
-            className="w-full rounded-[1.5rem] h-12 uppercase font-bold text-[10px] tracking-widest bg-gradient-to-r from-[#17686F] to-[#008F72] text-white border-0 transition-all duration-200 ease-out hover:from-[#008F72] hover:to-[#17686F] hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-[#17686F]/30 hover:shadow-2xl hover:shadow-[#17686F]/40 disabled:opacity-70" 
+            className="w-full rounded-[1.5rem] h-12 uppercase font-bold text-[10px] tracking-widest bg-gradient-to-r from-[#17686F] to-[#008F72] text-white border-0 transition-all duration-200 ease-out hover:from-[#008F72] hover:to-[#17686F] hover:scale-[1.02] active:scale-[0.98] shadow-xl shadow-[#17686F]/30 hover:shadow-2xl hover:shadow-[#17686F]/40 disabled:opacity-40 disabled:cursor-not-allowed disabled:hover:scale-100" 
             disabled={isPending || cannotPromote}
           onClick={async () => {
             setIsPending(true)
@@ -538,9 +562,9 @@ export function ProductionStatusActions({ joId, currentStatus, initialOps = "[]"
             {isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
             {isPending ? "Processing..." : `Promote to ${next.replace('_', ' ')}`}
           </Button>
-          {cannotPromote && (
-             <p className="text-center text-[10px] text-amber-600 font-bold tracking-wide mt-2">
-               Must complete all checkpoints to proceed.
+          {cannotPromote && totalOps > 0 && (
+             <p className="text-center text-[10px] text-amber-600 font-bold tracking-wide">
+               Complete all {totalOps} checkpoints to promote this order.
              </p>
           )}
         </div>

@@ -83,12 +83,29 @@ export async function createProformaInvoice(quotationId: string, data: {
 }
 
 export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId: string, amount: number, remarks?: string) {
-  const year = new Date().getFullYear()
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
   const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
   const vatAmount = amount * 0.05
   const dueDate = new Date()
   dueDate.setDate(dueDate.getDate() + 15) // Default 15 days for tax invoices
+
+  // Resolve clientName from the DO → JobOrder → Quotation → Enquiry → Client chain
+  const deliveryOrder = await prisma.deliveryOrder.findUnique({
+    where: { id: deliveryOrderId },
+    include: {
+      jobOrder: {
+        include: {
+          quotation: {
+            include: { enquiry: { include: { client: true } } }
+          },
+          client: true
+        }
+      }
+    }
+  })
+
+  const client = deliveryOrder?.jobOrder?.quotation?.enquiry?.client ||
+                 deliveryOrder?.jobOrder?.client
 
   const invoice = await prisma.invoice.create({
     data: {
@@ -99,14 +116,29 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
       amount: amount + vatAmount,
       vatAmount,
       dueDate,
-      status: "DRAFT",
+      status: "ISSUED",  // Mark as ISSUED immediately — not DRAFT
       issuedAt: new Date(),
-      remarks: remarks || "- CDC (100 % payment by cheque on delivery)."
+      remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
+      // Snapshot client details for the invoice
+      clientName: client?.name || null,
+      clientEmail: client?.email || null,
+      clientAddress: client?.address || null,
+      clientTrn: client?.trn || null,
     }
   })
 
+  // AUTO-JOURNAL: Fire immediately on creation — DR Debtors / CR Sales / CR VAT
+  try {
+    const { generateInvoiceJournalEntry } = await import("@/app/actions/accounting")
+    await generateInvoiceJournalEntry(invoice.id)
+  } catch (journalError) {
+    console.error("Auto-journal failed for invoice", invoice.invoiceNumber, journalError)
+    // Don't throw — invoice is created, journal failure should not block the flow
+  }
+
   revalidatePath("/dashboard/invoices")
   revalidatePath(`/dashboard/delivery-orders/${deliveryOrderId}`)
+  revalidatePath("/dashboard/accounts/journals")
   return invoice
 }
 
