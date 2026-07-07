@@ -1,4 +1,4 @@
-import { getARAgingReport } from "@/app/actions/aging"
+import { getArAgingReport } from "@/app/actions/reports"
 import { PageHeader } from "@/components/layout/page-header"
 import { Clock } from "lucide-react"
 import {
@@ -10,60 +10,116 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
+export const dynamic = "force-dynamic"
+
+const BUCKET_STYLE: Record<string, string> = {
+  "Current (0-30)": "bg-emerald-50 text-emerald-700 border-emerald-200",
+  "Overdue 31-60":  "bg-amber-50 text-amber-700 border-amber-200",
+  "Overdue 61-90":  "bg-orange-50 text-orange-700 border-orange-200",
+  "Overdue 90+":    "bg-rose-50 text-rose-700 border-rose-200",
+}
+
 export default async function ARAgingReportPage() {
-  const { data, totals } = await getARAgingReport();
+  const { details, summary } = await getArAgingReport()
+
+  const fmt = (n: number) =>
+    "AED " + n.toLocaleString(undefined, { minimumFractionDigits: 2 })
 
   return (
     <div className="space-y-6 py-4 px-10">
-      <PageHeader 
+      <PageHeader
         tagline="Accounts Receivable"
         title="AR Aging Report"
-        description="View outstanding customer balances categorized by days overdue."
+        description="Outstanding customer balances grouped by days outstanding from due date."
         icon={Clock}
       />
 
-      <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden p-8">
+      {/* Summary cards */}
+      <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {(["Current (0-30)", "Overdue 31-60", "Overdue 61-90", "Overdue 90+"] as const).map(bucket => (
+          <div key={bucket} className={`rounded-2xl border p-5 ${BUCKET_STYLE[bucket]}`}>
+            <p className="text-[10px] font-black uppercase tracking-widest mb-2 opacity-70">{bucket}</p>
+            <p className="text-2xl font-black font-mono">
+              {(summary[bucket] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </p>
+            <p className="text-[10px] font-bold opacity-50 mt-1">AED</p>
+          </div>
+        ))}
+      </div>
+
+      {/* Detail table */}
+      <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
+        <div className="p-6 border-b border-slate-100 flex items-center justify-between">
+          <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+            {details.length} outstanding invoice{details.length !== 1 ? "s" : ""}
+          </p>
+          <p className="text-sm font-bold text-slate-700">
+            Total Outstanding: <span className="text-rose-600 font-black font-mono ml-1">
+              AED {(summary["Total"] || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </span>
+          </p>
+        </div>
+
         <Table>
           <TableHeader>
             <TableRow className="hover:bg-transparent border-b border-slate-100">
-              <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Client / Customer</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Current</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">1 - 30 Days</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">31 - 60 Days</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">61 - 90 Days</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">&gt; 90 Days</TableHead>
-              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Total Balance</TableHead>
+              <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Client</TableHead>
+              <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Invoice #</TableHead>
+              <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Issued</TableHead>
+              <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Due Date</TableHead>
+              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Invoice Amt</TableHead>
+              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Paid</TableHead>
+              <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Outstanding</TableHead>
+              <TableHead className="text-center font-black text-slate-500 uppercase tracking-widest text-[10px]">Days Out</TableHead>
+              <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Bucket</TableHead>
             </TableRow>
           </TableHeader>
           <TableBody>
-            {data.length === 0 ? (
+            {details.length === 0 ? (
               <TableRow>
-                <TableCell colSpan={7} className="text-center py-10 text-slate-400 font-medium">No outstanding balances found.</TableCell>
+                <TableCell colSpan={9} className="text-center py-10 text-slate-400 font-medium">
+                  No outstanding balances found.
+                </TableCell>
               </TableRow>
             ) : (
-              data.map((row) => (
-                <TableRow key={row.id} className="border-b border-slate-50 hover:bg-slate-50/50">
-                  <TableCell className="font-bold text-slate-700">{row.name}</TableCell>
-                  <TableCell className="text-right font-mono text-slate-600">{row.current > 0 ? row.current.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
-                  <TableCell className="text-right font-mono text-amber-600">{row.days_1_30 > 0 ? row.days_1_30.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
-                  <TableCell className="text-right font-mono text-orange-600">{row.days_31_60 > 0 ? row.days_31_60.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
-                  <TableCell className="text-right font-mono text-red-500">{row.days_61_90 > 0 ? row.days_61_90.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
-                  <TableCell className="text-right font-mono font-bold text-red-600">{row.days_90_plus > 0 ? row.days_90_plus.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
-                  <TableCell className="text-right font-mono font-bold text-slate-900 bg-slate-50/50">{row.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+              details.map((row, i) => (
+                <TableRow key={i} className="border-b border-slate-50 hover:bg-slate-50/50">
+                  <TableCell className="font-bold text-slate-700">{row.clientName}</TableCell>
+                  <TableCell className="font-mono text-[11px] text-slate-500 font-bold">{row.invoiceNumber}</TableCell>
+                  <TableCell className="text-slate-500 text-sm">
+                    {new Date(row.issuedAt).toLocaleDateString("en-AE", { day: "2-digit", month: "short", year: "numeric" })}
+                  </TableCell>
+                  <TableCell className="text-slate-500 text-sm">
+                    {row.dueDate
+                      ? new Date(row.dueDate).toLocaleDateString("en-AE", { day: "2-digit", month: "short", year: "numeric" })
+                      : <span className="text-slate-300">—</span>}
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-slate-700 font-bold">
+                    {fmt(row.amount)}
+                  </TableCell>
+                  <TableCell className="text-right font-mono text-emerald-600">
+                    {fmt(row.amountPaid)}
+                  </TableCell>
+                  <TableCell className="text-right font-mono font-black text-rose-600">
+                    {fmt(row.balance)}
+                  </TableCell>
+                  <TableCell className="text-center">
+                    <span className={`px-2 py-0.5 rounded-lg text-[10px] font-black border ${
+                      row.daysOutstanding > 90 ? "bg-rose-50 text-rose-700 border-rose-200" :
+                      row.daysOutstanding > 60 ? "bg-orange-50 text-orange-700 border-orange-200" :
+                      row.daysOutstanding > 30 ? "bg-amber-50 text-amber-700 border-amber-200" :
+                      "bg-emerald-50 text-emerald-700 border-emerald-200"
+                    }`}>
+                      {row.daysOutstanding}d
+                    </span>
+                  </TableCell>
+                  <TableCell>
+                    <span className={`px-2.5 py-1 rounded-xl text-[10px] font-black border ${BUCKET_STYLE[row.bucket] ?? ""}`}>
+                      {row.bucket}
+                    </span>
+                  </TableCell>
                 </TableRow>
               ))
-            )}
-            
-            {data.length > 0 && (
-              <TableRow className="border-t-2 border-slate-200 hover:bg-transparent">
-                <TableCell className="font-black text-slate-900 uppercase tracking-widest text-xs">Total</TableCell>
-                <TableCell className="text-right font-mono font-bold text-slate-900">{totals.current.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                <TableCell className="text-right font-mono font-bold text-amber-600">{totals.days_1_30.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                <TableCell className="text-right font-mono font-bold text-orange-600">{totals.days_31_60.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                <TableCell className="text-right font-mono font-bold text-red-500">{totals.days_61_90.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                <TableCell className="text-right font-mono font-black text-red-600">{totals.days_90_plus.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                <TableCell className="text-right font-mono font-black text-emerald-600 bg-emerald-50/30 text-lg">{totals.total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-              </TableRow>
             )}
           </TableBody>
         </Table>

@@ -14,7 +14,13 @@ export default async function JournalEntriesPage() {
       createdAt: 'desc'
     },
     include: {
-      lines: true
+      lines: {
+        include: {
+          account: {
+            select: { name: true, accountNumber: true }
+          }
+        }
+      }
     }
   });
 

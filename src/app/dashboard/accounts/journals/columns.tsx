@@ -1,8 +1,11 @@
 "use client"
 
+import { useState } from "react"
 import { ColumnDef } from "@tanstack/react-table"
-import { FileText, AlignLeft, Calendar, Hash, Tag, Activity } from "lucide-react"
+import { FileText, AlignLeft, Calendar, Hash, Tag, Activity, Trash2, Loader2, RotateCcw } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { toast } from "sonner"
+import { deleteJournalEntry, reverseJournalEntry } from "@/app/actions/accounting"
 
 export type JournalEntryRow = {
   id: string
@@ -10,7 +13,13 @@ export type JournalEntryRow = {
   description: string
   status: string
   date: Date
-  lines: { debit: number; credit: number }[]
+  lines: {
+    id: string
+    debit: number
+    credit: number
+    description: string | null
+    account: { name: string; accountNumber: string } | null
+  }[]
 }
 
 export const columns: ColumnDef<JournalEntryRow>[] = [
@@ -95,6 +104,13 @@ export const columns: ColumnDef<JournalEntryRow>[] = [
     },
   },
   {
+    id: "lines",
+    header: "Journal Lines",
+    cell: ({ row }) => {
+      return <JournalLinesSplitup lines={row.original.lines} />
+    },
+  },
+  {
     id: "actions",
     cell: ({ row }) => {
       const entryId = row.original.id;
@@ -104,10 +120,71 @@ export const columns: ColumnDef<JournalEntryRow>[] = [
   },
 ]
 
-import { useState } from "react"
-import { toast } from "sonner"
-import { deleteJournalEntry, reverseJournalEntry } from "@/app/actions/accounting"
-import { Trash2, Loader2, RotateCcw } from "lucide-react"
+function JournalLinesSplitup({ lines }: { lines: JournalEntryRow["lines"] }) {
+  const [open, setOpen] = useState(false)
+  const totalDebit = lines.reduce((s, l) => s + l.debit, 0)
+
+  return (
+    <div className="py-1 min-w-[260px]">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-2 text-[11px] font-black text-slate-500 hover:text-[#17686F] transition-colors group"
+      >
+        <span className="font-mono text-[#17686F]">
+          AED {totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+        </span>
+        <span className="text-[10px] text-slate-400 group-hover:text-[#17686F]">
+          {open ? "▲" : "▼"} {lines.length} lines
+        </span>
+      </button>
+
+      {open && (
+        <div className="mt-2 rounded-xl border border-slate-100 overflow-hidden text-[11px]">
+          <div className="grid grid-cols-[1fr_auto_auto] bg-slate-50 px-3 py-1.5 border-b border-slate-100">
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400">Account</span>
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400 text-right pr-4">Debit</span>
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400 text-right">Credit</span>
+          </div>
+          {lines.map((line, i) => (
+            <div key={line.id ?? i} className="grid grid-cols-[1fr_auto_auto] items-center px-3 py-2 border-b border-slate-50 last:border-0 hover:bg-slate-50/50">
+              <div>
+                <span className="font-bold text-slate-700">
+                  {line.account?.name ?? "—"}
+                </span>
+                {line.description && (
+                  <p className="text-[10px] text-slate-400 mt-0.5">{line.description}</p>
+                )}
+              </div>
+              <div className="text-right pr-4 font-mono font-bold text-slate-700 min-w-[90px]">
+                {line.debit > 0 ? (
+                  <span className="text-sky-700">
+                    {line.debit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
+                ) : <span className="text-slate-300">—</span>}
+              </div>
+              <div className="text-right font-mono font-bold text-slate-700 min-w-[90px]">
+                {line.credit > 0 ? (
+                  <span className="text-emerald-600">
+                    {line.credit.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  </span>
+                ) : <span className="text-slate-300">—</span>}
+              </div>
+            </div>
+          ))}
+          <div className="grid grid-cols-[1fr_auto_auto] px-3 py-2 bg-slate-50 border-t border-slate-200 font-black text-[11px]">
+            <span className="text-slate-500 uppercase tracking-widest text-[9px] self-center">Total</span>
+            <span className="text-right pr-4 font-mono text-sky-700 min-w-[90px]">
+              {lines.reduce((s, l) => s + l.debit, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </span>
+            <span className="text-right font-mono text-emerald-600 min-w-[90px]">
+              {lines.reduce((s, l) => s + l.credit, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
 
 function JournalActions({ id, status }: { id: string, status: string }) {
   const [isDeleting, setIsDeleting] = useState(false);
@@ -178,3 +255,4 @@ function JournalActions({ id, status }: { id: string, status: string }) {
     </div>
   );
 }
+
