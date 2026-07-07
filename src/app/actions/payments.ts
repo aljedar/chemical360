@@ -8,10 +8,19 @@ export async function getPaymentReceipts() {
   return await prisma.paymentReceipt.findMany({
     include: {
       invoice: {
-        select: { invoiceNumber: true, clientName: true }
+        select: { id: true, invoiceNumber: true, clientName: true }
       },
       account: {
         select: { name: true }
+      },
+      journalEntry: {
+        include: {
+          lines: {
+            include: {
+              account: { select: { name: true, accountNumber: true } }
+            }
+          }
+        }
       }
     },
     orderBy: { date: 'desc' }

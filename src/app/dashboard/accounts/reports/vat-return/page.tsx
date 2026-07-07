@@ -2,36 +2,135 @@
 
 import * as React from "react"
 import { format, subMonths, startOfMonth, endOfMonth } from "date-fns"
-import { Calculator, FileText, Download, Building2, Calendar, FileCheck2, ArrowLeft } from "lucide-react"
-import { generateVATReturn, VATReturnData } from "@/app/actions/tax"
+import { Calculator, Download, Calendar, ArrowLeft, ExternalLink, ChevronDown, ChevronUp } from "lucide-react"
+import { generateVATReturn, VATReturnData, VATLine } from "@/app/actions/tax"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { toast } from "sonner"
 import Link from "next/link"
 
+/* ─── VAT Transaction detail table ─────────────────────────────────── */
+function VATLineTable({ lines, type }: { lines: VATLine[]; type: "output" | "input" }) {
+  const [open, setOpen] = React.useState(false)
+  if (lines.length === 0) return (
+    <p className="text-xs text-slate-400 italic py-2">No transactions in this period.</p>
+  )
+
+  return (
+    <div className="mt-3">
+      <button
+        onClick={() => setOpen(o => !o)}
+        className="flex items-center gap-2 text-[11px] font-black text-slate-500 hover:text-[#17686F] transition-colors"
+      >
+        {open ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        {open ? "Hide" : "Show"} {lines.length} transaction{lines.length !== 1 ? "s" : ""}
+      </button>
+
+      {open && (
+        <div className="mt-3 rounded-xl border border-slate-100 overflow-hidden text-[12px]">
+          <div className="grid grid-cols-[120px_1fr_1fr_auto_120px] bg-slate-50 px-4 py-2 border-b border-slate-100 gap-3">
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400">Date</span>
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400">Reference</span>
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400">Description</span>
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400">Source</span>
+            <span className="font-black text-[9px] uppercase tracking-widest text-slate-400 text-right">
+              {type === "output" ? "Output VAT" : "Input VAT"}
+            </span>
+          </div>
+
+          {lines.map((l, i) => (
+            <div
+              key={l.journalEntryId + i}
+              className="grid grid-cols-[120px_1fr_1fr_auto_120px] items-center px-4 py-2.5 border-b border-slate-50 last:border-0 hover:bg-slate-50/60 gap-3"
+            >
+              {/* Date */}
+              <span className="text-slate-500 font-medium">
+                {format(new Date(l.date), "dd MMM yyyy")}
+              </span>
+
+              {/* Reference — links to Journal */}
+              <Link
+                href={`/dashboard/accounts/journals`}
+                className="font-mono text-[#17686F] font-bold hover:underline flex items-center gap-1"
+                title="View journal entry"
+              >
+                {l.reference ?? "—"}
+                <ExternalLink className="h-3 w-3 opacity-60" />
+              </Link>
+
+              {/* Description */}
+              <span className="text-slate-500 truncate">{l.description ?? "—"}</span>
+
+              {/* Source document link */}
+              <div className="flex items-center gap-1.5">
+                {l.invoiceId && (
+                  <Link
+                    href={`/dashboard/invoices/${l.invoiceId}`}
+                    className="px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-black hover:bg-sky-100 transition-colors flex items-center gap-1"
+                  >
+                    {l.invoiceNumber ?? "Invoice"}
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                )}
+                {l.billId && (
+                  <Link
+                    href={`/dashboard/accounts/vendor-bills`}
+                    className="px-2 py-0.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-black hover:bg-violet-100 transition-colors flex items-center gap-1"
+                  >
+                    {l.billNumber ?? "Bill"}
+                    <ExternalLink className="h-3 w-3" />
+                  </Link>
+                )}
+                {!l.invoiceId && !l.billId && (
+                  <span className="text-[10px] text-slate-400 italic">{l.sourceType ?? "Manual"}</span>
+                )}
+              </div>
+
+              {/* Amount */}
+              <span className={`text-right font-mono font-bold ${type === "output" ? "text-rose-600" : "text-violet-600"}`}>
+                {l.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+              </span>
+            </div>
+          ))}
+
+          {/* Subtotal row */}
+          <div className="grid grid-cols-[120px_1fr_1fr_auto_120px] px-4 py-2.5 bg-slate-50 border-t border-slate-200 gap-3">
+            <span className="col-span-4 font-black text-[10px] uppercase tracking-widest text-slate-500 self-center">
+              Period Total
+            </span>
+            <span className={`text-right font-mono font-black text-lg ${type === "output" ? "text-rose-600" : "text-violet-600"}`}>
+              {lines.reduce((s, l) => s + l.amount, 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+            </span>
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+/* ─── Main page ─────────────────────────────────────────────────────── */
 export default function VATReturnPage() {
   const [data, setData] = React.useState<VATReturnData | null>(null)
   const [loading, setLoading] = React.useState(false)
 
-  // Default to last month
   const [startDate, setStartDate] = React.useState<Date>(startOfMonth(subMonths(new Date(), 1)))
-  const [endDate, setEndDate] = React.useState<Date>(endOfMonth(subMonths(new Date(), 1)))
+  const [endDate,   setEndDate]   = React.useState<Date>(endOfMonth(subMonths(new Date(), 1)))
 
   const fetchReport = async () => {
     setLoading(true)
     try {
       const result = await generateVATReturn(startDate, endDate)
       setData(result)
-    } catch (error) {
+    } catch {
       toast.error("Failed to generate VAT report")
     } finally {
       setLoading(false)
     }
   }
 
-  React.useEffect(() => {
-    fetchReport()
-  }, [])
+  React.useEffect(() => { fetchReport() }, [])
+
+  const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2 })
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -41,10 +140,10 @@ export default function VATReturnPage() {
             <ArrowLeft className="h-5 w-5 text-slate-500" />
           </Button>
         </Link>
-        <PageHeader 
+        <PageHeader
           tagline="Taxation & Compliance"
           title="VAT Return Report"
-          description="Aggregated Input and Output VAT ready for Federal Tax Authority (FTA) submission."
+          description="Aggregated Input and Output VAT with transaction-level splitup for FTA submission."
           icon={Calculator}
         />
         <div className="ml-auto flex items-center gap-2">
@@ -54,28 +153,29 @@ export default function VATReturnPage() {
         </div>
       </div>
 
+      {/* Date picker */}
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
           <div className="flex items-center gap-6">
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Tax Period Start</p>
-              <input 
-                type="date" 
-                value={format(startDate, 'yyyy-MM-dd')} 
-                onChange={(e) => setStartDate(new Date(e.target.value))}
+              <input
+                type="date"
+                value={format(startDate, "yyyy-MM-dd")}
+                onChange={e => setStartDate(new Date(e.target.value))}
                 className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#17686F]/20"
               />
             </div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Tax Period End</p>
-              <input 
-                type="date" 
-                value={format(endDate, 'yyyy-MM-dd')} 
-                onChange={(e) => setEndDate(new Date(e.target.value))}
+              <input
+                type="date"
+                value={format(endDate, "yyyy-MM-dd")}
+                onChange={e => setEndDate(new Date(e.target.value))}
                 className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#17686F]/20"
               />
             </div>
-            <Button 
+            <Button
               onClick={fetchReport}
               disabled={loading}
               className="mt-5 h-9 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold uppercase tracking-widest px-6"
@@ -86,9 +186,9 @@ export default function VATReturnPage() {
         </div>
 
         {data && (
-          <div className="p-10 max-w-4xl mx-auto">
-            
-            {/* FTA Form Header */}
+          <div className="p-10 max-w-5xl mx-auto">
+
+            {/* Header */}
             <div className="border-b-2 border-slate-900 pb-8 mb-8 flex items-start justify-between">
               <div>
                 <h1 className="text-3xl font-black text-slate-900 tracking-tighter mb-2">VAT Return Form 201</h1>
@@ -98,17 +198,19 @@ export default function VATReturnPage() {
                 <div className="inline-flex items-center gap-2 bg-slate-50 px-4 py-2 rounded-xl border border-slate-100 mb-2">
                   <Calendar className="h-4 w-4 text-slate-400" />
                   <span className="text-sm font-bold text-slate-700">
-                    {format(data.periodStart, "dd MMM yyyy")} - {format(data.periodEnd, "dd MMM yyyy")}
+                    {format(data.periodStart, "dd MMM yyyy")} – {format(data.periodEnd, "dd MMM yyyy")}
                   </span>
                 </div>
-                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Generated: {format(new Date(), "dd MMM yyyy HH:mm")}</p>
+                <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">
+                  Generated: {format(new Date(), "dd MMM yyyy HH:mm")}
+                </p>
               </div>
             </div>
 
-            {/* Form Box 1: Output VAT */}
+            {/* Box 1 — Output VAT */}
             <div className="mb-8">
               <h3 className="text-sm font-black uppercase tracking-widest text-[#17686F] mb-4 flex items-center gap-2">
-                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center">1</div>
+                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center text-xs">1</div>
                 Output VAT (Sales & Other Outputs)
               </h3>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
@@ -116,30 +218,34 @@ export default function VATReturnPage() {
                   <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
                       <th className="text-left font-black uppercase tracking-widest text-[10px] text-slate-500 p-4">Description</th>
-                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-40">Amount (AED)</th>
-                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-40">VAT (AED)</th>
+                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-44">Amount (AED)</th>
+                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-44">VAT (AED)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     <tr>
-                      <td className="p-4 font-medium text-slate-700">1a. Standard rated supplies in UAE (5%)</td>
-                      <td className="p-4 text-right font-mono font-bold text-slate-900">{data.sales.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                      <td className="p-4 text-right font-mono font-bold text-slate-900">{data.sales.vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                      <td className="p-4">
+                        <span className="font-medium text-slate-700">1a. Standard rated supplies in UAE (5%)</span>
+                        {/* Expandable transaction detail */}
+                        <VATLineTable lines={data.sales.lines} type="output" />
+                      </td>
+                      <td className="p-4 text-right font-mono font-bold text-slate-900 align-top">{fmt(data.sales.amount)}</td>
+                      <td className="p-4 text-right font-mono font-bold text-slate-900 align-top">{fmt(data.sales.vat)}</td>
                     </tr>
                     <tr className="bg-slate-50">
                       <td className="p-4 font-black text-slate-900 text-right">Total Output VAT</td>
                       <td className="p-4"></td>
-                      <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{data.sales.vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                      <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{fmt(data.sales.vat)}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Form Box 2: Input VAT */}
+            {/* Box 2 — Input VAT */}
             <div className="mb-8">
               <h3 className="text-sm font-black uppercase tracking-widest text-[#17686F] mb-4 flex items-center gap-2">
-                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center">2</div>
+                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center text-xs">2</div>
                 Input VAT (Purchases & Other Inputs)
               </h3>
               <div className="border border-slate-200 rounded-xl overflow-hidden">
@@ -147,47 +253,51 @@ export default function VATReturnPage() {
                   <thead className="bg-slate-50 border-b border-slate-200">
                     <tr>
                       <th className="text-left font-black uppercase tracking-widest text-[10px] text-slate-500 p-4">Description</th>
-                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-40">Amount (AED)</th>
-                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-40">VAT (AED)</th>
+                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-44">Amount (AED)</th>
+                      <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-44">VAT (AED)</th>
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-slate-100">
                     <tr>
-                      <td className="p-4 font-medium text-slate-700">2a. Standard rated expenses in UAE (5%)</td>
-                      <td className="p-4 text-right font-mono font-bold text-slate-900">{data.purchases.amount.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
-                      <td className="p-4 text-right font-mono font-bold text-slate-900">{data.purchases.vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                      <td className="p-4">
+                        <span className="font-medium text-slate-700">2a. Standard rated expenses in UAE (5%)</span>
+                        {/* Expandable transaction detail */}
+                        <VATLineTable lines={data.purchases.lines} type="input" />
+                      </td>
+                      <td className="p-4 text-right font-mono font-bold text-slate-900 align-top">{fmt(data.purchases.amount)}</td>
+                      <td className="p-4 text-right font-mono font-bold text-slate-900 align-top">{fmt(data.purchases.vat)}</td>
                     </tr>
                     <tr className="bg-slate-50">
                       <td className="p-4 font-black text-slate-900 text-right">Total Input VAT Recoverable</td>
                       <td className="p-4"></td>
-                      <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{data.purchases.vat.toLocaleString(undefined, {minimumFractionDigits: 2})}</td>
+                      <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{fmt(data.purchases.vat)}</td>
                     </tr>
                   </tbody>
                 </table>
               </div>
             </div>
 
-            {/* Form Box 3: Net VAT */}
+            {/* Box 3 — Net VAT */}
             <div>
               <h3 className="text-sm font-black uppercase tracking-widest text-[#17686F] mb-4 flex items-center gap-2">
-                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center">3</div>
+                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center text-xs">3</div>
                 Net VAT Due
               </h3>
               <div className={`border-2 rounded-2xl p-6 flex items-center justify-between ${
-                data.netVatDue > 0 ? 'bg-red-50/50 border-red-100' : 'bg-emerald-50/50 border-emerald-100'
+                data.netVatDue > 0 ? "bg-red-50/50 border-red-100" : "bg-emerald-50/50 border-emerald-100"
               }`}>
                 <div>
                   <p className="font-bold text-slate-900 mb-1">
-                    {data.netVatDue > 0 ? 'Net VAT Payable to FTA' : 'Net VAT Refundable from FTA'}
+                    {data.netVatDue > 0 ? "Net VAT Payable to FTA" : "Net VAT Refundable from FTA"}
                   </p>
                   <p className="text-xs font-medium text-slate-500">
-                    {data.netVatDue > 0 ? '(Total Output VAT exceeds Input VAT)' : '(Total Input VAT exceeds Output VAT)'}
+                    Output VAT {fmt(data.sales.vat)} − Input VAT {fmt(data.purchases.vat)}
                   </p>
                 </div>
                 <div className={`text-4xl font-black font-mono tracking-tighter ${
-                  data.netVatDue > 0 ? 'text-red-600' : 'text-emerald-600'
+                  data.netVatDue > 0 ? "text-red-600" : "text-emerald-600"
                 }`}>
-                  {Math.abs(data.netVatDue).toLocaleString(undefined, {minimumFractionDigits: 2})} <span className="text-lg text-slate-400 font-bold ml-1">AED</span>
+                  {fmt(Math.abs(data.netVatDue))} <span className="text-lg text-slate-400 font-bold ml-1">AED</span>
                 </div>
               </div>
             </div>

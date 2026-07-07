@@ -7,7 +7,17 @@ import { createJournalEntry } from "./accounting"
 export async function getVendorBills() {
   return await prisma.vendorBill.findMany({
     include: {
-      account: { select: { name: true } }
+      account: { select: { name: true } },
+      items: true,
+      journalEntry: {
+        include: {
+          lines: {
+            include: {
+              account: { select: { name: true, accountNumber: true } }
+            }
+          }
+        }
+      }
     },
     orderBy: { date: 'desc' }
   });
@@ -58,8 +68,17 @@ export async function createVendorBill(data: {
 export async function getVendorPayments() {
   return await prisma.vendorPayment.findMany({
     include: {
-      bill: { select: { billNumber: true, vendorName: true } },
-      account: { select: { name: true } }
+      bill: { select: { id: true, billNumber: true, vendorName: true } },
+      account: { select: { name: true } },
+      journalEntry: {
+        include: {
+          lines: {
+            include: {
+              account: { select: { name: true, accountNumber: true } }
+            }
+          }
+        }
+      }
     },
     orderBy: { date: 'desc' }
   });
