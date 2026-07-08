@@ -7,7 +7,7 @@ import { generateVATReturn, VATReturnData, VATLine } from "@/app/actions/tax"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { toast } from "sonner"
-import Link from "next/link"
+import { PreviewLink } from "@/components/shared/preview-link"
 
 /* ─── VAT Transaction detail table ─────────────────────────────────── */
 function VATSectionRow({ 
@@ -76,35 +76,35 @@ function VATSectionRow({
                     {new Date(l.date).toLocaleDateString("en-GB")}
                   </span>
 
-                  <Link
+                  <PreviewLink
                     href={`/dashboard/accounts/journals`}
                     className="font-mono text-[#17686F] font-bold hover:underline flex items-center gap-1"
                     title="View journal entry"
                   >
                     {l.reference ?? "—"}
                     <ExternalLink className="h-3 w-3 opacity-60" />
-                  </Link>
+                  </PreviewLink>
 
                   <span className="text-slate-500 truncate">{l.description ?? "—"}</span>
 
                   <div className="flex items-center gap-1.5">
                     {l.invoiceId && (
-                      <Link
+                      <PreviewLink
                         href={`/dashboard/invoices/${l.invoiceId}`}
                         className="px-2 py-0.5 rounded-lg bg-sky-50 border border-sky-200 text-sky-700 text-[10px] font-black hover:bg-sky-100 transition-colors flex items-center gap-1"
                       >
                         {l.invoiceNumber ?? "Invoice"}
                         <ExternalLink className="h-3 w-3" />
-                      </Link>
+                      </PreviewLink>
                     )}
                     {l.billId && (
-                      <Link
+                      <PreviewLink
                         href={`/dashboard/accounts/vendor-bills`}
                         className="px-2 py-0.5 rounded-lg bg-violet-50 border border-violet-200 text-violet-700 text-[10px] font-black hover:bg-violet-100 transition-colors flex items-center gap-1"
                       >
                         {l.billNumber ?? "Bill"}
                         <ExternalLink className="h-3 w-3" />
-                      </Link>
+                      </PreviewLink>
                     )}
                     {!l.invoiceId && !l.billId && (
                       <span className="text-[10px] text-slate-400 italic">{l.sourceType ?? "Manual"}</span>
@@ -166,11 +166,11 @@ export default function VATReturnPage() {
   return (
     <div className="space-y-6 py-4 px-10">
       <div className="flex items-center gap-4">
-        <Link href="/dashboard/accounts">
+        <a href="/dashboard/accounts">
           <Button variant="ghost" size="icon" className="h-10 w-10 rounded-xl hover:bg-slate-100">
             <ArrowLeft className="h-5 w-5 text-slate-500" />
           </Button>
-        </Link>
+        </a>
         <PageHeader
           tagline="Taxation & Compliance"
           title="VAT Return Report"

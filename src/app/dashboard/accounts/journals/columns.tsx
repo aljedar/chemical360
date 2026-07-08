@@ -63,8 +63,8 @@ export const columns: ColumnDef<JournalEntryRow>[] = [
     header: "Description",
     cell: ({ row }) => {
       return (
-        <div className="flex items-center gap-3 py-1 min-w-[200px]">
-          <span className="font-bold text-[13px] text-[#2D3436]">{row.original.description}</span>
+        <div className="flex items-center gap-3 py-1 min-w-[200px] max-w-[400px]">
+          <span className="font-bold text-[13px] text-[#2D3436] whitespace-normal break-words">{row.original.description}</span>
         </div>
       )
     },

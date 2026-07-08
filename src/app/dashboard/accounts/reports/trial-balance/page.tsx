@@ -2,7 +2,7 @@ import { getTrialBalance } from "@/app/actions/reports"
 import { PageHeader } from "@/components/layout/page-header"
 import { Scale } from "lucide-react"
 import { PrintButton } from "@/components/ui/print-button"
-import Link from "next/link"
+import { PreviewLink } from "@/components/shared/preview-link"
 
 export const dynamic = "force-dynamic"
 
@@ -90,7 +90,7 @@ export default async function TrialBalancePage() {
                     const displayCredit = acc.totalCredit
 
                     return (
-                      <Link
+                      <PreviewLink
                         key={acc.id}
                         href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}`}
                         className="grid grid-cols-12 gap-4 p-4 hover:bg-[#17686F]/5 transition-colors group border-b border-slate-50 last:border-0 cursor-pointer"
@@ -110,10 +110,10 @@ export default async function TrialBalancePage() {
                         <div className="col-span-1 text-right font-mono text-[13px] font-bold text-slate-600 tabular-nums">
                           {displayDebit > 0 ? fmtNum(displayDebit) : <span className="text-slate-200">—</span>}
                         </div>
-                        <div className="col-span-2 text-right px-4 font-mono text-[13px] font-bold text-slate-600 tabular-nums">
-                          {displayCredit > 0 ? fmtNum(displayCredit) : <span className="text-slate-200">—</span>}
+                        <div className="col-span-2 text-right px-4 font-mono text-slate-900">
+                          {displayCredit > 0 ? fmtNum(displayCredit) : "—"}
                         </div>
-                      </Link>
+                      </PreviewLink>
                     )
                   })}
               </div>

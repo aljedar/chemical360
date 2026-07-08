@@ -15,6 +15,9 @@ import { CommandMenu } from "@/components/layout/command-menu"
 import { WeatherWidget } from "@/components/layout/weather-widget"
 import { NotificationFeed } from "@/components/layout/notification-feed"
 import { cn } from "@/lib/utils"
+import { PreviewProvider } from "@/components/shared/preview-context"
+import { PreviewModeStyles } from "@/components/layout/preview-mode-styles"
+import { Suspense } from "react"
 
 export function ClientDashboardLayout({ 
   children, 
@@ -26,7 +29,11 @@ export function ClientDashboardLayout({
   const [commandOpen, setCommandOpen] = React.useState(false)
 
   return (
-    <div className="flex h-screen w-full bg-[#f8f9fd] font-sans antialiased text-slate-900 overflow-hidden">
+    <PreviewProvider>
+      <Suspense fallback={null}>
+        <PreviewModeStyles />
+      </Suspense>
+      <div className="flex h-screen w-full bg-[#f8f9fd] font-sans antialiased text-slate-900 overflow-hidden">
       <CommandMenu open={commandOpen} setOpen={setCommandOpen} />
       {/* SIDEBAR - INDUSTRIAL TEAL */}
       <aside className={cn(
@@ -160,5 +167,6 @@ export function ClientDashboardLayout({
       <TeamChatWidget currentUserEmail={session?.user?.email} />
       <AutoRefresh intervalMs={10000} />
     </div>
+    </PreviewProvider>
   )
 }

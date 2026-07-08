@@ -1,4 +1,4 @@
-$DB_URL = "postgresql://neondb_owner:npg_y3blQep6KoNr@ep-cool-surf-amsf2cj5.c-5.us-east-1.aws.neon.tech/arcdb?sslmode=require&channel_binding=require"
+$DB_URL = "postgresql://neondb_owner:npg_hk8qXyur3EeB@ep-still-star-amfpe18h-pooler.c-5.us-east-1.aws.neon.tech/neondb?sslmode=require&channel_binding=require"
 $AUTH_SECRET = "f638c2676-b126-4e25-b0c2-bdee68045669"
 
 # Pusher Keys

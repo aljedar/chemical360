@@ -94,7 +94,7 @@ export function DataTable<TData, TValue>({
               <TableRow key={headerGroup.id} className="hover:bg-transparent border-b border-slate-50 h-14">
                 {headerGroup.headers.map((header) => {
                   return (
-                    <TableHead key={header.id} className="text-[#636E72] font-black uppercase text-[10px] tracking-[0.2em] h-14 px-1 md:px-2 bg-white">
+                    <TableHead key={header.id} className="text-[#636E72] font-black uppercase text-[10px] tracking-[0.2em] h-14 px-1 md:px-2 bg-white whitespace-normal">
                       {header.isPlaceholder
                         ? null
                         : flexRender(
@@ -116,7 +116,7 @@ export function DataTable<TData, TValue>({
                   className="hover:bg-[#F8F9FA] transition-colors border-b border-slate-50 group h-16 md:h-20"
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-1 md:px-2 text-[12px] md:text-[13px] font-medium text-[#2D3436]">
+                    <TableCell key={cell.id} className="px-1 md:px-2 text-[12px] md:text-[13px] font-medium text-[#2D3436] whitespace-normal max-w-[300px]">
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
