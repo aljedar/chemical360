@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { getUaeStartOfDay, getUaeEndOfDay } from "@/lib/date-utils"
 
 export type VATLine = {
   journalEntryId: string
@@ -33,11 +34,8 @@ export type VATReturnData = {
 }
 
 export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): Promise<VATReturnData> {
-  const startDate = new Date(startDateRaw);
-  startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
-
-  const endDate = new Date(endDateRaw);
-  endDate.setUTCHours(19, 59, 59, 999); // End of GST day
+  const startDate = getUaeStartOfDay(startDateRaw);
+  const endDate = getUaeEndOfDay(endDateRaw);
 
   // Fetch every POSTED journal line in the period with full context
   const lines = await prisma.journalLine.findMany({

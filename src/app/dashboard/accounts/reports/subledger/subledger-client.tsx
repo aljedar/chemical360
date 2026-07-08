@@ -12,10 +12,10 @@ import {
 import { cn } from "@/lib/utils"
 import { getSubledgerSummary, SubledgerSummaryItem } from "@/app/actions/reports"
 import { toast } from "sonner"
-import { useRouter } from "next/navigation"
+import { usePreview } from "@/components/shared/preview-context"
 
 export function SubledgerClient() {
-  const router = useRouter()
+  const { setPreviewUrl } = usePreview()
   const [startDate, setStartDate] = React.useState<Date>()
   const [endDate, setEndDate] = React.useState<Date>()
   const [loading, setLoading] = React.useState(false)
@@ -177,7 +177,7 @@ export function SubledgerClient() {
                     return (
                       <div
                         key={row.id}
-                        onClick={() => hasActivity && router.push(href)}
+                        onClick={() => hasActivity && setPreviewUrl(href)}
                         className={`grid grid-cols-12 gap-4 p-4 transition-colors ${
                           hasActivity
                             ? "hover:bg-[#17686F]/5 cursor-pointer group"

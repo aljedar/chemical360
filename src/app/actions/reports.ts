@@ -1,6 +1,7 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { getUaeStartOfDay, getUaeEndOfDay } from "@/lib/date-utils"
 
 export type AccountBalance = {
   id: string;
@@ -17,8 +18,7 @@ export type AccountBalance = {
 export async function getTrialBalance(asOfDateRaw?: Date | string) {
   let asOfDate: Date | undefined;
   if (asOfDateRaw) {
-    asOfDate = new Date(asOfDateRaw);
-    asOfDate.setUTCHours(19, 59, 59, 999); // UAE time: 23:59:59 GST
+    asOfDate = getUaeEndOfDay(asOfDateRaw);
   }
 
   // Fetch all accounts
@@ -85,14 +85,12 @@ export async function getTrialBalance(asOfDateRaw?: Date | string) {
 export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?: Date | string) {
   let startDate: Date | undefined;
   if (startDateRaw) {
-    startDate = new Date(startDateRaw);
-    startDate.setUTCHours(-4, 0, 0, 0); // UAE time: 00:00:00 GST
+    startDate = getUaeStartOfDay(startDateRaw);
   }
 
   let endDate: Date | undefined;
   if (endDateRaw) {
-    endDate = new Date(endDateRaw);
-    endDate.setUTCHours(19, 59, 59, 999); // UAE time: 23:59:59 GST
+    endDate = getUaeEndOfDay(endDateRaw);
   }
 
   // Fetch INCOME/REVENUE and EXPENSE accounts (handle both type spellings)
@@ -202,14 +200,12 @@ export type SubledgerTransaction = {
 export async function getSubledgerTransactions(accountId: string, startDateRaw?: Date | string, endDateRaw?: Date | string) {
   let startDate: Date | undefined;
   if (startDateRaw) {
-    startDate = new Date(startDateRaw);
-    startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
+    startDate = getUaeStartOfDay(startDateRaw);
   }
 
   let endDate: Date | undefined;
   if (endDateRaw) {
-    endDate = new Date(endDateRaw);
-    endDate.setUTCHours(19, 59, 59, 999); // End of GST day
+    endDate = getUaeEndOfDay(endDateRaw);
   }
 
   const account = await prisma.ledgerAccount.findUnique({ where: { id: accountId } });
@@ -303,14 +299,12 @@ export type SubledgerSummaryItem = {
 export async function getSubledgerSummary(startDateRaw?: Date | string, endDateRaw?: Date | string) {
   let startDate: Date | undefined;
   if (startDateRaw) {
-    startDate = new Date(startDateRaw);
-    startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
+    startDate = getUaeStartOfDay(startDateRaw);
   }
 
   let endDate: Date | undefined;
   if (endDateRaw) {
-    endDate = new Date(endDateRaw);
-    endDate.setUTCHours(19, 59, 59, 999); // End of GST day
+    endDate = getUaeEndOfDay(endDateRaw);
   }
 
   const accounts = await prisma.ledgerAccount.findMany({
@@ -387,8 +381,8 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
 }
 
 export async function getArAgingReport() {
-  const today = new Date();
-  today.setUTCHours(23, 59, 59, 999);
+  const today = getUaeEndOfDay(new Date());
+  
 
   const invoices = await prisma.invoice.findMany({
     where: { status: { notIn: ["DRAFT", "PAID"] } },
@@ -474,11 +468,9 @@ export async function getArAgingReport() {
 export const getARAgingReport = getArAgingReport;
 
 export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date | string) {
-  const startDate = new Date(startDateRaw);
-  startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
+  const startDate = getUaeStartOfDay(startDateRaw);
 
-  const endDate = new Date(endDateRaw);
-  endDate.setUTCHours(19, 59, 59, 999); // End of GST day
+  const endDate = getUaeEndOfDay(endDateRaw);
 
   const periodFilter = {
     journalEntry: {
@@ -576,13 +568,11 @@ export async function getLedgerDrillDown(
 
   let fromDate: Date | undefined;
   if (fromRaw) {
-    fromDate = new Date(fromRaw);
-    fromDate.setUTCHours(0, 0, 0, 0);
+    fromDate = getUaeStartOfDay(fromRaw);
   }
   let toDate: Date | undefined;
   if (toRaw) {
-    toDate = new Date(toRaw);
-    toDate.setUTCHours(23, 59, 59, 999);
+    toDate = getUaeEndOfDay(toRaw);
   }
 
   const isDebitNormal = ["ASSET", "EXPENSE"].includes(account.type);
