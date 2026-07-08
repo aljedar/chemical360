@@ -170,8 +170,9 @@ export function SubledgerClient() {
                   </div>
                   {rows.map(row => {
                     const hasActivity = row.totalDebit > 0 || row.totalCredit > 0;
-                    const fromParam = startDate ? startDate.toISOString().split("T")[0] : "";
-                    const toParam   = endDate   ? endDate.toISOString().split("T")[0]   : "";
+                    const formatLocal = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+                    const fromParam = startDate ? formatLocal(startDate) : "";
+                    const toParam   = endDate   ? formatLocal(endDate)   : "";
                     const href = `/dashboard/accounts/reports/ledger/${row.accountNumber}?from=${fromParam}&to=${toParam}`;
 
                     return (
