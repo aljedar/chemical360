@@ -18,7 +18,7 @@ export async function getTrialBalance(asOfDateRaw?: Date | string) {
   let asOfDate: Date | undefined;
   if (asOfDateRaw) {
     asOfDate = new Date(asOfDateRaw);
-    asOfDate.setUTCHours(23, 59, 59, 999);
+    asOfDate.setUTCHours(19, 59, 59, 999); // UAE time: 23:59:59 GST
   }
 
   // Fetch all accounts
@@ -86,13 +86,13 @@ export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?
   let startDate: Date | undefined;
   if (startDateRaw) {
     startDate = new Date(startDateRaw);
-    startDate.setUTCHours(0, 0, 0, 0);
+    startDate.setUTCHours(-4, 0, 0, 0); // UAE time: 00:00:00 GST
   }
 
   let endDate: Date | undefined;
   if (endDateRaw) {
     endDate = new Date(endDateRaw);
-    endDate.setUTCHours(23, 59, 59, 999);
+    endDate.setUTCHours(19, 59, 59, 999); // UAE time: 23:59:59 GST
   }
 
   // Fetch INCOME/REVENUE and EXPENSE accounts (handle both type spellings)
@@ -203,13 +203,13 @@ export async function getSubledgerTransactions(accountId: string, startDateRaw?:
   let startDate: Date | undefined;
   if (startDateRaw) {
     startDate = new Date(startDateRaw);
-    startDate.setUTCHours(0, 0, 0, 0); // Start of UTC day
+    startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
   }
 
   let endDate: Date | undefined;
   if (endDateRaw) {
     endDate = new Date(endDateRaw);
-    endDate.setUTCHours(23, 59, 59, 999); // End of UTC day
+    endDate.setUTCHours(19, 59, 59, 999); // End of GST day
   }
 
   const account = await prisma.ledgerAccount.findUnique({ where: { id: accountId } });
@@ -304,13 +304,13 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
   let startDate: Date | undefined;
   if (startDateRaw) {
     startDate = new Date(startDateRaw);
-    startDate.setUTCHours(0, 0, 0, 0); // Start of UTC day
+    startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
   }
 
   let endDate: Date | undefined;
   if (endDateRaw) {
     endDate = new Date(endDateRaw);
-    endDate.setUTCHours(23, 59, 59, 999); // End of UTC day
+    endDate.setUTCHours(19, 59, 59, 999); // End of GST day
   }
 
   const accounts = await prisma.ledgerAccount.findMany({
@@ -475,10 +475,10 @@ export const getARAgingReport = getArAgingReport;
 
 export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date | string) {
   const startDate = new Date(startDateRaw);
-  startDate.setUTCHours(0, 0, 0, 0);
+  startDate.setUTCHours(-4, 0, 0, 0); // Start of GST day
 
   const endDate = new Date(endDateRaw);
-  endDate.setUTCHours(23, 59, 59, 999);
+  endDate.setUTCHours(19, 59, 59, 999); // End of GST day
 
   const periodFilter = {
     journalEntry: {
