@@ -7,7 +7,8 @@ export type VATLine = {
   reference:      string | null
   date:           Date
   description:    string | null
-  amount:         number        // the VAT credit or debit amount
+  baseAmount:     number
+  vatAmount:      number
   sourceType:     string | null // "INVOICE" | "BILL" | "MANUAL"
   invoiceId:      string | null
   invoiceNumber:  string | null
@@ -61,8 +62,8 @@ export async function generateVATReturn(startDate: Date, endDate: Date): Promise
   let purchasesAmount = 0
   let purchasesVat    = 0
 
-  const outputLines: VATLine[] = []
-  const inputLines:  VATLine[] = []
+  const outputMap = new Map<string, VATLine>()
+  const inputMap  = new Map<string, VATLine>()
 
   for (const line of lines) {
     const accountName = line.account.name.toUpperCase()
@@ -83,23 +84,29 @@ export async function generateVATReturn(startDate: Date, endDate: Date): Promise
     const resolvedInvoiceId = line.invoiceId ?? (line.journalEntry.sourceType === "INVOICE" ? line.journalEntry.sourceId : null)
     const resolvedBillId    = line.billId    ?? (line.journalEntry.sourceType === "BILL"    ? line.journalEntry.sourceId : null)
 
-    const baseDetail: VATLine = {
-      journalEntryId: line.journalEntry.id,
-      reference:      line.journalEntry.reference,
-      date:           line.journalEntry.date,
-      description:    line.description,
-      amount:         0,
-      sourceType:     line.journalEntry.sourceType,
-      invoiceId:      resolvedInvoiceId,
-      invoiceNumber:  line.invoice?.invoiceNumber ?? null,
-      billId:         resolvedBillId,
-      billNumber:     line.bill?.billNumber ?? null,
+    const getMapEntry = (map: Map<string, VATLine>) => {
+      if (!map.has(line.journalEntry.id)) {
+        map.set(line.journalEntry.id, {
+          journalEntryId: line.journalEntry.id,
+          reference:      line.journalEntry.reference,
+          date:           line.journalEntry.date,
+          description:    line.description,
+          baseAmount:     0,
+          vatAmount:      0,
+          sourceType:     line.journalEntry.sourceType,
+          invoiceId:      resolvedInvoiceId,
+          invoiceNumber:  line.invoice?.invoiceNumber ?? null,
+          billId:         resolvedBillId,
+          billNumber:     line.bill?.billNumber ?? null,
+        })
+      }
+      return map.get(line.journalEntry.id)!
     }
 
     // ── Output VAT (Sales): credit side of VAT Payable account ───────────────
     if ((isVatPayable || (!isVatReceivable && !isBillVatLine && isVatAny)) && line.credit > 0) {
       salesVat += line.credit
-      outputLines.push({ ...baseDetail, amount: line.credit })
+      getMapEntry(outputMap).vatAmount += line.credit
     }
 
     // ── Input VAT (Purchases): debit VAT Receivable OR any bill debit with "VAT" ─
@@ -108,20 +115,32 @@ export async function generateVATReturn(startDate: Date, endDate: Date): Promise
       const alreadyCounted = isVatReceivable && isBillVatLine
       if (!alreadyCounted || isVatReceivable) {
         purchasesVat += line.debit
-        inputLines.push({ ...baseDetail, amount: line.debit })
+        getMapEntry(inputMap).vatAmount += line.debit
       }
     }
 
     // ── Revenue totals (sales base excl. VAT) ────────────────────────────────
     if (isRevenue) {
-      if (line.credit > 0) salesAmount += line.credit
-      if (line.debit  > 0) salesAmount -= line.debit
+      if (line.credit > 0) {
+        salesAmount += line.credit
+        getMapEntry(outputMap).baseAmount += line.credit
+      }
+      if (line.debit  > 0) {
+        salesAmount -= line.debit
+        getMapEntry(outputMap).baseAmount -= line.debit
+      }
     }
 
     // ── Expense / purchase base amount ────────────────────────────────────────
     if (isExpense) {
-      if (line.debit  > 0) purchasesAmount += line.debit
-      if (line.credit > 0) purchasesAmount -= line.credit
+      if (line.debit  > 0) {
+        purchasesAmount += line.debit
+        getMapEntry(inputMap).baseAmount += line.debit
+      }
+      if (line.credit > 0) {
+        purchasesAmount -= line.credit
+        getMapEntry(inputMap).baseAmount -= line.credit
+      }
     }
   }
 
@@ -131,12 +150,12 @@ export async function generateVATReturn(startDate: Date, endDate: Date): Promise
     sales: {
       amount: salesAmount,
       vat:    salesVat,
-      lines:  outputLines,
+      lines:  Array.from(outputMap.values()).filter(l => l.baseAmount !== 0 || l.vatAmount !== 0).sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
     purchases: {
       amount: purchasesAmount,
       vat:    purchasesVat,
-      lines:  inputLines,
+      lines:  Array.from(inputMap.values()).filter(l => l.baseAmount !== 0 || l.vatAmount !== 0).sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
     netVatDue: salesVat - purchasesVat,
   }

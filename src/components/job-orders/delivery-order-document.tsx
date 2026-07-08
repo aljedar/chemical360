@@ -55,21 +55,24 @@ const styles = StyleSheet.create({
   },
   table: {
     marginTop: 20,
+    // FIX: was borderColor:'#e5e5e5' (near-white) — invisible in PDF
     borderWidth: 1,
-    borderColor: '#e5e5e5',
+    borderColor: '#000000',
   },
   tableHeader: {
     flexDirection: 'row',
     backgroundColor: '#f9f9f9',
+    // FIX: was borderBottomColor:'#e5e5e5' — invisible in PDF
     borderBottomWidth: 1,
-    borderBottomColor: '#e5e5e5',
+    borderBottomColor: '#000000',
     padding: 8,
     fontWeight: 'bold',
   },
   tableRow: {
     flexDirection: 'row',
+    // FIX: was borderBottomColor:'#f1f1f1' (near-white) — invisible in PDF
     borderBottomWidth: 1,
-    borderBottomColor: '#f1f1f1',
+    borderBottomColor: '#cccccc',
     padding: 8,
   },
   colDesc: { width: '70%' },

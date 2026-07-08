@@ -39,6 +39,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderRightWidth: 1,
+    // FIX: was missing borderBottomWidth — meta table had no bottom border
+    borderBottomWidth: 1,
     borderColor: "#000000",
   },
   metaTableRight: {
@@ -46,6 +48,8 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderLeftWidth: 1,
     borderRightWidth: 1,
+    // FIX: was missing borderBottomWidth — meta table had no bottom border
+    borderBottomWidth: 1,
     borderColor: "#000000",
   },
   metaRow: {
@@ -161,7 +165,8 @@ const styles = StyleSheet.create({
   colUnitHeader: { width: "10%" },
   colPriceHeader: { width: "12%" },
   colQtyHeader: { width: "10%" },
-  colAmountHeader: { width: "12%", borderRightWidth: 0 },
+  // FIX: was borderRightWidth:0 — rightmost header cell had no right border
+  colAmountHeader: { width: "12%" },
   colNo: { width: "8%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colDesc: { width: "48%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "left" },
   colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
@@ -178,7 +183,8 @@ const styles = StyleSheet.create({
   },
   summaryLabelCell: {
     width: "88%",
-    color: "#17686F",
+    // FIX: was color:"#17686F" (teal text on teal background = invisible)
+    color: "#ffffff",
     fontWeight: "bold",
     fontSize: 8,
     textAlign: "center",
@@ -196,6 +202,9 @@ const styles = StyleSheet.create({
     textAlign: "right",
     paddingRight: 4,
     paddingVertical: 4,
+    // FIX: was missing borderRightWidth — rightmost value cell had no right border
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
   },
   wordsRow: {
     flexDirection: "row",
@@ -212,6 +221,9 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
     borderRightWidth: 1,
     borderRightColor: "#ffffff",
+    // FIX: add borderBottom to close the table bottom edge on this cell
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     textAlign: "center",
   },
   wordsValueCell: {
@@ -223,6 +235,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 4,
     textAlign: "center",
+    // FIX: add borders to close the bottom-right corner of the table
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
   },
   beneficiarySection: {
     marginTop: 8,

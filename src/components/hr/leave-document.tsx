@@ -48,8 +48,9 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     marginBottom: 10,
+    // FIX: was borderBottomColor:"#eeeeee" (near-white) — invisible in PDF
     borderBottomWidth: 1,
-    borderBottomColor: "#eeeeee",
+    borderBottomColor: "#cccccc",
     paddingBottom: 5,
   },
   label: {

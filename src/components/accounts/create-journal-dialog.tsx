@@ -340,10 +340,10 @@ export function CreateJournalDialog({
                                   )} />
                                </div>
                                <div className="col-span-3">
-                                  <FormField control={form.control} name={`lines.${index}.chequeDate`} render={({field}) => (
-                                    <Input type="date" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
-                                  )} />
-                               </div>
+                                   <FormField control={form.control} name={`lines.${index}.chequeDate`} render={({field}) => (
+                                     <Input type="date" placeholder="DD/MM/YYYY" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
+                                   )} />
+                                </div>
                                {isPDCLine && (
                                  <div className="col-span-4">
                                    <FormField control={form.control} name={`lines.${index}.bankName`} render={({field}) => (

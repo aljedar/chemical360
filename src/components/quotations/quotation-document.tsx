@@ -7,6 +7,13 @@ import { numberToWords } from "@/lib/utils/number-to-words"
 
 
 
+// ─── BORDER FIX NOTE ────────────────────────────────────────────────────────
+// @react-pdf/renderer does NOT support border-collapse.
+// Every outer container must declare ALL 4 border sides explicitly.
+// Every cell declares borderRight + borderBottom; the outer container
+// supplies the top and left edges. This prevents double-borders and gaps.
+// ─────────────────────────────────────────────────────────────────────────────
+
 const styles = StyleSheet.create({
   page: {
     paddingTop: 125,
@@ -43,14 +50,19 @@ const styles = StyleSheet.create({
     display: "flex",
     flexDirection: "row",
     justifyContent: "space-between",
-    alignItems: "flex-start", // Push meta table to the right
+    alignItems: "flex-start",
     marginBottom: 20,
   },
+  // ── Meta table (top-right info block) ──────────────────────────────────────
+  // FIX: was missing borderRightWidth and borderBottomWidth on container.
+  // The container provides top+left+right outer edges; cells add bottom borders.
   metaTable: {
     width: "50%",
     borderTopWidth: 1,
     borderLeftWidth: 1,
-    borderRightColor: "#000000",
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
+    borderColor: "#000000",
   },
   metaRow: {
     flexDirection: "row",
@@ -58,11 +70,12 @@ const styles = StyleSheet.create({
   },
   metaRowLast: {
     flexDirection: "row",
-    
     alignItems: "stretch",
   },
   metaLabelDark: {
-    width: "35%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "35%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -73,7 +86,9 @@ const styles = StyleSheet.create({
     borderRightColor: "#ffffff",
   },
   metaValueDark: {
-    width: "45%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "45%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -84,7 +99,9 @@ const styles = StyleSheet.create({
     borderRightColor: "#ffffff",
   },
   metaRevDark: {
-    width: "20%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "20%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -93,7 +110,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   metaLabelWhite: {
-    width: "35%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "35%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     fontSize: 8,
     padding: 4,
     textAlign: "center",
@@ -101,29 +120,40 @@ const styles = StyleSheet.create({
     borderRightColor: "#000000",
   },
   metaValueWhite: {
-    width: "65%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "65%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     fontSize: 8,
     padding: 4,
     textAlign: "center",
   },
   metaValueWhiteLink: {
-    width: "65%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "65%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     fontSize: 8,
     padding: 4,
     textAlign: "center",
     color: "#0284c7",
     textDecoration: "underline",
   },
-  
+
+  // ── Items table ────────────────────────────────────────────────────────────
+  // FIX: was missing borderRightWidth and borderBottomWidth on container.
   table: {
     borderTopWidth: 1,
     borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
     borderColor: "#000000",
     marginBottom: 20,
   },
+  // FIX: was missing borderBottomWidth — header row bottom line was absent.
   tableHeaderRow: {
     flexDirection: "row",
     backgroundColor: "#17686F",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     alignItems: "stretch",
   },
   tableHeaderCell: {
@@ -137,26 +167,29 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
     backgroundColor: "#ffffff",
   },
-  col1: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col2: { width: "40%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col3: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col4: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col5: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col6: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  // Each cell: right + bottom border only (container provides top+left outer edge)
+  col1:       { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col2:       { width: "40%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col3:       { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col4:       { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col5:       { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col6:       { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
 
-  col1Header: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col2Header: { width: "40%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col3Header: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col4Header: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col5Header: { width: "10%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
-  col6Header: { width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col1Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col2Header: { width: "40%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col3Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col4Header: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col5Header: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
+  col6Header: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center", padding: 4 },
 
   summaryRow: {
     flexDirection: "row",
     alignItems: "stretch",
   },
   summaryLabelCell: {
-    width: "85%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "85%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
@@ -167,7 +200,11 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   summaryValueCell: {
-    width: "15%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "15%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
     backgroundColor: "#ffffff",
     color: "#000000",
     fontSize: 8,
@@ -175,14 +212,15 @@ const styles = StyleSheet.create({
     textAlign: "center",
     padding: 4,
   },
-  
+
   wordsRow: {
     flexDirection: "row",
-    
     alignItems: "stretch",
   },
   wordsLabelCell: {
-    width: "30%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "30%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -193,7 +231,11 @@ const styles = StyleSheet.create({
     padding: 4,
   },
   wordsValueCell: {
-    width: "70%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "70%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
@@ -249,39 +291,48 @@ const styles = StyleSheet.create({
     fontSize: 8,
   },
 
+  // ── Signature block ─────────────────────────────────────────────────────────
+  // FIX: was missing borderRightWidth and borderBottomWidth on container.
   signatureContainer: {
     flexDirection: "row",
     borderTopWidth: 1,
     borderLeftWidth: 1,
+    borderRightWidth: 1,
+    borderBottomWidth: 1,
     borderColor: "#000000",
   },
   signatureDataRow: {
     flexDirection: "row",
-    
     alignItems: "stretch",
   },
   signatureDataCell: {
-    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "50%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     padding: 10,
     borderRightWidth: 1,
     borderRightColor: "#000000",
   },
   signatureDataCellLast: {
-    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "50%",
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
     padding: 10,
   },
   sigBoxLeft: {
-    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000",
+    width: "50%",
     borderRightWidth: 1,
     borderRightColor: "#000000",
   },
   sigBoxRight: {
-    width: "50%", borderBottomWidth: 1, borderBottomColor: "#000000", borderRightWidth: 1, borderRightColor: "#000000",
+    width: "50%",
   },
   sigHeader: {
     backgroundColor: "#07292A",
     padding: 5,
-    },
+  },
   sigHeaderText: {
     color: "#ffffff",
     fontSize: 8,
@@ -388,7 +439,7 @@ export const QuotationDocument = ({
               <Text style={styles.metaValueWhite}>{client?.name || "N/A"}</Text>
             </View>
             <View style={styles.metaRow}>
-              <Text style={styles.metaLabelWhite}>Client's Code</Text>
+              <Text style={styles.metaLabelWhite}>Client&apos;s Code</Text>
               <Text style={styles.metaValueWhite}>{client?.clientCode || (client?.name ? client.name.substring(0, 3).toUpperCase() : "N/A")}</Text>
             </View>
             <View style={styles.metaRow}>

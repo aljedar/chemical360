@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { format } from "date-fns"
 import { Calendar as CalendarIcon, Download, Search } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Calendar } from "@/components/ui/calendar"
@@ -13,8 +12,10 @@ import {
 import { cn } from "@/lib/utils"
 import { getSubledgerSummary, SubledgerSummaryItem } from "@/app/actions/reports"
 import { toast } from "sonner"
+import { useRouter } from "next/navigation"
 
 export function SubledgerClient() {
+  const router = useRouter()
   const [startDate, setStartDate] = React.useState<Date>()
   const [endDate, setEndDate] = React.useState<Date>()
   const [loading, setLoading] = React.useState(false)
@@ -64,7 +65,7 @@ export function SubledgerClient() {
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-[#17686F]" />
-                {startDate ? format(startDate, "PPP") : <span>Pick a date</span>}
+                {startDate ? startDate.toLocaleDateString("en-GB") : <span>Pick a date</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
@@ -90,7 +91,7 @@ export function SubledgerClient() {
                 )}
               >
                 <CalendarIcon className="mr-2 h-4 w-4 text-[#17686F]" />
-                {endDate ? format(endDate, "PPP") : <span>Pick a date</span>}
+                {endDate ? endDate.toLocaleDateString("en-GB") : <span>Pick a date</span>}
               </Button>
             </PopoverTrigger>
             <PopoverContent className="w-auto p-0">
@@ -133,9 +134,9 @@ export function SubledgerClient() {
             <h2 className="text-2xl font-black tracking-tight text-[#1D3534]">Subledger Summary</h2>
             {(startDate || endDate) && (
               <p className="text-slate-400 text-sm mt-1">
-                {startDate ? format(startDate, "MMM d, yyyy") : "Start"} 
-                {" to "} 
-                {endDate ? format(endDate, "MMM d, yyyy") : "Present"}
+                {startDate ? startDate.toLocaleDateString("en-GB") : "Start"}
+                {" to "}
+                {endDate ? endDate.toLocaleDateString("en-GB") : "Present"}
               </p>
             )}
           </div>
@@ -167,24 +168,46 @@ export function SubledgerClient() {
                   <div className="bg-slate-50/80 px-6 py-3 font-black text-[#17686F] text-xs uppercase tracking-wider border-y border-slate-100">
                     {groupName}
                   </div>
-                  {rows.map(row => (
-                    <div key={row.id} className="grid grid-cols-12 gap-4 p-4 hover:bg-slate-50/50 transition-colors">
-                      <div className="col-span-2 px-4 font-mono font-bold text-[#17686F]">{row.accountNumber}</div>
-                      <div className="col-span-3 font-bold text-slate-700 pl-4">{row.name}</div>
-                      <div className="col-span-2 text-right font-mono text-[13px] text-slate-600">
-                        {row.openingBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                  {rows.map(row => {
+                    const hasActivity = row.totalDebit > 0 || row.totalCredit > 0;
+                    const fromParam = startDate ? startDate.toISOString().split("T")[0] : "";
+                    const toParam   = endDate   ? endDate.toISOString().split("T")[0]   : "";
+                    const href = `/dashboard/accounts/reports/ledger/${row.accountNumber}?from=${fromParam}&to=${toParam}`;
+
+                    return (
+                      <div
+                        key={row.id}
+                        onClick={() => hasActivity && router.push(href)}
+                        className={`grid grid-cols-12 gap-4 p-4 transition-colors ${
+                          hasActivity
+                            ? "hover:bg-[#17686F]/5 cursor-pointer group"
+                            : "opacity-60"
+                        }`}
+                      >
+                        <div className={`col-span-2 px-4 font-mono font-bold text-[#17686F] ${hasActivity ? "group-hover:underline" : ""}`}>
+                          {row.accountNumber}
+                        </div>
+                        <div className={`col-span-3 font-bold text-slate-700 pl-4 ${hasActivity ? "group-hover:text-[#17686F] transition-colors" : ""}`}>
+                          {row.name}
+                          {hasActivity && (
+                            <span className="ml-1 opacity-0 group-hover:opacity-50 text-[10px] text-[#17686F] transition-opacity">↗</span>
+                          )}
+                        </div>
+                        <div className="col-span-2 text-right font-mono text-[13px] text-slate-600">
+                          {row.openingBalance.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
+                        </div>
+                        <div className="col-span-1 text-right font-mono text-[13px] text-slate-600">
+                          {row.totalDebit > 0 ? row.totalDebit.toLocaleString("en-GB", { minimumFractionDigits: 2 }) : "—"}
+                        </div>
+                        <div className="col-span-1 text-right font-mono text-[13px] text-slate-600">
+                          {row.totalCredit > 0 ? row.totalCredit.toLocaleString("en-GB", { minimumFractionDigits: 2 }) : "—"}
+                        </div>
+                        <div className="col-span-3 text-right px-4 font-mono text-[13px] font-bold text-[#1D3534]">
+                          {row.closingBalance.toLocaleString("en-GB", { minimumFractionDigits: 2 })}
+                        </div>
                       </div>
-                      <div className="col-span-1 text-right font-mono text-[13px] text-slate-600">
-                        {row.totalDebit > 0 ? row.totalDebit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}
-                      </div>
-                      <div className="col-span-1 text-right font-mono text-[13px] text-slate-600">
-                        {row.totalCredit > 0 ? row.totalCredit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}
-                      </div>
-                      <div className="col-span-3 text-right px-4 font-mono text-[13px] font-bold text-[#1D3534]">
-                        {row.closingBalance.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                      </div>
-                    </div>
-                  ))}
+                    )
+                  })}
                 </React.Fragment>
               ))
             )}
@@ -194,3 +217,4 @@ export function SubledgerClient() {
     </div>
   )
 }
+

@@ -8,6 +8,7 @@ export type AccountBalance = {
   name: string;
   type: string;
   subType: string | null;
+  parentId: string | null;
   totalDebit: number;
   totalCredit: number;
   netBalance: number;
@@ -70,6 +71,7 @@ export async function getTrialBalance(asOfDateRaw?: Date | string) {
       name: acc.name,
       type: acc.type,
       subType: acc.subType,
+      parentId: acc.parentId,
       totalDebit: debit,
       totalCredit: credit,
       netBalance
@@ -537,3 +539,156 @@ export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date
 
 // Legacy alias so existing callers using getVatReturnReport still work
 export const getVatReturnReport = getVatReturn;
+
+/* ─── Ledger Drill-Down ─────────────────────────────────────────────────── */
+
+export type LedgerDrillDownLine = {
+  id: string;
+  date: Date;
+  reference: string | null;
+  narration: string;
+  source: "invoice" | "bill" | "manual";
+  sourceId: string | null;
+  sourceNumber: string | null;
+  debit: number;
+  credit: number;
+  balance: number;
+};
+
+export type LedgerDrillDownResult = {
+  accountCode: string;
+  accountName: string;
+  accountType: string;
+  openingBalance: number;
+  lines: LedgerDrillDownLine[];
+  closingBalance: number;
+};
+
+export async function getLedgerDrillDown(
+  accountCode: string,
+  fromRaw?: string,
+  toRaw?: string
+): Promise<LedgerDrillDownResult | null> {
+  const account = await prisma.ledgerAccount.findUnique({
+    where: { accountNumber: accountCode }
+  });
+  if (!account) return null;
+
+  let fromDate: Date | undefined;
+  if (fromRaw) {
+    fromDate = new Date(fromRaw);
+    fromDate.setUTCHours(0, 0, 0, 0);
+  }
+  let toDate: Date | undefined;
+  if (toRaw) {
+    toDate = new Date(toRaw);
+    toDate.setUTCHours(23, 59, 59, 999);
+  }
+
+  const isDebitNormal = ["ASSET", "EXPENSE"].includes(account.type);
+
+  // Opening balance = all POSTED lines before fromDate
+  let openingBalance = 0;
+  if (fromDate) {
+    const ob = await prisma.journalLine.aggregate({
+      where: {
+        accountId: account.id,
+        journalEntry: { status: "POSTED", date: { lt: fromDate } }
+      },
+      _sum: { debit: true, credit: true }
+    });
+    const obD = Number(ob._sum.debit) || 0;
+    const obC = Number(ob._sum.credit) || 0;
+    openingBalance = isDebitNormal ? obD - obC : obC - obD;
+  }
+
+  // Lines in period
+  const rawLines = await prisma.journalLine.findMany({
+    where: {
+      accountId: account.id,
+      journalEntry: {
+        status: "POSTED",
+        ...(fromDate || toDate
+          ? {
+              date: {
+                ...(fromDate ? { gte: fromDate } : {}),
+                ...(toDate ? { lte: toDate } : {})
+              }
+            }
+          : {})
+      }
+    },
+    include: {
+      journalEntry: true
+    },
+    orderBy: { journalEntry: { date: "asc" } }
+  });
+
+  // For invoice/bill number lookups — batch fetch
+  const invoiceIds = Array.from(new Set(
+    rawLines.flatMap(l => l.invoiceId ? [l.invoiceId] : [])
+  ));
+  const billIds = Array.from(new Set(
+    rawLines.flatMap(l => l.billId ? [l.billId] : [])
+  ));
+
+  const [invoices, bills] = await Promise.all([
+    invoiceIds.length > 0
+      ? prisma.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, invoiceNumber: true } })
+      : [],
+    billIds.length > 0
+      ? prisma.vendorBill.findMany({ where: { id: { in: billIds } }, select: { id: true, billNumber: true } })
+      : []
+  ]);
+
+  const invoiceMap = new Map(invoices.map(i => [i.id, i.invoiceNumber]));
+  const billMap = new Map(bills.map(b => [b.id, b.billNumber]));
+
+  let runningBalance = openingBalance;
+  const lines: LedgerDrillDownLine[] = rawLines.map(l => {
+    const debit = Number(l.debit) || 0;
+    const credit = Number(l.credit) || 0;
+    if (isDebitNormal) {
+      runningBalance += debit - credit;
+    } else {
+      runningBalance += credit - debit;
+    }
+
+    let source: "invoice" | "bill" | "manual" = "manual";
+    let sourceId: string | null = null;
+    let sourceNumber: string | null = null;
+
+    if (l.invoiceId) {
+      source = "invoice";
+      sourceId = l.invoiceId;
+      sourceNumber = invoiceMap.get(l.invoiceId) ?? null;
+    } else if (l.billId) {
+      source = "bill";
+      sourceId = l.billId;
+      sourceNumber = billMap.get(l.billId) ?? null;
+    }
+
+    return {
+      id: l.id,
+      date: l.journalEntry.date,
+      reference: l.journalEntry.reference,
+      narration: l.journalEntry.description,
+      source,
+      sourceId,
+      sourceNumber,
+      debit,
+      credit,
+      balance: runningBalance
+    };
+  });
+
+  return {
+    accountCode: account.accountNumber,
+    accountName: account.name,
+    accountType: account.type,
+    openingBalance,
+    lines,
+    closingBalance: runningBalance
+  };
+}
+

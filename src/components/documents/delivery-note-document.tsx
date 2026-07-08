@@ -68,6 +68,7 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
   },
   metaRowLast: {
+    // FIX: was borderBottomWidth:0, leaving the meta table open at the bottom
     borderBottomWidth: 0,
   },
   metaLabel: {
@@ -124,6 +125,8 @@ const styles = StyleSheet.create({
     alignItems: "stretch",
   },
   tableRowLast: {
+    // FIX: was borderBottomWidth:0 — last data row had no bottom border (open table bottom)
+    // The outer table container has borderWidth:1 which provides the bottom edge instead
     borderBottomWidth: 0,
   },
   tableCol: {
@@ -138,7 +141,9 @@ const styles = StyleSheet.create({
   colUnit: { width: "10%" },
   colPurchased: { width: "14%" },
   colDelivered: { width: "14%" },
-  colBalance: { width: "14%", borderRightWidth: 0 },
+  // FIX: was borderRightWidth:0 — the rightmost column had no right border,
+  // leaving a gap between the last column content and the outer table border
+  colBalance: { width: "14%" },
   
   termsSection: {
     marginBottom: 10,

@@ -1,7 +1,6 @@
 "use client"
 
 import * as React from "react"
-import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
 import {
   Table,
@@ -11,24 +10,37 @@ import {
   TableHeader,
   TableRow,
 } from "@/components/ui/table"
-import { Lock, Unlock, Plus } from "lucide-react"
-import { togglePeriodStatus, createAccountingPeriod } from "@/app/actions/periods"
+import { Lock, Unlock, Plus, Pencil, Check, X, RefreshCw } from "lucide-react"
+import { togglePeriodStatus, createAccountingPeriod, renamePeriod } from "@/app/actions/periods"
 import { toast } from "sonner"
 import { Badge } from "@/components/ui/badge"
 import { useRouter } from "next/navigation"
 
-export function PeriodsClient({ 
-  initialPeriods 
-}: { 
-  initialPeriods: any[]
+type Period = {
+  id: string
+  name: string
+  startDate: Date
+  endDate: Date
+  status: string
+  journalCount: number
+}
+
+export function PeriodsClient({
+  initialPeriods
+}: {
+  initialPeriods: Period[]
 }) {
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const [showAdd, setShowAdd] = React.useState(false)
   
   // New Period State
-  const [name, setName] = React.useState("")
+  const [name, setName]         = React.useState("")
   const [startDate, setStartDate] = React.useState("")
-  const [endDate, setEndDate] = React.useState("")
+  const [endDate, setEndDate]   = React.useState("")
+
+  // Rename state: maps period id → draft name string
+  const [renamingId, setRenamingId]     = React.useState<string | null>(null)
+  const [renameDraft, setRenameDraft]   = React.useState("")
 
   const router = useRouter()
 
@@ -70,6 +82,32 @@ export function PeriodsClient({
     }
   }
 
+  const startRename = (row: Period) => {
+    setRenamingId(row.id)
+    setRenameDraft(row.name)
+  }
+
+  const cancelRename = () => {
+    setRenamingId(null)
+    setRenameDraft("")
+  }
+
+  const confirmRename = async (id: string) => {
+    try {
+      setIsSubmitting(true)
+      await renamePeriod(id, renameDraft)
+      toast.success("Period renamed")
+      setRenamingId(null)
+      router.refresh()
+    } catch (error: any) {
+      toast.error(error.message || "Failed to rename period")
+    } finally {
+      setIsSubmitting(false)
+    }
+  }
+
+  const fmtDate = (d: Date) => new Date(d).toLocaleDateString("en-GB")
+
   return (
     <div className="space-y-6">
       
@@ -96,7 +134,7 @@ export function PeriodsClient({
               <label className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1 block">Period Name</label>
               <input 
                 type="text" 
-                placeholder="e.g. FY 2026, Q1 2026, Jan 2026"
+                placeholder="e.g. Q1 2026 or July 2026"
                 value={name} 
                 onChange={(e) => setName(e.target.value)}
                 className="w-full bg-white border border-slate-200 rounded-lg px-3 py-2 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#17686F]/20"
@@ -134,41 +172,103 @@ export function PeriodsClient({
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Period Name</TableHead>
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Start Date</TableHead>
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">End Date</TableHead>
+                <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px] text-center">Journal Entries</TableHead>
                 <TableHead className="text-right font-black text-slate-500 uppercase tracking-widest text-[10px]">Actions</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
               {initialPeriods.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={5} className="text-center py-10 text-slate-400 font-medium">No periods configured. Books are universally open.</TableCell>
+                  <TableCell colSpan={6} className="text-center py-10 text-slate-400 font-medium">No periods configured. Books are universally open.</TableCell>
                 </TableRow>
               ) : (
                 initialPeriods.map((row) => (
                   <TableRow key={row.id}>
                     <TableCell>
                       {row.status === "OPEN" ? (
-                        <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200 gap-1"><Unlock className="h-3 w-3"/> Open</Badge>
+                        <Badge variant="outline" className="bg-emerald-50 text-emerald-600 border-emerald-200 gap-1"><Unlock className="h-3 w-3"/>Open</Badge>
                       ) : (
-                        <Badge variant="outline" className="bg-slate-100 text-slate-500 border-slate-200 gap-1"><Lock className="h-3 w-3"/> Closed</Badge>
+                        <Badge variant="outline" className="bg-slate-100 text-slate-500 border-slate-200 gap-1"><Lock className="h-3 w-3"/>Closed</Badge>
                       )}
                     </TableCell>
-                    <TableCell className="font-bold text-slate-900">{row.name}</TableCell>
-                    <TableCell className="text-slate-600 font-medium">
-                      {format(new Date(row.startDate), "MMM d, yyyy")}
+
+                    {/* Period name — inline rename */}
+                    <TableCell className="font-bold text-slate-900">
+                      {renamingId === row.id ? (
+                        <div className="flex items-center gap-2">
+                          <input
+                            autoFocus
+                            value={renameDraft}
+                            onChange={e => setRenameDraft(e.target.value)}
+                            onKeyDown={e => { if (e.key === "Enter") confirmRename(row.id); if (e.key === "Escape") cancelRename(); }}
+                            className="bg-white border border-[#17686F]/40 rounded-lg px-2 py-1 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#17686F]/20 w-44"
+                          />
+                          <button onClick={() => confirmRename(row.id)} disabled={isSubmitting} className="text-emerald-600 hover:text-emerald-700 transition-colors">
+                            <Check className="h-4 w-4" />
+                          </button>
+                          <button onClick={cancelRename} className="text-slate-400 hover:text-slate-600 transition-colors">
+                            <X className="h-4 w-4" />
+                          </button>
+                        </div>
+                      ) : (
+                        <div className="flex items-center gap-2 group">
+                          <span>{row.name}</span>
+                          <button
+                            onClick={() => startRename(row)}
+                            className="opacity-0 group-hover:opacity-70 hover:!opacity-100 text-slate-400 hover:text-[#17686F] transition-all"
+                            title="Rename period"
+                          >
+                            <Pencil className="h-3.5 w-3.5" />
+                          </button>
+                        </div>
+                      )}
                     </TableCell>
-                    <TableCell className="text-slate-600 font-medium">
-                      {format(new Date(row.endDate), "MMM d, yyyy")}
+
+                    <TableCell className="text-slate-600 font-medium tabular-nums">
+                      {fmtDate(row.startDate)}
                     </TableCell>
+                    <TableCell className="text-slate-600 font-medium tabular-nums">
+                      {fmtDate(row.endDate)}
+                    </TableCell>
+
+                    {/* Journal count badge */}
+                    <TableCell className="text-center">
+                      <span className={`inline-flex items-center justify-center px-2.5 py-0.5 rounded-full text-xs font-black ${
+                        row.journalCount > 0 ? "bg-[#17686F]/10 text-[#17686F]" : "bg-slate-100 text-slate-400"
+                      }`}>
+                        {row.journalCount}
+                      </span>
+                    </TableCell>
+
+                    {/* Actions */}
                     <TableCell className="text-right">
-                      <Button 
-                        size="sm" 
-                        variant="ghost" 
-                        className={`h-8 font-bold text-xs uppercase tracking-wider ${row.status === "OPEN" ? 'text-red-500 hover:text-red-600 hover:bg-red-50' : 'text-emerald-500 hover:text-emerald-600 hover:bg-emerald-50'}`}
-                        onClick={() => handleToggle(row.id, row.status)} 
-                        disabled={isSubmitting}
-                      >
-                        {row.status === "OPEN" ? "Lock Period" : "Unlock Period"}
-                      </Button>
+                      <div className="flex items-center gap-1 justify-end">
+                        {/* Lock / Reopen */}
+                        {row.status === "OPEN" ? (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 font-bold text-xs uppercase tracking-wider text-red-500 hover:text-red-600 hover:bg-red-50"
+                            onClick={() => handleToggle(row.id, row.status)}
+                            disabled={isSubmitting}
+                          >
+                            <Lock className="h-3 w-3 mr-1" />
+                            Lock Period
+                          </Button>
+                        ) : (
+                          <Button
+                            size="sm"
+                            variant="ghost"
+                            className="h-8 font-bold text-xs uppercase tracking-wider text-amber-600 hover:text-amber-700 hover:bg-amber-50"
+                            onClick={() => handleToggle(row.id, row.status)}
+                            disabled={isSubmitting}
+                            title="Admin only — reopen this period"
+                          >
+                            <RefreshCw className="h-3 w-3 mr-1" />
+                            Reopen
+                          </Button>
+                        )}
+                      </div>
                     </TableCell>
                   </TableRow>
                 ))

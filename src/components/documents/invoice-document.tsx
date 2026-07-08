@@ -189,7 +189,6 @@ const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
     backgroundColor: "#17686F",
-    
     alignItems: "stretch",
   },
   summaryLabelCell: {
@@ -205,6 +204,7 @@ const styles = StyleSheet.create({
     paddingVertical: 4,
   },
   summaryValueCell: {
+    // FIX: was missing borderRightWidth — rightmost edge of value cell was absent
     width: "15%",
     color: "#000000",
     backgroundColor: "#ffffff",
@@ -212,11 +212,12 @@ const styles = StyleSheet.create({
     fontSize: 8,
     textAlign: "center",
     paddingVertical: 4,
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
   },
   wordsRow: {
     flexDirection: "row",
     alignItems: "stretch",
-    
   },
   wordsLabelCell: {
     width: "30%",
@@ -227,6 +228,9 @@ const styles = StyleSheet.create({
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: "#ffffff",
+    // FIX: add bottom+right to close the table bottom edge
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
     paddingVertical: 4,
   },
   wordsValueCell: {
@@ -238,6 +242,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 4,
     textAlign: "center",
+    // FIX: add borders to close the table bottom-right corner
+    borderBottomWidth: 1,
+    borderBottomColor: "#000000",
+    borderRightWidth: 1,
+    borderRightColor: "#000000",
   },
   beneficiarySection: {
     marginTop: 5,
