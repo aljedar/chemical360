@@ -291,13 +291,19 @@ export function JobOrderItemsRegistry({ joId, initialItems, availableItems, stat
             {initialItems.map((item) => (
               <tr key={item.id} style={{ borderBottom: "1px solid #f8fafc", height: "56px" }}>
                 <td className="px-6 py-2">
-                  <span className="font-bold text-xs text-[#17686F] block">{item.itemMaster.itemCode}</span>
+                  <span className="font-bold text-xs text-[#17686F] block">
+                    {item.itemMaster?.itemCode ?? item.itemCode ?? "—"}
+                  </span>
                 </td>
                 <td className="px-4 py-2">
-                  <span className="text-[11px] font-medium text-slate-600 block">{item.itemMaster.description || "-"}</span>
+                  <span className="text-[11px] font-medium text-slate-600 block">
+                    {item.itemMaster?.description ?? item.description ?? "-"}
+                  </span>
                 </td>
                 <td className="px-4 py-2 text-center">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase">{item.itemMaster.unit || "PCS"}</span>
+                  <span className="text-[11px] font-bold text-slate-500 uppercase">
+                    {item.itemMaster?.unit ?? item.unit ?? "PCS"}
+                  </span>
                 </td>
                 <td className="px-4 py-2 text-center">
                   <span className="text-[12px] font-black text-slate-800">{item.quantity}</span>

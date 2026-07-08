@@ -65,7 +65,8 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
       status: enq.status,
       clientPo: "", 
       itemsSummary: [],
-      totalValue: 0
+      totalValue: 0,
+      href: `/dashboard/enquiries/${enq.id}`
     })
   })
 
@@ -78,7 +79,8 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
       status: q.status,
       clientPo: q.clientPurchaseOrder || "",
       itemsSummary: q.quotationItems.map(qi => ({ qty: qi.qty, description: qi.itemCode, price: qi.unitPrice })),
-      totalValue: q.quotationItems.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0)
+      totalValue: q.quotationItems.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0),
+      href: `/dashboard/quotations/${q.id}`
     })
   })
 
@@ -91,7 +93,8 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
       status: jo.status,
       clientPo: jo.clientPurchaseOrder || "",
       itemsSummary: jo.items.map(ji => ({ qty: ji.quantity, description: ji.itemMaster?.itemCode || "Item", price: ji.unitPrice })),
-      totalValue: jo.totalPrice
+      totalValue: jo.totalPrice,
+      href: `/dashboard/job-orders/${jo.id}`
     })
   })
 
@@ -104,7 +107,8 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
       status: inv.status,
       clientPo: inv.lpoNumber || "",
       itemsSummary: inv.items ? (inv.items as any[]).map(ii => ({ qty: ii.quantity, description: ii.description, price: ii.unitPrice })) : [],
-      totalValue: inv.amount
+      totalValue: inv.amount,
+      href: `/dashboard/invoices/${inv.id}`
     })
   })
 
@@ -118,7 +122,8 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
       status: "POSTED",
       clientPo: "",
       itemsSummary: [{ qty: 1, description: `${ct.type} Transaction`, price: ct.amount }],
-      totalValue: ct.amount
+      totalValue: ct.amount,
+      href: `/dashboard/accounts/journals`   // no detail page yet — links to journal list
     })
   })
 

@@ -25,14 +25,23 @@ export async function getTrialBalance(asOfDateRaw?: Date | string) {
     orderBy: { accountNumber: 'asc' }
   });
 
-  // Fetch all posted journal lines up to the date
+  // Step 1 — collect all POSTED journal entry IDs (optionally up to a date).
+  // We do this as a separate query to avoid Prisma groupBy + nested-relation-where
+  // quirks that can silently drop rows when joining through a relation filter.
+  const postedEntries = await prisma.journalEntry.findMany({
+    where: {
+      status: "POSTED",
+      ...(asOfDate ? { date: { lte: asOfDate } } : {})
+    },
+    select: { id: true }
+  });
+  const postedIds = postedEntries.map(e => e.id);
+
+  // Step 2 — sum debit/credit per account using a direct IN filter (reliable).
   const lines = await prisma.journalLine.groupBy({
     by: ['accountId'],
     where: {
-      journalEntry: {
-        status: "POSTED",
-        ...(asOfDate ? { date: { lte: asOfDate } } : {})
-      }
+      journalEntryId: { in: postedIds }   // no nested relation — guaranteed to match
     },
     _sum: {
       debit: true,
@@ -90,20 +99,25 @@ export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?
     orderBy: { accountNumber: 'asc' }
   });
 
-  // Sum journal lines for the period only
+  // Step 1 — posted entry IDs in date range
+  const postedPLEntries = await prisma.journalEntry.findMany({
+    where: {
+      status: "POSTED",
+      ...(startDate || endDate ? {
+        date: {
+          ...(startDate ? { gte: startDate } : {}),
+          ...(endDate   ? { lte: endDate }   : {})
+        }
+      } : {})
+    },
+    select: { id: true }
+  });
+  const postedPLIds = postedPLEntries.map(e => e.id);
+
+  // Step 2 — sum lines for those entries only
   const lines = await prisma.journalLine.groupBy({
     by: ['accountId'],
-    where: {
-      journalEntry: {
-        status: "POSTED",
-        ...(startDate || endDate ? {
-          date: {
-            ...(startDate ? { gte: startDate } : {}),
-            ...(endDate ? { lte: endDate } : {})
-          }
-        } : {})
-      }
-    },
+    where: { journalEntryId: { in: postedPLIds } },
     _sum: { debit: true, credit: true }
   });
 
@@ -471,36 +485,44 @@ export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date
     }
   };
 
-  // ── Output VAT: CR side of the "VAT Payable" account ─────────────────────
-  const vatPayableAcc = await prisma.ledgerAccount.findFirst({
-    where: { name: { contains: "VAT Payable", mode: "insensitive" } }
-  });
+  // ── Output VAT: CR balance on ALL accounts under the 2909 group ───────────
+  // Uses accountNumber prefix so both the parent (2909) and every child
+  // (29090001, etc.) are included — avoids the bug where lines posted to the
+  // child were invisible when querying only the parent's id.
+  const vatPayableAccIds = (await prisma.ledgerAccount.findMany({
+    where: { accountNumber: { startsWith: "2909" } },
+    select: { id: true }
+  })).map(a => a.id);
 
-  const outputVatLines = vatPayableAcc
+  const outputVatLines = vatPayableAccIds.length > 0
     ? await prisma.journalLine.aggregate({
-        where: { accountId: vatPayableAcc.id, ...periodFilter },
+        where: { accountId: { in: vatPayableAccIds }, ...periodFilter },
         _sum: { credit: true, debit: true }
       })
     : null;
 
-  // Output VAT = net credit balance on VAT Payable
+  // Output VAT = net credit balance across the whole VAT Payable group
   const outputVat = outputVatLines
     ? (Number(outputVatLines._sum.credit) || 0) - (Number(outputVatLines._sum.debit) || 0)
     : 0;
 
-  // ── Input VAT: DR side of the "VAT Receivable" account ───────────────────
-  const vatReceivableAcc = await prisma.ledgerAccount.findFirst({
-    where: { name: { contains: "VAT Receivable", mode: "insensitive" } }
-  });
+  // ── Input VAT: DR balance on ALL accounts under the 1203 group ────────────
+  // 1203x is used as the VAT Receivable placeholder (PDC Received group).
+  // A dedicated VAT Input sub-account should be added under 1207 (Advances)
+  // or a new dedicated group for cleaner separation.
+  const vatReceivableAccIds = (await prisma.ledgerAccount.findMany({
+    where: { accountNumber: { startsWith: "1203" } },
+    select: { id: true }
+  })).map(a => a.id);
 
-  const inputVatLines = vatReceivableAcc
+  const inputVatLines = vatReceivableAccIds.length > 0
     ? await prisma.journalLine.aggregate({
-        where: { accountId: vatReceivableAcc.id, ...periodFilter },
+        where: { accountId: { in: vatReceivableAccIds }, ...periodFilter },
         _sum: { debit: true, credit: true }
       })
     : null;
 
-  // Input VAT = net debit balance on VAT Receivable
+  // Input VAT = net debit balance across the whole VAT Receivable group
   const inputVat = inputVatLines
     ? (Number(inputVatLines._sum.debit) || 0) - (Number(inputVatLines._sum.credit) || 0)
     : 0;

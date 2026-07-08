@@ -149,7 +149,9 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                           <SelectItem value="none" className="font-bold text-xs text-[#17686F]">-- This is a new Main Category --</SelectItem>
                           {mainCategories.map(cat => (
                             <SelectItem key={cat.id} value={cat.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
-                              {cat.accountNumber} - {cat.name}
+                              <span className="font-mono text-[#17686F]">{cat.accountNumber}</span>
+                              {" — "}
+                              {cat.name}
                             </SelectItem>
                           ))}
                         </SelectContent>

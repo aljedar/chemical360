@@ -127,9 +127,11 @@ export const columns: ColumnDef<JobOrderRow>[] = [
       } catch (e) {
         console.error(e)
       }
-      const total = ops.length
-      const completed = ops.filter(o => o.status === "DONE").length
-      const percentage = total > 0 ? Math.round((completed / total) * 100) : 0
+      const joStatus = row.original.status
+      // Terminal statuses → always 100% even if checkpoints weren't ticked individually
+      const percentage = ["COMPLETED", "DELIVERED"].includes(joStatus)
+        ? 100
+        : (ops.length > 0 ? Math.round((ops.filter(o => o.status === "DONE").length / ops.length) * 100) : 0)
       
       return (
         <div className="flex flex-col gap-2 max-w-[140px] py-1">

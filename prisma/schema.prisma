@@ -799,17 +799,18 @@ model LedgerAccount {
 }
 
 model JournalEntry {
-  id          String        @id @default(cuid())
-  date        DateTime      @default(now())
-  reference   String?       // Invoice #, DO #, PO #, etc.
-  description String
-  status      String        @default("POSTED") // DRAFT, POSTED, VOIDED
-  sourceType  String        @default("MANUAL") // MANUAL, INVOICE, BILL, PAYMENT
-  sourceId    String?       // The ID of the source document
-  reversalOf  String?       // ID of the original entry this reversal belongs to
-  createdAt   DateTime      @default(now())
-  updatedAt   DateTime      @updatedAt
-  createdBy   String?       // User ID or "SYSTEM"
+  id            String        @id @default(cuid())
+  journalNumber Int           @default(autoincrement()) @unique  // Shared sequential counter: JE-0001, JE-0002 …
+  date          DateTime      @default(now())
+  reference     String?       // Invoice #, DO #, PO #, etc.
+  description   String
+  status        String        @default("POSTED") // DRAFT, POSTED, VOIDED
+  sourceType    String        @default("MANUAL") // MANUAL, INVOICE, BILL, PAYMENT
+  sourceId      String?       // The ID of the source document
+  reversalOf    String?       // ID of the original entry this reversal belongs to
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  createdBy     String?       // User ID or "SYSTEM"
   
   lines           JournalLine[]
   paymentReceipt  PaymentReceipt?

@@ -9,7 +9,7 @@ import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
 import { Plus, FileText, Calendar as CalendarIcon, Tag, AlignLeft, Hash, Minus, Trash2, Activity } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createJournalEntry } from "@/app/actions/accounting"
 import { toast } from "sonner"
 
@@ -21,6 +21,7 @@ const lineSchema = z.object({
   billId: z.string().optional(),
   chequeRef: z.string().optional(),
   chequeDate: z.string().optional(),
+  bankName: z.string().optional(),   // Drawer's bank — shown & stored for PDC lines
   debit: z.number().min(0),
   credit: z.number().min(0)
 })
@@ -51,7 +52,7 @@ export function CreateJournalDialog({
   invoices = [],
   bills = []
 }: { 
-  accounts: { id: string, name: string, accountNumber: string, type: string }[],
+  accounts: { id: string, name: string, accountNumber: string, type: string, parentId: string | null }[],
   clients?: { id: string, name: string }[],
   suppliers?: { id: string, name: string }[],
   invoices?: { id: string, invoiceNumber: string, amount: number, amountPaid: number, clientName: string | null }[],
@@ -81,6 +82,15 @@ export function CreateJournalDialog({
   const totalDebit = watchLines.reduce((sum, line) => sum + (Number(line.debit) || 0), 0)
   const totalCredit = watchLines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0)
   const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
+
+  // ── Grouped account structure for the selector ───────────────────────────
+  // parentAccounts = top-level (parentId === null) that have at least one child → shown as group headers (non-selectable)
+  // childAccounts  = accounts that belong to a parent → selectable, shown indented under their group header
+  // ungroupedAccounts = top-level accounts with NO children → shown as directly selectable items (no header)
+  const childAccounts    = accounts.filter(a => a.parentId !== null)
+  const parentIdsUsed    = new Set(childAccounts.map(a => a.parentId))
+  const groupedParents   = accounts.filter(a => a.parentId === null && parentIdsUsed.has(a.id))
+  const ungroupedAccounts = accounts.filter(a => a.parentId === null && !parentIdsUsed.has(a.id))
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!isBalanced) {
@@ -198,9 +208,13 @@ export function CreateJournalDialog({
                   {fields.map((field, index) => {
                     const lineAccountId = watchLines[index]?.accountId;
                     const acc = accounts.find(a => a.id === lineAccountId);
-                    const isDebtor = acc?.accountNumber.startsWith("1") || acc?.accountNumber.startsWith("4");
-                    const isCreditor = acc?.accountNumber.startsWith("2") || acc?.accountNumber.startsWith("5") || acc?.accountNumber.startsWith("6"); // Liabilities, Cost of Sales, and Operating Expenses
-                    const isBankOrPDC = ["1201", "1202", "1203", "2103"].some(prefix => acc?.accountNumber.startsWith(prefix));
+                    // Name-based PDC detection — works for any account number (e.g. 1105, 1203)
+                    const isPDCLine  = acc?.name?.toLowerCase().includes('pdc') ?? false;
+                    const isDebtor   = acc?.accountNumber.startsWith("1") || acc?.accountNumber.startsWith("4");
+                    const isCreditor = acc?.accountNumber.startsWith("2") || acc?.accountNumber.startsWith("5") || acc?.accountNumber.startsWith("6");
+                    // isBankOrPDC: original number-based list PLUS name-based PDC check
+                    const isBankOrPDC = ["1201", "1202", "1203", "2103"].some(prefix => acc?.accountNumber.startsWith(prefix))
+                      || isPDCLine;
                     const selectedClientId = watchLines[index]?.contactId;
                     const selectedVendorId = watchLines[index]?.contactId;
 
@@ -219,12 +233,30 @@ export function CreateJournalDialog({
                                   </SelectTrigger>
                                 </FormControl>
                                 <SelectContent className="max-h-[300px]">
-                                  {accounts.map(acc => (
-                                    <SelectItem key={acc.id} value={acc.id} className="text-xs font-bold">
-                                      <span className="text-slate-400 font-mono mr-2">{acc.accountNumber}</span>
-                                      {acc.name}
-                                    </SelectItem>
-                                  ))}
+                                   {groupedParents.map(parent => (
+                                     <SelectGroup key={parent.id}>
+                                       <SelectLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 bg-slate-50/80 py-2 px-3">
+                                         <span className="font-mono mr-1 text-slate-300">{parent.accountNumber}</span>
+                                         {parent.name}
+                                       </SelectLabel>
+                                       {childAccounts
+                                         .filter(a => a.parentId === parent.id)
+                                         .map(child => (
+                                           <SelectItem key={child.id} value={child.id} className="text-xs font-bold pl-6">
+                                             <span className="font-mono text-[#17686F]">{child.accountNumber}</span>
+                                             {" — "}
+                                             {child.name}
+                                           </SelectItem>
+                                         ))}
+                                     </SelectGroup>
+                                   ))}
+                                   {ungroupedAccounts.map(acc => (
+                                     <SelectItem key={acc.id} value={acc.id} className="text-xs font-bold">
+                                       <span className="font-mono text-[#17686F]">{acc.accountNumber}</span>
+                                       {" — "}
+                                       {acc.name}
+                                     </SelectItem>
+                                   ))}
                                 </SelectContent>
                               </Select>
                             )}
@@ -302,16 +334,28 @@ export function CreateJournalDialog({
                         <div className="grid grid-cols-12 gap-4 pl-4 border-l-2 border-[#17686F]/20 ml-2 pt-2">
                            {isBankOrPDC && (
                              <>
-                               <div className="col-span-4">
+                               <div className="col-span-3">
                                   <FormField control={form.control} name={`lines.${index}.chequeRef`} render={({field}) => (
-                                    <Input placeholder="Cheque/Ref Number" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
+                                    <Input placeholder="Cheque / Ref Number" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
                                   )} />
                                </div>
-                               <div className="col-span-4">
+                               <div className="col-span-3">
                                   <FormField control={form.control} name={`lines.${index}.chequeDate`} render={({field}) => (
                                     <Input type="date" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
                                   )} />
                                </div>
+                               {isPDCLine && (
+                                 <div className="col-span-4">
+                                   <FormField control={form.control} name={`lines.${index}.bankName`} render={({field}) => (
+                                     <Input
+                                       placeholder="Drawer's Bank Name (e.g. HSBC, FAB)"
+                                       className={`${inputStyle} h-9 text-[11px]`}
+                                       {...field}
+                                       value={field.value || ''}
+                                     />
+                                   )} />
+                                 </div>
+                               )}
                              </>
                            )}
 

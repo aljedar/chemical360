@@ -1,6 +1,7 @@
 "use client"
 
 import { useState } from "react"
+import { useRouter } from "next/navigation"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { Search, Filter } from "lucide-react"
 
@@ -13,6 +14,7 @@ type PipelineItem = {
   clientPo: string
   itemsSummary: { qty: number, description: string, price: number }[]
   totalValue: number
+  href?: string   // destination when row is clicked
 }
 
 function ExpandableText({ text, qty, price }: { text: string, qty: number, price: number }) {
@@ -63,6 +65,7 @@ function ExpandableItemsList({ items }: { items: { qty: number, description: str
 }
 
 export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
+  const router = useRouter()
   const [search, setSearch] = useState("")
   const [filterType, setFilterType] = useState("ALL")
 
@@ -139,7 +142,15 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
             </TableHeader>
             <TableBody>
                {filteredData.map((item) => (
-                 <TableRow key={item.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
+                 <TableRow
+                   key={item.id}
+                   className={`border-b border-slate-50 transition-colors ${
+                     item.href
+                       ? "hover:bg-[#17686F]/5 cursor-pointer"
+                       : "hover:bg-slate-50/50"
+                   }`}
+                   onClick={() => item.href && router.push(item.href)}
+                 >
                     <TableCell className="pl-8 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">
                       {new Date(item.date).toLocaleDateString()}
                     </TableCell>
@@ -148,7 +159,11 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
                         {item.type.replace("_", " ")}
                       </span>
                     </TableCell>
-                    <TableCell className="py-4 font-black text-[#17686F] whitespace-nowrap">{item.refNumber}</TableCell>
+                    <TableCell className="py-4 font-black text-[#17686F] whitespace-nowrap">
+                      <span className={item.href ? "group-hover:underline underline-offset-2" : ""}>
+                        {item.refNumber}
+                      </span>
+                    </TableCell>
                     <TableCell className="py-4 font-bold whitespace-nowrap">
                       <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-md text-[9px] uppercase tracking-widest">{item.status}</span>
                     </TableCell>

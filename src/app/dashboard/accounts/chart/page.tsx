@@ -79,9 +79,11 @@ export default async function ChartOfAccountsPage() {
     });
   }
 
-  // Separate main categories (Control Accounts) vs sub-ledgers
-  const mainCategories = accounts.filter(a => a.isControlAccount);
-  const subCategories = accounts.filter(a => !a.isControlAccount);
+  // Separate main categories (top-level, no parent) vs sub-ledgers.
+  // We use parentId === null — NOT isControlAccount — because createLedgerAccount
+  // does not set isControlAccount, so manually-created accounts would be excluded.
+  const mainCategories = accounts.filter(a => a.parentId === null);
+  const subCategories  = accounts.filter(a => a.parentId !== null);
 
   // Helper to get the most recent creation date for a main category OR any of its sub-ledgers
   const getLatestDateForGroup = (mainAcc: any) => {
@@ -113,8 +115,10 @@ export default async function ChartOfAccountsPage() {
   const orphanedSubs = subCategories.filter(a => !groupedSubIds.has(a.id));
   groupedAccounts.push(...orphanedSubs);
 
-  // We only pass the main categories to the dialog so users can select them.
-  const mainCategoriesList = accounts.filter(a => a.isControlAccount);
+  // Pass top-level accounts (parentId === null) sorted by code ascending as selectable parents.
+  const mainCategoriesList = accounts
+    .filter(a => a.parentId === null)
+    .sort((a, b) => a.accountNumber.localeCompare(b.accountNumber, undefined, { numeric: true }));
 
   // First, compute raw standalone balances for ALL accounts
   let rawBalances: Record<string, number> = {};
