@@ -55,8 +55,20 @@ export function JobOrderButton({
 
   if (!isClientApproved) {
     return (
-      <div className="text-[9px] font-bold text-slate-300 uppercase tracking-widest px-2 opacity-50">
-        Waiting Approval
+      <div className="group relative inline-block text-center">
+        <Button
+          size="sm"
+          variant="outline"
+          disabled
+          className="h-8 rounded-lg border-slate-200 text-slate-400 text-[9px] font-black uppercase tracking-widest gap-2 bg-slate-50 opacity-50 cursor-not-allowed"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <Briefcase className="h-3 w-3" />
+          Create JO
+        </Button>
+        <div className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 w-max max-w-[200px] whitespace-normal bg-slate-800 text-white text-[10px] py-1 px-2 rounded opacity-0 group-hover:opacity-100 transition-opacity z-10 pointer-events-none">
+          Awaiting client approval before production can begin
+        </div>
       </div>
     )
   }

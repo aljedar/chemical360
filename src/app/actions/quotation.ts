@@ -377,30 +377,7 @@ export async function approveQuotation(quotationId: string, comments?: string, a
       }
     })
 
-    // 4. Auto-generate Job Order
-    const joNumber = "JO-" + Date.now().toString().slice(-6)
     const totalQuotationPrice = fullQuotation.quotationItems.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0)
-
-    const jobOrder = await tx.jobOrder.create({
-      data: {
-        jobOrderNumber: joNumber,
-        clientId: fullQuotation.enquiry.clientId,
-        quotationId: fullQuotation.id,
-        status: "OPEN",
-        totalPrice: totalQuotationPrice,
-      },
-    })
-
-    await tx.auditLog.create({
-      data: {
-        entityType: "JOB_ORDER",
-        entityId: jobOrder.id,
-        action: "AUTO_GENERATED",
-        newState: "OPEN",
-        userName: "SYSTEM",
-        comments: `Auto-generated from approved Quotation ${quote.quotationNumber || quote.id}`,
-      }
-    })
 
     // 5. Auto-generate Proforma Invoice
     const invoiceNumber = "PI-" + Date.now().toString().slice(-6)
@@ -411,7 +388,6 @@ export async function approveQuotation(quotationId: string, comments?: string, a
         invoiceNumber: invoiceNumber,
         type: "PROFORMA",
         quotationId: quote.id,
-        jobOrderId: jobOrder.id,
         amount: totalQuotationPrice,
         vatAmount: vatAmount,
         status: "DRAFT",
@@ -574,6 +550,60 @@ export async function updateQuotationClientResponse(quotationId: string, clientR
       comments: `Client response updated to ${clientResponse}${poNumber ? ' with PO: ' + poNumber : ''}`
     }
   })
+
+  // Auto-generate Job Order if both conditions are met
+  if (clientResponse === "APPROVED") {
+    const fullQuotation = await prisma.quotation.findUnique({
+      where: { id: quotationId },
+      include: { enquiry: true, quotationItems: true }
+    })
+
+    if (fullQuotation && fullQuotation.status === "APPROVED") {
+      const existingJo = await prisma.jobOrder.findFirst({
+        where: { quotationId }
+      })
+
+      if (!existingJo) {
+        let clientCode = "GEN"
+        const client = await prisma.client.findUnique({ where: { id: fullQuotation.enquiry.clientId } })
+        if (client && client.clientCode) clientCode = client.clientCode
+
+        let counter = (await prisma.jobOrder.count({ where: { clientId: fullQuotation.enquiry.clientId } })) + 1
+        let jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+
+        let existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+        while (existingJoNum) {
+          counter++
+          jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+          existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
+        }
+
+        const totalQuotationPrice = fullQuotation.quotationItems.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0)
+
+        const jobOrder = await prisma.jobOrder.create({
+          data: {
+            jobOrderNumber,
+            clientId: fullQuotation.enquiry.clientId,
+            quotationId: fullQuotation.id,
+            status: "OPEN",
+            totalPrice: totalQuotationPrice,
+            clientPurchaseOrder: poNumber?.trim() || fullQuotation.clientPurchaseOrder,
+          },
+        })
+
+        await prisma.auditLog.create({
+          data: {
+            entityType: "JOB_ORDER",
+            entityId: jobOrder.id,
+            action: "AUTO_GENERATED",
+            newState: "OPEN",
+            userName: "SYSTEM",
+            comments: `Auto-generated from approved Quotation ${fullQuotation.quotationNumber || fullQuotation.id}`,
+          }
+        })
+      }
+    }
+  }
 
   revalidatePath(`/dashboard/quotations`)
   revalidatePath(`/dashboard/quotations/${quotationId}`)
