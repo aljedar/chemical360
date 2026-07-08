@@ -18,14 +18,12 @@ export default async function ClientsPage() {
         c.phone,
         c.website, 
         c."createdAt",
-        COALESCE((
-          SELECT SUM(i.amount)
-          FROM "Invoice" i
-          JOIN "JobOrder" jo ON i."jobOrderId" = jo.id
-          JOIN "Quotation" q ON jo."quotationId" = q.id
-          JOIN "Enquiry" e ON q."enquiryId" = e.id
-          WHERE e."clientId" = c.id AND i.status = 'PAID'
-        ), 0) as revenue
+          COALESCE((
+            SELECT SUM(i.amount)
+            FROM "CustomerTransaction" t
+            JOIN "Invoice" i ON t."invoiceId" = i.id
+            WHERE t."clientId" = c.id AND i.status = 'PAID'
+          ), 0) as revenue
       FROM "Client" c
       ORDER BY c."createdAt" DESC
     `

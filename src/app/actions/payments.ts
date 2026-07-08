@@ -63,10 +63,19 @@ export async function recordPaymentReceipt(data: {
   const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
   if (!bankAccount) throw new Error("Bank Account not found");
 
-  // ── AR account lookup by name (not hardcoded number) ─────────────────────
-  const arAccount = await prisma.ledgerAccount.findFirst({
-    where: { name: { contains: "Receivable", mode: "insensitive" }, isActive: true }
-  });
+  // ── AR account lookup by client (not hardcoded number) ─────────────────────
+  let arAccount = null;
+  if (clientId) {
+    const client = await prisma.client.findUnique({ where: { id: clientId } });
+    if (client && client.clientCode) {
+      arAccount = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+    }
+  }
+  if (!arAccount) {
+    arAccount = await prisma.ledgerAccount.findFirst({
+      where: { name: { contains: "Receivable", mode: "insensitive" }, isActive: true, isControlAccount: false }
+    });
+  }
   if (!arAccount) throw new Error("Accounts Receivable account not found in Chart of Accounts. Please create one.");
 
   // ── 1. Create Double-Entry Journal ────────────────────────────────────────

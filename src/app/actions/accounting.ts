@@ -240,11 +240,30 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
   });
   if (existing) return existing;
 
+  // ── Resolve clientId through chain ────────────────────────────────────────
+  const clientId =
+    invoice.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.clientId ||
+    null;
+
   // ── Look up accounts by code (immune to name changes after seeding) ────────
-  const arAcc = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: { startsWith: '1205' }, type: 'ASSET', isActive: true, parentId: { not: null } },
-    orderBy: { accountNumber: 'asc' }          // first child under DEBTORS group
-  });
+  let arAcc = null;
+  if (clientId) {
+    const client = await prisma.client.findUnique({ where: { id: clientId } });
+    if (client && client.clientCode) {
+      arAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+    }
+  }
+  if (!arAcc) {
+    arAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '1205' }, type: 'ASSET', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }          // first child under DEBTORS group
+    });
+  }
+
   const salesAcc = await prisma.ledgerAccount.findFirst({
     where: { accountNumber: { startsWith: '4101' }, type: 'REVENUE', isActive: true, parentId: { not: null } },
     orderBy: { accountNumber: 'asc' }          // first child under SALES group
@@ -281,14 +300,6 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
     0
   );
 
-  // ── Resolve clientId through chain ────────────────────────────────────────
-  const clientId =
-    invoice.quotation?.enquiry?.clientId ||
-    invoice.jobOrder?.quotation?.enquiry?.clientId ||
-    invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
-    invoice.jobOrder?.clientId ||
-    invoice.deliveryOrder?.jobOrder?.clientId ||
-    null;
 
   // ── Safety net: shared validator confirms lines are balanced before posting ─
   const linesToValidate = [
