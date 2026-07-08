@@ -6,6 +6,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { TrendingUp } from "lucide-react"
 import { PrintButton } from "@/components/ui/print-button"
 import Link from "next/link"
+import { PreviewLink } from "@/components/shared/preview-link"
 
 function fmtNum(n: number) {
   return n.toLocaleString("en-GB", { minimumFractionDigits: 2 })
@@ -48,7 +49,7 @@ function AccountSection({
           <p className="text-sm text-slate-300 py-2 italic">No accounts with activity in this period.</p>
         ) : (
           visible.map(acc => (
-            <Link
+            <PreviewLink
               key={acc.id}
               href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}?from=${startStr}&to=${endStr}`}
               className="flex justify-between py-2 text-sm rounded-lg hover:bg-[#17686F]/5 px-2 group transition-colors"
@@ -61,7 +62,7 @@ function AccountSection({
               <div className={`font-mono font-bold tabular-nums ${Math.abs(acc.netBalance) < 0.005 ? "text-slate-300" : "text-slate-600"}`}>
                 {fmtNum(acc.netBalance)}
               </div>
-            </Link>
+            </PreviewLink>
           ))
         )}
 

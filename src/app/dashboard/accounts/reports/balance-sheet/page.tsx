@@ -3,6 +3,7 @@ import { PageHeader } from "@/components/layout/page-header"
 import { Building2 } from "lucide-react"
 import { PrintButton } from "@/components/ui/print-button"
 import Link from "next/link"
+import { PreviewLink } from "@/components/shared/preview-link"
 import type { AccountBalance } from "@/app/actions/reports"
 
 export const dynamic = "force-dynamic"
@@ -83,7 +84,7 @@ function AccountColumn({
             {children
               .sort((a, b) => a.accountNumber.localeCompare(b.accountNumber))
               .map(child => (
-                <Link
+                <PreviewLink
                   key={child.id}
                   href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
                   className="flex justify-between py-1 text-sm border-b border-slate-50 pl-4 hover:bg-[#17686F]/5 rounded-lg group transition-colors"
@@ -96,7 +97,7 @@ function AccountColumn({
                   <div className="font-mono text-slate-600 font-bold tabular-nums">
                     {fmtNum(child.netBalance)}
                   </div>
-                </Link>
+                </PreviewLink>
               ))}
 
             {/* Parent subtotal */}
@@ -110,7 +111,7 @@ function AccountColumn({
 
       {/* Ungrouped children */}
       {ungrouped.map(child => (
-        <Link
+        <PreviewLink
           key={child.id}
           href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
           className="flex justify-between py-1 text-sm border-b border-slate-50 hover:bg-[#17686F]/5 rounded-lg group transition-colors"
@@ -122,7 +123,7 @@ function AccountColumn({
           <div className="font-mono text-slate-600 font-bold tabular-nums">
             {fmtNum(child.netBalance)}
           </div>
-        </Link>
+        </PreviewLink>
       ))}
 
       {/* Section total */}
@@ -192,7 +193,7 @@ export default async function BalanceSheetPage() {
                               <span>{parent.accountNumber} — {parent.name}</span>
                             </div>
                             {children.sort((a,b) => a.accountNumber.localeCompare(b.accountNumber)).map(child => (
-                              <Link key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
+                              <PreviewLink key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
                                 className="flex justify-between py-1 text-sm border-b border-slate-50 pl-4 hover:bg-[#17686F]/5 rounded-lg group transition-colors">
                                 <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] transition-colors flex items-center gap-1">
                                   <span className="font-mono text-[11px] text-slate-400 mr-1">{child.accountNumber}</span>
@@ -200,7 +201,7 @@ export default async function BalanceSheetPage() {
                                   <span className="opacity-0 group-hover:opacity-50 text-[10px] text-[#17686F] transition-opacity ml-1">↗</span>
                                 </div>
                                 <div className="font-mono text-slate-600 font-bold tabular-nums">{fmtNum(child.netBalance)}</div>
-                              </Link>
+                              </PreviewLink>
                             ))}
                             <div className="flex justify-between py-1.5 mt-1 border-t border-slate-200 text-[12px] font-black text-[#1D3534]">
                               <div>Subtotal: {parent.name}</div>
@@ -210,14 +211,14 @@ export default async function BalanceSheetPage() {
                         )
                       })}
                       {ungrouped.map(child => (
-                        <Link key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
+                        <PreviewLink key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
                           className="flex justify-between py-1 text-sm border-b border-slate-50 hover:bg-[#17686F]/5 rounded-lg group transition-colors">
                           <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] flex items-center gap-1">
                             <span className="font-mono text-[11px] text-slate-400 mr-1">{child.accountNumber}</span>
                             {child.name}
                           </div>
                           <div className="font-mono text-slate-600 font-bold tabular-nums">{fmtNum(child.netBalance)}</div>
-                        </Link>
+                        </PreviewLink>
                       ))}
                     </>
                   )
@@ -243,14 +244,14 @@ export default async function BalanceSheetPage() {
                       <div className="font-mono text-slate-600 tabular-nums">{fmtNum(acc.netBalance)}</div>
                     </div>
                   ) : (
-                    <Link key={acc.id} href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}`}
+                    <PreviewLink key={acc.id} href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}`}
                       className="flex justify-between py-1 text-sm border-b border-slate-50 pl-4 hover:bg-[#17686F]/5 rounded-lg group transition-colors">
                       <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] flex items-center gap-1">
                         <span className="font-mono text-[11px] text-slate-400 mr-1">{acc.accountNumber}</span>
                         {acc.name}
                       </div>
                       <div className="font-mono text-slate-600 font-bold tabular-nums">{fmtNum(acc.netBalance)}</div>
-                    </Link>
+                    </PreviewLink>
                   )
                 ))}
 
