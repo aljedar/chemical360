@@ -38,6 +38,8 @@
     "prisma",
     "scratch",
     "scratch/**/*",
+    "scripts",
+    "scripts/**/*",
     "PHASE-1_RESTORE_POINT",
     "backups"
   ]
