@@ -242,15 +242,7 @@ export function SubledgerDocument({ data, startDate, endDate, generatedAt }: Sub
         </View>
 
         <View style={styles.footer} fixed>
-          <View style={styles.signatureSection}>
-            <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
-              <Image src="https://utfs.io/f/b45eb38e-0b0c-43f1-b1e6-4299b9cf9540-n7x57f.png" style={{ width: 60, height: 40, objectFit: "contain" }} />
-              <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by Authorized Representative</Text>
-                <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
-              </View>
-            </View>
-          </View>
+
           <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (
             `Page ${pageNumber} of ${totalPages}`
           )} />
