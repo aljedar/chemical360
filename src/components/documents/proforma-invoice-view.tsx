@@ -147,8 +147,8 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
               </tr>
               {/* WORDS */}
               <tr className="bg-[#07292A] text-white">
-                <td className="p-1.5 border border-black text-center w-32" colSpan={2}>Total in Words</td>
-                <td className="p-1.5 border border-black text-center italic" colSpan={4}>
+                <td className="p-1.5 border border-black border-r-white text-center w-[30%]" colSpan={2}>Total in Words</td>
+                <td className="p-1.5 border border-black border-l-white text-center" colSpan={4}>
                   {totalInWords}
                 </td>
               </tr>
@@ -180,13 +180,12 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
 
         {/* SIGNATURES BLOCK */}
         <div>
-          <div className="relative border border-black flex flex-col h-28">
-            <div className="grid grid-cols-2 text-center text-white text-[11px] font-bold bg-[#07292A]">
-              <div className="p-1.5 border-r border-b border-black">Beneficiary Signature</div>
-              <div className="p-1.5 border-b border-black">Client's Signature</div>
-            </div>
-            <div className="flex-1 grid grid-cols-2 relative bg-white">
-              <div className="border-r border-black h-full flex flex-row items-center px-2 py-1 relative">
+          <div className="relative border border-black flex flex-row h-28">
+            <div className="w-1/2 border-r border-black flex flex-col">
+              <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
+                Prepared By
+              </div>
+              <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
                 {invoice.authorizedBySignature && (
                    <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
                 )}
@@ -197,10 +196,14 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
                    </div>
                 )}
               </div>
-              <div className="h-full"></div>
-
+            </div>
+            <div className="w-1/2 flex flex-col relative">
+              <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
+                Approved By
+              </div>
+              <div className="flex-1 bg-white"></div>
               {/* PREMIUM STAMP OVERLAY */}
-              <div className="absolute left-[40%] top-full -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
+              <div className="absolute left-[20%] top-[40%] -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
                 <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-[115px] h-[115px] object-contain drop-shadow-sm" />
               </div>
             </div>

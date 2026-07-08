@@ -456,8 +456,8 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
 
           {/* TOTAL IN WORDS */}
           <View style={styles.wordsRow} wrap={false}>
-            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text>Total in Words</Text></View>
-            <View style={styles.wordsValueCell}><Text>{totalInWords}</Text></View>
+            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total in Words</Text></View>
+            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>{totalInWords}</Text></View>
           </View>
         </View>
 

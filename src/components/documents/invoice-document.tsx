@@ -483,8 +483,8 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
 
           {/* TOTAL IN WORDS */}
           <View style={styles.wordsRow} wrap={false}>
-            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text>Total in Words</Text></View>
-            <View style={styles.wordsValueCell}><Text>{totalInWords}</Text></View>
+            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total in Words</Text></View>
+            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>{totalInWords}</Text></View>
           </View>
         </View>
 
@@ -544,7 +544,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         <View style={styles.signatureContainer} wrap={false}>
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Beneficiary Signature</Text></View>
+              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared By</Text></View>
               <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
                 {invoice.authorizedBySignature ? (
                   <Image src={invoice.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
@@ -558,7 +558,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
               </View>
             </View>
             <View style={[styles.signatureBoxRight]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Client's Signature</Text></View>
+              <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Approved By</Text></View>
               <View style={{ height: 50 }} />
             </View>
             {/* STAMP OVERLAY */}

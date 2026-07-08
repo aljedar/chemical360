@@ -156,8 +156,8 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
                   <td className="bg-white text-black font-bold text-center p-1 border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                 </tr>
                 <tr>
-                  <td colSpan={1} className="bg-[#07292A] text-white font-bold text-center p-1 border border-black">Total in Words</td>
-                  <td colSpan={5} className="bg-[#07292A] text-white font-bold text-center p-1 border border-black">{totalInWords}</td>
+                  <td colSpan={2} className="bg-[#07292A] text-white font-bold text-center p-1.5 border border-black border-r-white w-[30%]">Total in Words</td>
+                  <td colSpan={4} className="bg-[#07292A] text-white font-bold text-center p-1.5 border border-black border-l-white italic">{totalInWords}</td>
                 </tr>
               </tbody>
             </table>
@@ -181,26 +181,35 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
           </div>
 
           {/* SIGNATURES */}
-          <div className="mt-6 mb-4 relative">
-             <table className="w-full border-collapse border-2 border-black text-[12px]">
-                <thead>
-                  <tr>
-                    <th className="w-1/2 bg-[#0a2327] text-white font-bold text-center p-1 border border-black">Beneficiary Signature</th>
-                    <th className="w-1/2 bg-[#0a2327] text-white font-bold text-center p-1 border border-black">Client's Signature</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td className="h-24 border border-black bg-white relative"></td>
-                    <td className="h-24 border border-black bg-white"></td>
-                  </tr>
-                </tbody>
-             </table>
-
-             {/* SEAL */}
-             <div className="absolute left-[40%] top-full -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
-                <img src="/jsf-seal.png" alt="Seal" className="w-[115px] h-[115px] object-contain" />
-             </div>
+          <div className="mt-6 mb-4">
+            <div className="relative border border-black flex flex-row h-28">
+              <div className="w-1/2 border-r border-black flex flex-col">
+                <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
+                  Prepared By
+                </div>
+                <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
+                  {invoice.authorizedBySignature && (
+                     <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
+                  )}
+                  {invoice.authorizedByName && (
+                     <div className="flex-1 ml-2 flex flex-col justify-center">
+                       <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {invoice.authorizedByName}</div>
+                       <div className="text-[8px] text-slate-600 mt-0.5">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</div>
+                     </div>
+                  )}
+                </div>
+              </div>
+              <div className="w-1/2 flex flex-col relative">
+                <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
+                  Approved By
+                </div>
+                <div className="flex-1 bg-white"></div>
+                {/* PREMIUM STAMP OVERLAY */}
+                <div className="absolute left-[20%] top-[40%] -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
+                  <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-[115px] h-[115px] object-contain drop-shadow-sm" />
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
