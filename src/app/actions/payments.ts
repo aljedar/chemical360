@@ -1,7 +1,8 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
+import { revalidatePath as nextRevalidatePath } from "next/cache"
+const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
 import { createJournalEntry } from "./accounting"
 
 export async function getPaymentReceipts() {
@@ -55,6 +56,8 @@ export async function recordPaymentReceipt(data: {
     invoice.jobOrder?.quotation?.enquiry?.clientId ||
     invoice.quotation?.enquiry?.clientId ||
     invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.clientId ||
     null;
 
   const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });

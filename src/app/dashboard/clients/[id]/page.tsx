@@ -31,6 +31,7 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
         }
       },
       customerTransactions: {
+        include: { payment: true },
         orderBy: { date: 'desc' }
       }
     }
@@ -114,14 +115,28 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
 
   // Add customer transactions (e.g. accounting journals, receipts)
   client.customerTransactions.forEach(ct => {
+    let type = "ACCOUNTING_TX";
+    let status = "POSTED";
+    let description = `${ct.type} Transaction`;
+
+    if (ct.type === "JOURNAL") {
+      type = "MANUAL_JOURNAL";
+      description = ct.description || "Manual Journal Entry";
+    } else if (ct.payment && (ct.payment.paymentMode === "CHEQUE" || ct.payment.paymentMode === "PDC")) {
+      type = "PDC";
+      status = ct.payment.chequeStatus ? `PDC ${ct.payment.chequeStatus}` : "PDC PENDING";
+      const dueDateStr = ct.payment.dueDate ? new Date(ct.payment.dueDate).toLocaleDateString('en-GB') : "N/A";
+      description = `PDC Cheque - Ref: ${ct.payment.reference || "N/A"}, Due: ${dueDateStr}${ct.description ? ` (${ct.description})` : ""}`;
+    }
+
     pipelineData.push({
       id: `ct-${ct.id}`,
       date: ct.date,
-      type: "ACCOUNTING_TX",
+      type,
       refNumber: ct.reference || ct.type,
-      status: "POSTED",
+      status,
       clientPo: "",
-      itemsSummary: [{ qty: 1, description: `${ct.type} Transaction`, price: ct.amount }],
+      itemsSummary: [{ qty: 1, description, price: ct.amount }],
       totalValue: ct.amount,
       href: `/dashboard/accounts/journals`   // no detail page yet — links to journal list
     })

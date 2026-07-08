@@ -36,7 +36,10 @@ const formSchema = z.object({
   accountNumber: z.string().optional(),
   name: z.string().min(1, "Account name is required"),
   type: z.string().min(1, "Type is required"),
-  subType: z.string().optional()
+  subType: z.string().optional(),
+  email: z.string().optional(),
+  phone: z.string().optional(),
+  address: z.string().optional()
 }).refine(data => {
   // If parentId is not set, accountNumber is required
   if (!data.parentId && !data.accountNumber) return false;
@@ -58,24 +61,29 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
       accountNumber: "",
       name: "",
       type: "ASSET",
-      subType: ""
+      subType: "",
+      email: "",
+      phone: "",
+      address: ""
     },
   })
   
   const selectedParentId = form.watch("parentId");
+  const parent = selectedParentId && selectedParentId !== "none"
+    ? mainCategories.find(c => c.id === selectedParentId)
+    : undefined;
+  const isCrmAccount = parent && (parent.accountNumber.startsWith("1205") || parent.accountNumber.startsWith("2205"));
 
   // Auto-fill type based on parent
   React.useEffect(() => {
-    if (selectedParentId && selectedParentId !== "none") {
-      const parent = mainCategories.find(c => c.id === selectedParentId);
-      if (parent) {
-        form.setValue("type", parent.type);
-        if (parent.subType) {
-          form.setValue("subType", parent.subType);
-        }
+    if (parent) {
+      form.setValue("type", parent.type);
+      if (parent.subType) {
+        form.setValue("subType", parent.subType);
       }
     }
-  }, [selectedParentId, mainCategories, form]);
+  }, [parent, form]);
+
 
   async function onSubmit(values: FormValues) {
     try {
@@ -84,7 +92,10 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
         name: values.name,
         type: values.type,
         subType: values.subType || undefined,
-        parentId: values.parentId !== "none" ? values.parentId : undefined
+        parentId: values.parentId !== "none" ? values.parentId : undefined,
+        email: values.email || undefined,
+        phone: values.phone || undefined,
+        address: values.address || undefined
       })
 
       if (!res.success) {
@@ -240,6 +251,62 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                     </FormItem>
                   )}
                 />
+
+                {isCrmAccount && (
+                  <>
+                    <div className="col-span-2 border-t border-slate-100 pt-4 mt-2">
+                      <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">CRM Details</h3>
+                    </div>
+                    
+                    <FormField
+                      control={form.control}
+                      name="email"
+                      render={({ field }) => (
+                        <FormItem className="col-span-2">
+                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                            Email Address
+                          </FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. finance@company.com" className={inputStyle} {...field} />
+                          </FormControl>
+                          <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="phone"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                            Phone Number
+                          </FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. +971 4 123 4567" className={inputStyle} {...field} />
+                          </FormControl>
+                          <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control}
+                      name="address"
+                      render={({ field }) => (
+                        <FormItem>
+                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                            Address
+                          </FormLabel>
+                          <FormControl>
+                            <Input placeholder="e.g. Dubai, UAE" className={inputStyle} {...field} />
+                          </FormControl>
+                          <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
+                        </FormItem>
+                      )}
+                    />
+                  </>
+                )}
               </div>
 
               <div className="pt-4 flex justify-end gap-4">

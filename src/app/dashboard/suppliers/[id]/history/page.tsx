@@ -32,8 +32,24 @@ export default async function SupplierHistoryPage({ params }: { params: { id: st
     return sum + po.items.reduce((itemSum, item) => itemSum + (item.qty * item.unitCost), 0)
   }, 0)
 
+  const manualJournalLines = await prisma.journalLine.findMany({
+    where: {
+      contactId: params.id,
+      account: {
+        accountNumber: { startsWith: "2205" }
+      },
+      journalEntry: {
+        sourceType: "MANUAL",
+        status: "POSTED"
+      }
+    },
+    include: {
+      journalEntry: true
+    }
+  })
+
   // Map to pipeline format
-  const pipelineData = supplier.purchaseOrders.map(po => ({
+  const poItems = supplier.purchaseOrders.map(po => ({
     id: po.id,
     date: po.createdAt,
     poNumber: po.poNumber,
@@ -43,8 +59,35 @@ export default async function SupplierHistoryPage({ params }: { params: { id: st
       description: item.itemMaster?.itemCode || "Unknown",
       unitCost: item.unitCost
     })),
-    totalAmount: po.items.reduce((sum, item) => sum + (item.qty * item.unitCost), 0)
+    totalAmount: po.items.reduce((sum, item) => sum + (item.qty * item.unitCost), 0),
+    isManualJournal: false
   }))
+
+  const mjItems = manualJournalLines.map(line => {
+    const reference = line.journalEntry.reference || `JE-${String(line.journalEntry.journalNumber).padStart(4, '0')}`;
+    const amount = line.debit !== 0 ? line.debit : line.credit;
+    return {
+      id: `mj-${line.id}`,
+      date: line.journalEntry.date,
+      poNumber: reference,
+      status: "POSTED",
+      isManualJournal: true,
+      items: [{
+        qty: 1,
+        description: line.description 
+          ? `${line.description} (Manual Journal Entry)` 
+          : (line.journalEntry.description 
+            ? `${line.journalEntry.description} (Manual Journal Entry)` 
+            : "Manual Journal Entry"),
+        unitCost: amount
+      }],
+      totalAmount: amount
+    }
+  })
+
+  const pipelineData = [...poItems, ...mjItems].sort(
+    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
+  )
 
   return (
     <div className="p-8 space-y-12 pb-24 max-w-7xl mx-auto">

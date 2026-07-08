@@ -1,7 +1,8 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
+import { revalidatePath as nextRevalidatePath } from "next/cache"
+const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
 import { createJournalEntry } from "./accounting"
 
 export async function getVendorBills() {

@@ -8,7 +8,7 @@ import { Search, Filter } from "lucide-react"
 type PipelineItem = {
   id: string
   date: Date
-  type: "ENQUIRY" | "QUOTATION" | "JOB_ORDER" | "INVOICE" | "ACCOUNTING_TX"
+  type: "ENQUIRY" | "QUOTATION" | "JOB_ORDER" | "INVOICE" | "ACCOUNTING_TX" | "MANUAL_JOURNAL" | "PDC"
   refNumber: string
   status: string
   clientPo: string
@@ -20,13 +20,14 @@ type PipelineItem = {
 function ExpandableText({ text, qty, price }: { text: string, qty: number, price: number }) {
   const [expanded, setExpanded] = useState(false)
   const maxLength = 45
-  const isLong = text && text.length > maxLength
+  const safeText = text || "No Description"
+  const isLong = safeText.length > maxLength
 
   return (
     <div className="text-xs text-slate-600 font-medium leading-relaxed">
-      <span className="font-bold text-slate-700">{qty}x</span>{" "}
-      <span className="break-words">{expanded ? text : (isLong ? `${text.slice(0, maxLength).trim()}...` : text)}</span>{" "}
-      <span className="font-bold text-[#17686F] whitespace-nowrap">@ {price.toLocaleString()} AED</span>
+      <span className="font-bold text-slate-700">{qty || 1}x</span>{" "}
+      <span className="break-words">{expanded ? safeText : (isLong ? `${safeText.slice(0, maxLength).trim()}...` : safeText)}</span>{" "}
+      <span className="font-bold text-[#17686F] whitespace-nowrap">@ {(price || 0).toLocaleString()} AED</span>
       {isLong && (
         <button 
           onClick={() => setExpanded(!expanded)} 
@@ -90,6 +91,8 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
       case "JOB_ORDER": return "bg-purple-50 text-purple-600"
       case "INVOICE": return "bg-emerald-50 text-emerald-600"
       case "ACCOUNTING_TX": return "bg-indigo-50 text-indigo-600"
+      case "MANUAL_JOURNAL": return "bg-amber-50 text-amber-600"
+      case "PDC": return "bg-teal-50 text-teal-600"
       default: return "bg-slate-50 text-slate-600"
     }
   }
@@ -152,11 +155,15 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
                    onClick={() => item.href && router.push(item.href)}
                  >
                     <TableCell className="pl-8 py-4 text-xs font-bold text-slate-500 whitespace-nowrap">
-                      {new Date(item.date).toLocaleDateString()}
+                      {new Date(item.date).toLocaleDateString('en-GB')}
                     </TableCell>
                     <TableCell className="py-4 font-bold whitespace-nowrap">
                       <span className={`px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${getTypeColor(item.type)}`}>
-                        {item.type.replace("_", " ")}
+                        {item.type === "MANUAL_JOURNAL" 
+                          ? "Manual Journal Entry" 
+                          : item.type === "PDC" 
+                          ? "PDC Cheque" 
+                          : item.type.replace("_", " ")}
                       </span>
                     </TableCell>
                     <TableCell className="py-4 font-black text-[#17686F] whitespace-nowrap">
@@ -172,7 +179,7 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
                       <ExpandableItemsList items={item.itemsSummary} />
                     </TableCell>
                     <TableCell className="py-4 text-right pr-8 font-black text-[#1D3534] whitespace-nowrap">
-                      {item.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED
+                      {(item.totalValue || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} AED
                     </TableCell>
                  </TableRow>
                ))}

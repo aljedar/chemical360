@@ -12,6 +12,7 @@ type SupplierPipelineItem = {
   status: string
   items: { qty: number, description: string, unitCost: number }[]
   totalAmount: number
+  isManualJournal?: boolean
 }
 
 export function SupplierHistoryPipeline({ data }: { data: SupplierPipelineItem[] }) {
@@ -79,9 +80,18 @@ export function SupplierHistoryPipeline({ data }: { data: SupplierPipelineItem[]
                {filteredData.map((po) => (
                  <TableRow key={po.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                     <TableCell className="pl-8 py-4 text-xs font-bold text-slate-500">
-                      {format(new Date(po.date), 'MMM d, yyyy')}
+                      {format(new Date(po.date), 'dd/MM/yyyy')}
                     </TableCell>
-                    <TableCell className="py-4 font-black text-[#17686F]">{po.poNumber}</TableCell>
+                    <TableCell className="py-4 font-black text-[#17686F]">
+                      <div className="flex items-center gap-2">
+                        <span>{po.poNumber}</span>
+                        {po.isManualJournal && (
+                          <span className="px-2 py-0.5 bg-amber-50 text-amber-600 rounded text-[9px] font-bold uppercase tracking-wider">
+                            Manual Journal Entry
+                          </span>
+                        )}
+                      </div>
+                    </TableCell>
                     <TableCell className="py-4 font-bold">
                       <span className="px-3 py-1 bg-slate-100 text-slate-600 rounded-md text-[10px] uppercase tracking-widest">{po.status}</span>
                     </TableCell>
@@ -89,13 +99,13 @@ export function SupplierHistoryPipeline({ data }: { data: SupplierPipelineItem[]
                       <div className="space-y-1">
                         {po.items.map((item, idx) => (
                           <div key={idx} className="text-xs text-slate-600 font-medium line-clamp-1">
-                            {item.qty}x {item.description} @ {item.unitCost.toLocaleString()} AED
+                            {item.qty || 1}x {item.description || "Item"} @ {(item.unitCost || 0).toLocaleString()} AED
                           </div>
                         ))}
                       </div>
                     </TableCell>
                     <TableCell className="py-4 text-right pr-8 font-black text-[#1D3534]">
-                      {po.totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED
+                      {(po.totalAmount || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })} AED
                     </TableCell>
                  </TableRow>
                ))}

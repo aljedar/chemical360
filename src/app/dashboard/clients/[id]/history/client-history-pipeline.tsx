@@ -7,7 +7,7 @@ import { Search, Filter } from "lucide-react"
 type PipelineItem = {
   id: string
   date: Date
-  type: "ENQUIRY" | "QUOTATION" | "JOB_ORDER" | "INVOICE"
+  type: "ENQUIRY" | "QUOTATION" | "JOB_ORDER" | "INVOICE" | "ACCOUNTING_TX" | "MANUAL_JOURNAL" | "PDC"
   refNumber: string
   status: string
   clientPo: string
@@ -39,6 +39,9 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
       case "QUOTATION": return "bg-blue-50 text-blue-600"
       case "JOB_ORDER": return "bg-purple-50 text-purple-600"
       case "INVOICE": return "bg-emerald-50 text-emerald-600"
+      case "ACCOUNTING_TX": return "bg-indigo-50 text-indigo-600"
+      case "MANUAL_JOURNAL": return "bg-amber-50 text-amber-600"
+      case "PDC": return "bg-teal-50 text-teal-600"
       default: return "bg-slate-50 text-slate-600"
     }
   }
@@ -93,11 +96,15 @@ export function ClientHistoryPipeline({ data }: { data: PipelineItem[] }) {
                {filteredData.map((item) => (
                  <TableRow key={item.id} className="border-b border-slate-50 hover:bg-slate-50/50 transition-colors">
                     <TableCell className="pl-8 py-4 text-xs font-bold text-slate-500">
-                      {new Date(item.date).toLocaleDateString()}
+                      {new Date(item.date).toLocaleDateString('en-GB')}
                     </TableCell>
                     <TableCell className="py-4 font-bold">
                       <span className={`px-3 py-1 rounded-md text-[9px] font-black uppercase tracking-widest ${getTypeColor(item.type)}`}>
-                        {item.type.replace("_", " ")}
+                        {item.type === "MANUAL_JOURNAL" 
+                          ? "Manual Journal Entry" 
+                          : item.type === "PDC" 
+                          ? "PDC Cheque" 
+                          : item.type.replace("_", " ")}
                       </span>
                     </TableCell>
                     <TableCell className="py-4 font-black text-[#17686F]">{item.refNumber}</TableCell>

@@ -1,7 +1,8 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
+import { revalidatePath as nextRevalidatePath } from "next/cache"
+const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
 import { validateJournalLines } from "@/lib/accounting-utils"
 
 export async function createLedgerAccount(data: {
@@ -11,6 +12,9 @@ export async function createLedgerAccount(data: {
   subType?: string;
   isActive?: boolean;
   parentId?: string;
+  email?: string;
+  phone?: string;
+  address?: string;
 }) {
   try {
     let finalAccountNumber = data.accountNumber;
@@ -40,26 +44,61 @@ export async function createLedgerAccount(data: {
       throw new Error("Account number is required if no parent is selected");
     }
 
-    const existing = await prisma.ledgerAccount.findUnique({
-      where: { accountNumber: finalAccountNumber }
-    });
+    const finalNum = finalAccountNumber;
 
-    if (existing) {
-      throw new Error(`Account number ${finalAccountNumber} already exists`);
-    }
+    const account = await prisma.$transaction(async (tx) => {
+      const existing = await tx.ledgerAccount.findUnique({
+        where: { accountNumber: finalNum }
+      });
 
-    const account = await prisma.ledgerAccount.create({
-      data: {
-        accountNumber: finalAccountNumber,
-        name: data.name,
-        type: data.type,
-        subType: data.subType || null,
-        isActive: data.isActive !== false,
-        parentId: data.parentId || null
+      if (existing) {
+        throw new Error(`Account number ${finalNum} already exists`);
       }
+
+      const createdAccount = await tx.ledgerAccount.create({
+        data: {
+          accountNumber: finalNum,
+          name: data.name,
+          type: data.type,
+          subType: data.subType || null,
+          isActive: data.isActive !== false,
+          parentId: data.parentId || null
+        }
+      });
+
+      if (finalNum.startsWith("1205")) {
+        await tx.client.create({
+          data: {
+            name: data.name,
+            clientCode: finalNum,
+            email: data.email || null,
+            phone: data.phone || null,
+            address: data.address || null
+          }
+        });
+      }
+
+      if (finalNum.startsWith("2205")) {
+        await tx.supplier.create({
+          data: {
+            name: data.name,
+            supplierCode: finalNum,
+            status: "APPROVED",
+            email: data.email || null,
+            phone: data.phone || null,
+            address: data.address || null
+          }
+        });
+      }
+
+      return createdAccount;
     });
 
-    revalidatePath("/dashboard/accounts/chart");
+    try {
+      revalidatePath("/dashboard/accounts/chart");
+    } catch (e) {
+      // Ignore Next.js static generation store error during CLI execution
+    }
     return { success: true, account };
   } catch (error: any) {
     return { success: false, error: error.message };
@@ -247,16 +286,21 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
     invoice.quotation?.enquiry?.clientId ||
     invoice.jobOrder?.quotation?.enquiry?.clientId ||
     invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.clientId ||
     null;
 
   // ── Safety net: shared validator confirms lines are balanced before posting ─
-  validateJournalLines([
+  const linesToValidate = [
     { debit: totalDebit,  credit: 0         },  // AR
     { debit: 0,           credit: subtotal  },  // Sales
-    { debit: 0,           credit: vatAmount },  // VAT
-    { debit: totalCogs,   credit: 0         },  // COGS
-    { debit: 0,           credit: totalCogs },  // Inventory
-  ]);
+  ];
+  if (vatAmount > 0) linesToValidate.push({ debit: 0, credit: vatAmount }); // VAT
+  if (totalCogs > 0) {
+    linesToValidate.push({ debit: totalCogs, credit: 0 }); // COGS
+    linesToValidate.push({ debit: 0, credit: totalCogs }); // Inventory
+  }
+  validateJournalLines(linesToValidate);
 
   // ── Create POSTED journal with exactly 5 lines ────────────────────────────
   const entry = await prisma.journalEntry.create({
@@ -440,27 +484,59 @@ export async function createJournalEntry(data: {
       include: { lines: true }
     });
 
+    // 1b. Create CustomerTransaction for manual journal lines linked to AR
+    if ((data.sourceType || "MANUAL") === "MANUAL") {
+      const accountIds = data.lines.map(l => l.accountId);
+      const accounts = await prisma.ledgerAccount.findMany({
+        where: { id: { in: accountIds } }
+      });
+      const accountMap = new Map(accounts.map(acc => [acc.id, acc.accountNumber]));
+
+      for (const l of data.lines) {
+        const accNum = accountMap.get(l.accountId);
+        if (l.contactId && accNum?.startsWith("1205")) {
+          await prisma.customerTransaction.create({
+            data: {
+              clientId: l.contactId,
+              type: "JOURNAL",
+              reference: data.reference || `JE-${String(entry.journalNumber).padStart(4, '0')}`,
+              description: l.description || data.description,
+              amount: l.debit !== 0 ? l.debit : l.credit,
+              journalEntryId: entry.id,
+              date: data.date,
+            }
+          });
+        }
+      }
+    }
+
     // 2. Process Invoices & Vendor Bills
     for (const l of data.lines) {
       if (l.invoiceId && l.credit > 0) {
-        const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
-        if (inv) {
-          const newAmountPaid = inv.amountPaid + l.credit;
-          const status = newAmountPaid >= inv.amount - 0.01 ? "PAID" : "PARTIAL";
-          await prisma.invoice.update({
-            where: { id: l.invoiceId },
-            data: { amountPaid: newAmountPaid, status }
-          });
+        const acc = await prisma.ledgerAccount.findUnique({ where: { id: l.accountId }});
+        if (acc && (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200"))) {
+          const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
+          if (inv) {
+            const newAmountPaid = inv.amountPaid + l.credit;
+            const status = newAmountPaid >= inv.amount - 0.01 ? "PAID" : "PARTIAL";
+            await prisma.invoice.update({
+              where: { id: l.invoiceId },
+              data: { amountPaid: newAmountPaid, status }
+            });
+          }
         }
       } else if (l.billId && l.debit > 0) {
-        const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
-        if (bill) {
-          const newAmountPaid = bill.amountPaid + l.debit;
-          const status = newAmountPaid >= bill.amount - 0.01 ? "PAID" : "PARTIAL";
-          await prisma.vendorBill.update({
-            where: { id: l.billId },
-            data: { amountPaid: newAmountPaid, status }
-          });
+        const acc = await prisma.ledgerAccount.findUnique({ where: { id: l.accountId }});
+        if (acc && (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2200") || acc.accountNumber.startsWith("2100"))) {
+          const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
+          if (bill) {
+            const newAmountPaid = bill.amountPaid + l.debit;
+            const status = newAmountPaid >= bill.amount - 0.01 ? "PAID" : "PARTIAL";
+            await prisma.vendorBill.update({
+              where: { id: l.billId },
+              data: { amountPaid: newAmountPaid, status }
+            });
+          }
         }
       }
     }
@@ -474,7 +550,7 @@ export async function createJournalEntry(data: {
        const count = await prisma.paymentReceipt.count();
        const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
        
-       await prisma.paymentReceipt.create({
+       const receipt = await prisma.paymentReceipt.create({
          data: {
            receiptNumber,
            date: data.date,
@@ -485,9 +561,26 @@ export async function createJournalEntry(data: {
            notes: bankDebitLine.bankName || null,   // ← drawer's bank name
            invoiceId: debtorCredit?.invoiceId || null,
            accountId: bankDebitLine.accountId,
-           journalEntryId: entry.id
+           journalEntryId: entry.id,
+           chequeStatus: bankDebitLine.chequeRef ? "PENDING" : null,
          }
        });
+
+       if (debtorCredit?.contactId) {
+         await prisma.customerTransaction.create({
+           data: {
+             clientId: debtorCredit.contactId,
+             type: "PAYMENT",
+             reference: receipt.reference || receipt.receiptNumber,
+             description: debtorCredit.description || data.description || `Payment Receipt ${receipt.receiptNumber}`,
+             amount: receipt.amount,
+             paymentId: receipt.id,
+             journalEntryId: entry.id,
+             date: data.date,
+             invoiceId: receipt.invoiceId,
+           }
+         });
+       }
     } else if (bankCreditLine) {
        const creditorDebit = data.lines.find(l => l.debit > 0 && l.contactId);
        const count = await prisma.vendorPayment.count();
@@ -640,11 +733,12 @@ export async function generateVendorBillJournalEntry(billId: string) {
   const totalAmount = bill.amount;             // subtotal + VAT = full AP credit
 
   // ── Safety net: shared validator confirms lines are balanced before posting ─
-  validateJournalLines([
+  const linesToValidate = [
     { debit: subtotal,    credit: 0           },  // Inventory
-    { debit: vatAmount,   credit: 0           },  // VAT Input
     { debit: 0,           credit: totalAmount },  // AP
-  ]);
+  ];
+  if (vatAmount > 0) linesToValidate.push({ debit: vatAmount, credit: 0 }); // VAT Input
+  validateJournalLines(linesToValidate);
 
   // ── Create POSTED journal with exactly 3 lines ────────────────────────────
   const entry = await prisma.journalEntry.create({

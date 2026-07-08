@@ -210,8 +210,8 @@ export function CreateJournalDialog({
                     const acc = accounts.find(a => a.id === lineAccountId);
                     // Name-based PDC detection — works for any account number (e.g. 1105, 1203)
                     const isPDCLine  = acc?.name?.toLowerCase().includes('pdc') ?? false;
-                    const isDebtor   = acc?.accountNumber.startsWith("1") || acc?.accountNumber.startsWith("4");
-                    const isCreditor = acc?.accountNumber.startsWith("2") || acc?.accountNumber.startsWith("5") || acc?.accountNumber.startsWith("6");
+                    const isDebtor   = acc?.accountNumber.startsWith("1205") ?? false;
+                    const isCreditor = acc?.accountNumber.startsWith("2205") ?? false;
                     // isBankOrPDC: original number-based list PLUS name-based PDC check
                     const isBankOrPDC = ["1201", "1202", "1203", "2103"].some(prefix => acc?.accountNumber.startsWith(prefix))
                       || isPDCLine;
@@ -374,7 +374,7 @@ export function CreateJournalDialog({
                                 <div className="col-span-5">
                                   <FormField control={form.control} name={`lines.${index}.invoiceId`} render={({field}) => {
                                     const clientName = clients.find(c => c.id === selectedClientId)?.name;
-                                    const filteredInvoices = invoices.filter(i => i.clientName === clientName);
+                                    const filteredInvoices = invoices.filter(i => i.clientName === clientName && (i.amount - i.amountPaid) > 0.01);
                                     return (
                                       <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} defaultValue={field.value || undefined}>
                                         <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Invoice..." /></SelectTrigger>
@@ -406,7 +406,7 @@ export function CreateJournalDialog({
                                 <div className="col-span-5">
                                   <FormField control={form.control} name={`lines.${index}.billId`} render={({field}) => {
                                     const vendorName = suppliers.find(s => s.id === selectedVendorId)?.name;
-                                    const filteredBills = bills.filter(b => b.vendorName === vendorName);
+                                    const filteredBills = bills.filter(b => b.vendorName === vendorName && (b.amount - b.amountPaid) > 0.01);
                                     return (
                                       <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} defaultValue={field.value || undefined}>
                                         <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Bill..." /></SelectTrigger>
