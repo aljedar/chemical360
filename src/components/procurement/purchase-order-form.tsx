@@ -165,7 +165,7 @@ export function PurchaseOrderForm({
 
   const filteredSuppliers = React.useMemo(() => {
     if (showAllSuppliers) return suppliers
-    return suppliers.filter(s => s.status === "ACTIVE")
+    return suppliers.filter(s => s.status === "ACTIVE" || s.status === "ON_TRIAL")
   }, [suppliers, showAllSuppliers])
 
   const [supplierSearchOpen, setSupplierSearchOpen] = React.useState(false)
@@ -255,7 +255,7 @@ export function PurchaseOrderForm({
                      showAllSuppliers ? "bg-rose-50 text-rose-600 border-rose-100" : "bg-emerald-50 text-emerald-600 border-emerald-100"
                    )}
                   >
-                    {showAllSuppliers ? "Override Active (All Vendors)" : "AVL Active (Approved Only)"}
+                    {showAllSuppliers ? "Override Active (All Vendors)" : "AVL Active (Approved & Trial)"}
                   </button>
                 </div>
                 
