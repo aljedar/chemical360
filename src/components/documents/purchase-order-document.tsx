@@ -136,9 +136,6 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     paddingHorizontal: 4,
     paddingVertical: 6,
-    borderRightWidth: 1,
-    borderRightColor: "#000000",
-    justifyContent: "center",
     textAlign: "center",
   },
   tableRow: {
@@ -160,15 +157,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     textAlign: "center",
   },
-  colNoHeader: { width: "8%" },
-  colDescHeader: { width: "48%", textAlign: "left" },
-  colUnitHeader: { width: "10%" },
-  colPriceHeader: { width: "12%" },
-  colQtyHeader: { width: "10%" },
-  // FIX: was borderRightWidth:0 — rightmost header cell had no right border
-  colAmountHeader: { width: "12%" },
+  colNoHeader: { width: "8%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
+  colDescHeader: { width: "48%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
+  colUnitHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
+  colPriceHeader: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
+  colQtyHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
+  colAmountHeader: { width: "12%", justifyContent: "center" },
   colNo: { width: "8%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
-  colDesc: { width: "48%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "left" },
+  colDesc: { width: "48%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colPrice: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "right" },
   colQty: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
@@ -412,7 +408,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           {items.map((item: any, idx: number) => (
             <View key={idx} style={[styles.tableRow, idx % 2 === 0 ? {} : styles.tableRowEven]} wrap={false}>
               <View style={styles.colNo}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{idx + 1}</Text></View>
-              <View style={styles.colDesc}><Text style={{ textAlign: "left", fontSize: 7.5, color: "#000000" }}>{item.description}</Text></View>
+              <View style={styles.colDesc}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.description}</Text></View>
               <View style={styles.colUnit}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.unit}</Text></View>
               <View style={styles.colPrice}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{formatNum(item.price)}</Text></View>
               <View style={styles.colQty}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{formatNum(item.qty)}</Text></View>
@@ -423,15 +419,15 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           {/* TOTALS */}
           <View style={styles.summaryRow} wrap={false}>
             <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Subtotal Before Tax</Text></View>
-            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(subtotal)}</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8, fontWeight: "bold" }}>{formatNum(subtotal)}</Text></View>
           </View>
           <View style={styles.summaryRow} wrap={false}>
             <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Tax (VAT 5%)</Text></View>
-            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(tax)}</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8, fontWeight: "bold" }}>{formatNum(tax)}</Text></View>
           </View>
           <View style={styles.summaryRow} wrap={false}>
-            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total Amount After Tax</Text></View>
-            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(total)}</Text></View>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Total Amount After Tax</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8, fontWeight: "bold" }}>{formatNum(total)}</Text></View>
           </View>
 
           {/* TOTAL IN WORDS */}
