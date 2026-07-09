@@ -38,12 +38,18 @@ export default async function EditPOPage({ params }: { params: { id: string } })
     orderBy: { itemCode: 'asc' }
   })
 
+  const users = await prisma.user.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' }
+  })
+
   return (
     <div className="py-4 px-10">
       <PurchaseOrderForm 
         suppliers={suppliers}
         jobOrders={jobOrders}
         itemMasters={itemMasters}
+        users={users}
         initialData={po}
       />
     </div>

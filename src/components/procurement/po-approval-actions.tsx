@@ -19,11 +19,13 @@ import { toast } from "sonner"
 interface POApprovalActionsProps {
   poId: string
   currentStatus: string
+  users?: any[]
 }
 
 export function POApprovalActions({ 
   poId, 
-  currentStatus
+  currentStatus,
+  users = []
 }: POApprovalActionsProps) {
   const [isPending, startTransition] = useTransition()
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
@@ -95,8 +97,15 @@ export function POApprovalActions({
                    placeholder="ENTER FULL LEGAL NAME..."
                    value={authorizedName}
                    onChange={(e) => setAuthorizedName(e.target.value)}
+                   list="users-list-approver"
                    className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
                   />
+                  <datalist id="users-list-approver">
+                    {users.map((u: any) => {
+                      const fullName = u.name
+                      return fullName ? <option key={u.id} value={fullName} /> : null
+                    })}
+                  </datalist>
                </div>
 
                <div className="space-y-4">

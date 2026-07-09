@@ -2,7 +2,7 @@
 
 import { ColumnDef } from "@tanstack/react-table"
 import { Badge } from "@/components/ui/badge"
-import { User, Link2, Box, CreditCard, Calendar, ClipboardCheck, Pencil } from "lucide-react"
+import { User, Link2, Box, CreditCard, Calendar, ClipboardCheck, Pencil, Eye, Edit3 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { format } from "date-fns"
@@ -44,13 +44,26 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
     cell: ({ row }) => {
       const po = row.original
       return (
-        <div className="flex items-center gap-4 py-1">
+        <div className="flex items-center gap-4 py-1 group">
           <div className="h-10 w-10 rounded-xl bg-[#17686F] flex flex-col items-center justify-center text-white shadow-md shadow-[#17686F]/20 group-hover:scale-110 transition-transform flex-shrink-0">
              <span className="text-[8px] font-black opacity-60 leading-none mb-0.5">REV</span>
              <span className="text-[12px] font-black leading-none">{po.revision}</span>
           </div>
           <div className="flex flex-col">
-            <span className="text-[14px] font-black text-[#1D3534] tracking-tight leading-none uppercase">{po.poNumber}</span>
+            <div className="flex items-center gap-3">
+              <Link
+                href={`/dashboard/procurement/${po.id}`}
+                className="text-[14px] font-black text-[#1D3534] tracking-tight leading-none uppercase hover:text-[#17686F] transition-colors"
+              >
+                {po.poNumber}
+              </Link>
+              <Link href={`/dashboard/procurement/${po.id}`} title="View">
+                <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
+              </Link>
+              <Link href={`/dashboard/procurement/${po.id}/edit`} title="Edit">
+                <Edit3 className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
+              </Link>
+            </div>
             <div className="flex items-center gap-1.5 mt-1.5">
                <Calendar className="h-3 w-3 text-slate-300" />
                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{format(new Date(po.createdAt), "dd MMM yyyy")}</span>
@@ -170,24 +183,6 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
         <div className="flex items-center justify-end gap-2 pr-6">
           <PODownloadButton poId={po.id} className="text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg" />
           {po.grnNumber && <ViewGRNHistoryDialog poId={po.id} poNumber={po.poNumber} />}
-          <Link href={`/dashboard/procurement/${po.id}/edit`}>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="h-8 w-8 text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg"
-            >
-              <Pencil className="h-4 w-4" />
-            </Button>
-          </Link>
-          <Link href={`/dashboard/procurement/${po.id}`}>
-            <Button 
-              variant="ghost" 
-              size="icon" 
-              className="h-8 w-8 text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all rounded-lg"
-            >
-              <Box className="h-4 w-4" />
-            </Button>
-          </Link>
           <DeletePODialog poId={po.id} />
         </div>
       )

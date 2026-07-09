@@ -8,7 +8,7 @@ export default async function NewPurchaseOrderPage({
 }: {
   searchParams: { material?: string, qty?: string }
 }) {
-  const [suppliers, jobOrders, itemMasters] = await Promise.all([
+  const [suppliers, jobOrders, itemMasters, users] = await Promise.all([
     prisma.supplier.findMany({ 
       orderBy: { name: 'asc' } 
     }),
@@ -27,6 +27,10 @@ export default async function NewPurchaseOrderPage({
     }),
     prisma.itemMaster.findMany({
       orderBy: { itemCode: 'asc' }
+    }),
+    prisma.user.findMany({
+      select: { id: true, name: true },
+      orderBy: { name: 'asc' }
     })
   ])
 
@@ -69,6 +73,7 @@ export default async function NewPurchaseOrderPage({
           suppliers={suppliers} 
           jobOrders={jobOrders} 
           itemMasters={itemMasters}
+          users={users}
           defaultMaterial={searchParams.material || ""}
           defaultQty={searchParams.qty ? parseFloat(searchParams.qty) : 1}
         />

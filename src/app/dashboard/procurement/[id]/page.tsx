@@ -13,6 +13,7 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { POApprovalActions } from "@/components/procurement/po-approval-actions"
 import { PODownloadButton } from "@/components/procurement/po-download-button"
+import { POPDFViewButton } from "@/components/procurement/po-pdf-view-button"
 
 export const dynamic = 'force-dynamic'
 
@@ -46,9 +47,13 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
     notFound()
   }
 
-  // Fetch items and receipts separately using queryRaw or as any
   const items = await prisma.$queryRaw`SELECT * FROM "PurchaseOrderItem" WHERE "poId" = ${po.id}` as any[]
   const receipts = await prisma.$queryRaw`SELECT * FROM "GoodsReceiptNotice" WHERE "poId" = ${po.id}` as any[]
+  
+  const users = await prisma.user.findMany({
+    select: { id: true, name: true },
+    orderBy: { name: 'asc' }
+  })
 
   const isApproved = po.controlStatus === "APPROVED"
   const isDelivered = po.deliveryStatus === "DELIVERED"
@@ -110,6 +115,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
           </div>
           {po.jobOrderId && (
             <div className="flex items-center gap-3">
+              <POPDFViewButton poId={po.id} />
               <PODownloadButton 
                 poId={po.id} 
                 variant="outline" 
@@ -130,6 +136,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
           )}
           {!po.jobOrderId && (
              <div className="flex items-center gap-3">
+                <POPDFViewButton poId={po.id} />
                 <PODownloadButton 
                   poId={po.id} 
                   variant="outline" 
@@ -307,7 +314,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                        <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 leading-none">Authorization Flow</span>
                     </div>
                     
-                    <POApprovalActions poId={po.id} currentStatus={po.controlStatus} />
+                    <POApprovalActions poId={po.id} currentStatus={po.controlStatus} users={users} />
 
                     {po.controlStatus === "APPROVED" && (
                        <div className="w-full rounded-[2.25rem] h-20 bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-6 shadow-xl shadow-emerald-500/5">

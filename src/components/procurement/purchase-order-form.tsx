@@ -77,6 +77,7 @@ export function PurchaseOrderForm({
   suppliers, 
   jobOrders,
   itemMasters = [],
+  users = [],
   defaultMaterial = "",
   defaultQty = 1,
   initialData = null
@@ -84,6 +85,7 @@ export function PurchaseOrderForm({
   suppliers: any[], 
   jobOrders: any[],
   itemMasters?: any[],
+  users?: any[],
   defaultMaterial?: string,
   defaultQty?: number,
   initialData?: any
@@ -132,7 +134,9 @@ export function PurchaseOrderForm({
     name: "type",
   })
 
-  const total = items.reduce((acc, item) => acc + (item.qty * item.unitCost || 0), 0)
+  const subtotal = items.reduce((acc, item) => acc + (item.qty * item.unitCost || 0), 0)
+  const vat = subtotal * 0.05
+  const total = subtotal + vat
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -518,10 +522,22 @@ export function PurchaseOrderForm({
                </TableBody>
             </Table>
 
-            <div className="p-10 border-t border-slate-50 bg-[#F8F9FA]/30 flex flex-col items-end rounded-b-[2.5rem]">
-               <span className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400 mb-3">Authorized Purchase Value</span>
-               <div className="text-5xl font-black tracking-tighter text-[#1D3534] leading-none">
-                  AED <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+            <div className="p-10 border-t border-slate-50 bg-[#F8F9FA]/30 flex flex-col md:flex-row items-end md:justify-between rounded-b-[2.5rem] gap-6">
+               <div className="text-right space-y-2 flex-1 md:flex-none w-full md:min-w-[300px]">
+                  <div className="flex justify-between items-center text-slate-400">
+                    <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
+                    <span className="text-sm font-black">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </div>
+                  <div className="flex justify-between items-center text-slate-400">
+                    <span className="text-[10px] font-black uppercase tracking-widest">VAT Adjustment (5%)</span>
+                    <span className="text-sm font-black">AED {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </div>
+               </div>
+               <div className="flex flex-col items-end border-t border-slate-200 md:border-0 pt-4 md:pt-0 w-full md:w-auto">
+                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#1D3534] mb-3">Total Amount</span>
+                  <div className="text-5xl font-black tracking-tighter text-[#17686F] leading-none">
+                     AED <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                  </div>
                </div>
             </div>
          </div>
@@ -562,12 +578,19 @@ export function PurchaseOrderForm({
                         {form.watch("authorizedBySignature") ? "Change Signature" : "Upload Registry Signature"}
                       </label>
                    </div>
-                   <div className="relative">
+                   <div className="relative group">
                       <input 
                         {...form.register("authorizedBy")}
+                        list="users-list-po"
                         className="rounded-xl h-11 bg-slate-50 border border-slate-100 text-[11px] font-bold px-4 w-full focus:ring-1 ring-[#17686F]/20 outline-none"
                         placeholder="NAME TO SIGN..."
                       />
+                      <datalist id="users-list-po">
+                        {users.map((u: any) => {
+                          const fullName = u.name
+                          return fullName ? <option key={u.id} value={fullName} /> : null
+                        })}
+                      </datalist>
                       {form.watch("authorizedBySignature") && (
                         <div className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center bg-white px-2 py-1 rounded-lg border border-slate-100 shadow-sm">
                            {/* eslint-disable-next-line @next/next/no-img-element */}

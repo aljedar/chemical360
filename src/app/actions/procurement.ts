@@ -31,7 +31,8 @@ export async function createPurchaseOrder(data: {
     return { success: false, message: "Only Administrators can create Purchase Orders" }
   }
   try {
-    const totalCost = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
+    const subtotal = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
+    const totalCost = subtotal * 1.05
     
     if (isNaN(totalCost)) {
       return { success: false, message: "Invalid calculation: check quantities and costs" }
@@ -270,7 +271,8 @@ export async function updatePurchaseOrder(id: string, data: {
   }
   console.log("Updating PO:", id, "with data:", JSON.stringify(data, null, 2))
   try {
-    const totalCost = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
+    const subtotal = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
+    const totalCost = subtotal * 1.05
 
     if (isNaN(totalCost)) {
       return { success: false, message: "Invalid calculation: check quantities and costs" }
