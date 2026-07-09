@@ -346,7 +346,10 @@ export async function approveQuotation(quotationId: string, comments?: string, a
     // 1. Fetch full quotation to calculate totals and get client
     const fullQuotation = await tx.quotation.findUnique({
       where: { id: quotationId },
-      include: { enquiry: true, quotationItems: true }
+      include: { 
+        enquiry: { include: { client: true } }, 
+        quotationItems: true 
+      }
     })
     
     if (!fullQuotation) throw new Error("Quotation not found")
@@ -391,6 +394,20 @@ export async function approveQuotation(quotationId: string, comments?: string, a
         amount: totalQuotationPrice,
         vatAmount: vatAmount,
         status: "DRAFT",
+        clientName: fullQuotation.enquiry.client.name,
+        clientTrn: fullQuotation.enquiry.client.trn,
+        clientAddress: fullQuotation.enquiry.client.address,
+        clientEmail: fullQuotation.enquiry.client.email,
+        clientPhone: fullQuotation.enquiry.client.phone,
+        items: {
+          create: fullQuotation.quotationItems.map(item => ({
+            description: `${item.itemCode || ''} ${item.name}`.trim(),
+            unitPrice: item.unitPrice,
+            quantity: item.qty,
+            unit: item.unit || "PCS",
+            total: item.unitPrice * item.qty
+          }))
+        }
       },
     })
 
