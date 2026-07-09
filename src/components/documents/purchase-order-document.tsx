@@ -31,7 +31,7 @@ const styles = StyleSheet.create({
   },
   metaContainer: {
     flexDirection: "row",
-    justifyContent: "space-between",
+    justifyContent: "flex-end",
     marginBottom: 10,
   },
   metaTableLeft: {
@@ -362,34 +362,10 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
 
         {/* META TABLES CONTAINER */}
         <View style={styles.metaContainer}>
-          {/* LEFT TABLE: SUPPLIER DETAILS */}
-          <View style={styles.metaTableLeft}>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Supplier</Text></View>
-              <View style={styles.metaValueDark}><Text>{supplier?.name || "N/A"}</Text></View>
-            </View>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>TRN N°</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.trn || "N/A"}</Text></View>
-            </View>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Address</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.address || "N/A"}</Text></View>
-            </View>
-            <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>E-mail</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.email || "N/A"}</Text></View>
-            </View>
-            <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Phone Number</Text></View>
-              <View style={styles.metaValueCell}><Text>{supplier?.phone || "N/A"}</Text></View>
-            </View>
-          </View>
-
-          {/* RIGHT TABLE: PO METADATA */}
+          {/* RIGHT TABLE: PO METADATA (Combined with Supplier details) */}
           <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Purchase Order N°</Text></View>
+              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>LPO N°</Text></View>
               <View style={styles.metaValueDark}><Text>{po.poNumber}</Text></View>
               <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#07292A", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{po.revision || 0}</Text></View>
             </View>
@@ -398,20 +374,24 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
               <View style={styles.metaValueCell}><Text>{new Date(po.createdAt).toLocaleDateString("en-GB")}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Job Order N°</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.jobOrder?.jobOrderNumber || "N/A"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Company</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.name || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Project</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.project || "N/A"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>TRN N°</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.trn || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Delivery Date</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.deliveryDate ? new Date(po.deliveryDate).toLocaleDateString("en-GB") : "N/A"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Address</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.address || "N/A"}</Text></View>
+            </View>
+            <View style={styles.metaRow}>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>E-mail</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.email || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Place of Delivery</Text></View>
-              <View style={styles.metaValueCell}><Text>{po.deliveryPlace || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398"}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Phone Number</Text></View>
+              <View style={styles.metaValueCell}><Text>{supplier?.phone || "N/A"}</Text></View>
             </View>
           </View>
         </View>
@@ -461,60 +441,43 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           </View>
         </View>
 
-        {/* BENEFICIARY DETAILS */}
-        <View style={styles.beneficiarySection} wrap={false}>
-          <Text style={styles.beneficiaryTitle}>Beneficiary Details</Text>
-          <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-            <Text style={styles.beneficiaryLabel}>Beneficiary Name:</Text>
-            <Text style={styles.beneficiaryValue}>Jedar Steel Factory LLC</Text>
-          </View>
-          <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-            <Text style={styles.beneficiaryLabel}>Bank Name:</Text>
-            <Text style={styles.beneficiaryValue}>The National Bank of Ras Al Khaimah (P.S.C.)</Text>
-          </View>
-          <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-            <Text style={styles.beneficiaryLabel}>Account N°:</Text>
-            <Text style={styles.beneficiaryValue}>0573646683001</Text>
-          </View>
-          <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-            <Text style={styles.beneficiaryLabel}>Swift Code:</Text>
-            <Text style={styles.beneficiaryValue}>NRAKAEAK</Text>
-          </View>
-          <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-            <Text style={styles.beneficiaryLabel}>IBAN N°:</Text>
-            <Text style={styles.beneficiaryValue}>AE82 0400 0005 7364 6683 001</Text>
-          </View>
-          <View style={styles.beneficiaryItem}>
-            <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
-            <Text style={styles.beneficiaryLabel}>Remarks:</Text>
-            <Text style={styles.beneficiaryValue}>-</Text>
-          </View>
-        </View>
-
-        {/* TERMS & REMARKS BOX */}
+        {/* TERMS & REMARKS */}
         {(po.paymentTerms || po.deliveryTerms || po.leadTime || po.generalRemarks) ? (
-          <View style={styles.paymentTermsBox} wrap={false}>
-            <Text style={{ fontSize: 8, fontWeight: "bold", color: "#000000", marginBottom: 4 }}>TERMS AND CONDITIONS:</Text>
+          <View style={{ marginTop: 15 }} wrap={false}>
+            <Text style={{ fontSize: 10, fontWeight: "bold", color: "#000000", textAlign: "center", marginBottom: 15 }}>TERMS AND CONDITIONS</Text>
+            
             {po.paymentTerms && (
-              <Text style={styles.paymentTermsText}>- Payment Terms: {po.paymentTerms}</Text>
+              <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Payment Terms: </Text>{po.paymentTerms}</Text>
+              </View>
             )}
+            
             {po.deliveryTerms && (
-              <Text style={styles.paymentTermsText}>- Delivery Terms: {po.deliveryTerms}</Text>
+              <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Delivery Terms: </Text>{po.deliveryTerms}</Text>
+              </View>
             )}
+            
             {po.leadTime && (
-              <Text style={styles.paymentTermsText}>- Lead Time: {po.leadTime}</Text>
+              <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Lead Time: </Text>{po.leadTime}</Text>
+              </View>
             )}
+            
             {po.generalRemarks && (
               <>
-                <Text style={[styles.paymentTermsText, { marginTop: 4, fontWeight: "bold" }]}>Remarks:</Text>
-                {po.generalRemarks.split('\n').map((line: string, i: number) => (
-                  <Text key={i} style={styles.paymentTermsText}>{line}</Text>
-                ))}
+                <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                  <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                  <Text style={{ fontSize: 8, fontWeight: "bold" }}>Remarks:</Text>
+                </View>
+                <View style={{ borderWidth: 1, borderColor: "#000000", padding: 8, marginLeft: 15, marginTop: 2 }}>
+                  {po.generalRemarks.split('\n').map((line: string, i: number) => (
+                    <Text key={i} style={{ fontSize: 8, marginBottom: 3, paddingLeft: 10 }}>-   {line}</Text>
+                  ))}
+                </View>
               </>
             )}
           </View>
