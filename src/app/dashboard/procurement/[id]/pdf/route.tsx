@@ -42,7 +42,7 @@ export async function GET(
       }
     };
 
-    const headerPath = path.join(process.cwd(), 'src', 'assets', 'po-header.png');
+    const headerPath = path.join(process.cwd(), 'public', 'po-header.png');
     const footerPath = path.join(process.cwd(), 'src', 'assets', 'po-footer.png');
     const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
     const sealPath = path.join(process.cwd(), 'public', 'jsf-seal.png');

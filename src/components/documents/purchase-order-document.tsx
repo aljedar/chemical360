@@ -184,7 +184,7 @@ const styles = StyleSheet.create({
   colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colPrice: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "right" },
   colQty: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
-  colAmount: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, textAlign: "right" },
+  colAmount: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, textAlign: "center" },
   summaryRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
@@ -211,7 +211,7 @@ const styles = StyleSheet.create({
     color: "#000000",
     fontWeight: "normal",
     fontSize: 8,
-    textAlign: "right",
+    textAlign: "center",
     paddingRight: 4,
     paddingVertical: 4,
     // FIX: was missing borderRightWidth — rightmost value cell had no right border
@@ -563,21 +563,6 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
                 <View style={{ height: 50 }} />
               )}
             </View>
-            {/* STAMP OVERLAY */}
-            {sealUrl ? (
-              <Image 
-                src={sealUrl} 
-                style={{ 
-                  position: "absolute", 
-                  top: "20%", 
-                  left: "50%", 
-                  width: 60, 
-                  height: 60, 
-                  marginLeft: -30,
-                  opacity: 0.9,
-                }} 
-              />
-            ) : null}
           </View>
         </View>
 
