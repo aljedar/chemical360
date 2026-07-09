@@ -37,7 +37,8 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   
   const [assetForm, setAssetForm] = useState({
     category: "Laptop",
-    details: ""
+    details: "",
+    assignedDate: new Date().toISOString().split('T')[0]
   })
   
   const [allowanceForm, setAllowanceForm] = useState({
@@ -92,7 +93,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     const res = await addEmployeeAsset(employee.id, assetForm)
     if (res.success) {
       toast.success("Asset assigned")
-      setAssetForm({ category: "Laptop", details: "" })
+      setAssetForm({ category: "Laptop", details: "", assignedDate: new Date().toISOString().split('T')[0] })
     } else toast.error("Failed to assign asset")
   }
 
@@ -365,6 +366,10 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 <div className="flex-1 space-y-2">
                   <Label>Details (Make/Model/Serial)</Label>
                   <Input required value={assetForm.details} onChange={e => setAssetForm(p => ({...p, details: e.target.value}))} />
+                </div>
+                <div className="w-40 space-y-2">
+                  <Label>Assigned Date</Label>
+                  <Input type="date" required value={assetForm.assignedDate} onChange={e => setAssetForm(p => ({...p, assignedDate: e.target.value}))} />
                 </div>
                 <Button type="submit" className="bg-[#17686F] hover:bg-[#125358] h-10 rounded-xl px-6 text-xs uppercase font-bold tracking-wider">
                   Assign

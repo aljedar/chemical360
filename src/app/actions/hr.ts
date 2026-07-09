@@ -12,7 +12,8 @@ const employeeAddonSchema = z.object({
 
 const employeeAssetSchema = z.object({
   category: z.string(),
-  details: z.string()
+  details: z.string(),
+  assignedDate: z.string().optional()
 })
 
 const employeeAllowanceSchema = z.object({
@@ -367,7 +368,7 @@ export async function updateEmployeeBanking(id: string, data: { bankName: string
   }
 }
 
-export async function addEmployeeAsset(id: string, data: { category: string, details: string }) {
+export async function addEmployeeAsset(id: string, data: { category: string, details: string, assignedDate?: string }) {
   try {
     const validated = employeeAssetSchema.parse(data);
     await prisma.employeeAsset.create({
@@ -375,6 +376,7 @@ export async function addEmployeeAsset(id: string, data: { category: string, det
         employeeId: id,
         category: validated.category,
         details: validated.details,
+        ...(validated.assignedDate && { assignedDate: new Date(validated.assignedDate) })
       }
     });
     revalidatePath(`/dashboard/hr/${id}`);
