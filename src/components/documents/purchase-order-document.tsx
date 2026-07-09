@@ -442,11 +442,11 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
 
           {/* TOTALS */}
           <View style={styles.summaryRow} wrap={false}>
-            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Subtotal Before Tax</Text></View>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Subtotal Before Tax</Text></View>
             <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(subtotal)}</Text></View>
           </View>
           <View style={styles.summaryRow} wrap={false}>
-            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Tax (VAT 5%)</Text></View>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Tax (VAT 5%)</Text></View>
             <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{formatNum(tax)}</Text></View>
           </View>
           <View style={styles.summaryRow} wrap={false}>
@@ -456,8 +456,8 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
 
           {/* TOTAL IN WORDS */}
           <View style={styles.wordsRow} wrap={false}>
-            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total in Words</Text></View>
-            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>{totalInWords}</Text></View>
+            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Total in Words</Text></View>
+            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>{totalInWords}</Text></View>
           </View>
         </View>
 

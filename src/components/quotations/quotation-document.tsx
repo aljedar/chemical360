@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   tableHeaderCell: {
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: "bold",
     textAlign: "center",
   },
   tableDataRow: {
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: "bold",
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: "#000000",
@@ -208,7 +208,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     color: "#000000",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: "bold",
     textAlign: "center",
     padding: 4,
   },
@@ -224,7 +224,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: "bold",
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: "#ffffff",
@@ -239,7 +239,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: "bold",
     textAlign: "center",
     padding: 4,
   },
@@ -473,7 +473,7 @@ export const QuotationDocument = ({
           {mappedItems.map((item, idx) => (
             <View key={idx} style={styles.tableDataRow} wrap={false}>
               <View style={styles.col1}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{idx + 1}</Text></View>
-              <View style={styles.col2}><Text style={{ textAlign: "left", fontSize: 7.5, color: "#000000" }}>{item.description}</Text></View>
+              <View style={styles.col2}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.description}</Text></View>
               <View style={styles.col3}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.unit}</Text></View>
               <View style={styles.col4}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
               <View style={styles.col5}><Text style={{ textAlign: "center", fontSize: 7.5, color: "#000000" }}>{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
@@ -481,28 +481,24 @@ export const QuotationDocument = ({
             </View>
           ))}
 
-          {/* Subtotal */}
           <View style={styles.summaryRow} wrap={false}>
-            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Subtotal Before Tax</Text></View>
-            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Subtotal Before Tax</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8, fontWeight: "bold" }}>{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
           </View>
 
-          {/* VAT */}
           <View style={styles.summaryRow} wrap={false}>
-            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Tax (VAT 5%)</Text></View>
-            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Tax (VAT 5%)</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8, fontWeight: "bold" }}>{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
           </View>
 
-          {/* Total */}
           <View style={styles.summaryRow} wrap={false}>
-            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total Amount</Text></View>
-            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8 }}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
+            <View style={styles.summaryLabelCell}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Total Amount</Text></View>
+            <View style={styles.summaryValueCell}><Text style={{ color: "#000000", fontSize: 8, fontWeight: "bold" }}>{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</Text></View>
           </View>
 
-          {/* Words */}
           <View style={styles.wordsRow} wrap={false}>
-            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>Total in Words</Text></View>
-            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8 }}>{totalInWords}</Text></View>
+            <View style={[styles.wordsLabelCell, {justifyContent: "center", alignItems: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>Total in Words</Text></View>
+            <View style={[styles.wordsValueCell, {justifyContent: "center"}]}><Text style={{ color: "#ffffff", fontSize: 8, fontWeight: "bold" }}>{totalInWords}</Text></View>
           </View>
         </View>
 
@@ -565,7 +561,7 @@ export const QuotationDocument = ({
               ) : null}
               {quotation?.preparedBy ? (
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.preparedBy.name}</Text>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.preparedBy}</Text>
                   <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.createdAt)}</Text>
                 </View>
               ) : null}
@@ -581,8 +577,8 @@ export const QuotationDocument = ({
               ) : null}
               {quotation?.approvedBy ? (
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.approvedBy.name}</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.approvedAt)}</Text>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.approvedBy}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.updatedAt)}</Text>
                 </View>
               ) : null}
             </View>
