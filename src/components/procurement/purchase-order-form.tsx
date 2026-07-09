@@ -522,8 +522,8 @@ export function PurchaseOrderForm({
                </TableBody>
             </Table>
 
-            <div className="p-10 border-t border-slate-50 bg-[#F8F9FA]/30 flex flex-col md:flex-row items-end md:justify-between rounded-b-[2.5rem] gap-6">
-               <div className="text-right space-y-2 flex-1 md:flex-none w-full md:min-w-[300px]">
+            <div className="p-10 border-t border-slate-50 bg-[#F8F9FA]/30 flex flex-col items-end rounded-b-[2.5rem] gap-4">
+               <div className="text-right space-y-3 w-full md:max-w-[350px]">
                   <div className="flex justify-between items-center text-slate-400">
                     <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
                     <span className="text-sm font-black">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
@@ -533,7 +533,8 @@ export function PurchaseOrderForm({
                     <span className="text-sm font-black">AED {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                </div>
-               <div className="flex flex-col items-end border-t border-slate-200 md:border-0 pt-4 md:pt-0 w-full md:w-auto">
+               <div className="w-full md:max-w-[350px] h-px bg-slate-200 my-2" />
+               <div className="flex flex-col items-end w-full md:max-w-[350px]">
                   <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#1D3534] mb-3">Total Amount</span>
                   <div className="text-5xl font-black tracking-tighter text-[#17686F] leading-none">
                      AED <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
