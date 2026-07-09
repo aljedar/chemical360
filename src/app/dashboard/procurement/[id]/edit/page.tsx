@@ -19,7 +19,7 @@ export default async function EditPOPage({ params }: { params: { id: string } })
   })
   
   const jobOrders = await prisma.jobOrder.findMany({
-    where: { status: 'OPEN' },
+    where: { status: { in: ['OPEN', 'IN_PROGRESS'] } },
     include: {
       quotation: {
         include: {

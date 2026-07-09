@@ -347,7 +347,7 @@ export function PurchaseOrderForm({
                              <SelectContent className="rounded-xl border border-slate-100 bg-white text-[#1D3534] shadow-2xl">
                                {jobOrders.map(j => (
                                  <SelectItem key={j.id} value={j.id} className="p-4 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors cursor-pointer text-[10px] font-bold uppercase tracking-widest">
-                                   JO-{j.id.slice(0, 8).toUpperCase()} {" // "} {j.quotation?.enquiry?.client?.name || "UNBOUND"}
+                                   {j.jobOrderNumber || `JO-${j.id.slice(0, 8).toUpperCase()}`} {" // "} {j.quotation?.enquiry?.client?.name || j.client?.name || "UNBOUND"}
                                  </SelectItem>
                                ))}
                              </SelectContent>

@@ -13,7 +13,7 @@ export default async function NewPurchaseOrderPage({
       orderBy: { name: 'asc' } 
     }),
     prisma.jobOrder.findMany({
-      where: { status: 'OPEN' },
+      where: { status: { in: ['OPEN', 'IN_PROGRESS'] } },
       include: {
         quotation: {
           include: {
