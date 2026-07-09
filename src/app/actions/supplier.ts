@@ -74,8 +74,8 @@ export async function createSupplierCandidate(data: {
 export async function getSuppliers(type: "APPROVED" | "CANDIDATE") {
   try {
     const statuses = type === "APPROVED"
-      ? ["ACTIVE", "APPROVED", "ON_HOLD", "BLOCKED"]
-      : ["PENDING_APPROVAL", "ON_TRIAL", "REJECTED"]
+      ? ["ACTIVE", "APPROVED", "ON_HOLD", "BLOCKED", "ON_TRIAL"]
+      : ["PENDING_APPROVAL", "REJECTED"]
 
     return await prisma.supplier.findMany({
       where: {
