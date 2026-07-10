@@ -10,7 +10,7 @@ import {
   DialogContent,
   DialogTrigger,
 } from "@/components/ui/dialog"
-import { Hash, Plus, AlignLeft, Layers, Tag, BookOpen, Network } from "lucide-react"
+import { Hash, Plus, AlignLeft, Layers, Tag, BookOpen, Network, ToggleRight, ToggleLeft } from "lucide-react"
 import {
   Form,
   FormControl,
@@ -36,24 +36,44 @@ import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, Command
 import { Check, ChevronsUpDown } from "lucide-react"
 
 const formSchema = z.object({
-  parentId: z.string().min(1, "Please select a main category."),
+  isMainCategory: z.boolean().default(false),
+  parentId: z.string().optional(),
+  accountNumber: z.string().optional(),
   name: z.string().min(1, "Account name is required"),
   type: z.string().min(1, "Type is required"),
   subType: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),
   address: z.string().optional()
-})
+}).superRefine((data, ctx) => {
+  if (!data.isMainCategory && (!data.parentId || data.parentId === "none")) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Please select a main category.",
+      path: ["parentId"]
+    });
+  }
+  if (data.isMainCategory && (!data.accountNumber || data.accountNumber.trim() === "")) {
+    ctx.addIssue({
+      code: z.ZodIssueCode.custom,
+      message: "Account number is required for main categories (e.g., 4 digits).",
+      path: ["accountNumber"]
+    });
+  }
+});
 
-type FormValues = z.infer<typeof formSchema>
+type FormValues = z.infer<typeof formSchema>;
 
 export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: any[] }) {
   const [open, setOpen] = React.useState(false)
   const [comboboxOpen, setComboboxOpen] = React.useState(false)
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema as any),
     defaultValues: {
+      isMainCategory: false,
+      parentId: "",
+      accountNumber: "",
       name: "",
       type: "ASSET",
       subType: "",
@@ -62,6 +82,8 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
       address: ""
     },
   })
+  
+  const isMainCategory = form.watch("isMainCategory");
   
   const selectedParentId = form.watch("parentId");
   const parent = selectedParentId && selectedParentId !== "none"
@@ -86,7 +108,8 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
         name: values.name,
         type: values.type,
         subType: values.subType || undefined,
-        parentId: values.parentId,
+        parentId: values.isMainCategory ? undefined : values.parentId,
+        accountNumber: values.isMainCategory ? values.accountNumber : undefined,
         email: values.email || undefined,
         phone: values.phone || undefined,
         address: values.address || undefined
@@ -133,12 +156,41 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
 
         <div className="p-10 bg-slate-50/50">
           <Form {...form}>
-            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+            <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
               <div className="grid grid-cols-2 gap-6 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
                 
                 <FormField
-                  control={form.control}
-                  name="parentId"
+                  control={form.control as any}
+                  name="isMainCategory"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2 flex flex-row items-center justify-between rounded-xl border border-slate-100 p-4 bg-slate-50">
+                      <div className="space-y-0.5">
+                        <FormLabel className="text-sm font-bold text-slate-800">Create as Main Category?</FormLabel>
+                        <FormDescription className="text-xs font-medium text-slate-500">
+                          Enable this if you are creating a top-level category instead of a sub-ledger.
+                        </FormDescription>
+                      </div>
+                      <FormControl>
+                        <button
+                          type="button"
+                          onClick={() => field.onChange(!field.value)}
+                          className="flex items-center justify-center transition-all"
+                        >
+                          {field.value ? (
+                            <ToggleRight className="h-10 w-10 text-[#17686F]" />
+                          ) : (
+                            <ToggleLeft className="h-10 w-10 text-slate-300" />
+                          )}
+                        </button>
+                      </FormControl>
+                    </FormItem>
+                  )}
+                />
+
+                {!isMainCategory ? (
+                  <FormField
+                    control={form.control as any}
+                    name="parentId"
                   render={({ field }) => (
                     <FormItem className="col-span-2 flex flex-col">
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
@@ -207,9 +259,29 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                     </FormItem>
                   )}
                 />
+                ) : (
+                  <FormField
+                    control={form.control as any}
+                    name="accountNumber"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
+                          <Hash className="h-3 w-3 text-[#17686F]" /> Main Category Code
+                        </FormLabel>
+                        <FormControl>
+                          <Input placeholder="e.g. 1300" {...field} className={inputStyle} />
+                        </FormControl>
+                        <FormDescription className="text-[10px] text-slate-400 font-medium ml-1">
+                          Enter the 4-digit code for the main category.
+                        </FormDescription>
+                        <FormMessage className="text-[10px] mt-1 ml-1" />
+                      </FormItem>
+                    )}
+                  />
+                )}
                 
                 <FormField
-                  control={form.control}
+                  control={form.control as any}
                   name="name"
                   render={({ field }) => (
                     <FormItem className="col-span-2">
@@ -225,14 +297,14 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                 />
 
                 <FormField
-                  control={form.control}
+                  control={form.control as any}
                   name="type"
                   render={({ field }) => (
                     <FormItem>
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <Layers className="h-3 w-3 text-[#17686F]" /> Primary Type
                       </FormLabel>
-                      <Select onValueChange={field.onChange} value={field.value} disabled={selectedParentId !== "none"}>
+                      <Select onValueChange={field.onChange} value={field.value} disabled={!isMainCategory}>
                         <FormControl>
                           <SelectTrigger className={inputStyle}>
                             <SelectValue placeholder="Select type" />
@@ -252,7 +324,7 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                 />
 
                 <FormField
-                  control={form.control}
+                  control={form.control as any}
                   name="subType"
                   render={({ field }) => (
                     <FormItem>
@@ -260,7 +332,7 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                         <Tag className="h-3 w-3 text-[#17686F]" /> Classification (Optional)
                       </FormLabel>
                       <FormControl>
-                        <Input placeholder="e.g. CURRENT_ASSET" className={inputStyle} {...field} disabled={selectedParentId !== "none"} />
+                        <Input placeholder="e.g. CURRENT_ASSET" className={inputStyle} {...field} disabled={!isMainCategory} />
                       </FormControl>
                       <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
                     </FormItem>
@@ -274,7 +346,7 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                     </div>
                     
                     <FormField
-                      control={form.control}
+                      control={form.control as any}
                       name="email"
                       render={({ field }) => (
                         <FormItem className="col-span-2">
@@ -290,7 +362,7 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                     />
 
                     <FormField
-                      control={form.control}
+                      control={form.control as any}
                       name="phone"
                       render={({ field }) => (
                         <FormItem>
@@ -306,7 +378,7 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                     />
 
                     <FormField
-                      control={form.control}
+                      control={form.control as any}
                       name="address"
                       render={({ field }) => (
                         <FormItem>
