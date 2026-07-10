@@ -288,7 +288,7 @@ export function CreateJournalDialog({
                                     </Button>
                                   </FormControl>
                                 </PopoverTrigger>
-                                <PopoverContent className="w-[450px] p-0 rounded-xl border border-slate-100 shadow-xl" align="start">
+                                <PopoverContent className="w-[450px] p-0 rounded-xl border border-slate-100 shadow-xl bg-white z-[100]" align="start">
                                   <Command filter={(value, search) => {
                                     if (value.toLowerCase().includes(search.toLowerCase())) return 1;
                                     return 0;
