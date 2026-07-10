@@ -160,6 +160,7 @@ export async function recordVendorPayment(data: {
       paymentMode:    data.paymentMode,
       dueDate:        data.dueDate,
       notes:          data.notes,
+      chequeStatus:   (data.paymentMode === "PDC" || data.paymentMode === "CHEQUE") ? "PENDING" : null,
       billId:         bill.id,
       accountId:      bankAccount.id,
       journalEntryId: journalResult.entry.id,

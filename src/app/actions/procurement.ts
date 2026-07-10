@@ -136,81 +136,8 @@ export async function updatePOStatusRaw(id: string, status: string, reason?: str
       data: { deliveryStatus: status as any, updatedAt: new Date() }
     })
     
-    // Logic: On Delivered, trigger Stock Receipt and Create GRN
-    if (status === "DELIVERED") {
-      const po = await prisma.purchaseOrder.findUnique({ 
-        where: { id },
-        include: { items: true }
-      })
-      
-      if (!po || po.controlStatus !== "APPROVED") {
-        return { success: false, message: "Purchase Order must be APPROVED before generating GRN" }
-      }
-
-      const items = po.items
-      
-      // 1. Generate GRN Number: Find highest sequence for current year
-      const year = new Date().getFullYear()
-      const latestGRN = await prisma.goodsReceiptNotice.findFirst({
-        where: { grnNumber: { startsWith: `GRN-${year}` } },
-        orderBy: { grnNumber: 'desc' },
-        select: { grnNumber: true }
-      })
-
-      let nextSeq = 1
-      if (latestGRN) {
-        const parts = latestGRN.grnNumber.split('-')
-        const lastSeq = parseInt(parts[parts.length - 1], 10)
-        if (!isNaN(lastSeq)) {
-          nextSeq = lastSeq + 1
-        }
-      }
-
-      const grnNumber = `GRN-${year}-${nextSeq.toString().padStart(4, '0')}`
-
-      // 2. Create Goods Receipt Notice within a transaction if possible, but keeping it simple for now
-      const grn = await prisma.goodsReceiptNotice.create({
-        data: {
-          grnNumber,
-          poId: id,
-          invoiceNumber: "INV-" + grnNumber,
-          receivedAt: new Date(),
-          receivedBy: 'System Admin'
-        }
-      })
-
-      for (const item of items) {
-        // 3. Create Stock Movement (Only if item is tracked in ItemMaster)
-        if (item.itemMasterId) {
-          await prisma.stockMovement.create({
-            data: {
-              itemMasterId: item.itemMasterId,
-              material: item.description,
-              type: 'GRN',
-              quantity: item.qty,
-              referenceId: id,
-              date: new Date()
-            }
-          })
-        }
-
-        // 4. Create GRN Item
-        await prisma.gRNItem.create({
-          data: {
-            grnId: grn.id,
-            poItemId: item.id,
-            qtyReceived: item.qty,
-            addedToStock: true
-          }
-        })
-
-        // 5. Update PO Item received quantity
-        await prisma.purchaseOrderItem.update({
-          where: { id: item.id },
-          data: { receivedQty: item.qty }
-        })
-      }
-    }
+    // Logic: The UI should trigger Stock Receipt and Create GRN through the inventory processGRN method.
+    // We only update the raw status here if forced by an admin, but we DO NOT auto-generate a partial/incorrect GRN.
   }
 
   revalidatePath(`/dashboard/procurement/${id}`)
