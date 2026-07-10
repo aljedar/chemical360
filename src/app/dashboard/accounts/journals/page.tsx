@@ -19,7 +19,9 @@ export default async function JournalEntriesPage() {
             select: { name: true, accountNumber: true }
           }
         }
-      }
+      },
+      paymentReceipt: true,
+      vendorPayment: true
     }
   });
 

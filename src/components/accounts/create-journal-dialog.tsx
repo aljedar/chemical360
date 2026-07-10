@@ -85,6 +85,21 @@ export function CreateJournalDialog({
         contactId: l.contactId || undefined,
         invoiceId: l.invoiceId || undefined,
         billId: l.billId || undefined,
+        chequeRef: (initialData.paymentReceipt?.accountId === l.accountId && initialData.paymentReceipt?.reference) 
+          ? initialData.paymentReceipt.reference 
+          : (initialData.vendorPayment?.accountId === l.accountId && initialData.vendorPayment?.reference)
+          ? initialData.vendorPayment.reference
+          : undefined,
+        chequeDate: (initialData.paymentReceipt?.accountId === l.accountId && initialData.paymentReceipt?.dueDate)
+          ? new Date(initialData.paymentReceipt.dueDate).toISOString().split('T')[0]
+          : (initialData.vendorPayment?.accountId === l.accountId && initialData.vendorPayment?.dueDate)
+          ? new Date(initialData.vendorPayment.dueDate).toISOString().split('T')[0]
+          : undefined,
+        bankName: (initialData.paymentReceipt?.accountId === l.accountId && initialData.paymentReceipt?.notes)
+          ? initialData.paymentReceipt.notes
+          : (initialData.vendorPayment?.accountId === l.accountId && initialData.vendorPayment?.notes)
+          ? initialData.vendorPayment.notes
+          : undefined,
       }))
     } : {
       date: new Date().toISOString().split('T')[0],

@@ -21,6 +21,8 @@ export type JournalEntryRow = {
     description: string | null
     account: { name: string; accountNumber: string } | null
   }[]
+  paymentReceipt?: { reference: string | null, dueDate: Date | null, notes: string | null } | null
+  vendorPayment?: { reference: string | null, dueDate: Date | null, notes: string | null } | null
 }
 
 export const getColumns = (options: {
