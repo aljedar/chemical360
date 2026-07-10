@@ -41,8 +41,8 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
         </div>
 
         <div className="flex items-center gap-4">
-          {deliveryOrder.invoice ? (
-            <Link href={`/dashboard/invoices/${deliveryOrder.invoice.id}`} className="flex items-center gap-2 px-6 py-2.5 bg-[#17686F]/10 text-[#17686F] hover:bg-[#17686F]/20 rounded-xl font-black uppercase text-[10px] tracking-widest transition-colors">
+          {deliveryOrder.invoices && deliveryOrder.invoices.length > 0 ? (
+            <Link href={`/dashboard/invoices/${deliveryOrder.invoices[0].id}`} className="flex items-center gap-2 px-6 py-2.5 bg-[#17686F]/10 text-[#17686F] hover:bg-[#17686F]/20 rounded-xl font-black uppercase text-[10px] tracking-widest transition-colors">
               <FileText className="h-4 w-4" /> View Tax Invoice
             </Link>
           ) : (

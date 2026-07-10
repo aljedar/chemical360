@@ -135,7 +135,18 @@ export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAcco
 
 export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {
   if (type === "RECEIPT") {
-    const receipt = await prisma.paymentReceipt.findUnique({ where: { id }, include: { invoice: true } });
+    const receipt = await prisma.paymentReceipt.findUnique({ 
+      where: { id }, 
+      include: { 
+        invoice: {
+          include: {
+            jobOrder: { include: { quotation: { include: { enquiry: true } } } },
+            quotation: { include: { enquiry: true } },
+            deliveryOrder: { include: { jobOrder: { include: { quotation: { include: { enquiry: true } } } } } }
+          }
+        } 
+      } 
+    });
     if (!receipt) throw new Error("Receipt not found");
 
     // AR account by name (not hardcoded number)

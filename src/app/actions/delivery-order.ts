@@ -104,7 +104,7 @@ export async function getDeliveryOrder(id: string) {
   return await prisma.deliveryOrder.findUnique({
     where: { id },
     include: {
-      invoice: true,
+      invoices: true,
       jobOrder: {
         include: {
           quotation: {

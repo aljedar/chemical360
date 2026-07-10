@@ -26,7 +26,7 @@ export function ReviseDeliveryOrderDialog({ deliveryOrder }: { deliveryOrder: an
   async function handleRevise() {
     setIsPending(true)
     try {
-      const res = await reviseDeliveryOrder(deliveryOrder.id, items)
+      const res: any = await reviseDeliveryOrder(deliveryOrder.id, items)
       if (res.success) {
         toast.success("Delivery Order revised successfully")
         setOpen(false)

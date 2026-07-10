@@ -9,7 +9,6 @@ import { useRouter } from "next/navigation"
 import {
   Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger
 } from "@/components/ui/dialog"
-import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 
 export function IssueCreditNoteDialog({ invoice }: { invoice: any }) {
   const router = useRouter()
@@ -19,7 +18,7 @@ export function IssueCreditNoteDialog({ invoice }: { invoice: any }) {
   async function handleIssue() {
     setIsPending(true)
     try {
-      const res = await issueCreditNote(invoice.id)
+      const res: any = await issueCreditNote(invoice.id)
       if (res.success) {
         toast.success("Credit Note issued successfully")
         setOpen(false)
@@ -50,13 +49,17 @@ export function IssueCreditNoteDialog({ invoice }: { invoice: any }) {
         </DialogHeader>
 
         <div className="space-y-6">
-          <Alert variant="destructive" className="bg-rose-50 border-rose-100 text-rose-800">
-            <AlertCircle className="h-4 w-4" />
-            <AlertTitle className="font-bold uppercase tracking-widest text-[10px]">Warning</AlertTitle>
-            <AlertDescription className="text-xs font-medium mt-2">
-              This will generate a Credit Note for the full amount (AED {invoice.amount.toLocaleString()}) to reverse the revenue on the ledger. This action cannot be undone.
-            </AlertDescription>
-          </Alert>
+          <div className="relative w-full rounded-lg border border-rose-100 bg-rose-50 p-4 text-rose-800">
+            <div className="flex items-start gap-3">
+              <AlertCircle className="h-5 w-5 text-rose-600 mt-0.5" />
+              <div>
+                <h5 className="mb-1 font-bold uppercase tracking-widest text-[10px] leading-none text-rose-800">Warning</h5>
+                <div className="text-xs font-medium text-rose-800/80">
+                  This will generate a Credit Note for the full amount (AED {invoice.amount.toLocaleString()}) to reverse the revenue on the ledger. This action cannot be undone.
+                </div>
+              </div>
+            </div>
+          </div>
 
           <div className="pt-4 flex justify-end gap-4">
             <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
