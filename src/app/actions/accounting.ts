@@ -673,6 +673,9 @@ export async function deleteJournalEntry(id: string) {
       await prisma.vendorPayment.delete({ where: { id: entry.vendorPayment.id } });
     }
 
+    // 2.5 Delete linked Customer Transactions
+    await prisma.customerTransaction.deleteMany({ where: { journalEntryId: id } });
+
     // 3. Delete the Journal Entry (cascades to lines)
     await prisma.journalEntry.delete({ where: { id } });
 

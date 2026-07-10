@@ -11,6 +11,7 @@ export async function getPDCs() {
     include: {
       account: true,
       journalEntry: { include: { lines: true } },
+      customerTransactions: true,
       invoice: {
         include: {
           jobOrder: {
@@ -47,6 +48,12 @@ export async function getPDCs() {
       r.invoice?.quotation?.enquiry?.client?.name ||
       r.invoice?.deliveryOrder?.jobOrder?.quotation?.enquiry?.client?.name ||
       (() => {
+        if (r.customerTransactions && r.customerTransactions.length > 0) {
+          const clientId = r.customerTransactions[0].clientId;
+          const client = clients.find(c => c.id === clientId);
+          if (client) return client.name;
+        }
+
         const line = r.journalEntry?.lines.find(l => l.contactId)
         return line?.contactId
           ? clients.find(c => c.id === line.contactId)?.name ||
@@ -88,7 +95,7 @@ export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAcco
       date:        new Date(),
       description: `PDC Cleared: ${receipt.receiptNumber}`,
       reference:   receipt.reference || receipt.receiptNumber,
-      sourceType:  "PAYMENT",
+      sourceType:  "PDC_CLEARANCE",
       sourceId:    receipt.id,
       lines: [
         { accountId: bankAccount.id,    debit: receipt.amount, credit: 0,              description: `Cheque deposited — ${receipt.receiptNumber}` },
@@ -109,7 +116,7 @@ export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAcco
       date:        new Date(),
       description: `PDC Cleared: ${payment.paymentNumber}`,
       reference:   payment.reference || payment.paymentNumber,
-      sourceType:  "PAYMENT",
+      sourceType:  "PDC_CLEARANCE",
       sourceId:    payment.id,
       lines: [
         { accountId: payment.accountId!, debit: payment.amount, credit: 0,               description: `PDC issued cleared — ${payment.paymentNumber}` },
@@ -142,7 +149,7 @@ export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {
       date:        new Date(),
       description: `PDC Bounced: ${receipt.receiptNumber}`,
       reference:   receipt.reference || receipt.receiptNumber,
-      sourceType:  "PAYMENT",
+      sourceType:  "PDC_BOUNCE",
       sourceId:    receipt.id,
       lines: [
         { accountId: arAccount.id,       debit: receipt.amount, credit: 0 },
@@ -178,7 +185,7 @@ export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {
       date:        new Date(),
       description: `PDC Bounced: ${payment.paymentNumber}`,
       reference:   payment.reference || payment.paymentNumber,
-      sourceType:  "PAYMENT",
+      sourceType:  "PDC_BOUNCE",
       sourceId:    payment.id,
       lines: [
         { accountId: payment.accountId!, debit: payment.amount, credit: 0 },
