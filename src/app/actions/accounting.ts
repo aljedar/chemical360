@@ -575,21 +575,7 @@ export async function createJournalEntry(data: {
          }
        });
 
-       if (debtorCredit?.contactId) {
-         await prisma.customerTransaction.create({
-           data: {
-             clientId: debtorCredit.contactId,
-             type: "PAYMENT",
-             reference: receipt.reference || receipt.receiptNumber,
-             description: debtorCredit.description || data.description || `Payment Receipt ${receipt.receiptNumber}`,
-             amount: receipt.amount,
-             paymentId: receipt.id,
-             journalEntryId: entry.id,
-             date: data.date,
-             invoiceId: receipt.invoiceId,
-           }
-         });
-       }
+
     } else if (bankCreditLine) {
        const creditorDebit = data.lines.find(l => l.debit > 0 && l.contactId);
        const count = await prisma.vendorPayment.count();
@@ -1070,21 +1056,7 @@ export async function updateJournalEntry(id: string, data: {
          }
        });
 
-       if (debtorCredit?.contactId) {
-         await prisma.customerTransaction.create({
-           data: {
-             clientId: debtorCredit.contactId,
-             type: "PAYMENT",
-             reference: receipt.reference || receipt.receiptNumber,
-             description: debtorCredit.description || data.description || `Payment Receipt ${receipt.receiptNumber}`,
-             amount: receipt.amount,
-             paymentId: receipt.id,
-             journalEntryId: updatedEntry.id,
-             date: data.date,
-             invoiceId: receipt.invoiceId,
-           }
-         });
-       }
+
     } else if (bankCreditLine) {
        const creditorDebit = data.lines.find(l => l.debit > 0 && l.contactId);
        const count = await prisma.vendorPayment.count();

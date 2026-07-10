@@ -144,8 +144,7 @@ export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {
     });
     if (!arAccount) throw new Error("Accounts Receivable account not found");
 
-    // DR AR (re-opens the debt) / CR PDC Received (removes the cheque asset)
-    await createJournalEntry({
+    const entry = await createJournalEntry({
       date:        new Date(),
       description: `PDC Bounced: ${receipt.receiptNumber}`,
       reference:   receipt.reference || receipt.receiptNumber,
@@ -158,6 +157,30 @@ export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {
     });
 
     await prisma.paymentReceipt.update({ where: { id }, data: { chequeStatus: "BOUNCED" } });
+
+    // Identify clientId to create CustomerTransaction
+    const clientId =
+      receipt.invoice?.jobOrder?.quotation?.enquiry?.clientId ||
+      receipt.invoice?.quotation?.enquiry?.clientId ||
+      receipt.invoice?.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+      receipt.invoice?.jobOrder?.clientId ||
+      receipt.invoice?.deliveryOrder?.jobOrder?.clientId ||
+      null;
+
+    if (clientId && entry.success && entry.entry) {
+      await prisma.customerTransaction.create({
+        data: {
+          clientId,
+          type: "PAYMENT", // Usually bounced cheques appear as a reversal payment or journal
+          reference: `BOUNCE-${receipt.receiptNumber}`,
+          description: `PDC Bounced — ${receipt.receiptNumber}`,
+          amount: receipt.amount, // Positive amount to add back to balance
+          journalEntryId: entry.entry.id,
+          date: new Date(),
+          invoiceId: receipt.invoiceId,
+        }
+      });
+    }
 
     if (receipt.invoiceId) {
       const inv = await prisma.invoice.findUnique({ where: { id: receipt.invoiceId } });

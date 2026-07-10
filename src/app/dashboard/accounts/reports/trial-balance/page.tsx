@@ -9,9 +9,9 @@ export const dynamic = "force-dynamic"
 export default async function TrialBalancePage() {
   const allBalances = await getTrialBalance()
 
-  // Filter out accounts with zero net balance
+  // Use all balances that have non-zero net balance
   const activeBalances = allBalances.filter(
-    b => Math.abs(b.totalDebit - b.totalCredit) > 0.01
+    b => Math.abs(b.netBalance) > 0.01
   )
 
   // Group by parent or type
@@ -34,9 +34,19 @@ export default async function TrialBalancePage() {
     grouped.set(groupKey, group)
   }
 
-  // Total sums of gross debits and credits for all visible accounts
-  const totalDebit  = activeBalances.reduce((s, b) => s + b.totalDebit, 0)
-  const totalCredit = activeBalances.reduce((s, b) => s + b.totalCredit, 0)
+  // Calculate display debits and credits for totals
+  let totalDebit = 0;
+  let totalCredit = 0;
+  
+  for (const b of activeBalances) {
+    if (["ASSET", "EXPENSE"].includes(b.type)) {
+      if (b.netBalance > 0) totalDebit += b.netBalance;
+      else totalCredit += Math.abs(b.netBalance);
+    } else {
+      if (b.netBalance > 0) totalCredit += b.netBalance;
+      else totalDebit += Math.abs(b.netBalance);
+    }
+  }
 
   const fmtNum = (n: number) => n.toLocaleString("en-GB", { minimumFractionDigits: 2 })
 
@@ -86,8 +96,16 @@ export default async function TrialBalancePage() {
                 {group.accounts
                   .sort((a, b) => a.accountNumber.localeCompare(b.accountNumber))
                   .map(acc => {
-                    const displayDebit  = acc.totalDebit
-                    const displayCredit = acc.totalCredit
+                    let displayDebit = 0;
+                    let displayCredit = 0;
+                    
+                    if (["ASSET", "EXPENSE"].includes(acc.type)) {
+                      if (acc.netBalance > 0) displayDebit = acc.netBalance;
+                      else displayCredit = Math.abs(acc.netBalance);
+                    } else {
+                      if (acc.netBalance > 0) displayCredit = acc.netBalance;
+                      else displayDebit = Math.abs(acc.netBalance);
+                    }
 
                     return (
                       <PreviewLink
