@@ -45,6 +45,9 @@ interface MaterialIntelligenceHubProps {
 export function MaterialIntelligenceHub({ itemId, onClose }: MaterialIntelligenceHubProps) {
   const [data, setData] = React.useState<any>(null)
   const [loading, setLoading] = React.useState(false)
+  const [activeTab, setActiveTab] = React.useState<"analytics" | "batches">("analytics")
+  const [reportStartDate, setReportStartDate] = React.useState("")
+  const [reportEndDate, setReportEndDate] = React.useState("")
 
   React.useEffect(() => {
     if (itemId) {
@@ -180,14 +183,20 @@ export function MaterialIntelligenceHub({ itemId, onClose }: MaterialIntelligenc
             </div>
           </div>
           {data?.item && (
-            <button 
-              onClick={() => downloadReport()}
-              disabled={loading}
-              className="hidden md:flex items-center gap-2 bg-[#17686F] hover:bg-[#1D3534] border border-white/10 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-white shadow-lg mr-12 disabled:opacity-50"
-            >
-              <FileDown className="h-3 w-3" />
-              Download Report
-            </button>
+            <div className="flex items-center gap-4 mr-8">
+               <div className="hidden md:flex bg-white/10 rounded-xl p-1">
+                 <button onClick={() => setActiveTab('analytics')} className={cn("px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all", activeTab === 'analytics' ? 'bg-white text-[#1D3534]' : 'text-white/60 hover:text-white')}>Analytics</button>
+                 <button onClick={() => setActiveTab('batches')} className={cn("px-4 py-1.5 text-[10px] font-black uppercase tracking-widest rounded-lg transition-all", activeTab === 'batches' ? 'bg-white text-[#1D3534]' : 'text-white/60 hover:text-white')}>Batch Report</button>
+               </div>
+               <button 
+                onClick={() => downloadReport()}
+                disabled={loading}
+                className="hidden md:flex items-center gap-2 bg-[#17686F] hover:bg-[#1D3534] border border-white/10 px-4 py-2 rounded-xl text-[10px] font-black uppercase tracking-widest transition-all text-white shadow-lg disabled:opacity-50"
+              >
+                <FileDown className="h-3 w-3" />
+                Download
+              </button>
+            </div>
           )}
         </div>
 
@@ -198,7 +207,9 @@ export function MaterialIntelligenceHub({ itemId, onClose }: MaterialIntelligenc
           </div>
         ) : data ? (
           <ScrollArea className="flex-1 p-8 bg-[#FBFCFD]">
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+            {activeTab === 'analytics' ? (
+              <>
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
               {/* STATS CARDS */}
               <Card className="p-6 bg-white border-slate-100 shadow-sm space-y-4 rounded-3xl group hover:border-[#17686F]/20 transition-all">
                 <div className="flex items-center justify-between">
@@ -395,6 +406,72 @@ export function MaterialIntelligenceHub({ itemId, onClose }: MaterialIntelligenc
                 </div>
               </div>
             </div>
+            </>
+            ) : (
+              <div className="space-y-6">
+                <div className="bg-white p-6 rounded-3xl border border-slate-100 flex items-end gap-4 shadow-sm">
+                  <div className="space-y-2">
+                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Start Date</label>
+                     <input type="date" className="h-10 px-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 bg-slate-50 outline-none focus:border-[#17686F]" value={reportStartDate} onChange={e => setReportStartDate(e.target.value)} />
+                  </div>
+                  <div className="space-y-2">
+                     <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest">End Date</label>
+                     <input type="date" className="h-10 px-3 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 bg-slate-50 outline-none focus:border-[#17686F]" value={reportEndDate} onChange={e => setReportEndDate(e.target.value)} />
+                  </div>
+                  <button className="h-10 px-6 rounded-xl bg-[#17686F] text-white font-black text-[10px] uppercase tracking-widest hover:bg-[#1D3534] transition-all ml-auto">Generate Report</button>
+                </div>
+
+                <div className="bg-white border border-slate-100 rounded-3xl overflow-hidden shadow-sm">
+                  <table className="w-full text-left border-collapse">
+                    <thead>
+                      <tr className="bg-slate-50 border-b border-slate-100">
+                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Date</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Batch ID</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Movement Ref</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest">Supplier / Job</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Qty In</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-slate-400 uppercase tracking-widest text-right">Qty Out</th>
+                        <th className="px-6 py-4 text-[10px] font-black text-[#17686F] uppercase tracking-widest text-right">Balance</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {(() => {
+                        let runningBalance = 0;
+                        const movementLogs = data.history.filter((h: any) => ['GRN', 'MIN', 'ADJUSTMENT'].includes(h.type));
+                        const chronHistory = [...movementLogs].sort((a: any, b: any) => new Date(a.date).getTime() - new Date(b.date).getTime());
+                        
+                        const rows = chronHistory.map((h: any) => {
+                          runningBalance += h.qty;
+                          return { ...h, balance: runningBalance };
+                        });
+
+                        const filteredRows = rows.filter((h: any) => {
+                          if (reportStartDate && new Date(h.date) < new Date(reportStartDate)) return false;
+                          if (reportEndDate && new Date(h.date) > new Date(reportEndDate)) return false;
+                          return true;
+                        }).reverse();
+
+                        if (filteredRows.length === 0) {
+                           return <tr><td colSpan={7} className="text-center py-12 text-slate-400 font-bold text-[10px] uppercase tracking-widest">No movements found in selected date range</td></tr>
+                        }
+
+                        return filteredRows.map((h: any, i: number) => (
+                          <tr key={i} className="border-b border-slate-50 hover:bg-slate-50/50 transition-all">
+                            <td className="px-6 py-4 text-xs font-bold text-slate-700">{format(new Date(h.date), "dd/MM/yyyy")}</td>
+                            <td className="px-6 py-4 text-xs font-black text-[#17686F]">{h.batch || '-'}</td>
+                            <td className="px-6 py-4 text-xs font-bold text-slate-500">{h.ref}</td>
+                            <td className="px-6 py-4 text-xs font-bold text-slate-500">{h.supplierJob || '-'}</td>
+                            <td className="px-6 py-4 text-xs font-black text-emerald-600 text-right">{h.qty > 0 ? h.qty.toLocaleString() : '-'}</td>
+                            <td className="px-6 py-4 text-xs font-black text-rose-600 text-right">{h.qty < 0 ? Math.abs(h.qty).toLocaleString() : '-'}</td>
+                            <td className="px-6 py-4 text-sm font-black text-slate-900 text-right">{h.balance.toLocaleString()}</td>
+                          </tr>
+                        ));
+                      })()}
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            )}
           </ScrollArea>
         ) : null}
       </DialogContent>

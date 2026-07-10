@@ -447,14 +447,30 @@ export async function getMaterialIntelligence(itemId: string) {
     const adjRefs = item.stockMovements.filter(m => m.type === 'ADJUSTMENT').map(m => m.referenceId).filter(Boolean) as string[]
 
     const [grns, mins, adjs] = await Promise.all([
-      prisma.goodsReceiptNotice.findMany({ where: { grnNumber: { in: grnRefs } }, select: { id: true, grnNumber: true } }),
-      prisma.materialIssueNotice.findMany({ where: { minNumber: { in: minRefs } }, select: { id: true, minNumber: true } }),
-      prisma.stockAdjustment.findMany({ where: { adjNumber: { in: adjRefs } }, select: { id: true, adjNumber: true } })
+      prisma.goodsReceiptNotice.findMany({ 
+        where: { grnNumber: { in: grnRefs } }, 
+        select: { id: true, grnNumber: true, purchaseOrder: { select: { supplier: { select: { name: true } } } } } 
+      }),
+      prisma.materialIssueNotice.findMany({ 
+        where: { minNumber: { in: minRefs } }, 
+        select: { id: true, minNumber: true, linkType: true, linkId: true } 
+      }),
+      prisma.stockAdjustment.findMany({ 
+        where: { adjNumber: { in: adjRefs } }, 
+        select: { id: true, adjNumber: true } 
+      })
     ])
 
     const docIdMap = new Map()
-    grns.forEach(g => docIdMap.set(g.grnNumber, g.id))
-    mins.forEach(m => docIdMap.set(m.minNumber, m.id))
+    const supplierJobMap = new Map()
+    grns.forEach(g => {
+      docIdMap.set(g.grnNumber, g.id)
+      supplierJobMap.set(g.grnNumber, g.purchaseOrder?.supplier?.name || "Unknown Supplier")
+    })
+    mins.forEach(m => {
+      docIdMap.set(m.minNumber, m.id)
+      supplierJobMap.set(m.minNumber, m.linkId ? `JO/${m.linkId}` : (m.linkType || "N/A"))
+    })
     adjs.forEach(a => docIdMap.set(a.adjNumber, a.id))
 
     // Add Movements (GRN, MIN, ADJUSTMENT)
@@ -464,6 +480,7 @@ export async function getMaterialIntelligence(itemId: string) {
         type: m.type,
         ref: m.referenceId,
         docId: docIdMap.get(m.referenceId), // Linkable Document ID
+        supplierJob: supplierJobMap.get(m.referenceId) || "-",
         qty: m.quantity,
         batch: m.batch?.batchNumber,
         remarks: m.remarks
