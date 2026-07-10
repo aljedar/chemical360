@@ -2,10 +2,11 @@
 
 import { useState } from "react"
 import { ColumnDef } from "@tanstack/react-table"
-import { FileText, AlignLeft, Calendar, Hash, Tag, Activity, Trash2, Loader2, RotateCcw } from "lucide-react"
+import { FileText, AlignLeft, Calendar, Hash, Tag, Activity, Trash2, Loader2, RotateCcw, Edit2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { deleteJournalEntry, reverseJournalEntry } from "@/app/actions/accounting"
+import { CreateJournalDialog } from "@/components/accounts/create-journal-dialog"
 
 export type JournalEntryRow = {
   id: string
@@ -22,7 +23,13 @@ export type JournalEntryRow = {
   }[]
 }
 
-export const columns: ColumnDef<JournalEntryRow>[] = [
+export const getColumns = (options: {
+  accounts: any[],
+  clients?: any[],
+  suppliers?: any[],
+  invoices?: any[],
+  bills?: any[]
+}): ColumnDef<JournalEntryRow>[] => [
   {
     accessorKey: "date",
     header: "Date",
@@ -115,7 +122,7 @@ export const columns: ColumnDef<JournalEntryRow>[] = [
     cell: ({ row }) => {
       const entryId = row.original.id;
       const status = row.original.status;
-      return <JournalActions id={entryId} status={status} />;
+      return <JournalActions id={entryId} status={status} options={options} initialData={row.original} />;
     },
   },
 ]
@@ -186,12 +193,12 @@ function JournalLinesSplitup({ lines }: { lines: JournalEntryRow["lines"] }) {
   )
 }
 
-function JournalActions({ id, status }: { id: string, status: string }) {
+function JournalActions({ id, status, options, initialData }: { id: string, status: string, options: any, initialData: any }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isReversing, setIsReversing] = useState(false);
 
   const handleDelete = async () => {
-    if (!confirm("Are you sure you want to delete this DRAFT journal entry?")) return;
+    if (!confirm("Are you sure you want to delete this journal entry? This will permanently remove it.")) return;
     
     setIsDeleting(true);
     try {
@@ -228,6 +235,24 @@ function JournalActions({ id, status }: { id: string, status: string }) {
 
   return (
     <div className="flex items-center justify-end gap-2">
+      <CreateJournalDialog 
+        accounts={options.accounts}
+        clients={options.clients}
+        suppliers={options.suppliers}
+        invoices={options.invoices}
+        bills={options.bills}
+        initialData={initialData}
+        triggerButton={
+          <Button
+            variant="ghost"
+            size="icon"
+            title="Edit Entry"
+            className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+          >
+            <Edit2 className="h-4 w-4" />
+          </Button>
+        }
+      />
       {status === "POSTED" && (
         <Button
           variant="ghost"
@@ -240,18 +265,16 @@ function JournalActions({ id, status }: { id: string, status: string }) {
           {isReversing ? <Loader2 className="h-4 w-4 animate-spin" /> : <RotateCcw className="h-4 w-4" />}
         </Button>
       )}
-      {status === "DRAFT" && (
-        <Button
-          variant="ghost"
-          size="icon"
-          onClick={handleDelete}
-          disabled={isDeleting}
-          title="Delete Entry"
-          className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-        >
-          {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
-        </Button>
-      )}
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={handleDelete}
+        disabled={isDeleting}
+        title="Delete Entry"
+        className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+      >
+        {isDeleting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+      </Button>
     </div>
   );
 }

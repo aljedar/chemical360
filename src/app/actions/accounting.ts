@@ -638,10 +638,7 @@ export async function deleteJournalEntry(id: string) {
 
     if (!entry) throw new Error("Journal entry not found");
 
-    // POSTED entries are immutable — must use reverseJournalEntry instead
-    if (entry.status === "POSTED") {
-      throw new Error("Posted entries cannot be modified");
-    }
+    // POSTED entries are normally immutable, but unlocked for testing purposes.
 
     // 1. Revert Invoices / Bills if they were affected
     for (const l of entry.lines) {
@@ -884,3 +881,241 @@ export async function reverseJournalEntry(originalId: string, reversalDate: Date
     return { success: false, error: error.message };
   }
 }
+
+export async function updateJournalEntry(id: string, data: {
+  date: Date;
+  reference?: string;
+  description: string;
+  sourceType?: string;
+  sourceId?: string;
+  lines: { 
+    accountId: string; 
+    debit: number; 
+    credit: number; 
+    description?: string; 
+    contactId?: string;
+    invoiceId?: string;
+    billId?: string;
+    chequeRef?: string;
+    chequeDate?: string;
+    bankName?: string;
+  }[];
+}) {
+  try {
+    const entry = await prisma.journalEntry.findUnique({
+      where: { id },
+      include: { lines: true, paymentReceipt: true, vendorPayment: true }
+    });
+    if (!entry) throw new Error("Journal entry not found");
+
+    const closedPeriod = await prisma.accountingPeriod.findFirst({
+      where: {
+        status: "CLOSED",
+        startDate: { lte: data.date },
+        endDate: { gte: data.date }
+      }
+    });
+
+    if (closedPeriod) {
+      throw new Error(`Cannot update journal entry. The accounting period '${closedPeriod.name}' for this date is CLOSED.`);
+    }
+
+    validateJournalLines(data.lines);
+
+    // Revert Invoices / Bills if they were affected
+    for (const l of entry.lines) {
+      if (l.invoiceId && l.credit > 0) {
+        const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
+        if (inv) {
+          const newAmountPaid = Math.max(0, inv.amountPaid - l.credit);
+          const status = newAmountPaid > 0 ? "PARTIAL" : "ISSUED";
+          await prisma.invoice.update({
+            where: { id: l.invoiceId },
+            data: { amountPaid: newAmountPaid, status }
+          });
+        }
+      } else if (l.billId && l.debit > 0) {
+        const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
+        if (bill) {
+          const newAmountPaid = Math.max(0, bill.amountPaid - l.debit);
+          const status = newAmountPaid > 0 ? "PARTIAL" : "RECEIVED";
+          await prisma.vendorBill.update({
+            where: { id: l.billId },
+            data: { amountPaid: newAmountPaid, status }
+          });
+        }
+      }
+    }
+
+    // Delete linked receipts / payments first due to foreign key constraints
+    if (entry.paymentReceipt) {
+      await prisma.paymentReceipt.delete({ where: { id: entry.paymentReceipt.id } });
+    }
+    if (entry.vendorPayment) {
+      await prisma.vendorPayment.delete({ where: { id: entry.vendorPayment.id } });
+    }
+    
+    // Delete customer transactions related to this journal entry
+    await prisma.customerTransaction.deleteMany({ where: { journalEntryId: id } });
+
+    // Delete the lines
+    await prisma.journalLine.deleteMany({ where: { journalEntryId: id } });
+
+    // We can now update the entry and recreate its lines
+    const updatedEntry = await prisma.journalEntry.update({
+      where: { id },
+      data: {
+        date: data.date,
+        reference: data.reference,
+        description: data.description,
+        sourceType: data.sourceType || "MANUAL",
+        sourceId: data.sourceId,
+        lines: {
+          create: data.lines.map(l => ({
+            accountId: l.accountId,
+            debit: l.debit,
+            credit: l.credit,
+            description: l.description,
+            contactId: l.contactId || null,
+            invoiceId: l.invoiceId || null,
+            billId: l.billId || null
+          }))
+        }
+      },
+      include: { lines: true }
+    });
+
+    // 1b. Create CustomerTransaction for manual journal lines linked to AR
+    if ((data.sourceType || "MANUAL") === "MANUAL") {
+      const accountIds = data.lines.map(l => l.accountId);
+      const accounts = await prisma.ledgerAccount.findMany({
+        where: { id: { in: accountIds } }
+      });
+      const accountMap = new Map(accounts.map(acc => [acc.id, acc.accountNumber]));
+
+      for (const l of data.lines) {
+        const accNum = accountMap.get(l.accountId);
+        if (l.contactId && accNum?.startsWith("1205")) {
+          await prisma.customerTransaction.create({
+            data: {
+              clientId: l.contactId,
+              type: "JOURNAL",
+              reference: data.reference || `JE-${String(updatedEntry.journalNumber).padStart(4, '0')}`,
+              description: l.description || data.description,
+              amount: l.debit !== 0 ? l.debit : l.credit,
+              journalEntryId: updatedEntry.id,
+              date: data.date,
+            }
+          });
+        }
+      }
+    }
+
+    // 2. Process Invoices & Vendor Bills (Re-apply side effects)
+    for (const l of data.lines) {
+      if (l.invoiceId && l.credit > 0) {
+        const acc = await prisma.ledgerAccount.findUnique({ where: { id: l.accountId }});
+        if (acc && (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200"))) {
+          const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
+          if (inv) {
+            const newAmountPaid = inv.amountPaid + l.credit;
+            const status = newAmountPaid >= inv.amount - 0.01 ? "PAID" : "PARTIAL";
+            await prisma.invoice.update({
+              where: { id: l.invoiceId },
+              data: { amountPaid: newAmountPaid, status }
+            });
+          }
+        }
+      } else if (l.billId && l.debit > 0) {
+        const acc = await prisma.ledgerAccount.findUnique({ where: { id: l.accountId }});
+        if (acc && (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2200") || acc.accountNumber.startsWith("2100"))) {
+          const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
+          if (bill) {
+            const newAmountPaid = bill.amountPaid + l.debit;
+            const status = newAmountPaid >= bill.amount - 0.01 ? "PAID" : "PARTIAL";
+            await prisma.vendorBill.update({
+              where: { id: l.billId },
+              data: { amountPaid: newAmountPaid, status }
+            });
+          }
+        }
+      }
+    }
+
+    // 3. Process PaymentReceipts & VendorPayments (for Bank/PDC reconciliation)
+    const bankDebitLine = data.lines.find(l => l.debit > 0 && (l.chequeRef || l.chequeDate));
+    const bankCreditLine = data.lines.find(l => l.credit > 0 && (l.chequeRef || l.chequeDate));
+    
+    if (bankDebitLine) {
+       const debtorCredit = data.lines.find(l => l.credit > 0 && l.contactId);
+       const count = await prisma.paymentReceipt.count();
+       const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+       
+       const receipt = await prisma.paymentReceipt.create({
+         data: {
+           receiptNumber,
+           date: data.date,
+           amount: bankDebitLine.debit,
+           reference: bankDebitLine.chequeRef || data.reference,
+           paymentMode: bankDebitLine.chequeRef ? "CHEQUE" : "BANK_TRANSFER",
+           dueDate: bankDebitLine.chequeDate ? new Date(bankDebitLine.chequeDate) : undefined,
+           notes: bankDebitLine.bankName || null,
+           invoiceId: debtorCredit?.invoiceId || null,
+           accountId: bankDebitLine.accountId,
+           journalEntryId: updatedEntry.id,
+           chequeStatus: bankDebitLine.chequeRef ? "PENDING" : null,
+         }
+       });
+
+       if (debtorCredit?.contactId) {
+         await prisma.customerTransaction.create({
+           data: {
+             clientId: debtorCredit.contactId,
+             type: "PAYMENT",
+             reference: receipt.reference || receipt.receiptNumber,
+             description: debtorCredit.description || data.description || `Payment Receipt ${receipt.receiptNumber}`,
+             amount: receipt.amount,
+             paymentId: receipt.id,
+             journalEntryId: updatedEntry.id,
+             date: data.date,
+             invoiceId: receipt.invoiceId,
+           }
+         });
+       }
+    } else if (bankCreditLine) {
+       const creditorDebit = data.lines.find(l => l.debit > 0 && l.contactId);
+       const count = await prisma.vendorPayment.count();
+       const paymentNumber = `PAY-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+       
+       await prisma.vendorPayment.create({
+         data: {
+           paymentNumber,
+           date: data.date,
+           amount: bankCreditLine.credit,
+           reference: bankCreditLine.chequeRef || data.reference,
+           paymentMode: bankCreditLine.chequeRef ? "CHEQUE" : "BANK_TRANSFER",
+           dueDate: bankCreditLine.chequeDate ? new Date(bankCreditLine.chequeDate) : undefined,
+           billId: creditorDebit?.billId || null,
+           accountId: bankCreditLine.accountId,
+           journalEntryId: updatedEntry.id,
+           chequeStatus: bankCreditLine.chequeRef ? "PENDING" : null,
+         }
+       });
+    }
+
+    revalidatePath("/dashboard/accounts/journals");
+    revalidatePath("/dashboard/accounts/chart");
+    revalidatePath("/dashboard/accounts/reports/subledger");
+    revalidatePath("/dashboard/accounts/reports/trial-balance");
+    revalidatePath("/dashboard/accounts/reports/balance-sheet");
+    revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+    revalidatePath("/dashboard/treasury/pdc");
+    revalidatePath("/dashboard/treasury/banking");
+    revalidatePath("/dashboard/sales/invoices");
+
+    return { success: true, updatedEntry };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+

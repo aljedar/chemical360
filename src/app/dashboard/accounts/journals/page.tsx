@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma"
-import { columns } from "./columns"
+import { getColumns } from "./columns"
 import { DataTable } from "../../enquiries/data-table"
 import { FileText, Plus } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
@@ -68,7 +68,7 @@ export default async function JournalEntriesPage() {
 
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         <DataTable 
-          columns={columns} 
+          columns={getColumns({ accounts, clients, suppliers, invoices, bills })} 
           data={entries} 
           filterColumn="description" 
           searchPlaceholder="Search journal entries..." 

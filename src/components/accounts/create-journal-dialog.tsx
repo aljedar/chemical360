@@ -6,11 +6,11 @@ import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
 import { Button } from "@/components/ui/button"
 import { Dialog, DialogContent, DialogTrigger } from "@/components/ui/dialog"
-import { Plus, FileText, Calendar as CalendarIcon, Tag, AlignLeft, Hash, Minus, Trash2, Activity } from "lucide-react"
+import { Plus, FileText, Calendar as CalendarIcon, Tag, AlignLeft, Hash, Minus, Trash2, Activity, Loader2 } from "lucide-react"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
-import { createJournalEntry } from "@/app/actions/accounting"
+import { createJournalEntry, updateJournalEntry } from "@/app/actions/accounting"
 import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
@@ -54,20 +54,39 @@ export function CreateJournalDialog({
   clients = [],
   suppliers = [],
   invoices = [],
-  bills = []
+  bills = [],
+  initialData,
+  triggerButton,
+  onSuccess
 }: { 
   accounts: { id: string, name: string, accountNumber: string, type: string, parentId: string | null }[],
   clients?: { id: string, name: string }[],
   suppliers?: { id: string, name: string }[],
   invoices?: { id: string, invoiceNumber: string, amount: number, amountPaid: number, clientName: string | null }[],
-  bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[]
+  bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[],
+  initialData?: any,
+  triggerButton?: React.ReactNode,
+  onSuccess?: () => void
 }) {
   const [open, setOpen] = React.useState(false)
   const [comboboxStates, setComboboxStates] = React.useState<Record<number, boolean>>({})
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
-    defaultValues: {
+    defaultValues: initialData ? {
+      date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+      reference: initialData.reference || "",
+      description: initialData.description || "",
+      lines: initialData.lines.map((l: any) => ({
+        accountId: l.accountId || "",
+        description: l.description || "",
+        debit: l.debit || 0,
+        credit: l.credit || 0,
+        contactId: l.contactId || undefined,
+        invoiceId: l.invoiceId || undefined,
+        billId: l.billId || undefined,
+      }))
+    } : {
       date: new Date().toISOString().split('T')[0],
       reference: "",
       description: "",
@@ -104,23 +123,34 @@ export function CreateJournalDialog({
     }
 
     try {
-      const res = await createJournalEntry({
-        date: new Date(values.date),
-        reference: values.reference || undefined,
-        description: values.description,
-        lines: values.lines
-      })
+      let res;
+      if (initialData?.id) {
+        res = await updateJournalEntry(initialData.id, {
+          date: new Date(values.date),
+          reference: values.reference || undefined,
+          description: values.description,
+          lines: values.lines
+        })
+      } else {
+        res = await createJournalEntry({
+          date: new Date(values.date),
+          reference: values.reference || undefined,
+          description: values.description,
+          lines: values.lines
+        })
+      }
 
       if (!res.success) {
         toast.error(res.error)
         return
       }
 
-      toast.success("Journal Entry posted successfully")
+      toast.success(initialData?.id ? "Journal Entry updated successfully" : "Journal Entry posted successfully")
       setOpen(false)
       form.reset()
+      if (onSuccess) onSuccess()
     } catch (error) {
-      toast.error("Failed to create journal entry")
+      toast.error(initialData?.id ? "Failed to update journal entry" : "Failed to create journal entry")
       console.error(error)
     }
   }
@@ -130,9 +160,11 @@ export function CreateJournalDialog({
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="rounded-xl h-12 bg-[#17686F] hover:bg-[#125359] text-white font-bold uppercase tracking-widest text-[11px] px-8 shadow-lg shadow-[#17686F]/20 flex items-center gap-3 border-0 transition-all">
-          <Plus className="h-5 w-5" /> Manual Entry
-        </Button>
+        {triggerButton || (
+          <Button className="rounded-xl h-12 bg-[#17686F] hover:bg-[#125359] text-white font-bold uppercase tracking-widest text-[11px] px-8 shadow-lg shadow-[#17686F]/20 flex items-center gap-3 border-0 transition-all">
+            <Plus className="h-5 w-5" /> Manual Entry
+          </Button>
+        )}
       </DialogTrigger>
       <DialogContent className="max-w-4xl bg-white rounded-[2rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
         <div className="bg-[#17686F] p-8 text-white relative shrink-0">
@@ -141,8 +173,8 @@ export function CreateJournalDialog({
                  <FileText className="h-6 w-6 text-emerald-400" />
               </div>
               <div>
-                 <h2 className="text-2xl font-black tracking-tight">Post Journal Entry</h2>
-                 <p className="text-white/60 text-sm font-medium">Record a manual double-entry transaction</p>
+                 <h2 className="text-2xl font-black tracking-tight">{initialData?.id ? "Edit Journal Entry" : "Post Journal Entry"}</h2>
+                 <p className="text-white/60 text-sm font-medium">{initialData?.id ? "Modify the double-entry transaction" : "Record a manual double-entry transaction"}</p>
               </div>
            </div>
         </div>
@@ -526,20 +558,16 @@ export function CreateJournalDialog({
               </div>
 
               <div className="pt-4 flex justify-end gap-4 shrink-0">
-                <Button 
-                  type="button" 
-                  variant="ghost" 
-                  onClick={() => setOpen(false)}
-                  className="h-12 font-bold uppercase text-[11px] tracking-widest text-slate-400 hover:text-[#2D3436] transition-all px-8 rounded-2xl"
-                >
-                  Cancel
+                <Button type="button" variant="ghost" onClick={() => setOpen(false)} className="rounded-xl px-8 font-bold h-12 text-[#1D3534]">
+                  CANCEL
                 </Button>
                 <Button 
-                   type="submit" 
-                   disabled={!isBalanced || totalDebit === 0}
-                   className="h-12 rounded-2xl bg-[#17686F] hover:bg-[#125359] text-white font-bold uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 px-8 disabled:opacity-50"
+                  type="submit" 
+                  disabled={form.formState.isSubmitting}
+                  className="rounded-xl bg-[#17686F] hover:bg-[#125359] text-white px-8 font-bold tracking-widest uppercase text-xs h-12 shadow-lg shadow-[#17686F]/20 flex items-center gap-2"
                 >
-                   Post Journal
+                  {form.formState.isSubmitting && <Loader2 className="h-4 w-4 animate-spin" />}
+                  {initialData?.id ? "UPDATE ENTRY" : "POST ENTRY"}
                 </Button>
               </div>
             </form>
