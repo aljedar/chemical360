@@ -2,14 +2,21 @@ import { prisma } from "@/lib/prisma"
 import { columns } from "./columns"
 import { DataTable } from "../../enquiries/data-table"
 import { CreateAccountDialog } from "@/components/accounts/create-account-dialog"
-import { BookOpen, Import } from "lucide-react"
+import { BookOpen, Import, Eye } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
 
 export const dynamic = "force-dynamic"
 
-export default async function ChartOfAccountsPage() {
+export default async function ChartOfAccountsPage({
+  searchParams
+}: {
+  searchParams: { showInactive?: string }
+}) {
+  const showInactive = searchParams.showInactive === "true"
+
   let accounts = await prisma.ledgerAccount.findMany({
+    where: showInactive ? {} : { isActive: true },
     orderBy: {
       createdAt: 'desc'
     },
@@ -70,6 +77,7 @@ export default async function ChartOfAccountsPage() {
     ];
     await prisma.ledgerAccount.createMany({ data: mainCategoriesList });
     accounts = await prisma.ledgerAccount.findMany({
+      where: showInactive ? {} : { isActive: true },
       orderBy: { createdAt: 'desc' },
       include: {
         journalLines: {
@@ -167,6 +175,11 @@ export default async function ChartOfAccountsPage() {
           </Button>
           <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 hover:text-[#17686F] hover:border-[#17686F]/30 transition-all shadow-sm font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
             <Import className="h-4 w-4" /> CSV Import
+          </Button>
+          <Button asChild variant="outline" className={`h-12 border-slate-200 rounded-xl hover:bg-slate-50 transition-all shadow-sm font-bold uppercase tracking-widest text-[11px] px-6 gap-2 ${showInactive ? 'bg-slate-100 text-slate-800' : 'text-slate-500'}`}>
+            <a href={`/dashboard/accounts/chart${showInactive ? '' : '?showInactive=true'}`}>
+              <Eye className="h-4 w-4" /> {showInactive ? "Hide Inactive" : "Show Inactive"}
+            </a>
           </Button>
           <CreateAccountDialog mainCategories={mainCategoriesList} />
         </div>

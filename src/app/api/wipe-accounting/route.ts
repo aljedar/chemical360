@@ -16,7 +16,6 @@ export async function GET(request: Request) {
     let deletedVendorBills = 0;
     let deletedJournalLines = 0;
     let deletedJournalEntries = 0;
-    let deletedLedgerAccounts = 0;
 
     // Delete in reverse dependency order
     const vp = await prisma.vendorPayment.deleteMany({});
@@ -34,9 +33,6 @@ export async function GET(request: Request) {
     const je = await prisma.journalEntry.deleteMany({});
     deletedJournalEntries = je.count;
 
-    const la = await prisma.ledgerAccount.deleteMany({});
-    deletedLedgerAccounts = la.count;
-
     return NextResponse.json({ 
       success: true, 
       message: "Accounting data completely wiped and reset",
@@ -45,8 +41,7 @@ export async function GET(request: Request) {
         deletedPaymentReceipts,
         deletedVendorBills,
         deletedJournalLines,
-        deletedJournalEntries,
-        deletedLedgerAccounts
+        deletedJournalEntries
       }
     })
   } catch (error: any) {

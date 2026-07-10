@@ -142,28 +142,26 @@ export async function updateLedgerAccount(id: string, data: {
 
 export async function deleteLedgerAccount(id: string) {
   try {
-    // Check if there are any journal lines
-    const linesCount = await prisma.journalLine.count({
-      where: { accountId: id }
+    // Soft deactivate instead of hard delete
+    const account = await prisma.ledgerAccount.update({
+      where: { id },
+      data: { isActive: false }
     });
-
-    if (linesCount > 0) {
-      // Soft deactivate instead of delete
-      const account = await prisma.ledgerAccount.update({
-        where: { id },
-        data: { isActive: false }
-      });
-      revalidatePath("/dashboard/accounts/chart");
-      return { success: true, deactivated: true, account };
-    }
-
-    // Safe to delete completely
-    await prisma.ledgerAccount.delete({
-      where: { id }
-    });
-
     revalidatePath("/dashboard/accounts/chart");
-    return { success: true, deleted: true };
+    return { success: true, deactivated: true, account };
+  } catch (error: any) {
+    return { success: false, error: error.message };
+  }
+}
+
+export async function restoreLedgerAccount(id: string) {
+  try {
+    const account = await prisma.ledgerAccount.update({
+      where: { id },
+      data: { isActive: true }
+    });
+    revalidatePath("/dashboard/accounts/chart");
+    return { success: true, restored: true, account };
   } catch (error: any) {
     return { success: false, error: error.message };
   }

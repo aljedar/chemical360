@@ -5,8 +5,9 @@ import { Hash, AlignLeft, Layers, Tag, CheckCircle2, XCircle, Eye, Trash2 } from
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { EditAccountDialog } from "@/components/accounts/edit-account-dialog"
-import { deleteLedgerAccount } from "@/app/actions/accounting"
+import { deleteLedgerAccount, restoreLedgerAccount } from "@/app/actions/accounting"
 import { toast } from "sonner"
+import { RotateCcw } from "lucide-react"
 
 export type LedgerAccountRow = {
   id: string
@@ -15,6 +16,7 @@ export type LedgerAccountRow = {
   type: string
   subType: string | null
   isActive: boolean
+  isControlAccount: boolean
   balance: number
 }
 
@@ -137,28 +139,51 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
 
           <EditAccountDialog account={account} />
 
-          <Button 
-            variant="ghost" 
-            size="icon" 
-            className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
-            title="Delete/Deactivate Account"
-            onClick={async () => {
-              if (confirm(`Are you sure you want to delete or deactivate account ${account.accountNumber}?`)) {
-                const res = await deleteLedgerAccount(account.id);
-                if (res.success) {
-                  if (res.deactivated) {
-                    toast.success("Account deactivated (it contains transaction history).");
+          {!account.isActive && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 text-blue-500 hover:text-blue-600 hover:bg-blue-50 rounded-lg transition-colors"
+              title="Restore Account"
+              onClick={async () => {
+                if (confirm(`Are you sure you want to restore account ${account.accountNumber}?`)) {
+                  const res = await restoreLedgerAccount(account.id);
+                  if (res.success) {
+                    toast.success("Account restored successfully.");
                   } else {
-                    toast.success("Account deleted successfully.");
+                    toast.error(res.error || "Failed to process request");
                   }
-                } else {
-                  toast.error(res.error || "Failed to process request");
                 }
-              }
-            }}
-          >
-            <Trash2 className="h-4 w-4" />
-          </Button>
+              }}
+            >
+              <RotateCcw className="h-4 w-4" />
+            </Button>
+          )}
+
+          {!account.isControlAccount && account.isActive && (
+            <Button 
+              variant="ghost" 
+              size="icon" 
+              className="h-8 w-8 text-rose-500 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-colors"
+              title="Delete/Deactivate Account"
+              onClick={async () => {
+                if (confirm(`Are you sure you want to delete or deactivate account ${account.accountNumber}?`)) {
+                  const res = await deleteLedgerAccount(account.id);
+                  if (res.success) {
+                    if (res.deactivated) {
+                      toast.success("Account deactivated (it contains transaction history).");
+                    } else {
+                      toast.success("Account deleted successfully.");
+                    }
+                  } else {
+                    toast.error(res.error || "Failed to process request");
+                  }
+                }
+              }}
+            >
+              <Trash2 className="h-4 w-4" />
+            </Button>
+          )}
         </div>
       )
     },
