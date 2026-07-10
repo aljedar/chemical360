@@ -229,7 +229,7 @@ model DeliveryOrder {
   remarks        String?
   authorizedByName      String?
   authorizedBySignature String?
-  jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
   items          DeliveryOrderItem[]
   invoices       Invoice[]
 }
@@ -463,7 +463,7 @@ model Invoice {
   authorizedByName      String?
   authorizedBySignature String?
 
-  jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
   quotation       Quotation?     @relation(fields: [quotationId], references: [id])
   deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])
   items           InvoiceItem[]
@@ -953,7 +953,7 @@ model CustomerTransaction {
   journalEntryId String?
   createdAt      DateTime @default(now())
   client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
-  invoice        Invoice?        @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
-  payment        PaymentReceipt? @relation(fields: [paymentId], references: [id], onDelete: SetNull)
-  journalEntry   JournalEntry?   @relation(fields: [journalEntryId], references: [id], onDelete: SetNull)
+  invoice        Invoice?        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
+  payment        PaymentReceipt? @relation(fields: [paymentId], references: [id], onDelete: Cascade)
+  journalEntry   JournalEntry?   @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
 }

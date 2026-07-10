@@ -323,11 +323,30 @@ export async function updateInvoiceStatus(id: string, status: string) {
 }
 
 export async function deleteInvoice(id: string) {
-  await prisma.invoice.delete({
-    where: { id }
-  })
-  revalidatePath("/dashboard/invoices")
-  return { success: true }
+  await prisma.$transaction(async (tx) => {
+    // Find if there is a Journal Entry auto-generated for this invoice
+    const autoJournal = await tx.journalEntry.findFirst({
+      where: {
+        sourceType: "INVOICE",
+        sourceId: id
+      }
+    });
+
+    // If an auto-journal exists, delete it first (this will cascade to its JournalLines)
+    if (autoJournal) {
+      await tx.journalEntry.delete({
+        where: { id: autoJournal.id }
+      });
+    }
+
+    // Now delete the invoice (this will now cascade to CustomerTransactions because of Phase 1 Schema changes)
+    await tx.invoice.delete({
+      where: { id }
+    });
+  });
+  
+  revalidatePath("/dashboard/invoices");
+  return { success: true };
 }
 
 export async function reviseProformaInvoice(id: string, updates: { 
