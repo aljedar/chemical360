@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 import * as React from "react"
 import { useState } from "react"
 import { reviseDeliveryOrder } from "@/app/actions/delivery-order"
@@ -30,7 +30,7 @@ export function ReviseDeliveryOrderDialog({ deliveryOrder }: { deliveryOrder: an
       if (res.success) {
         toast.success("Delivery Order revised successfully")
         setOpen(false)
-        router.push(/dashboard/delivery-orders/ + res.newDeliveryOrderId)
+        router.push("/dashboard/delivery-orders/" + res.newDeliveryOrderId)
       } else {
         toast.error(res.error || "Failed to revise DO")
       }

@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 import * as React from "react"
 import { useState } from "react"
 import { issueCreditNote } from "@/app/actions/invoice"
@@ -23,7 +23,7 @@ export function IssueCreditNoteDialog({ invoice }: { invoice: any }) {
       if (res.success) {
         toast.success("Credit Note issued successfully")
         setOpen(false)
-        router.push(/dashboard/invoices/ + res.creditNoteId)
+        router.push("/dashboard/invoices/" + res.creditNoteId)
       } else {
         toast.error(res.error || "Failed to issue credit note")
       }

@@ -1,4 +1,4 @@
-﻿"use client"
+"use client"
 import * as React from "react"
 import { useState } from "react"
 import { reviseInvoice } from "@/app/actions/invoice"
@@ -33,7 +33,7 @@ export function ReviseInvoiceDialog({ invoice }: { invoice: any }) {
       if (res.success) {
         toast.success("Invoice revised successfully")
         setOpen(false)
-        router.push(/dashboard/invoices/ + res.newInvoiceId)
+        router.push("/dashboard/invoices/" + res.newInvoiceId)
       } else {
         toast.error(res.error || "Failed to revise invoice")
       }

@@ -1153,7 +1153,7 @@ export async function generateCreditNoteJournalEntry(invoiceId: string) {
   });
 
   if (!arAcc || !salesAcc || !vatAcc) {
-    console.error(generateCreditNoteJournalEntry: Missing core accounts);
+    console.error("generateCreditNoteJournalEntry: Missing core accounts");
     return null;
   }
 

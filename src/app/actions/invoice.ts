@@ -593,7 +593,7 @@ export async function issueCreditNote(invoiceId: string) {
   await generateCreditNoteJournalEntry(cn.id);
 
   revalidatePath("/dashboard/invoices");
-  revalidatePath(/dashboard/invoices/ + original.id);
+  revalidatePath("/dashboard/invoices/" + original.id);
   
   return { success: true, creditNoteId: cn.id };
 }
