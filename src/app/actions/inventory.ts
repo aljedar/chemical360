@@ -103,10 +103,42 @@ export async function processGRN(data: {
         })
       }
 
+      // Re-evaluate PO delivery status
+      const po = await tx.purchaseOrder.findUnique({
+        where: { id: data.poId },
+        include: { items: true }
+      })
+
+      if (po && po.items.length > 0) {
+        let allDelivered = true
+        let anyReceived = false
+
+        for (const pi of po.items) {
+          if (pi.receivedQty >= pi.qty) {
+            anyReceived = true
+          } else if (pi.receivedQty > 0) {
+            anyReceived = true
+            allDelivered = false
+          } else {
+            allDelivered = false
+          }
+        }
+
+        const newDeliveryStatus = allDelivered ? "DELIVERED" : (anyReceived ? "PARTIAL" : "PENDING")
+        
+        if (po.deliveryStatus !== newDeliveryStatus) {
+          await tx.purchaseOrder.update({
+            where: { id: data.poId },
+            data: { deliveryStatus: newDeliveryStatus }
+          })
+        }
+      }
+
       return newGrn
     })
 
     revalidatePath("/dashboard/stock")
+    revalidatePath("/dashboard/procurement")
     return { success: true, grn }
   } catch (error: any) {
     console.error("GRN Processing Error:", error)
