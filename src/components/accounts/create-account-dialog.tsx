@@ -30,35 +30,30 @@ import {
 import { Input } from "@/components/ui/input"
 import { createLedgerAccount } from "@/app/actions/accounting"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Check, ChevronsUpDown } from "lucide-react"
 
 const formSchema = z.object({
-  parentId: z.string().optional(),
-  accountNumber: z.string().optional(),
+  parentId: z.string().min(1, "Please select a main category."),
   name: z.string().min(1, "Account name is required"),
   type: z.string().min(1, "Type is required"),
   subType: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),
   address: z.string().optional()
-}).refine(data => {
-  // If parentId is not set, accountNumber is required
-  if (!data.parentId && !data.accountNumber) return false;
-  return true;
-}, {
-  message: "Account code is required if this is a Main Category",
-  path: ["accountNumber"]
 })
 
 type FormValues = z.infer<typeof formSchema>
 
 export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: any[] }) {
   const [open, setOpen] = React.useState(false)
+  const [comboboxOpen, setComboboxOpen] = React.useState(false)
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      parentId: "none",
-      accountNumber: "",
       name: "",
       type: "ASSET",
       subType: "",
@@ -88,11 +83,10 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
   async function onSubmit(values: FormValues) {
     try {
       const res = await createLedgerAccount({
-        accountNumber: values.parentId !== "none" ? undefined : values.accountNumber,
         name: values.name,
         type: values.type,
         subType: values.subType || undefined,
-        parentId: values.parentId !== "none" ? values.parentId : undefined,
+        parentId: values.parentId,
         email: values.email || undefined,
         phone: values.phone || undefined,
         address: values.address || undefined
@@ -146,27 +140,66 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                   control={form.control}
                   name="parentId"
                   render={({ field }) => (
-                    <FormItem className="col-span-2">
+                    <FormItem className="col-span-2 flex flex-col">
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <Network className="h-3 w-3 text-[#17686F]" /> Main Category (Parent)
                       </FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger className={inputStyle}>
-                            <SelectValue placeholder="Select Main Category" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent className="max-h-64 rounded-xl border border-slate-100 bg-white shadow-xl">
-                          <SelectItem value="none" className="font-bold text-xs text-[#17686F]">-- This is a new Main Category --</SelectItem>
-                          {mainCategories.map(cat => (
-                            <SelectItem key={cat.id} value={cat.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
-                              <span className="font-mono text-[#17686F]">{cat.accountNumber}</span>
-                              {" — "}
-                              {cat.name}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
+                      <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+                        <PopoverTrigger asChild>
+                          <FormControl>
+                            <Button
+                              variant="outline"
+                              role="combobox"
+                              aria-expanded={comboboxOpen}
+                              className={cn(
+                                "justify-between w-full rounded-xl h-12 bg-white border border-slate-100 text-[#1D3534] px-4 hover:bg-slate-50 font-bold text-xs",
+                                !field.value && "text-slate-400 font-normal"
+                              )}
+                            >
+                              {field.value
+                                ? (() => {
+                                    const c = mainCategories.find((cat) => cat.id === field.value);
+                                    return c ? `${c.accountNumber} — ${c.name}` : "Select Main Category";
+                                  })()
+                                : "Select Main Category..."}
+                              <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                            </Button>
+                          </FormControl>
+                        </PopoverTrigger>
+                        <PopoverContent className="w-[450px] p-0 rounded-xl border border-slate-100 shadow-xl" align="start">
+                          <Command filter={(value, search) => {
+                            if (value.toLowerCase().includes(search.toLowerCase())) return 1;
+                            return 0;
+                          }}>
+                            <CommandInput placeholder="Search category name or code..." className="text-xs" />
+                            <CommandEmpty className="text-xs p-4 text-center text-slate-500">No category found.</CommandEmpty>
+                            <CommandGroup>
+                              <CommandList className="max-h-[300px] overflow-y-auto">
+                                {mainCategories.map((cat) => (
+                                  <CommandItem
+                                    key={cat.id}
+                                    value={`${cat.accountNumber} ${cat.name}`}
+                                    onSelect={() => {
+                                      form.setValue("parentId", cat.id);
+                                      setComboboxOpen(false);
+                                    }}
+                                    className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5"
+                                  >
+                                    <Check
+                                      className={cn(
+                                        "mr-2 h-4 w-4 text-[#17686F]",
+                                        cat.id === field.value ? "opacity-100" : "opacity-0"
+                                      )}
+                                    />
+                                    <span className="font-mono text-[#17686F] mr-2">{cat.accountNumber}</span>
+                                    {cat.name}
+                                  </CommandItem>
+                                ))}
+                              </CommandList>
+                            </CommandGroup>
+                          </Command>
+                        </PopoverContent>
+                      </Popover>
                       <FormDescription className="text-[10px] ml-1 mt-1 font-semibold text-slate-400">
                         Select a category to automatically assign the next 8-digit code.
                       </FormDescription>
@@ -174,30 +207,12 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                     </FormItem>
                   )}
                 />
-
-                {selectedParentId === "none" && (
-                  <FormField
-                    control={form.control}
-                    name="accountNumber"
-                    render={({ field }) => (
-                      <FormItem>
-                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
-                          <Hash className="h-3 w-3 text-[#17686F]" /> 4-Digit Code
-                        </FormLabel>
-                        <FormControl>
-                          <Input placeholder="e.g. 1101" className={inputStyle} {...field} />
-                        </FormControl>
-                        <FormMessage className="text-red-500 font-bold text-[10px] uppercase" />
-                      </FormItem>
-                    )}
-                  />
-                )}
                 
                 <FormField
                   control={form.control}
                   name="name"
                   render={({ field }) => (
-                    <FormItem className={selectedParentId !== "none" ? "col-span-2" : ""}>
+                    <FormItem className="col-span-2">
                       <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                         <AlignLeft className="h-3 w-3 text-[#17686F]" /> Account Name
                       </FormLabel>

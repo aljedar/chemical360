@@ -12,6 +12,10 @@ import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { createJournalEntry } from "@/app/actions/accounting"
 import { toast } from "sonner"
+import { cn } from "@/lib/utils"
+import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
+import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
+import { Check, ChevronsUpDown } from "lucide-react"
 
 const lineSchema = z.object({
   accountId: z.string().min(1, "Account is required"),
@@ -46,7 +50,7 @@ const formSchema = z.object({
 type FormValues = z.infer<typeof formSchema>
 
 export function CreateJournalDialog({ 
-  accounts,
+  accounts = [],
   clients = [],
   suppliers = [],
   invoices = [],
@@ -59,6 +63,7 @@ export function CreateJournalDialog({
   bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[]
 }) {
   const [open, setOpen] = React.useState(false)
+  const [comboboxStates, setComboboxStates] = React.useState<Record<number, boolean>>({})
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -226,39 +231,93 @@ export function CreateJournalDialog({
                             control={form.control}
                             name={`lines.${index}.accountId`}
                             render={({ field }) => (
-                              <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                <FormControl>
-                                  <SelectTrigger className={inputStyle}>
-                                    <SelectValue placeholder="Select account..." />
-                                  </SelectTrigger>
-                                </FormControl>
-                                <SelectContent className="max-h-[300px]">
-                                   {groupedParents.map(parent => (
-                                     <SelectGroup key={parent.id}>
-                                       <SelectLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 bg-slate-50/80 py-2 px-3">
-                                         <span className="font-mono mr-1 text-slate-300">{parent.accountNumber}</span>
-                                         {parent.name}
-                                       </SelectLabel>
-                                       {childAccounts
-                                         .filter(a => a.parentId === parent.id)
-                                         .map(child => (
-                                           <SelectItem key={child.id} value={child.id} className="text-xs font-bold pl-6">
-                                             <span className="font-mono text-[#17686F]">{child.accountNumber}</span>
-                                             {" — "}
-                                             {child.name}
-                                           </SelectItem>
-                                         ))}
-                                     </SelectGroup>
-                                   ))}
-                                   {ungroupedAccounts.map(acc => (
-                                     <SelectItem key={acc.id} value={acc.id} className="text-xs font-bold">
-                                       <span className="font-mono text-[#17686F]">{acc.accountNumber}</span>
-                                       {" — "}
-                                       {acc.name}
-                                     </SelectItem>
-                                   ))}
-                                </SelectContent>
-                              </Select>
+                              <Popover 
+                                open={comboboxStates[index] || false} 
+                                onOpenChange={(isOpen) => setComboboxStates(prev => ({ ...prev, [index]: isOpen }))}
+                              >
+                                <PopoverTrigger asChild>
+                                  <FormControl>
+                                    <Button
+                                      variant="outline"
+                                      role="combobox"
+                                      aria-expanded={comboboxStates[index] || false}
+                                      className={cn(
+                                        "justify-between w-full rounded-xl h-12 bg-white border border-slate-100 text-[#1D3534] px-4 hover:bg-slate-50 font-bold text-xs truncate",
+                                        !field.value && "text-slate-400 font-normal"
+                                      )}
+                                    >
+                                      {field.value
+                                        ? (() => {
+                                            const c = accounts.find((cat) => cat.id === field.value);
+                                            return c ? `${c.accountNumber} — ${c.name}` : "Select account";
+                                          })()
+                                        : "Select account..."}
+                                      <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                    </Button>
+                                  </FormControl>
+                                </PopoverTrigger>
+                                <PopoverContent className="w-[450px] p-0 rounded-xl border border-slate-100 shadow-xl" align="start">
+                                  <Command filter={(value, search) => {
+                                    if (value.toLowerCase().includes(search.toLowerCase())) return 1;
+                                    return 0;
+                                  }}>
+                                    <CommandInput placeholder="Search account name or code..." className="text-xs" />
+                                    <CommandEmpty className="text-xs p-4 text-center text-slate-500">No account found.</CommandEmpty>
+                                    <CommandList className="max-h-[300px] overflow-y-auto">
+                                      {groupedParents.map(parent => (
+                                        <CommandGroup key={parent.id} heading={`${parent.accountNumber} — ${parent.name}`}>
+                                          {childAccounts
+                                            .filter(a => a.parentId === parent.id)
+                                            .map(child => (
+                                              <CommandItem
+                                                key={child.id}
+                                                value={`${child.accountNumber} ${child.name}`}
+                                                onSelect={() => {
+                                                  form.setValue(`lines.${index}.accountId`, child.id);
+                                                  setComboboxStates(prev => ({ ...prev, [index]: false }));
+                                                }}
+                                                className="font-bold text-xs cursor-pointer pl-6 focus:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5"
+                                              >
+                                                <Check
+                                                  className={cn(
+                                                    "mr-2 h-4 w-4 text-[#17686F]",
+                                                    child.id === field.value ? "opacity-100" : "opacity-0"
+                                                  )}
+                                                />
+                                                <span className="font-mono text-[#17686F] mr-2">{child.accountNumber}</span>
+                                                {child.name}
+                                              </CommandItem>
+                                            ))}
+                                        </CommandGroup>
+                                      ))}
+                                      {ungroupedAccounts.length > 0 && (
+                                        <CommandGroup heading="Ungrouped Accounts">
+                                          {ungroupedAccounts.map(acc => (
+                                            <CommandItem
+                                              key={acc.id}
+                                              value={`${acc.accountNumber} ${acc.name}`}
+                                              onSelect={() => {
+                                                form.setValue(`lines.${index}.accountId`, acc.id);
+                                                setComboboxStates(prev => ({ ...prev, [index]: false }));
+                                              }}
+                                              className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5"
+                                            >
+                                              <Check
+                                                className={cn(
+                                                  "mr-2 h-4 w-4 text-[#17686F]",
+                                                  acc.id === field.value ? "opacity-100" : "opacity-0"
+                                                )}
+                                              />
+                                              <span className="font-mono text-[#17686F] mr-2">{acc.accountNumber}</span>
+                                              {acc.name}
+                                            </CommandItem>
+                                          ))}
+                                        </CommandGroup>
+                                      )}
+                                    </CommandList>
+                                  </Command>
+                                </PopoverContent>
+                              </Popover>
                             )}
                           />
                         </div>
