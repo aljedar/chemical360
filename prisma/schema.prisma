@@ -432,6 +432,7 @@ model StockMovement {
 enum InvoiceType {
   TAX
   PROFORMA
+  CREDIT_NOTE
 }
 
 model Invoice {
@@ -442,6 +443,7 @@ model Invoice {
   jobOrderId      String?
   quotationId     String?
   deliveryOrderId String?
+  parentInvoiceId String?
   amount          Float
   vatAmount       Float          @default(0.0)
   amountPaid      Float          @default(0.0)

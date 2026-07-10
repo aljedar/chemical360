@@ -149,23 +149,53 @@ export async function signDeliveryOrder(id: string, data: { authorizedByName: st
   }
 }
 
-export async function reviseDeliveryOrder(id: string) {
+export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemId: string, qtyDelivered: number }[]) {
   try {
-    const doRecord = await prisma.deliveryOrder.findUnique({ where: { id } })
+    const doRecord = await prisma.deliveryOrder.findUnique({ 
+      where: { id },
+      include: { items: true }
+    })
     if (!doRecord) throw new Error("DO not found")
 
-    const updated = await prisma.deliveryOrder.update({
-      where: { id },
-      data: {
-        revision: { increment: 1 },
-        status: "DRAFT",
-        authorizedByName: null,
-        authorizedBySignature: null,
-      }
+    const newRevisionNumber = doRecord.revision + 1
+    const baseDoNumber = doRecord.doNumber.split(' REV')[0]
+    const newDoNumber = `${baseDoNumber} REV${newRevisionNumber}`
+
+    const itemsToCreate = newItems && newItems.length > 0 
+      ? newItems 
+      : doRecord.items.map(item => ({
+          jobOrderItemId: item.jobOrderItemId,
+          qtyDelivered: item.qtyDelivered
+        }))
+
+    const newDO = await prisma.$transaction(async (tx) => {
+      // Create new DO
+      const createdDO = await tx.deliveryOrder.create({
+        data: {
+          doNumber: newDoNumber,
+          revision: newRevisionNumber,
+          jobOrderId: doRecord.jobOrderId,
+          date: doRecord.date,
+          remarks: doRecord.remarks,
+          status: "DRAFT", // New revision starts as DRAFT
+          items: {
+            create: itemsToCreate
+          }
+        }
+      })
+
+      // Mark old DO as REVISED
+      await tx.deliveryOrder.update({
+        where: { id },
+        data: { status: "REVISED" }
+      })
+
+      return createdDO
     })
+
     revalidatePath("/dashboard/delivery-orders")
     revalidatePath(`/dashboard/delivery-orders/${id}`)
-    return { success: true, deliveryOrder: updated }
+    return { success: true, newDeliveryOrderId: newDO.id }
   } catch (error: any) {
     console.error("Failed to revise DO:", error)
     return { success: false, error: error.message }

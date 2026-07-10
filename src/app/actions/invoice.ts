@@ -444,25 +444,156 @@ export async function signInvoice(id: string, data: { authorizedByName: string; 
   }
 }
 
-export async function reviseInvoice(id: string) {
+export async function reviseInvoice(id: string, newItems?: any[]) {
   try {
-    const invoice = await prisma.invoice.findUnique({ where: { id } })
-    if (!invoice) throw new Error("Invoice not found")
-
-    const updated = await prisma.invoice.update({
+    const invoice = await prisma.invoice.findUnique({ 
       where: { id },
-      data: {
-        revision: { increment: 1 },
-        status: "DRAFT",
-        authorizedByName: null,
-        authorizedBySignature: null,
-      }
+      include: { items: true, journalLines: { include: { journalEntry: true } } }
     })
+    if (!invoice) throw new Error("Invoice not found")
+    
+    if (invoice.amountPaid > 0) {
+      throw new Error("Cannot revise an invoice that has applied payments. Please issue a Credit Note.")
+    }
+
+    // Handle Ledger Reversals if it was already approved
+    if (invoice.status === "APPROVED" && invoice.type === "TAX") {
+      const { reverseJournalEntry } = await import("@/app/actions/accounting")
+      const originalJournalEntry = invoice.journalLines[0]?.journalEntry
+      if (originalJournalEntry) {
+         try {
+           await reverseJournalEntry(originalJournalEntry.id, new Date(), "Reversed due to Invoice Revision")
+         } catch(e) {
+           console.error("Failed to reverse journal entry:", e)
+           // We might still want to proceed, or fail here. Let's proceed and just log it.
+         }
+      }
+    }
+
+    const newRevisionNumber = invoice.revision + 1
+    const baseInvoiceNumber = invoice.invoiceNumber.split('-REV')[0]
+    const newInvoiceNumber = `${baseInvoiceNumber}-REV${newRevisionNumber}`
+
+    // Calculate new amounts if newItems provided
+    let newAmount = invoice.amount
+    let newVatAmount = invoice.vatAmount
+    let itemsToCreate = invoice.items.map(item => ({
+      jobOrderItemId: item.jobOrderItemId,
+      description: item.description,
+      unit: item.unit,
+      unitPrice: item.unitPrice,
+      quantity: item.quantity,
+      total: item.total
+    }))
+
+    if (newItems && newItems.length > 0) {
+      const subtotal = newItems.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0)
+      newVatAmount = subtotal * 0.05
+      newAmount = subtotal + newVatAmount
+      itemsToCreate = newItems.map(item => ({
+        jobOrderItemId: item.jobOrderItemId,
+        description: item.description,
+        unit: item.unit,
+        unitPrice: item.unitPrice,
+        quantity: item.quantity,
+        total: item.quantity * item.unitPrice
+      }))
+    }
+
+    const newInvoice = await prisma.$transaction(async (tx) => {
+      // Create new Revision
+      const created = await tx.invoice.create({
+        data: {
+          invoiceNumber: newInvoiceNumber,
+          revision: newRevisionNumber,
+          type: invoice.type,
+          jobOrderId: invoice.jobOrderId,
+          quotationId: invoice.quotationId,
+          deliveryOrderId: invoice.deliveryOrderId,
+          amount: newAmount,
+          vatAmount: newVatAmount,
+          status: "DRAFT", // New revision starts as DRAFT
+          paymentTerms: invoice.paymentTerms,
+          deliveryTerms: invoice.deliveryTerms,
+          dueDate: invoice.dueDate,
+          items: {
+            create: itemsToCreate
+          }
+        }
+      })
+
+      // Update old invoice status
+      await tx.invoice.update({
+        where: { id },
+        data: { status: "REVISED" }
+      })
+
+      return created
+    })
+
     revalidatePath("/dashboard/invoices")
     revalidatePath(`/dashboard/invoices/${id}`)
-    return { success: true, invoice: updated }
+    return { success: true, newInvoiceId: newInvoice.id }
   } catch (error: any) {
     console.error("Failed to revise invoice:", error)
     return { success: false, error: error.message }
   }
+}
+export async function issueCreditNote(invoiceId: string) {
+  const original = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    include: { items: true }
+  });
+
+  if (!original) throw new Error("Original invoice not found");
+  if (original.type === "CREDIT_NOTE") throw new Error("Cannot issue a credit note for a credit note");
+
+  const yearStr = new Date().getFullYear().toString().slice(-2);
+  const existingNotes = await prisma.invoice.findMany({
+    where: { invoiceNumber: { startsWith: "JSF-CN-" + yearStr + "-" } },
+    select: { invoiceNumber: true }
+  });
+
+  let maxSeq = 0;
+  existingNotes.forEach(note => {
+    const parts = note.invoiceNumber.split('-');
+    if (parts.length >= 4) {
+      const num = parseInt(parts[3], 10);
+      if (!isNaN(num)) maxSeq = Math.max(maxSeq, num);
+    }
+  });
+  const nextNum = maxSeq + 1;
+  const cnNumber = "JSF-CN-" + yearStr + "-" + nextNum.toString().padStart(4, '0');
+
+  const cn = await prisma.invoice.create({
+    data: {
+      invoiceNumber: cnNumber,
+      type: "CREDIT_NOTE",
+      parentInvoiceId: original.id,
+      jobOrderId: original.jobOrderId,
+      quotationId: original.quotationId,
+      deliveryOrderId: original.deliveryOrderId,
+      amount: original.amount,
+      vatAmount: original.vatAmount,
+      status: "ISSUED",
+      items: {
+        create: original.items.map(item => ({
+          jobOrderItemId: item.jobOrderItemId,
+          description: item.description,
+          unit: item.unit,
+          unitPrice: item.unitPrice,
+          quantity: item.quantity,
+          total: item.total
+        }))
+      }
+    }
+  });
+
+  const { generateCreditNoteJournalEntry } = await import("@/app/actions/accounting");
+  await generateCreditNoteJournalEntry(cn.id);
+
+  revalidatePath("/dashboard/invoices");
+  revalidatePath(/dashboard/invoices/ + original.id);
+  
+  return { success: true, creditNoteId: cn.id };
 }

@@ -1104,3 +1104,120 @@ export async function updateJournalEntry(id: string, data: {
   }
 }
 
+export async function generateCreditNoteJournalEntry(invoiceId: string) {
+  const invoice = await prisma.invoice.findUnique({
+    where: { id: invoiceId },
+    include: {
+      items: { include: { jobOrderItem: { include: { itemMaster: true } } } },
+      quotation: { include: { enquiry: true } },
+      jobOrder: { include: { quotation: { include: { enquiry: true } } } },
+      deliveryOrder: { include: { jobOrder: { include: { quotation: { include: { enquiry: true } } } } } }
+    }
+  });
+
+  if (!invoice || invoice.type !== "CREDIT_NOTE") return null;
+
+  const existing = await prisma.journalEntry.findFirst({
+    where: { reference: invoice.invoiceNumber }
+  });
+  if (existing) return existing;
+
+  const clientId =
+    invoice.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.quotation?.enquiry?.clientId ||
+    invoice.jobOrder?.clientId ||
+    invoice.deliveryOrder?.jobOrder?.clientId ||
+    null;
+
+  let arAcc = null;
+  if (clientId) {
+    const client = await prisma.client.findUnique({ where: { id: clientId } });
+    if (client && client.clientCode) {
+      arAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+    }
+  }
+  if (!arAcc) {
+    arAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '1205' }, type: 'ASSET', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }
+    });
+  }
+
+  const salesAcc = await prisma.ledgerAccount.findFirst({
+    where: { accountNumber: { startsWith: '4101' }, type: 'REVENUE', isActive: true, parentId: { not: null } },
+    orderBy: { accountNumber: 'asc' }
+  });
+  const vatAcc = await prisma.ledgerAccount.findUnique({
+    where: { accountNumber: '29090001' }
+  });
+
+  if (!arAcc || !salesAcc || !vatAcc) {
+    console.error(generateCreditNoteJournalEntry: Missing core accounts);
+    return null;
+  }
+
+  const vatAmount  = invoice.vatAmount || 0;
+  const subtotal   = invoice.amount - vatAmount;
+  const totalAmount = invoice.amount;
+
+  const totalCogs = invoice.items.reduce((sum, item) => sum + (item.quantity * (item.jobOrderItem?.itemMaster?.totalCost ?? 0)), 0);
+
+  const linesToValidate = [
+    { debit: 0, credit: totalAmount }, // AR
+    { debit: subtotal, credit: 0 },    // Sales Reversal
+  ];
+  if (vatAmount > 0) linesToValidate.push({ debit: vatAmount, credit: 0 }); // VAT Reversal
+  
+  if (totalCogs > 0) {
+    const cogsAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '5101' }, type: 'EXPENSE', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }
+    });
+    const inventoryAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '1250' }, type: 'ASSET', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }
+    });
+    if (cogsAcc && inventoryAcc) {
+      linesToValidate.push({ debit: 0, credit: totalCogs }); // COGS Reversal
+      linesToValidate.push({ debit: totalCogs, credit: 0 }); // Inventory Reversal
+    }
+  }
+  validateJournalLines(linesToValidate);
+
+  const linesData = [
+    { accountId: arAcc.id, debit: 0, credit: totalAmount, description: "Credit Note AR" },
+    { accountId: salesAcc.id, debit: subtotal, credit: 0, description: "Credit Note Sales" }
+  ];
+  if (vatAmount > 0) linesData.push({ accountId: vatAcc.id, debit: vatAmount, credit: 0, description: "Credit Note VAT" });
+
+  if (totalCogs > 0) {
+    const cogsAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '5101' }, type: 'EXPENSE', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }
+    });
+    const inventoryAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '1250' }, type: 'ASSET', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }
+    });
+    if (cogsAcc && inventoryAcc) {
+      linesData.push({ accountId: cogsAcc.id, debit: 0, credit: totalCogs, description: "Credit Note COGS" });
+      linesData.push({ accountId: inventoryAcc.id, debit: totalCogs, credit: 0, description: "Credit Note Inventory" });
+    }
+  }
+
+  const entry = await prisma.journalEntry.create({
+    data: {
+      date: new Date(),
+      description: "Credit Note: " + invoice.invoiceNumber,
+      reference: invoice.invoiceNumber,
+      status: "POSTED",
+      sourceType: "INVOICE",
+      sourceId: invoice.id,
+      createdBy: "SYSTEM",
+      lines: { create: linesData }
+    }
+  });
+
+  return entry;
+}

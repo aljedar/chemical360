@@ -15,7 +15,9 @@ import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dial
 import { ApproveProformaButton } from "@/components/invoices/approve-proforma-button"
 import { format } from "date-fns"
 import { SignDocumentDialog } from "@/components/documents/sign-document-dialog"
-import { signInvoice, reviseInvoice } from "@/app/actions/invoice"
+import { signInvoice } from "@/app/actions/invoice"
+import { ReviseInvoiceDialog } from "@/components/documents/revise-invoice-dialog"
+import { IssueCreditNoteDialog } from "@/components/documents/issue-credit-note-dialog"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -99,23 +101,31 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
           {invoice.type === "PROFORMA" && invoice.status !== "SUPERSEDED" && (
             <ReviseProformaDialog invoice={invoice} />
           )}
-          {isTax && invoice.status !== "SUPERSEDED" && (
-            <SignDocumentDialog 
-              documentType="Invoice"
-              documentNumber={invoice.invoiceNumber}
-              currentName={invoice.authorizedByName || undefined}
-              currentSignature={invoice.authorizedBySignature || undefined}
-              status={invoice.status}
-              revision={invoice.revision}
-              onSign={async (data) => {
-                "use server"
-                return await signInvoice(invoice.id, data)
-              }}
-              onRevise={async () => {
-                "use server"
-                return await reviseInvoice(invoice.id)
-              }}
-            />
+          {isTax && invoice.status !== "SUPERSEDED" && invoice.status !== "REVISED" && (
+            <>
+              {invoice.amountPaid > 0 ? (
+                <IssueCreditNoteDialog invoice={invoice} />
+              ) : invoice.status === "ISSUED" || invoice.status === "APPROVED" || invoice.status === "SENT" ? (
+                <ReviseInvoiceDialog invoice={invoice} />
+              ) : (
+                <SignDocumentDialog 
+                  documentType="Invoice"
+                  documentNumber={invoice.invoiceNumber}
+                  currentName={invoice.authorizedByName || undefined}
+                  currentSignature={invoice.authorizedBySignature || undefined}
+                  status={invoice.status}
+                  revision={invoice.revision}
+                  onSign={async (data) => {
+                    "use server"
+                    return await signInvoice(invoice.id, data)
+                  }}
+                  onRevise={async () => {
+                    "use server"
+                    return { success: false, error: "Use dedicated Revise button" }
+                  }}
+                />
+              )}
+            </>
           )}
           {(invoice.status === "DRAFT" || invoice.status === "NOT SIGNED") && (
             <MarkSentButton invoiceId={invoice.id} />
