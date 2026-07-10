@@ -258,9 +258,9 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
           {/* Right Meta Table */}
           <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, styles.metaLabelDark, { width: "35%" }]}>Deliver Order N°</Text>
+              <Text style={[styles.metaLabel, { width: "35%" }]}>Delivery Order N°</Text>
               <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber}</Text>
-              <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV0</Text>
+              <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV {deliveryOrder.revision || 0}</Text>
             </View>
             <View style={styles.metaRow}>
               <Text style={styles.metaLabel}>Date of Issue</Text>
@@ -339,11 +339,20 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
         {/* Signatures */}
         <View style={styles.signatureSection}>
           <View style={styles.signatureBox}>
-            <Text style={styles.signatureHeader}>Prepared by</Text>
-            <View style={styles.signatureBody}></View>
+            <Text style={styles.signatureHeader}>Authorized Signatory</Text>
+            <View style={[styles.signatureBody, { flexDirection: 'row', alignItems: 'center', padding: 4 }]}>
+              {deliveryOrder.authorizedBySignature && (
+                <Image src={deliveryOrder.authorizedBySignature} style={{ height: 40, width: 80, objectFit: 'contain' }} />
+              )}
+              {deliveryOrder.authorizedByName && (
+                <View style={{ marginLeft: 8, justifyContent: 'center' }}>
+                  <Text style={{ fontSize: 7, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
+                </View>
+              )}
+            </View>
           </View>
           <View style={styles.signatureBox}>
-            <Text style={styles.signatureHeader}>Client's Full Name, Date & Signature</Text>
+            <Text style={styles.signatureHeader}>Client's Full Name, Date & Signature / Stamp</Text>
             <View style={styles.signatureBody}></View>
           </View>
         </View>

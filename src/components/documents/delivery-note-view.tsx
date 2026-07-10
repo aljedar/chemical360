@@ -59,7 +59,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               <tr className="bg-[#093638] text-white">
                 <td className="p-2 border border-black font-bold w-[40%] text-center">Deliver Order N°</td>
                 <td className="p-2 border border-black font-black text-center w-[40%]">{deliveryOrder.doNumber}</td>
-                <td className="p-2 border border-black font-bold text-center w-[20%]">REV0</td>
+                <td className="p-2 border border-black font-bold text-center w-[20%]">REV{deliveryOrder.revision || 0}</td>
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">Date of Issue</td>
@@ -125,17 +125,26 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
 
         {/* FOOTER / SIGNATURES */}
         <div className="grid grid-cols-2 gap-8 mb-16">
-          <div className="border border-black flex flex-col h-24">
+          <div className="border border-black flex flex-col h-24 relative">
             <div className="bg-[#093638] text-white text-[10px] font-bold text-center py-1 border-b border-black">
-              Prepared by
+              Authorized Signatory
             </div>
-            <div className="flex-1"></div>
+            <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
+              {deliveryOrder.authorizedBySignature && (
+                 <img src={deliveryOrder.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
+              )}
+              {deliveryOrder.authorizedByName && (
+                 <div className="flex-1 ml-2 flex flex-col justify-center">
+                   <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {deliveryOrder.authorizedByName}</div>
+                 </div>
+              )}
+            </div>
           </div>
-          <div className="border border-black flex flex-col h-24">
+          <div className="border border-black flex flex-col h-24 relative">
             <div className="bg-[#093638] text-white text-[10px] font-bold text-center py-1 border-b border-black">
-              Client's Full Name, Date & Signature
+              Client's Full Name, Date & Signature / Stamp
             </div>
-            <div className="flex-1"></div>
+            <div className="flex-1 bg-white"></div>
           </div>
         </div>
 

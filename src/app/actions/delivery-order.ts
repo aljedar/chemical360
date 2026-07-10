@@ -194,3 +194,45 @@ export async function getDeliveryOrder(id: string) {
     }
   })
 }
+
+export async function signDeliveryOrder(id: string, data: { authorizedByName: string; authorizedBySignature: string }) {
+  try {
+    const updated = await prisma.deliveryOrder.update({
+      where: { id },
+      data: {
+        authorizedByName: data.authorizedByName,
+        authorizedBySignature: data.authorizedBySignature,
+        status: "ISSUED"
+      }
+    })
+    revalidatePath("/dashboard/delivery-orders")
+    revalidatePath(`/dashboard/delivery-orders/${id}`)
+    return { success: true, deliveryOrder: updated }
+  } catch (error: any) {
+    console.error("Failed to sign DO:", error)
+    return { success: false, error: error.message }
+  }
+}
+
+export async function reviseDeliveryOrder(id: string) {
+  try {
+    const doRecord = await prisma.deliveryOrder.findUnique({ where: { id } })
+    if (!doRecord) throw new Error("DO not found")
+
+    const updated = await prisma.deliveryOrder.update({
+      where: { id },
+      data: {
+        revision: { increment: 1 },
+        status: "DRAFT",
+        authorizedByName: null,
+        authorizedBySignature: null,
+      }
+    })
+    revalidatePath("/dashboard/delivery-orders")
+    revalidatePath(`/dashboard/delivery-orders/${id}`)
+    return { success: true, deliveryOrder: updated }
+  } catch (error: any) {
+    console.error("Failed to revise DO:", error)
+    return { success: false, error: error.message }
+  }
+}

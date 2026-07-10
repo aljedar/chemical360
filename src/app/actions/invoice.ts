@@ -405,3 +405,45 @@ export async function reviseProformaInvoice(id: string, updates: {
 export async function handleInvoiceUpdateAction(invoiceId: string, status: string) {
   await updateInvoiceStatus(invoiceId, status)
 }
+
+export async function signInvoice(id: string, data: { authorizedByName: string; authorizedBySignature: string }) {
+  try {
+    const updated = await prisma.invoice.update({
+      where: { id },
+      data: {
+        authorizedByName: data.authorizedByName,
+        authorizedBySignature: data.authorizedBySignature,
+        status: "ISSUED"
+      }
+    })
+    revalidatePath("/dashboard/invoices")
+    revalidatePath(`/dashboard/invoices/${id}`)
+    return { success: true, invoice: updated }
+  } catch (error: any) {
+    console.error("Failed to sign invoice:", error)
+    return { success: false, error: error.message }
+  }
+}
+
+export async function reviseInvoice(id: string) {
+  try {
+    const invoice = await prisma.invoice.findUnique({ where: { id } })
+    if (!invoice) throw new Error("Invoice not found")
+
+    const updated = await prisma.invoice.update({
+      where: { id },
+      data: {
+        revision: { increment: 1 },
+        status: "DRAFT",
+        authorizedByName: null,
+        authorizedBySignature: null,
+      }
+    })
+    revalidatePath("/dashboard/invoices")
+    revalidatePath(`/dashboard/invoices/${id}`)
+    return { success: true, invoice: updated }
+  } catch (error: any) {
+    console.error("Failed to revise invoice:", error)
+    return { success: false, error: error.message }
+  }
+}

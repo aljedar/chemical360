@@ -183,7 +183,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
           <div className="relative border border-black flex flex-row h-28">
             <div className="w-1/2 border-r border-black flex flex-col">
               <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
-                Prepared By
+                Authorized Signatory
               </div>
               <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
                 {invoice.authorizedBySignature && (
@@ -199,7 +199,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
             </div>
             <div className="w-1/2 flex flex-col relative">
               <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
-                Approved By
+                Company Stamp
               </div>
               <div className="flex-1 bg-white"></div>
               {/* PREMIUM STAMP OVERLAY */}

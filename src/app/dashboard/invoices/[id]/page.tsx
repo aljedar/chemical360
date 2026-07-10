@@ -14,6 +14,8 @@ import { MarkSentButton } from "@/components/invoices/mark-sent-button"
 import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
 import { ApproveProformaButton } from "@/components/invoices/approve-proforma-button"
 import { format } from "date-fns"
+import { SignDocumentDialog } from "@/components/documents/sign-document-dialog"
+import { signInvoice, reviseInvoice } from "@/app/actions/invoice"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -96,6 +98,24 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
           )}
           {invoice.type === "PROFORMA" && invoice.status !== "SUPERSEDED" && (
             <ReviseProformaDialog invoice={invoice} />
+          )}
+          {isTax && invoice.status !== "SUPERSEDED" && (
+            <SignDocumentDialog 
+              documentType="Invoice"
+              documentNumber={invoice.invoiceNumber}
+              currentName={invoice.authorizedByName || undefined}
+              currentSignature={invoice.authorizedBySignature || undefined}
+              status={invoice.status}
+              revision={invoice.revision}
+              onSign={async (data) => {
+                "use server"
+                return await signInvoice(invoice.id, data)
+              }}
+              onRevise={async () => {
+                "use server"
+                return await reviseInvoice(invoice.id)
+              }}
+            />
           )}
           {(invoice.status === "DRAFT" || invoice.status === "NOT SIGNED") && (
             <MarkSentButton invoiceId={invoice.id} />

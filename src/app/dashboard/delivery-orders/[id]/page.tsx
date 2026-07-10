@@ -9,6 +9,8 @@ import Link from "next/link"
 import { DeliveryNoteView } from "@/components/documents/delivery-note-view"
 import { createTaxInvoiceFromDO } from "@/app/actions/invoice"
 import { GenerateTaxInvoiceButton } from "@/components/documents/generate-tax-invoice-button"
+import { SignDocumentDialog } from "@/components/documents/sign-document-dialog"
+import { signDeliveryOrder, reviseDeliveryOrder } from "@/app/actions/delivery-order"
 
 export default async function DeliveryOrderDetailPage({ params }: { params: { id: string } }) {
   const deliveryOrder = await getDeliveryOrder(params.id)
@@ -43,6 +45,24 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
             jobOrderId={deliveryOrder.jobOrderId}
             amount={deliveryOrder.jobOrder.items.reduce((sum: number, i: any) => sum + (i.unitPrice * (deliveryOrder.items.find((di: any) => di.jobOrderItemId === i.id)?.qtyDelivered || 0)), 0)}
           />
+          {deliveryOrder.status !== "SUPERSEDED" && (
+            <SignDocumentDialog 
+              documentType="Delivery Order"
+              documentNumber={deliveryOrder.doNumber}
+              currentName={deliveryOrder.authorizedByName || undefined}
+              currentSignature={deliveryOrder.authorizedBySignature || undefined}
+              status={deliveryOrder.status}
+              revision={deliveryOrder.revision}
+              onSign={async (data) => {
+                "use server"
+                return await signDeliveryOrder(deliveryOrder.id, data)
+              }}
+              onRevise={async () => {
+                "use server"
+                return await reviseDeliveryOrder(deliveryOrder.id)
+              }}
+            />
+          )}
           <Badge className="rounded-xl bg-background border border-slate-200 text-slate-900 font-black uppercase text-[10px] tracking-widest px-6 py-2.5 shadow-sm">
             {deliveryOrder.status}
           </Badge>

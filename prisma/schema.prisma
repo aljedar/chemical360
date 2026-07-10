@@ -222,10 +222,13 @@ model JobOrderItem {
 model DeliveryOrder {
   id             String              @id @default(cuid())
   doNumber       String              @unique
+  revision       Int                 @default(0)
   jobOrderId     String
   date           DateTime            @default(now())
   status         String              @default("DRAFT")
   remarks        String?
+  authorizedByName      String?
+  authorizedBySignature String?
   jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
   items          DeliveryOrderItem[]
   invoices       Invoice[]
