@@ -40,11 +40,17 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
         </div>
 
         <div className="flex items-center gap-4">
-          <GenerateTaxInvoiceButton 
-            doId={deliveryOrder.id} 
-            jobOrderId={deliveryOrder.jobOrderId}
-            amount={deliveryOrder.jobOrder.items.reduce((sum: number, i: any) => sum + (i.unitPrice * (deliveryOrder.items.find((di: any) => di.jobOrderItemId === i.id)?.qtyDelivered || 0)), 0)}
-          />
+          {deliveryOrder.invoice ? (
+            <Link href={`/dashboard/invoices/${deliveryOrder.invoice.id}`} className="flex items-center gap-2 px-6 py-2.5 bg-[#17686F]/10 text-[#17686F] hover:bg-[#17686F]/20 rounded-xl font-black uppercase text-[10px] tracking-widest transition-colors">
+              <FileText className="h-4 w-4" /> View Tax Invoice
+            </Link>
+          ) : (
+            <GenerateTaxInvoiceButton 
+              doId={deliveryOrder.id} 
+              jobOrderId={deliveryOrder.jobOrderId}
+              amount={deliveryOrder.jobOrder.items.reduce((sum: number, i: any) => sum + (i.unitPrice * (deliveryOrder.items.find((di: any) => di.jobOrderItemId === i.id)?.qtyDelivered || 0)), 0)}
+            />
+          )}
           {deliveryOrder.status !== "SUPERSEDED" && (
             <SignDocumentDialog 
               documentType="Delivery Order"

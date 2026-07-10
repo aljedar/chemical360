@@ -391,7 +391,7 @@ export async function approveQuotation(quotationId: string, comments?: string, a
         invoiceNumber: invoiceNumber,
         type: "PROFORMA",
         quotationId: quote.id,
-        amount: totalQuotationPrice,
+        amount: totalQuotationPrice + vatAmount,
         vatAmount: vatAmount,
         status: "DRAFT",
         clientName: fullQuotation.enquiry.client.name,

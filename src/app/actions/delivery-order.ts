@@ -43,73 +43,7 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
     })
 
     if (jobOrder) {
-      // 3. Prepare Invoice Items
-      const invoiceItems = data.items.map(deliveryItem => {
-        const joItem = jobOrder.items.find(i => i.id === deliveryItem.jobOrderItemId)
-        const unitPrice = joItem?.unitPrice || 0
-        const total = unitPrice * deliveryItem.qtyDelivered
-        return {
-          jobOrderItemId: deliveryItem.jobOrderItemId,
-          description: joItem?.itemMaster?.description || "Unknown Item",
-          unit: joItem?.itemMaster?.unit || "PCS",
-          unitPrice,
-          quantity: deliveryItem.qtyDelivered,
-          total
-        }
-      })
 
-      const subtotal = invoiceItems.reduce((acc, item) => acc + item.total, 0)
-      const vatAmount = subtotal * 0.05
-      const totalAmount = subtotal + vatAmount
-
-      // Generate Invoice Number safely
-      const yearStr = new Date().getFullYear().toString().slice(-2)
-      const existingInvoices = await tx.invoice.findMany({
-        where: {
-          type: "TAX",
-          invoiceNumber: { startsWith: `JSF-TINV-${yearStr}-` }
-        },
-        select: { invoiceNumber: true }
-      })
-      
-      let maxSeq = 0
-      existingInvoices.forEach(inv => {
-        const parts = inv.invoiceNumber.split('-')
-        if (parts.length >= 4) {
-          const num = parseInt(parts[3], 10)
-          if (!isNaN(num)) maxSeq = Math.max(maxSeq, num)
-        }
-      })
-      
-      const sequence = (maxSeq + 1).toString().padStart(2, '0')
-      const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
-
-      const client = jobOrder.quotation?.enquiry?.client
-
-      // 4. Create the Invoice
-      await tx.invoice.create({
-        data: {
-          invoiceNumber,
-          jobOrderId,
-          deliveryOrderId: doHeader.id,
-          type: "TAX",
-          amount: totalAmount,
-          vatAmount,
-          status: "DRAFT",
-          issuedAt: new Date(),
-          dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000), // 14 days default
-          remarks: "- CDC (100 % payment by cheque on delivery).",
-          clientName: client?.name,
-          clientTrn: client?.trn,
-          clientAddress: client?.address,
-          clientEmail: client?.email,
-          clientPhone: client?.phone,
-          lpoNumber: jobOrder.clientPurchaseOrder,
-          items: {
-            create: invoiceItems
-          }
-        }
-      })
 
       // 5. Update Job Order Status
       let totalRequired = 0
@@ -170,6 +104,7 @@ export async function getDeliveryOrder(id: string) {
   return await prisma.deliveryOrder.findUnique({
     where: { id },
     include: {
+      invoice: true,
       jobOrder: {
         include: {
           quotation: {
