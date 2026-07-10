@@ -41,6 +41,7 @@ export async function StatCards() {
       take: 3,
       orderBy: { startDate: 'desc' },
       include: {
+        client: { select: { name: true, country: true } },
         quotation: {
           include: {
             enquiry: { 
@@ -72,9 +73,9 @@ export async function StatCards() {
   const recentDeals = recentJobs.map(jo => {
     const value = jo.quotation?.quotationItems?.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0) || 0
     return {
-      clientName: jo.quotation?.enquiry?.client?.name || "Anonymous",
-      country: jo.quotation?.enquiry?.client?.country || "",
-      reference: jo.quotation?.enquiry?.enquiryNumber || "JO-" + jo.id.slice(0, 4),
+      clientName: jo.client?.name || jo.quotation?.enquiry?.client?.name || "Anonymous",
+      country: jo.client?.country || jo.quotation?.enquiry?.client?.country || "",
+      reference: jo.jobOrderNumber || jo.quotation?.enquiry?.enquiryNumber || "JO-" + jo.id.slice(0, 4),
       value: value
     }
   })

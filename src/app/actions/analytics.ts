@@ -97,23 +97,21 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
   const clientRevenue = await prisma.invoice.findMany({
     where: { status: 'PAID' },
     include: {
-      jobOrder: {
-        include: {
-          quotation: {
-            include: {
-              enquiry: {
-                include: { client: { select: { name: true } } }
-              }
-            }
-          }
-        }
-      }
+      jobOrder: { include: { quotation: { include: { enquiry: { include: { client: { select: { name: true } } } } } }, client: { select: { name: true } } } },
+      quotation: { include: { enquiry: { include: { client: { select: { name: true } } } } } },
+      deliveryOrder: { include: { jobOrder: { include: { quotation: { include: { enquiry: { include: { client: { select: { name: true } } } } } }, client: { select: { name: true } } } } } }
     }
   })
 
   const clientMap: Record<string, number> = {}
   clientRevenue.forEach((inv) => {
-    const clientName = inv.jobOrder?.quotation?.enquiry?.client?.name || "Unknown client"
+    const clientName = 
+      inv.jobOrder?.client?.name ||
+      inv.jobOrder?.quotation?.enquiry?.client?.name ||
+      inv.quotation?.enquiry?.client?.name ||
+      inv.deliveryOrder?.jobOrder?.client?.name ||
+      inv.deliveryOrder?.jobOrder?.quotation?.enquiry?.client?.name ||
+      "Unknown client"
     clientMap[clientName] = (clientMap[clientName] || 0) + inv.amount
   })
 

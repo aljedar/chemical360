@@ -3,6 +3,8 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 import { validateJournalLines } from "@/lib/accounting-utils"
 
 export async function createLedgerAccount(data: {
@@ -449,6 +451,10 @@ export async function createJournalEntry(data: {
     bankName?: string;   // drawer's bank — stored in PaymentReceipt.notes
   }[];
 }) {
+  const session: any = await getServerSession(authOptions)
+  if (!session || (session.user?.role !== "ADMIN" && session.user?.role !== "SALES")) {
+    return { success: false, error: "Unauthorized. You do not have permission to post journal entries." }
+  }
   try {
     // 1. Validate Accounting Period Locks
     const closedPeriod = await prisma.accountingPeriod.findFirst({
@@ -612,6 +618,10 @@ export async function createJournalEntry(data: {
 }
 
 export async function deleteJournalEntry(id: string) {
+  const session: any = await getServerSession(authOptions)
+  if (!session || session.user?.role !== "ADMIN") {
+    return { success: false, error: "Unauthorized. Only administrators can delete journal entries." }
+  }
   try {
     const entry = await prisma.journalEntry.findUnique({
       where: { id },
