@@ -1,17 +1,17 @@
-export const dynamic = "force-dynamic"
-import { renderToBuffer } from "@react-pdf/renderer"
-import { DeliveryNoteDocument } from "@/components/documents/delivery-note-document"
-import { getDeliveryOrder } from "@/app/actions/delivery-order"
 import { NextResponse } from "next/server"
-import fs from 'fs'
-import path from 'path'
+import puppeteer from "puppeteer-core"
+import chromium from "@sparticuz/chromium-min"
 
 export async function GET(
   req: Request,
   { params }: { params: { id: string } }
 ) {
   try {
-    const deliveryOrder = await getDeliveryOrder(params.id)
+    const { prisma } = await import("@/lib/prisma");
+    const deliveryOrder = await prisma.deliveryOrder.findUnique({
+      where: { id: params.id },
+      select: { doNumber: true }
+    })
 
     if (!deliveryOrder) {
       return new NextResponse(JSON.stringify({ error: "Delivery Order not found" }), { 
@@ -20,35 +20,48 @@ export async function GET(
       })
     }
 
-    const getBase64Image = (filePath: string) => {
-      try {
-        const bitmap = fs.readFileSync(filePath);
-        const ext = path.extname(filePath).slice(1);
-        const base64 = Buffer.from(bitmap).toString('base64');
-        return `data:image/${ext};base64,${base64}`;
-      } catch (e) {
-        console.error(`Failed to load image: ${filePath}`);
-        return '';
-      }
-    };
+    // Configure Puppeteer options (Local Dev vs Vercel Production)
+    const isLocal = process.env.NODE_ENV === "development" || !process.env.VERCEL;
+    
+    const options = isLocal
+      ? {
+          args: [],
+          executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+          headless: true,
+        }
+      : {
+          args: chromium.args,
+          executablePath: await chromium.executablePath(
+            "https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar"
+          ),
+          headless: true,
+        };
 
-    const headerPath = path.join(process.cwd(), 'src', 'assets', 'do-header.png');
-    const footerPath = path.join(process.cwd(), 'src', 'assets', 'do-footer.png');
+    const browser = await puppeteer.launch(options);
+    const page = await browser.newPage();
+    
+    // Visit the isolated HTML print view
+    const origin = new URL(req.url).origin;
+    await page.goto(`${origin}/print/delivery-orders/${params.id}`, {
+      waitUntil: "networkidle0",
+    });
 
-    const headerUrl = getBase64Image(headerPath);
-    const footerUrl = getBase64Image(footerPath);
+    // Generate pixel-perfect A4 PDF with background graphics enabled and zero margins
+    const buffer = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: {
+        top: "0px",
+        bottom: "0px",
+        left: "0px",
+        right: "0px",
+      },
+    });
 
-    const buffer = await renderToBuffer(
-      <DeliveryNoteDocument 
-        deliveryOrder={deliveryOrder} 
-        headerUrl={headerUrl}
-        footerUrl={footerUrl}
-      />
-    )
+    await browser.close();
     
     const fileName = `DeliveryNote-${deliveryOrder.doNumber}.pdf`
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return new NextResponse(buffer as any, {
       status: 200,
       headers: {
