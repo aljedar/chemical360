@@ -32,7 +32,6 @@ interface DataTableProps<TData, TValue> {
   externalSearch?: string
   onExternalSearch?: (value: string) => void
   hideInternalSearch?: boolean
-  getRowClassName?: (row: TData) => string
 }
 
 export function DataTable<TData, TValue>({
@@ -42,8 +41,7 @@ export function DataTable<TData, TValue>({
   searchPlaceholder = "Search records...",
   externalSearch,
   onExternalSearch,
-  hideInternalSearch = false,
-  getRowClassName
+  hideInternalSearch = false
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -111,19 +109,30 @@ export function DataTable<TData, TValue>({
           </TableHeader>
           <TableBody>
             {table.getRowModel().rows?.length ? (
-              table.getRowModel().rows.map((row) => (
-                <TableRow
-                  key={row.id}
-                  data-state={row.getIsSelected() && "selected"}
-                  className={`hover:bg-[#F8F9FA] transition-colors border-b border-slate-50 group h-16 md:h-20 ${getRowClassName ? getRowClassName(row.original) : ""}`}
-                >
-                  {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className="px-1 md:px-2 text-[12px] md:text-[13px] font-medium text-[#2D3436] whitespace-normal max-w-[300px]">
-                      {flexRender(cell.column.columnDef.cell, cell.getContext())}
-                    </TableCell>
-                  ))}
-                </TableRow>
-              ))
+              table.getRowModel().rows.map((row) => {
+                const isParentAccount = 
+                  row.original && 
+                  (row.original as any).accountNumber !== undefined && 
+                  (row.original as any).parentId === null;
+                
+                const highlightClass = isParentAccount 
+                  ? "bg-[#17686F]/5 hover:bg-[#17686F]/10 font-bold" 
+                  : "";
+
+                return (
+                  <TableRow
+                    key={row.id}
+                    data-state={row.getIsSelected() && "selected"}
+                    className={`hover:bg-[#F8F9FA] transition-colors border-b border-slate-50 group h-16 md:h-20 ${highlightClass}`}
+                  >
+                    {row.getVisibleCells().map((cell) => (
+                      <TableCell key={cell.id} className="px-1 md:px-2 text-[12px] md:text-[13px] font-medium text-[#2D3436] whitespace-normal max-w-[300px]">
+                        {flexRender(cell.column.columnDef.cell, cell.getContext())}
+                      </TableCell>
+                    ))}
+                  </TableRow>
+                );
+              })
             ) : (
               <TableRow>
                 <TableCell colSpan={columns.length} className="h-40 md:h-60 text-center">
