@@ -539,11 +539,6 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
             </View>
           </View>
         </View>
-
-        {/* PAGE NUMBER */}
-        <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (
-          `Page ${pageNumber} of ${totalPages}`
-        )} />
       </Page>
     </Document>
   )

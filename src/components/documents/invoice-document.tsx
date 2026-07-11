@@ -582,11 +582,6 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
 
         {/* BRANDED FOOTER IMAGE */}
         {footerUrl && <Image src={footerUrl} style={styles.footerImage} fixed />}
-
-        {/* PAGE NUMBER */}
-        <Text style={styles.pageNumber} render={({ pageNumber, totalPages }) => (
-          `Page ${pageNumber} of ${totalPages}`
-        )} />
       </Page>
     </Document>
   )
