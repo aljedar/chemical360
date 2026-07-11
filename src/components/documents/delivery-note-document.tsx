@@ -11,39 +11,45 @@ const THEME = {
 
 const styles = StyleSheet.create({
   page: {
-    padding: 0,
+    paddingTop: 125,
+    paddingBottom: 95,
+    paddingHorizontal: 40,
     fontFamily: "Helvetica",
-    fontSize: 9,
+    fontSize: 8,
     color: "#000000",
     backgroundColor: "#ffffff",
   },
-  contentContainer: {
-    paddingLeft: 30,
-    paddingRight: 30,
-    paddingTop: 10,
-    paddingBottom: 60,
+  headerImage: {
+    position: "absolute",
+    top: 0,
+    left: 0,
+    width: 595,
+    height: 131,
   },
-  headerBanner: {
-    width: "100%",
-    height: 80,
-    objectFit: "cover",
-    marginBottom: 10,
-  },
-  footerBanner: {
+  footerImage: {
     position: "absolute",
     bottom: 0,
     left: 0,
-    width: "100%",
-    height: 60,
-    objectFit: "cover",
+    width: 595,
+    height: 112,
+  },
+  titleSection: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 20,
+    marginTop: 5,
   },
   title: {
-    fontSize: 24,
-    fontWeight: 700,
+    fontSize: 22,
+    fontWeight: "bold",
     color: THEME.primary,
-    textAlign: "center",
-    textTransform: "uppercase",
-    marginBottom: 15,
+    letterSpacing: 0.5,
+  },
+  metaContainer: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    marginBottom: 10,
   },
   infoSection: {
     flexDirection: "row",
@@ -64,37 +70,41 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
-    
     alignItems: "stretch",
   },
   metaRowLast: {
-    // FIX: was borderBottomWidth:0, leaving the meta table open at the bottom
-    borderBottomWidth: 1,
+    flexDirection: "row",
+    alignItems: "stretch",
   },
   metaLabel: {
     width: "35%",
     fontSize: 8,
-    fontWeight: "bold",
-    padding: 3,
+    fontWeight: 600,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: THEME.border,
+    borderRightColor: "#000000",
   },
   metaValue: {
     width: "65%",
     fontSize: 8,
-    padding: 3,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     textAlign: "center",
+    borderRightWidth: 1,
+    borderRightColor: THEME.border,
   },
   metaLabelDark: {
     backgroundColor: THEME.primary,
     color: "#ffffff",
+    fontWeight: 600,
   },
   metaValueDark: {
     backgroundColor: THEME.primary,
     color: "#ffffff",
-    fontWeight: "bold",
-  },
+    fontWeight: 700,
+  borderRightWidth: 1, borderRightColor: "#000000"},
   table: {
     width: "100%",
     borderWidth: 1,
@@ -110,9 +120,10 @@ const styles = StyleSheet.create({
   },
   tableHeaderCol: {
     color: "#ffffff",
-    fontSize: 8,
+    fontSize: 7.5,
     fontWeight: 600,
-    padding: 4,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: THEME.border,
@@ -121,36 +132,32 @@ const styles = StyleSheet.create({
     flexDirection: "row",
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
-    
     alignItems: "stretch",
   },
   tableRowLast: {
-    // FIX: was borderBottomWidth:0 — last data row had no bottom border (open table bottom)
-    // The outer table container has borderWidth:1 which provides the bottom edge instead
-    borderBottomWidth: 1,
+    borderBottomWidth: 0,
   },
   tableCol: {
-    fontSize: 8,
-    padding: 4,
+    fontSize: 7.5,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     textAlign: "center",
     borderRightWidth: 1,
     borderRightColor: THEME.border,
+    fontWeight: 400,
   },
   colNo: { width: "8%" },
   colDesc: { width: "40%", textAlign: "left" },
   colUnit: { width: "10%" },
   colPurchased: { width: "14%" },
   colDelivered: { width: "14%" },
-  // FIX: was borderRightWidth:0 — the rightmost column had no right border,
-  // leaving a gap between the last column content and the outer table border
-  colBalance: { width: "14%" },
-  
+  colBalance: { width: "14%" , borderRightWidth: 1, borderRightColor: "#000000"},
   termsSection: {
     marginBottom: 10,
   },
   termsTitle: {
-    fontSize: 11,
-    fontWeight: "bold",
+    fontSize: 10,
+    fontWeight: 700,
     textAlign: "center",
     textTransform: "uppercase",
     marginBottom: 8,
@@ -163,28 +170,28 @@ const styles = StyleSheet.create({
   },
   termBullet: {
     width: 12,
-    fontSize: 9,
+    fontSize: 8,
     textAlign: "center",
   },
   termText: {
     flex: 1,
-    fontSize: 8,
+    fontSize: 7.5,
     lineHeight: 1.4,
+    fontWeight: 400,
   },
   termBold: {
-    fontWeight: "bold",
+    fontWeight: 600,
   },
   remarksBox: {
     borderWidth: 1,
     borderColor: THEME.border,
-    
     marginTop: 2,
     marginBottom: 15,
   },
   signatureSection: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginBottom: 60, // Space for footer
+    marginTop: 10,
   },
   signatureBox: {
     width: "48%",
@@ -195,18 +202,18 @@ const styles = StyleSheet.create({
     backgroundColor: THEME.primary,
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: 600,
     textAlign: "center",
-    padding: 4,
+    paddingVertical: 5,
     borderBottomWidth: 1,
     borderBottomColor: THEME.border,
   },
   signatureBody: {
     height: 50,
   }
-})
+});
 
-export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) => {
+export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { deliveryOrder: any, headerUrl?: string, footerUrl?: string }) => {
   const client = deliveryOrder.jobOrder?.quotation?.enquiry?.client
   
   const items = deliveryOrder.items.map((i: any) => {
@@ -220,148 +227,145 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
     }
   })
 
-  // Using raw domain for consistent server-side rendering on Vercel
-  const baseUrl = "https://arc-lake-psi.vercel.app"
-
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Banner Images */}
-        <Image src={`${baseUrl}/do-header.png`} style={styles.headerBanner} />
+        {/* Absolute Header Overlay */}
+        {headerUrl ? <Image src={headerUrl} style={styles.headerImage} fixed /> : null}
+
+        {/* Absolute Footer Overlay */}
+        {footerUrl ? <Image src={footerUrl} style={styles.footerImage} fixed /> : null}
         
-        <View style={styles.contentContainer}>
+        {/* Content Section */}
+        <View style={{ marginTop: 5 }}>
           <View style={styles.infoSection}>
-          {/* Left Meta Table */}
-          <View style={styles.metaTableLeft}>
-            <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, styles.metaLabelDark]}>Delivered to</Text>
-              <Text style={[styles.metaValue, styles.metaValueDark]}>{client?.name || "N/A"}</Text>
+            {/* Left Meta Table */}
+            <View style={styles.metaTableLeft}>
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, styles.metaLabelDark]}>Delivered to</Text>
+                <Text style={[styles.metaValue, styles.metaValueDark]}>{client?.name || "N/A"}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>TRN N°</Text>
+                <Text style={styles.metaValue}>{client?.trn || "N/A"}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Address</Text>
+                <Text style={styles.metaValue}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>E-mail</Text>
+                <Text style={styles.metaValue}>{client?.email || "N/A"}</Text>
+              </View>
+              <View style={[styles.metaRow, styles.metaRowLast]}>
+                <Text style={styles.metaLabel}>Phone Number</Text>
+                <Text style={styles.metaValue}>{client?.phone || "N/A"}</Text>
+              </View>
             </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>TRN N°</Text>
-              <Text style={styles.metaValue}>{client?.trn || "N/A"}</Text>
-            </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Address</Text>
-              <Text style={styles.metaValue}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
-            </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>E-mail</Text>
-              <Text style={styles.metaValue}>{client?.email || "N/A"}</Text>
-            </View>
-            <View style={[styles.metaRow, styles.metaRowLast]}>
-              <Text style={styles.metaLabel}>Phone Number</Text>
-              <Text style={styles.metaValue}>{client?.phone || "N/A"}</Text>
+
+            {/* Right Meta Table */}
+            <View style={styles.metaTableRight}>
+              <View style={styles.metaRow}>
+                <Text style={[styles.metaLabel, { width: "35%" }]}>Delivery Order N°</Text>
+                <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber}</Text>
+                <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV {deliveryOrder.revision || 0}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Date of Issue</Text>
+                <Text style={styles.metaValue}>{deliveryOrder.date ? format(new Date(deliveryOrder.date), "dd/MM/yyyy") : "N/A"}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>LPO N°</Text>
+                <Text style={styles.metaValue}>{deliveryOrder.jobOrder?.clientPurchaseOrder || "N/A"}</Text>
+              </View>
+              <View style={styles.metaRow}>
+                <Text style={styles.metaLabel}>Job Order N°</Text>
+                <Text style={styles.metaValue}>JO-{deliveryOrder.jobOrderId.slice(0, 6).toUpperCase()}</Text>
+              </View>
+              <View style={[styles.metaRow, styles.metaRowLast]}>
+                <Text style={styles.metaLabel}>Place of Delivery</Text>
+                <Text style={styles.metaValue}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
+              </View>
             </View>
           </View>
 
-          {/* Right Meta Table */}
-          <View style={styles.metaTableRight}>
-            <View style={styles.metaRow}>
-              <Text style={[styles.metaLabel, { width: "35%" }]}>Delivery Order N°</Text>
-              <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber}</Text>
-              <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV {deliveryOrder.revision || 0}</Text>
+          {/* Main Items Table */}
+          <View style={styles.table}>
+            <View style={styles.tableHeader}>
+              <Text style={[styles.tableHeaderCol, styles.colNo]}>Item N°</Text>
+              <Text style={[styles.tableHeaderCol, styles.colDesc]}>Item Description</Text>
+              <Text style={[styles.tableHeaderCol, styles.colUnit]}>Unit</Text>
+              <Text style={[styles.tableHeaderCol, styles.colPurchased]}>Purchased Quantity</Text>
+              <Text style={[styles.tableHeaderCol, styles.colDelivered]}>Quantity Delivered</Text>
+              <Text style={[styles.tableHeaderCol, styles.colBalance]}>Balance</Text>
             </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Date of Issue</Text>
-              <Text style={styles.metaValue}>{deliveryOrder.date ? format(new Date(deliveryOrder.date), "dd/MM/yyyy") : "N/A"}</Text>
+
+            {items.map((item: any, idx: number) => (
+              <View key={idx} style={[styles.tableRow, idx === items.length - 1 ? styles.tableRowLast : {}]}>
+                <Text style={[styles.tableCol, styles.colNo]}>{idx + 1}</Text>
+                <Text style={[styles.tableCol, styles.colDesc]}>{item.description}</Text>
+                <Text style={[styles.tableCol, styles.colUnit]}>{item.unit}</Text>
+                <Text style={[styles.tableCol, styles.colPurchased]}>{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                <Text style={[styles.tableCol, styles.colDelivered]}>{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+                <Text style={[styles.tableCol, styles.colBalance]}>{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+              </View>
+            ))}
+          </View>
+
+          {/* TERMS AND CONDITIONS */}
+          <View style={styles.termsSection}>
+            <Text style={styles.termsTitle}>TERMS AND CONDITIONS</Text>
+            <View style={styles.termItem}>
+              <Text style={styles.termBullet}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</Text>
             </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>LPO N°</Text>
-              <Text style={styles.metaValue}>{deliveryOrder.jobOrder?.clientPurchaseOrder || "N/A"}</Text>
+            <View style={styles.termItem}>
+              <Text style={styles.termBullet}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Retention of Title:</Text> All goods remain the property of JSF until full payment is received, notwithstanding delivery and acceptance by the client.</Text>
             </View>
-            <View style={styles.metaRow}>
-              <Text style={styles.metaLabel}>Job Order N°</Text>
-              <Text style={styles.metaValue}>JO-{deliveryOrder.jobOrderId.slice(0, 6).toUpperCase()}</Text>
+            <View style={styles.termItem}>
+              <Text style={styles.termBullet}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Packaging and Handling:</Text> Goods are packed with due care. JSF is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</Text>
             </View>
-            <View style={[styles.metaRow, styles.metaRowLast]}>
-              <Text style={styles.metaLabel}>Place of Delivery</Text>
-              <Text style={styles.metaValue}>{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</Text>
+            <View style={styles.termItem}>
+              <Text style={styles.termBullet}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Acceptance of Delivery:</Text> The recipient's signature confirms receipt of goods in stated quantity and apparent good condition.</Text>
+            </View>
+            <View style={styles.termItem}>
+              <Text style={styles.termBullet}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Jurisdiction:</Text> All deliveries are subject to the governing law and jurisdiction stated in the commercial contract or quotation.</Text>
+            </View>
+            <View style={styles.termItem}>
+              <Text style={styles.termBullet}>o</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Remarks:</Text></Text>
+            </View>
+            <View style={styles.remarksBox}>
+              <Text style={{ padding: 4, fontSize: 8 }}>{deliveryOrder.remarks || ""}</Text>
+            </View>
+          </View>
+
+          {/* Signatures */}
+          <View style={styles.signatureSection}>
+            <View style={styles.signatureBox}>
+              <Text style={styles.signatureHeader}>Authorized Signatory</Text>
+              <View style={[styles.signatureBody, { flexDirection: 'row', alignItems: 'center', padding: 4 }]}>
+                {deliveryOrder.authorizedBySignature && (
+                  <Image src={deliveryOrder.authorizedBySignature} style={{ height: 40, width: 80, objectFit: 'contain' }} />
+                )}
+                {deliveryOrder.authorizedByName && (
+                  <View style={{ marginLeft: 8, justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 7, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
+                  </View>
+                )}
+              </View>
+            </View>
+            <View style={styles.signatureBox}>
+              <Text style={styles.signatureHeader}>Client's Full Name, Date & Signature / Stamp</Text>
+              <View style={styles.signatureBody}></View>
             </View>
           </View>
         </View>
-
-        {/* Main Items Table */}
-        <View style={styles.table}>
-          <View style={styles.tableHeader}>
-            <Text style={[styles.tableHeaderCol, styles.colNo]}>Item N°</Text>
-            <Text style={[styles.tableHeaderCol, styles.colDesc]}>Item Description</Text>
-            <Text style={[styles.tableHeaderCol, styles.colUnit]}>Unit</Text>
-            <Text style={[styles.tableHeaderCol, styles.colPurchased]}>Purchased Quantity</Text>
-            <Text style={[styles.tableHeaderCol, styles.colDelivered]}>Quantity Delivered</Text>
-            <Text style={[styles.tableHeaderCol, styles.colBalance, { borderRightWidth: 1 }]}>Balance</Text>
-          </View>
-
-          {items.map((item: any, idx: number) => (
-            <View key={idx} style={[styles.tableRow, idx === items.length - 1 ? styles.tableRowLast : {}]}>
-              <Text style={[styles.tableCol, styles.colNo]}>{idx + 1}</Text>
-              <Text style={[styles.tableCol, styles.colDesc]}>{item.description}</Text>
-              <Text style={[styles.tableCol, styles.colUnit]}>{item.unit}</Text>
-              <Text style={[styles.tableCol, styles.colPurchased]}>{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
-              <Text style={[styles.tableCol, styles.colDelivered]}>{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
-              <Text style={[styles.tableCol, styles.colBalance, { borderRightWidth: 1 }]}>{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
-            </View>
-          ))}
-        </View>
-
-        {/* TERMS AND CONDITIONS */}
-        <View style={styles.termsSection}>
-          <Text style={styles.termsTitle}>TERMS AND CONDITIONS</Text>
-          <View style={styles.termItem}>
-            <Text style={styles.termBullet}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.termBullet}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Retention of Title:</Text> All goods remain the property of JSF until full payment is received, notwithstanding delivery and acceptance by the client.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.termBullet}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Packaging and Handling:</Text> Goods are packed with due care. JSF is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.termBullet}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Acceptance of Delivery:</Text> The recipient's signature confirms receipt of goods in stated quantity and apparent good condition.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.termBullet}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Jurisdiction:</Text> All deliveries are subject to the governing law and jurisdiction stated in the commercial contract or quotation.</Text>
-          </View>
-          <View style={styles.termItem}>
-            <Text style={styles.termBullet}>o</Text>
-            <Text style={styles.termText}><Text style={styles.termBold}>Remarks:</Text></Text>
-          </View>
-          <View style={styles.remarksBox}>
-            <Text style={{ padding: 4, fontSize: 8 }}>{deliveryOrder.remarks || ""}</Text>
-          </View>
-        </View>
-
-        {/* Signatures */}
-        <View style={styles.signatureSection}>
-          <View style={styles.signatureBox}>
-            <Text style={styles.signatureHeader}>Authorized Signatory</Text>
-            <View style={[styles.signatureBody, { flexDirection: 'row', alignItems: 'center', padding: 4 }]}>
-              {deliveryOrder.authorizedBySignature && (
-                <Image src={deliveryOrder.authorizedBySignature} style={{ height: 40, width: 80, objectFit: 'contain' }} />
-              )}
-              {deliveryOrder.authorizedByName && (
-                <View style={{ marginLeft: 8, justifyContent: 'center' }}>
-                  <Text style={{ fontSize: 7, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
-                </View>
-              )}
-            </View>
-          </View>
-          <View style={styles.signatureBox}>
-            <Text style={styles.signatureHeader}>Client's Full Name, Date & Signature / Stamp</Text>
-            <View style={styles.signatureBody}></View>
-          </View>
-        </View>
-        </View>
-
-        {/* Footer Banner */}
-        <Image src={`${baseUrl}/do-footer.png`} style={styles.footerBanner} fixed />
       </Page>
     </Document>
-  )
-}
-
+  );
+};

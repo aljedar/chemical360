@@ -102,7 +102,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     textAlign: "center",
     flex: 1,
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   metaRevDark: {
     backgroundColor: "#07292A",
     color: "#ffffff",
@@ -112,7 +112,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   metaLabelCell: {
     backgroundColor: "#ffffff",
     color: "#000000",
@@ -132,7 +132,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     textAlign: "center",
     flex: 1,
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   table: {
     width: "100%",
     borderWidth: 1,
@@ -178,14 +178,14 @@ const styles = StyleSheet.create({
   colUnitHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
   colPriceHeader: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
   colQtyHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
-  colAmountHeader: { width: "12%", justifyContent: "center" },
+  colAmountHeader: { width: "12%", justifyContent: "center" , borderRightWidth: 1, borderRightColor: "#000000"},
   colNo: { width: "8%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colDesc: { width: "48%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colPrice: { width: "12%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "right" },
   colQty: { width: "10%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colAmount: { width: "12%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, textAlign: "center", fontWeight: 700,
-    },
+    borderRightWidth: 1, borderRightColor: "#000000"},
   summaryRow: {
     flexDirection: "row",
     borderBottomWidth: 1,

@@ -3,6 +3,8 @@ import { renderToBuffer } from "@react-pdf/renderer"
 import { DeliveryNoteDocument } from "@/components/documents/delivery-note-document"
 import { getDeliveryOrder } from "@/app/actions/delivery-order"
 import { NextResponse } from "next/server"
+import fs from 'fs'
+import path from 'path'
 
 export async function GET(
   req: Request,
@@ -18,8 +20,30 @@ export async function GET(
       })
     }
 
+    const getBase64Image = (filePath: string) => {
+      try {
+        const bitmap = fs.readFileSync(filePath);
+        const ext = path.extname(filePath).slice(1);
+        const base64 = Buffer.from(bitmap).toString('base64');
+        return `data:image/${ext};base64,${base64}`;
+      } catch (e) {
+        console.error(`Failed to load image: ${filePath}`);
+        return '';
+      }
+    };
+
+    const headerPath = path.join(process.cwd(), 'src', 'assets', 'do-header.png');
+    const footerPath = path.join(process.cwd(), 'src', 'assets', 'do-footer.png');
+
+    const headerUrl = getBase64Image(headerPath);
+    const footerUrl = getBase64Image(footerPath);
+
     const buffer = await renderToBuffer(
-      <DeliveryNoteDocument deliveryOrder={deliveryOrder} />
+      <DeliveryNoteDocument 
+        deliveryOrder={deliveryOrder} 
+        headerUrl={headerUrl}
+        footerUrl={footerUrl}
+      />
     )
     
     const fileName = `DeliveryNote-${deliveryOrder.doNumber}.pdf`

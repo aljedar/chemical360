@@ -107,7 +107,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     textAlign: "center",
     flex: 1,
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   metaRevDark: {
     backgroundColor: "#07292A",
     color: "#ffffff",
@@ -117,7 +117,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   metaValueCell: {
     paddingHorizontal: 6,
     paddingVertical: 5,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     textAlign: "center",
     flex: 1,
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   revCell: {
     backgroundColor: "#17686F",
     color: "#ffffff",
@@ -140,7 +140,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     textAlign: "center",
     width: 45,
-  },
+  borderRightWidth: 1, borderRightColor: "#000000"},
   table: {
     borderWidth: 1,
     borderColor: "#000000",
@@ -176,14 +176,14 @@ const styles = StyleSheet.create({
   colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
   colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
   colAmount: { width: "15%", textAlign: "center", paddingVertical: 5, fontWeight: 700,
-    },
+    borderRightWidth: 1, borderRightColor: "#000000"},
   
   colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
   colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, textAlign: "center" },
   colUnitHeader: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
   colPriceHeader: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
   colQtyHeader: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
-  colAmountHeader: { width: "15%", textAlign: "center" },
+  colAmountHeader: { width: "15%", textAlign: "center" , borderRightWidth: 1, borderRightColor: "#000000"},
 
   summaryRow: {
     flexDirection: "row",
