@@ -175,7 +175,7 @@ const styles = StyleSheet.create({
   colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
   colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
   colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
-  colAmount: { width: "15%", textAlign: "center", paddingVertical: 5   fontWeight: 700,
+  colAmount: { width: "15%", textAlign: "center", paddingVertical: 5, fontWeight: 700,
     },
   
   colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
