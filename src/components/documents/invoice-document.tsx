@@ -153,13 +153,7 @@ const styles = StyleSheet.create({
     borderBottomColor: "#000000",
     alignItems: "stretch",
   },
-  tableHeaderCol: {
-    color: "#ffffff",
-    fontSize: 7.5,
-    fontWeight: 600,
-    paddingHorizontal: 6,
-    paddingVertical: 5,
-  },
+  tableHeaderCol: { color: "#ffffff", fontSize: 7.5, fontWeight: 600 },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
@@ -170,20 +164,19 @@ const styles = StyleSheet.create({
   tableRowEven: {
     backgroundColor: "#fafafa",
   },
-  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
+  colNo: { width: "8%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
-  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
-  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
-  colAmount: { width: "15%", textAlign: "center", paddingVertical: 5, fontWeight: 700,
-    borderRightWidth: 1, borderRightColor: "#000000"},
+  colUnit: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colPrice: { width: "13%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colQty: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colAmount: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   
-  colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
-  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, textAlign: "center" },
-  colUnitHeader: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
-  colPriceHeader: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
-  colQtyHeader: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
-  colAmountHeader: { width: "15%", textAlign: "center" , borderRightWidth: 1, borderRightColor: "#000000"},
+  colNoHeader: { width: "8%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colUnitHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colPriceHeader: { width: "13%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colQtyHeader: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colAmountHeader: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
 
   summaryRow: {
     flexDirection: "row",
@@ -448,12 +441,12 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         <View style={styles.table}>
           {/* TABLE HEADER */}
           <View style={styles.tableHeader}>
-            <View style={styles.colNoHeader}><Text style={styles.tableHeaderCol}>Item N°</Text></View>
-            <View style={styles.colDescHeader}><Text style={styles.tableHeaderCol}>Item Description</Text></View>
-            <View style={styles.colUnitHeader}><Text style={styles.tableHeaderCol}>Unit</Text></View>
-            <View style={styles.colPriceHeader}><Text style={styles.tableHeaderCol}>Unit Price (AED)</Text></View>
-            <View style={styles.colQtyHeader}><Text style={styles.tableHeaderCol}>Quantity</Text></View>
-            <View style={styles.colAmountHeader}><Text style={styles.tableHeaderCol}>Amount (AED)</Text></View>
+            <View style={styles.colNoHeader}><Text style={[styles.tableHeaderCol, { textAlign: "center", width: "100%" }]}>Item N°</Text></View>
+            <View style={styles.colDescHeader}><Text style={[styles.tableHeaderCol, { textAlign: "left", width: "100%" }]}>Item Description</Text></View>
+            <View style={styles.colUnitHeader}><Text style={[styles.tableHeaderCol, { textAlign: "center", width: "100%" }]}>Unit</Text></View>
+            <View style={styles.colPriceHeader}><Text style={[styles.tableHeaderCol, { textAlign: "center", width: "100%" }]}>Unit Price (AED)</Text></View>
+            <View style={styles.colQtyHeader}><Text style={[styles.tableHeaderCol, { textAlign: "center", width: "100%" }]}>Quantity</Text></View>
+            <View style={styles.colAmountHeader}><Text style={[styles.tableHeaderCol, { textAlign: "center", width: "100%" }]}>Amount (AED)</Text></View>
           </View>
 
           {/* TABLE ROWS */}
