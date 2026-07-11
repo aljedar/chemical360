@@ -1,10 +1,6 @@
-export const dynamic = "force-dynamic"
-import React from 'react'
-import { renderToBuffer } from "@react-pdf/renderer"
-import { InvoiceDocument } from "@/components/documents/invoice-document"
 import { NextResponse } from "next/server"
-import fs from 'fs'
-import path from 'path'
+import puppeteer from "puppeteer-core"
+import chromium from "@sparticuz/chromium-min"
 
 export async function GET(
   req: Request,
@@ -14,29 +10,7 @@ export async function GET(
     const { prisma } = await import("@/lib/prisma");
     const invoice = await prisma.invoice.findUnique({
       where: { id: params.id },
-      include: {
-        jobOrder: {
-          include: {
-            quotation: {
-              include: { enquiry: { include: { client: true } } }
-            },
-            items: { include: { itemMaster: true } }
-          }
-        },
-        quotation: {
-          include: { 
-            enquiry: { include: { client: true } },
-            quotationItems: true 
-          }
-        },
-        deliveryOrder: {
-          include: {
-            items: {
-              include: { jobOrderItem: { include: { itemMaster: true } } }
-            }
-          }
-        }
-      }
+      select: { invoiceNumber: true, type: true }
     })
 
     if (!invoice) {
@@ -48,45 +22,48 @@ export async function GET(
 
     const type = invoice.type as "TAX" | "PROFORMA"
 
-    const getBase64Image = (filePath: string) => {
-      try {
-        const bitmap = fs.readFileSync(filePath);
-        const ext = path.extname(filePath).slice(1);
-        const base64 = Buffer.from(bitmap).toString('base64');
-        return `data:image/${ext};base64,${base64}`;
-      } catch (e) {
-        console.error(`Failed to load image: ${filePath}`);
-        return '';
-      }
-    };
+    // Configure Puppeteer options (Local Dev vs Vercel Production)
+    const isLocal = process.env.NODE_ENV === "development" || !process.env.VERCEL;
+    
+    const options = isLocal
+      ? {
+          args: [],
+          executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+          headless: true,
+        }
+      : {
+          args: chromium.args,
+          executablePath: await chromium.executablePath(
+            "https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar"
+          ),
+          headless: true,
+        };
 
-    const headerFile = type === 'TAX' ? 'tax-header.png' : 'piheader.png';
-    const footerFile = type === 'TAX' ? 'tax-footer.png' : 'pifooter.png';
-    const headerPath = path.join(process.cwd(), 'src', 'assets', headerFile);
-    const footerPath = path.join(process.cwd(), 'src', 'assets', footerFile);
-    const sealPath = path.join(process.cwd(), 'public', 'jsf-seal.png');
-    const logoPath = path.join(process.cwd(), 'src', 'assets', 'logo-jsf.png');
+    const browser = await puppeteer.launch(options);
+    const page = await browser.newPage();
+    
+    // Visit the isolated HTML print view
+    const origin = new URL(req.url).origin;
+    await page.goto(`${origin}/print/invoices/${params.id}`, {
+      waitUntil: "networkidle0",
+    });
 
-    const headerUrl = getBase64Image(headerPath);
-    const footerUrl = getBase64Image(footerPath);
-    const sealUrl = getBase64Image(sealPath);
-    const logoUrl = getBase64Image(logoPath);
+    // Generate pixel-perfect A4 PDF with background graphics enabled and zero margins
+    const buffer = await page.pdf({
+      format: "A4",
+      printBackground: true,
+      margin: {
+        top: "0px",
+        bottom: "0px",
+        left: "0px",
+        right: "0px",
+      },
+    });
 
-    // Use renderToBuffer for reliable PDF delivery in Next.js App Router
-    const buffer = await renderToBuffer(
-      <InvoiceDocument 
-        invoice={invoice} 
-        type={type}
-        headerUrl={headerUrl}
-        footerUrl={footerUrl}
-        sealUrl={sealUrl}
-        logoUrl={logoUrl}
-      />
-    )
+    await browser.close();
     
     const fileName = `${type === "TAX" ? "TaxInvoice" : "ProformaInvoice"}-${invoice.invoiceNumber}.pdf`
 
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return new NextResponse(buffer as any, {
       status: 200,
       headers: {
