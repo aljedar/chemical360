@@ -126,3 +126,43 @@
     @apply bg-gradient-to-br from-amber-400 to-orange-500 text-white;
   }
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  /* Hide everything by default */
+  body * {
+    visibility: hidden;
+  }
+  /* Show only the printable document content */
+  .print-document, .print-document * {
+    visibility: visible;
+  }
+  /* Position the printable area at the top left of the printed page */
+  .print-document {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    margin: 0 !important;
+    padding: 0 !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+  }
+  /* Hide buttons or print-hidden items */
+  .print-document button, 
+  .print-document a, 
+  .print-document .print\:hidden,
+  .print-document [class*="print:hidden"] {
+    display: none !important;
+    visibility: hidden !important;
+  }
+  /* Set page margins to zero for perfect header/footer banner bleed */
+  @page {
+    size: A4;
+    margin: 0;
+  }
+}

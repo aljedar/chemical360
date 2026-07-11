@@ -35,7 +35,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
   return (
-    <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print:shadow-none print:border-0 print:p-0">
+    <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print-document print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
         <img src="/piheader.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
@@ -217,13 +217,12 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
       </div>
 
       <div className="p-8 flex justify-end print:hidden bg-slate-50">
-        <a 
-          href={`/dashboard/invoices/${invoice.id}/pdf`}
-          download
-          className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#17686F]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
+        <button 
+          onClick={() => window.print()}
+          className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#17686F]/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
         >
-          <Printer className="h-4 w-4" /> Download PDF Document
-        </a>
+          <Printer className="h-4 w-4" /> Print / Save as PDF
+        </button>
       </div>
     </div>
   )
