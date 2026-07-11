@@ -228,7 +228,7 @@ const styles = StyleSheet.create({
     fontSize: 8,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
     // FIX: add bottom+right to close the table bottom edge
     borderBottomWidth: 1,
     borderBottomColor: "#000000",

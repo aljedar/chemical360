@@ -233,7 +233,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     paddingVertical: 5,
     borderRightWidth: 1,
-    borderRightColor: "#000000",
+    borderRightColor: "#ffffff",
     // FIX: add borderBottom to close the table bottom edge on this cell
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
