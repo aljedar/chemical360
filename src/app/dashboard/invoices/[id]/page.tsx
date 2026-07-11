@@ -176,13 +176,35 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
         </div>
       )}
 
-      {/* ── Invoice document ── */}
-      <div className="print:m-0">
-        {isTax ? (
-            <TaxInvoiceView invoice={invoice} />
-        ) : (
-            <ProformaInvoiceView invoice={invoice} />
-        )}
+      {/* ── Invoice document & Sidebar ── */}
+      <div className="print:m-0 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 items-start max-w-6xl mx-auto">
+        <div className="w-full">
+          {isTax ? (
+              <TaxInvoiceView invoice={invoice} />
+          ) : (
+              <ProformaInvoiceView invoice={invoice} />
+          )}
+        </div>
+
+        {/* Sidebar Warnings/Info */}
+        <div className="print:hidden w-full space-y-4 lg:sticky lg:top-6">
+          {isTax && !journalEntry && (
+            <div className="bg-amber-50/80 backdrop-blur-xl border border-amber-200 rounded-3xl p-5 shadow-sm space-y-3">
+              <div className="flex items-center gap-2 text-amber-600">
+                <AlertCircle className="h-5 w-5 shrink-0" />
+                <span className="text-[10px] font-black uppercase tracking-widest leading-none">Accounting Alert</span>
+              </div>
+              <p className="text-[11px] text-amber-800 font-bold leading-normal">
+                No accounting journal has been generated for this invoice yet.
+              </p>
+              <p className="text-[10px] text-amber-700/90 leading-normal">
+                {invoice.status === "DRAFT" 
+                  ? "Mark the invoice as Sent to auto-generate the journal entry."
+                  : "The journal will be generated automatically when the invoice is posted."}
+              </p>
+            </div>
+          )}
+        </div>
       </div>
 
       {/* ── Payment History panel ── */}
@@ -199,23 +221,15 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                 <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center">
                   <CheckCircle className="h-4 w-4 text-emerald-500" />
                 </div>
-                <div>
-                  <p className="font-black text-sm text-slate-900">{p.receiptNumber}</p>
-                  <p className="text-[10px] text-slate-400 font-medium">{p.account?.name ?? "—"} · {p.paymentMode.replace("_", " ")}{p.reference ? ` · ${p.reference}` : ""}</p>
+                <div className="space-y-0.5">
+                  <p className="font-semibold text-slate-800 text-[13px]">{p.receiptNumber}</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{format(new Date(p.date), "dd MMM yyyy")}</p>
+                </div>
+                <div className="px-3 py-1 rounded-xl bg-slate-50 border border-slate-100 text-[10px] font-bold text-slate-500">
+                  {p.paymentMode}
                 </div>
                 <div className="text-right">
-                  <p className="font-black text-sm font-mono text-emerald-700">AED {p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
-                </div>
-                <div className="text-right">
-                  {p.dueDate && (
-                    <span className="text-[10px] font-medium text-amber-600 bg-amber-50 border border-amber-100 px-2 py-0.5 rounded-md">
-                      <Clock className="h-3 w-3 inline mr-1" />
-                      Due {format(new Date(p.dueDate), "dd MMM yyyy")}
-                    </span>
-                  )}
-                </div>
-                <div>
-                  <span className="text-[10px] font-black text-slate-400">{format(new Date(p.date), "dd MMM yyyy")}</span>
+                  <p className="font-bold text-[#1D3534] text-[13px] font-mono">AED {p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                 </div>
               </div>
             ))}
@@ -223,28 +237,21 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
         </div>
       )}
 
-      {/* ── Journal Entry panel ── */}
+      {/* ── Journal entries view ── */}
       {isTax && journalEntry && (
         <div className="print:hidden bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
           <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3">
             <BookOpen className="h-4 w-4 text-[#17686F]" />
-            <h2 className="font-black text-sm uppercase tracking-widest text-slate-700">Accounting Journal</h2>
-            <span className="ml-auto">
-              <Link
-                href="/dashboard/accounts/journals"
-                className="text-[10px] font-black uppercase tracking-widest text-[#17686F] hover:underline"
-              >
-                {journalEntry.reference} →
-              </Link>
-            </span>
+            <h2 className="font-black text-sm uppercase tracking-widest text-slate-700">Journal Entry</h2>
+            <span className="ml-auto font-mono text-[10px] font-black text-slate-400">{journalEntry.reference}</span>
           </div>
           <div className="overflow-x-auto">
-            <table className="w-full text-[11px]">
+            <table className="w-full text-left text-xs">
               <thead>
-                <tr className="border-b border-slate-100 bg-slate-50/60">
-                  <th className="text-left px-6 py-2.5 font-black uppercase tracking-widest text-[8px] text-slate-400">Account</th>
-                  <th className="text-right px-4 py-2.5 font-black uppercase tracking-widest text-[8px] text-sky-500">Debit (DR)</th>
-                  <th className="text-right px-6 py-2.5 font-black uppercase tracking-widest text-[8px] text-emerald-600">Credit (CR)</th>
+                <tr className="bg-slate-50 text-[10px] font-black uppercase tracking-widest text-slate-500 border-b border-slate-100">
+                  <th className="px-6 py-3">Account</th>
+                  <th className="text-right px-4 py-3 w-32">Debit (AED)</th>
+                  <th className="text-right px-6 py-3 w-32">Credit (AED)</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-50">
@@ -282,19 +289,6 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             <span>Status: <span className="font-black text-slate-600 uppercase">{journalEntry.status}</span></span>
             <span>Date: <span className="font-black text-slate-600">{format(new Date(journalEntry.date), "dd MMM yyyy")}</span></span>
           </div>
-        </div>
-      )}
-
-      {/* ── Journal missing notice ── */}
-      {isTax && !journalEntry && (
-        <div className="print:hidden bg-amber-50 border border-amber-200 rounded-2xl px-6 py-4 flex items-center gap-3">
-          <AlertCircle className="h-5 w-5 text-amber-500 shrink-0" />
-          <p className="text-sm text-amber-700 font-medium">
-            No accounting journal has been generated for this invoice yet. 
-            {invoice.status === "DRAFT" 
-              ? " Mark the invoice as Sent to auto-generate the journal entry."
-              : " The journal will be generated automatically when the invoice is posted."}
-          </p>
         </div>
       )}
     </div>
