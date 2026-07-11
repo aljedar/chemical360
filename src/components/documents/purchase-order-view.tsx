@@ -97,7 +97,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
             <thead>
               <tr className="bg-[#17686F] text-white font-bold">
                 <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-left">Item Description</th>
+                <th className="p-1 border border-black text-center">Item Description</th>
                 <th className="p-1 border border-black w-14">Unit</th>
                 <th className="p-1 border border-black w-24">Unit Price (AED)</th>
                 <th className="p-1 border border-black w-20">Quantity</th>
@@ -106,9 +106,9 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
             </thead>
             <tbody>
               {items.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black">
+                <tr key={idx} className="bg-white text-black text-center">
                   <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-black text-left leading-tight font-bold">
+                  <td className="p-1 border border-black text-center leading-tight font-bold">
                     {item.itemMaster?.description || item.description}
                   </td>
                   <td className="p-1 border border-black font-bold">{item.itemMaster?.unit || item.unit || "PCS"}</td>

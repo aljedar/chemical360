@@ -112,7 +112,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
             <thead>
               <tr className="bg-[#17686F] text-white font-bold">
                 <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-left">Item Description</th>
+                <th className="p-1 border border-black text-center">Item Description</th>
                 <th className="p-1 border border-black w-14">Unit</th>
                 <th className="p-1 border border-black w-24">Unit Price (AED)</th>
                 <th className="p-1 border border-black w-20">Quantity</th>
@@ -121,9 +121,9 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
             </thead>
             <tbody>
               {items.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black">
+                <tr key={idx} className="bg-white text-black text-center">
                   <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-black text-left font-bold">{item.description}</td>
+                  <td className="p-1 border border-black text-center font-bold">{item.description}</td>
                   <td className="p-1 border border-black font-bold">{item.unit || "PCS"}</td>
                   <td className="p-1 border border-black font-bold">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-1 border border-black font-bold">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>

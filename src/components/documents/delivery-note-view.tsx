@@ -86,7 +86,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
           <thead className="bg-[#093638] text-white text-[10px] font-bold tracking-wider">
             <tr>
               <th className="p-3 border border-black text-center w-16">Item N°</th>
-              <th className="p-3 border border-black text-left">Item Description</th>
+              <th className="p-3 border border-black text-center">Item Description</th>
               <th className="p-3 border border-black text-center w-20">Unit</th>
               <th className="p-3 border border-black text-center w-32">Purchased Quantity</th>
               <th className="p-3 border border-black text-center w-32">Quantity Delivered</th>
@@ -95,10 +95,10 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
           </thead>
           <tbody className="text-[11px] text-slate-800 tracking-tight">
             {items.map((item: any, idx: number) => (
-              <tr key={idx} className="h-10">
-                <td className="p-3 border border-black text-center">{idx + 1}</td>
-                <td className="p-3 border border-black">{item.description}</td>
-                <td className="p-3 border border-black text-center">{item.unit}</td>
+              <tr key={idx} className="h-10 text-center">
+                <td className="p-3 border border-black font-bold">{idx + 1}</td>
+                <td className="p-3 border border-black font-bold">{item.description}</td>
+                <td className="p-3 border border-black">{item.unit}</td>
                 <td className="p-3 border border-black text-center">{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 <td className="p-3 border border-black text-center font-bold">{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 <td className="p-3 border border-black text-center font-bold">{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>

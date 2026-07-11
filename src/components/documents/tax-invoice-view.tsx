@@ -136,7 +136,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
                 {items.map((item: any, idx: number) => (
                   <tr key={idx} className="bg-white text-black text-center">
                     <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                    <td className="p-1 border border-black text-left font-bold">{item.description}</td>
+                    <td className="p-1 border border-black text-center font-bold">{item.description}</td>
                     <td className="p-1 border border-black font-bold">{item.unit}</td>
                     <td className="p-1 border border-black font-bold">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="p-1 border border-black font-bold">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
