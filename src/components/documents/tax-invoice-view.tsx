@@ -59,7 +59,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
           <div className="grid grid-cols-2 gap-4">
             {/* LEFT TABLE: BILL TO */}
             <div>
-              <table className="w-full border-collapse border-2 border-black text-[11px]">
+              <table className="w-full border-collapse border border-black text-[11px]">
                 <tbody>
                   <tr>
                     <td className="w-1/3 bg-[#17686F] text-white font-bold text-center p-1 border border-black">Bill to</td>
@@ -87,7 +87,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
 
             {/* RIGHT TABLE: DOCUMENT INFO */}
             <div>
-              <table className="w-full border-collapse border-2 border-black text-[11px]">
+              <table className="w-full border-collapse border border-black text-[11px]">
                 <tbody>
                   <tr>
                     <td className="w-[40%] bg-[#17686F] text-white font-bold text-center p-1 border border-black">Tax Invoice N°</td>
@@ -121,7 +121,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
 
           {/* ITEMS TABLE */}
           <div>
-            <table className="w-full border-collapse border-2 border-black text-[11px]">
+            <table className="w-full border-collapse border border-black text-[11px]">
               <thead>
                 <tr>
                   <th className="bg-[#17686F] text-white font-bold text-center p-1 border border-black w-12">Item N°</th>
@@ -215,7 +215,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
       </div>
 
       {/* BRANDED FOOTER IMAGE */}
-      <div className="w-full border-t border-slate-200">
+      <div className="w-full border-t border-slate-200 print-document-footer">
         <img src="/tax-footer.png" alt="Jedar Steel Factory Tax Footer" className="w-full h-auto object-cover" />
       </div>
 

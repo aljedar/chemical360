@@ -212,7 +212,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
       </div>
 
       {/* BRANDED FOOTER IMAGE */}
-      <div className="w-full">
+      <div className="w-full print-document-footer">
         <img src="/pifooter.png" alt="Jedar Steel Factory Footer" className="w-full h-auto object-cover" />
       </div>
 
