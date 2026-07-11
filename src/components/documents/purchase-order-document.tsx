@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   page: {
     paddingTop: 100,
     paddingBottom: 85,
-    paddingHorizontal: 40,
+    paddingHorizontal: 6,
     fontFamily: "Helvetica",
     fontWeight: "normal",
     fontSize: 8,
@@ -86,8 +86,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "bold",
+    paddingVertical: 5,
+    fontWeight: 600,
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
@@ -96,7 +96,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     fontWeight: "bold",
     fontSize: 8,
     justifyContent: "center",
@@ -107,8 +107,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "bold",
+    paddingVertical: 5,
+    fontWeight: 600,
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
@@ -117,18 +117,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     color: "#000000",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "normal",
+    paddingVertical: 5,
+    fontWeight: 400,
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
   },
   metaValueCell: {
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     color: "#000000",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: 400,
     justifyContent: "center",
     textAlign: "center",
     flex: 1,
@@ -149,9 +149,9 @@ const styles = StyleSheet.create({
   tableHeaderCol: {
     color: "#ffffff",
     fontSize: 7.5,
-    fontWeight: "bold",
-    paddingHorizontal: 4,
-    paddingVertical: 6,
+    fontWeight: 600,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
     textAlign: "center",
   },
   tableRow: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
   },
   tableCol: {
     fontSize: 7.5,
-    paddingHorizontal: 4,
+    paddingHorizontal: 6,
     paddingVertical: 5,
     borderRightWidth: 1,
     borderRightColor: "#000000",
@@ -179,12 +179,13 @@ const styles = StyleSheet.create({
   colPriceHeader: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
   colQtyHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", justifyContent: "center" },
   colAmountHeader: { width: "12%", justifyContent: "center" },
-  colNo: { width: "8%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
+  colNo: { width: "8%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
   colDesc: { width: "48%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
-  colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
-  colPrice: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "right" },
-  colQty: { width: "10%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
-  colAmount: { width: "12%", fontSize: 7.5, paddingHorizontal: 4, paddingVertical: 5, textAlign: "center" },
+  colUnit: { width: "10%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
+  colPrice: { width: "12%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "right" },
+  colQty: { width: "10%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, borderRightWidth: 1, borderRightColor: "#000000", textAlign: "center" },
+  colAmount: { width: "12%", fontSize: 7.5, paddingHorizontal: 6, paddingVertical: 5, textAlign: "center"   fontWeight: 700,
+    },
   summaryRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
@@ -197,23 +198,23 @@ const styles = StyleSheet.create({
     width: "88%",
     // FIX: was color:"#17686F" (teal text on teal background = invisible)
     color: "#ffffff",
-    fontWeight: "bold",
+    fontWeight: 600,
     fontSize: 8,
     textAlign: "center",
     paddingRight: 10,
     borderRightWidth: 1,
     borderRightColor: "#000000",
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   summaryValueCell: {
     width: "12%",
     backgroundColor: "#ffffff",
     color: "#000000",
-    fontWeight: "normal",
+    fontWeight: 700,
     fontSize: 8,
     textAlign: "center",
     paddingRight: 4,
-    paddingVertical: 4,
+    paddingVertical: 5,
     // FIX: was missing borderRightWidth — rightmost value cell had no right border
     borderRightWidth: 1,
     borderRightColor: "#000000",
@@ -227,12 +228,12 @@ const styles = StyleSheet.create({
     width: "35%",
     backgroundColor: "#07292A",
     color: "#ffffff",
-    fontWeight: "bold",
+    fontWeight: 600,
     fontSize: 8,
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRightWidth: 1,
-    borderRightColor: "#ffffff",
+    borderRightColor: "#000000",
     // FIX: add borderBottom to close the table bottom edge on this cell
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
@@ -242,10 +243,10 @@ const styles = StyleSheet.create({
     width: "65%",
     backgroundColor: "#07292A",
     color: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: 700,
     fontSize: 8,
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     textAlign: "center",
     // FIX: add borders to close the bottom-right corner of the table
     borderBottomWidth: 1,
@@ -306,7 +307,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 8,
     textAlign: "center",
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
   },
@@ -377,7 +378,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           {/* LEFT TABLE: VENDOR */}
           <View style={styles.metaTableLeft}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Vendor</Text></View>
+              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Vendor</Text></View>
               <View style={styles.metaValueDark}><Text>{supplier?.name || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
@@ -401,9 +402,9 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           {/* RIGHT TABLE: PO METADATA */}
           <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>LPO N°</Text></View>
+              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>LPO N°</Text></View>
               <View style={styles.metaValueDark}><Text>{po.poNumber}</Text></View>
-              <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#07292A", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{po.revision || 0}</Text></View>
+              <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#07292A", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#000000" }]}><Text>REV{po.revision || 0}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Date of Issue</Text></View>
@@ -517,7 +518,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Authorized Signatory</Text></View>
               {po.authorizedBy ? (
-                <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50 }}>
                   {po.authorizedBySignature ? (
                     <Image src={po.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                   ) : null}

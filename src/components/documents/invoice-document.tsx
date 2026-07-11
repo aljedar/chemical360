@@ -11,7 +11,7 @@ const styles = StyleSheet.create({
   page: {
     paddingTop: 125,
     paddingBottom: 95,
-    paddingHorizontal: 40,
+    paddingHorizontal: 6,
     fontFamily: "Helvetica",
     fontWeight: "light",
     fontSize: 8,
@@ -46,7 +46,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 22,
-    fontWeight: "bold",
+    fontWeight: 700,
     color: "#0f5156",
     letterSpacing: 0.5,
   },
@@ -81,8 +81,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#ffffff",
     color: "#000000",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "normal",
+    paddingVertical: 5,
+    fontWeight: 400,
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
@@ -91,8 +91,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "bold",
+    paddingVertical: 5,
+    fontWeight: 600,
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
@@ -101,7 +101,7 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     fontWeight: "bold",
     fontSize: 8,
     justifyContent: "center",
@@ -112,18 +112,18 @@ const styles = StyleSheet.create({
     backgroundColor: "#07292A",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "bold",
+    paddingVertical: 5,
+    fontWeight: 600,
     fontSize: 8,
     justifyContent: "center",
     textAlign: "center",
   },
   metaValueCell: {
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     color: "#000000",
     fontSize: 8,
-    fontWeight: "normal",
+    fontWeight: 400,
     justifyContent: "center",
     textAlign: "center",
     flex: 1,
@@ -132,8 +132,8 @@ const styles = StyleSheet.create({
     backgroundColor: "#17686F",
     color: "#ffffff",
     paddingHorizontal: 6,
-    paddingVertical: 4,
-    fontWeight: "bold",
+    paddingVertical: 5,
+    fontWeight: 600,
     fontSize: 7,
     borderLeftWidth: 1,
     borderLeftColor: "#000000",
@@ -156,9 +156,9 @@ const styles = StyleSheet.create({
   tableHeaderCol: {
     color: "#ffffff",
     fontSize: 7.5,
-    fontWeight: "normal",
-    paddingHorizontal: 4,
-    paddingVertical: 6,
+    fontWeight: 600,
+    paddingHorizontal: 6,
+    paddingVertical: 5,
   },
   tableRow: {
     flexDirection: "row",
@@ -170,12 +170,13 @@ const styles = StyleSheet.create({
   tableRowEven: {
     backgroundColor: "#fafafa",
   },
-  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 6 },
-  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 6 },
-  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 6 },
-  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 6 },
-  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 6 },
-  colAmount: { width: "15%", textAlign: "center", paddingVertical: 6 },
+  colNo: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
+  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colUnit: { width: "10%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
+  colPrice: { width: "13%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
+  colQty: { width: "12%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000", paddingVertical: 5 },
+  colAmount: { width: "15%", textAlign: "center", paddingVertical: 5   fontWeight: 700,
+    },
   
   colNoHeader: { width: "8%", textAlign: "center", borderRightWidth: 1, borderRightColor: "#000000" },
   colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, textAlign: "center" },
@@ -195,23 +196,23 @@ const styles = StyleSheet.create({
     width: "85%",
     backgroundColor: "#17686F",
     color: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: 600,
     fontSize: 8,
     textAlign: "center",
     paddingRight: 10,
     borderRightWidth: 1,
     borderRightColor: "#000000",
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   summaryValueCell: {
     // FIX: was missing borderRightWidth — rightmost edge of value cell was absent
     width: "15%",
     color: "#000000",
     backgroundColor: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: 700,
     fontSize: 8,
     textAlign: "center",
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderRightWidth: 1,
     borderRightColor: "#000000",
   },
@@ -223,24 +224,24 @@ const styles = StyleSheet.create({
     width: "30%",
     backgroundColor: "#07292A",
     color: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: 600,
     fontSize: 8,
     textAlign: "center",
     borderRightWidth: 1,
-    borderRightColor: "#ffffff",
+    borderRightColor: "#000000",
     // FIX: add bottom+right to close the table bottom edge
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
-    paddingVertical: 4,
+    paddingVertical: 5,
   },
   wordsValueCell: {
     width: "70%",
     backgroundColor: "#07292A",
     color: "#ffffff",
-    fontWeight: "normal",
+    fontWeight: 700,
     fontSize: 8,
     paddingHorizontal: 6,
-    paddingVertical: 4,
+    paddingVertical: 5,
     textAlign: "center",
     // FIX: add borders to close the table bottom-right corner
     borderBottomWidth: 1,
@@ -307,7 +308,7 @@ const styles = StyleSheet.create({
     fontWeight: "bold",
     fontSize: 8,
     textAlign: "center",
-    paddingVertical: 4,
+    paddingVertical: 5,
     borderBottomWidth: 1,
     borderBottomColor: "#000000",
   },
@@ -390,7 +391,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           {/* LEFT TABLE: BILL TO */}
           <View style={styles.metaTableLeft}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>Bill to</Text></View>
+              <View style={[styles.metaLabelDark, { width: 75, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Bill to</Text></View>
               <View style={styles.metaValueDark}><Text>{client?.name}</Text></View>
             </View>
             <View style={styles.metaRow}>
@@ -414,10 +415,10 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           {/* RIGHT TABLE: DOCUMENT INFO */}
           <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
-              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#ffffff" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
+              <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
               <View style={styles.metaValueDark}><Text>{invoice.invoiceNumber}</Text></View>
               {type === "PROFORMA" && (
-                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#ffffff" }]}><Text>REV{invoice.revision || 0}</Text></View>
+                <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#000000" }]}><Text>REV{invoice.revision || 0}</Text></View>
               )}
             </View>
             <View style={styles.metaRow}>
@@ -545,7 +546,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Authorized Signatory</Text></View>
-              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
+              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
                 {invoice.authorizedBySignature ? (
                   <Image src={invoice.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                 ) : null}

@@ -5,7 +5,7 @@ import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/render
 import { format } from "date-fns"
 
 const THEME = {
-  primary: "#093638", // Dark teal
+  primary: "#17686F", // Dark teal
   border: "#000000",
 }
 
@@ -39,7 +39,7 @@ const styles = StyleSheet.create({
   },
   title: {
     fontSize: 24,
-    fontWeight: "bold",
+    fontWeight: 700,
     color: THEME.primary,
     textAlign: "center",
     textTransform: "uppercase",
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   },
   metaRowLast: {
     // FIX: was borderBottomWidth:0, leaving the meta table open at the bottom
-    borderBottomWidth: 0,
+    borderBottomWidth: 1,
   },
   metaLabel: {
     width: "35%",
@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   tableHeaderCol: {
     color: "#ffffff",
     fontSize: 8,
-    fontWeight: "bold",
+    fontWeight: 600,
     padding: 4,
     textAlign: "center",
     borderRightWidth: 1,
@@ -127,7 +127,7 @@ const styles = StyleSheet.create({
   tableRowLast: {
     // FIX: was borderBottomWidth:0 — last data row had no bottom border (open table bottom)
     // The outer table container has borderWidth:1 which provides the bottom edge instead
-    borderBottomWidth: 0,
+    borderBottomWidth: 1,
   },
   tableCol: {
     fontSize: 8,
@@ -289,7 +289,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
             <Text style={[styles.tableHeaderCol, styles.colUnit]}>Unit</Text>
             <Text style={[styles.tableHeaderCol, styles.colPurchased]}>Purchased Quantity</Text>
             <Text style={[styles.tableHeaderCol, styles.colDelivered]}>Quantity Delivered</Text>
-            <Text style={[styles.tableHeaderCol, styles.colBalance, { borderRightWidth: 0 }]}>Balance</Text>
+            <Text style={[styles.tableHeaderCol, styles.colBalance, { borderRightWidth: 1 }]}>Balance</Text>
           </View>
 
           {items.map((item: any, idx: number) => (
@@ -299,7 +299,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder }: { deliveryOrder: any }) 
               <Text style={[styles.tableCol, styles.colUnit]}>{item.unit}</Text>
               <Text style={[styles.tableCol, styles.colPurchased]}>{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
               <Text style={[styles.tableCol, styles.colDelivered]}>{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
-              <Text style={[styles.tableCol, styles.colBalance, { borderRightWidth: 0 }]}>{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
+              <Text style={[styles.tableCol, styles.colBalance, { borderRightWidth: 1 }]}>{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</Text>
             </View>
           ))}
         </View>
