@@ -177,13 +177,15 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
       )}
 
       {/* ── Invoice document & Sidebar ── */}
-      <div className="print:m-0 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 items-start max-w-6xl mx-auto">
-        <div className="w-full">
-          {isTax ? (
-              <TaxInvoiceView invoice={invoice} />
-          ) : (
-              <ProformaInvoiceView invoice={invoice} />
-          )}
+      <div className="print:m-0 grid grid-cols-1 lg:grid-cols-[1fr_280px] gap-6 items-start w-full">
+        <div className="w-full flex justify-center">
+          <div className="w-full max-w-4xl">
+            {isTax ? (
+                <TaxInvoiceView invoice={invoice} />
+            ) : (
+                <ProformaInvoiceView invoice={invoice} />
+            )}
+          </div>
         </div>
 
         {/* Sidebar Warnings/Info */}
