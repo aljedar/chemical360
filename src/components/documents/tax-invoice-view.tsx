@@ -52,7 +52,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
         <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="p-8 space-y-6">
+      <div className="px-12 py-8 space-y-6">
 
         {/* META TABLES CONTAINER */}
         <div className="flex flex-col gap-4">

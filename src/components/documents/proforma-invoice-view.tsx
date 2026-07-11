@@ -41,7 +41,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
         <img src="/piheader.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="p-8 space-y-6">
+      <div className="px-12 py-8 space-y-6">
         {/* META TABLES CONTAINER */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* LEFT TABLE: BILL TO */}

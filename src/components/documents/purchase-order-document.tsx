@@ -8,7 +8,7 @@ const styles = StyleSheet.create({
   page: {
     paddingTop: 100,
     paddingBottom: 85,
-    paddingHorizontal: 6,
+    paddingHorizontal: 40,
     fontFamily: "Helvetica",
     fontWeight: "normal",
     fontSize: 8,
