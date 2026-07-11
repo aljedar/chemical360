@@ -46,7 +46,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
   return (
-    <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print-document print:shadow-none print:border-0 print:p-0">
+    <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
         <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
@@ -220,12 +220,13 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
       </div>
 
       <div className="p-8 flex justify-end print:hidden bg-slate-50 border-t border-slate-100">
-        <button 
-          onClick={() => window.print()}
-          className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#17686F]/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+        <a 
+          href={`/dashboard/invoices/${invoice.id}/pdf`}
+          download
+          className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#17686F]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
-          <Printer className="h-4 w-4" /> Print / Save as PDF
-        </button>
+          <Printer className="h-4 w-4" /> Download PDF Document
+        </a>
       </div>
     </div>
   )
