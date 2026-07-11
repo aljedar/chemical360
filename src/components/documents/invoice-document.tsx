@@ -164,18 +164,18 @@ const styles = StyleSheet.create({
   tableRowEven: {
     backgroundColor: "#fafafa",
   },
-  colNo: { width: "8%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colDesc: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colNo: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colDesc: { width: "40%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   colUnit: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colPrice: { width: "13%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colQty: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colPrice: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colQty: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   colAmount: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   
-  colNoHeader: { width: "8%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colDescHeader: { width: "42%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colNoHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colDescHeader: { width: "40%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   colUnitHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colPriceHeader: { width: "13%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
-  colQtyHeader: { width: "12%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colPriceHeader: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
+  colQtyHeader: { width: "10%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
   colAmountHeader: { width: "15%", borderRightWidth: 1, borderRightColor: "#000000", paddingHorizontal: 6, paddingVertical: 5 },
 
   summaryRow: {
