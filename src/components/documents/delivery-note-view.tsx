@@ -20,7 +20,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
   })
 
   return (
-    <div className="bg-white pb-12 shadow-2xl rounded-[2rem] max-w-4xl mx-auto border border-slate-100 font-sans text-slate-900 print-document print:shadow-none print:border-0 print:p-0 overflow-hidden relative">
+    <div className="bg-white pb-12 shadow-2xl rounded-none max-w-4xl mx-auto border border-slate-100 font-sans text-slate-900 print-document print:shadow-none print:border-0 print:p-0 overflow-hidden relative">
       {/* HEADER BANNER */}
       <img src="/do-header.png" className="w-full object-cover mb-2" alt="Delivery Note Header" />
 

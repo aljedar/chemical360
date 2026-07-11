@@ -46,7 +46,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
   return (
-    <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print:shadow-none print:border-0 print:p-0">
+    <div className="bg-white shadow-2xl rounded-none max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print-document print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
         <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
