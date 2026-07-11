@@ -35,7 +35,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
   return (
-    <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print:shadow-none print:border-0 print:p-0">
+    <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print-document print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
         <img src="/piheader.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
