@@ -32,6 +32,7 @@ interface DataTableProps<TData, TValue> {
   externalSearch?: string
   onExternalSearch?: (value: string) => void
   hideInternalSearch?: boolean
+  getRowClassName?: (row: TData) => string
 }
 
 export function DataTable<TData, TValue>({
@@ -41,7 +42,8 @@ export function DataTable<TData, TValue>({
   searchPlaceholder = "Search records...",
   externalSearch,
   onExternalSearch,
-  hideInternalSearch = false
+  hideInternalSearch = false,
+  getRowClassName
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = React.useState<SortingState>([])
   const [columnFilters, setColumnFilters] = React.useState<ColumnFiltersState>([])
@@ -113,7 +115,7 @@ export function DataTable<TData, TValue>({
                 <TableRow
                   key={row.id}
                   data-state={row.getIsSelected() && "selected"}
-                  className="hover:bg-[#F8F9FA] transition-colors border-b border-slate-50 group h-16 md:h-20"
+                  className={`hover:bg-[#F8F9FA] transition-colors border-b border-slate-50 group h-16 md:h-20 ${getRowClassName ? getRowClassName(row.original) : ""}`}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell key={cell.id} className="px-1 md:px-2 text-[12px] md:text-[13px] font-medium text-[#2D3436] whitespace-normal max-w-[300px]">

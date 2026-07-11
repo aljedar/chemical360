@@ -191,6 +191,7 @@ export default async function ChartOfAccountsPage({
           data={dataWithBalances} 
           filterColumn="name" 
           searchPlaceholder="Search accounts by name or code..." 
+          getRowClassName={(row: any) => row.parentId === null ? "bg-[#17686F]/5 hover:bg-[#17686F]/10 font-bold" : ""}
         />
       </div>
     </div>
