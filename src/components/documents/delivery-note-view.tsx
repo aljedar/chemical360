@@ -24,7 +24,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
       {/* HEADER BANNER */}
       <img src="/do-header.png" className="w-full object-cover mb-2" alt="Delivery Note Header" />
 
-      <div className="px-12 pb-24 space-y-4">
+      <div className="px-12 pb-32 space-y-4">
         {/* HEADER SECTION */}
         <div className="flex gap-4">
           {/* Left Table */}
@@ -108,9 +108,9 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
         </table>
 
         {/* TERMS AND CONDITIONS */}
-        <div className="mb-8">
-          <h3 className="text-[12px] font-bold text-center tracking-[0.1em] mb-4">TERMS AND CONDITIONS</h3>
-          <div className="text-[10px] space-y-2 px-2">
+        <div className="mb-4">
+          <h3 className="text-[11px] font-bold text-center tracking-[0.1em] mb-2">TERMS AND CONDITIONS</h3>
+          <div className="text-[9px] space-y-1 px-1">
             <p><span className="font-bold">o Inspection of Receipt:</span> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</p>
             <p><span className="font-bold">o Retention of Title:</span> All goods remain the property of JSF until full payment is received, notwithstanding delivery and acceptance by the client.</p>
             <p><span className="font-bold">o Packaging and Handling:</span> Goods are packed with due care. JSF is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</p>
@@ -118,24 +118,26 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
             <p><span className="font-bold">o Jurisdiction:</span> All deliveries are subject to the governing law and jurisdiction stated in the commercial contract or quotation.</p>
             <p><span className="font-bold">o Remarks:</span></p>
           </div>
-          <div className="border border-black min-h-[80px] p-2 mt-2 text-[10px]">
-            {deliveryOrder.remarks || ""}
-          </div>
+          {deliveryOrder.remarks ? (
+            <div className="border border-black p-2 mt-2 text-[9px] italic">
+              {deliveryOrder.remarks}
+            </div>
+          ) : null}
         </div>
 
         {/* FOOTER / SIGNATURES */}
-        <div className="grid grid-cols-2 gap-8 mb-16">
+        <div className="grid grid-cols-2 gap-8 mb-2">
           <div className="border border-black flex flex-col h-24 relative">
             <div className="bg-[#093638] text-white text-[10px] font-bold text-center py-1 border-b border-black">
               Authorized Signatory
             </div>
-            <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
+            <div className="flex-1 flex flex-row items-center px-2 py-0.5 relative bg-white">
               {deliveryOrder.authorizedBySignature && (
-                 <img src={deliveryOrder.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
+                 <img src={deliveryOrder.authorizedBySignature} alt="Signature" className="h-14 w-[40%] object-contain mix-blend-multiply opacity-90" />
               )}
               {deliveryOrder.authorizedByName && (
                  <div className="flex-1 ml-2 flex flex-col justify-center">
-                   <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {deliveryOrder.authorizedByName}</div>
+                   <div className="text-[8.5px] font-bold text-slate-800 tracking-tight">Digitally signed by {deliveryOrder.authorizedByName}</div>
                  </div>
               )}
             </div>

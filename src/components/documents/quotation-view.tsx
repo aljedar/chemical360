@@ -32,7 +32,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
         <img src="/header-jsf.png" alt="Jedar Steel Factory Quotation Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="px-12 pt-4 pb-24 space-y-4">
+      <div className="px-12 pt-4 pb-32 space-y-4">
         {/* HEADER SECTION */}
         <div className="grid grid-cols-2 gap-4">
           {/* LEFT CLIENT INFO */}
