@@ -14,14 +14,28 @@ export const authOptions: AuthOptions = {
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        if (credentials?.username === "jsfadmin" && credentials?.password === "0000") {
+        if (credentials?.username === "accounts" && credentials?.password === "jsf2026") {
+          return { 
+            id: "cmp3w55u20000rhccii4vaccounts", 
+            name: "Accounts Admin", 
+            email: "accounts@jsfgroups.com", 
+            role: "ADMIN" 
+          }
+        } else if (credentials?.username === "jsfadmin" && credentials?.password === "jsf2026") {
           return { 
             id: "cmp3w55u20000rhccii4vbemy", 
             name: "JSF Admin", 
             email: "admin@jsfgroups.com", 
             role: "ADMIN" 
           }
-        } else if (credentials?.username === "sales" && credentials?.password === "0000") {
+        } else if (credentials?.username === "hr" && credentials?.password === "jsf2026") {
+          return { 
+            id: "cmp53vz950000rhw8y5nahruser", 
+            name: "HR User", 
+            email: "hr@jsfgroups.com", 
+            role: "HR" 
+          }
+        } else if (credentials?.username === "sales" && credentials?.password === "jsf2026") {
           return { 
             id: "cmp53vz950000rhw8y5nafdus", 
             name: "Sales User", 
