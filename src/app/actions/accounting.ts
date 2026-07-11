@@ -170,19 +170,52 @@ export async function restoreLedgerAccount(id: string) {
 }
 
 export async function getAccountLedger(id: string) {
-  return await prisma.ledgerAccount.findUnique({
-    where: { id },
+  const account = await prisma.ledgerAccount.findUnique({
+    where: { id }
+  });
+
+  if (!account) return null;
+
+  // Find all child account IDs if this is a parent category (no parentId)
+  let accountIds = [account.id];
+  if (account.parentId === null) {
+    const subAccounts = await prisma.ledgerAccount.findMany({
+      where: {
+        OR: [
+          { parentId: account.id },
+          { accountNumber: { startsWith: account.accountNumber } }
+        ]
+      },
+      select: { id: true }
+    });
+    accountIds = [account.id, ...subAccounts.map(sa => sa.id)];
+  }
+
+  // Fetch all journal lines for these accounts
+  const journalLines = await prisma.journalLine.findMany({
+    where: {
+      accountId: { in: accountIds },
+      journalEntry: { status: "POSTED" }
+    },
     include: {
-      journalLines: {
-        include: {
-          journalEntry: true
-        },
-        orderBy: {
-          journalEntry: { date: 'desc' }
+      journalEntry: true,
+      account: {
+        select: {
+          id: true,
+          name: true,
+          accountNumber: true
         }
       }
+    },
+    orderBy: {
+      journalEntry: { date: 'desc' }
     }
   });
+
+  return {
+    ...account,
+    journalLines
+  };
 }
 
 export async function seedChartOfAccounts(accounts: any[]) {

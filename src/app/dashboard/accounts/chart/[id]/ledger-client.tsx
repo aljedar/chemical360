@@ -12,7 +12,12 @@ type LedgerLineRow = {
     date: Date;
     description: string;
     reference: string | null;
-  }
+  };
+  account?: {
+    id: string;
+    name: string;
+    accountNumber: string;
+  };
 }
 
 const columns: ColumnDef<LedgerLineRow>[] = [
@@ -36,12 +41,20 @@ const columns: ColumnDef<LedgerLineRow>[] = [
     accessorFn: (row) => row.journalEntry.description,
     header: "Transaction Description",
     cell: ({ row }) => {
+      const acc = row.original.account;
       return (
         <div className="flex items-center gap-3 py-1 min-w-[250px] max-w-[400px]">
           <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-slate-500 shrink-0 border border-slate-100">
             <FileText className="h-4 w-4" />
           </div>
-          <span className="font-bold text-[13px] text-[#2D3436] truncate">{row.original.journalEntry.description}</span>
+          <div className="flex flex-col truncate">
+            <span className="font-bold text-[13px] text-[#2D3436] truncate">{row.original.journalEntry.description}</span>
+            {acc && (
+              <span className="text-[10px] text-slate-400 font-bold tracking-tight uppercase leading-none mt-1">
+                {acc.accountNumber} — {acc.name}
+              </span>
+            )}
+          </div>
         </div>
       )
     },
