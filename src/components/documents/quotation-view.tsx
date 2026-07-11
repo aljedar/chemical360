@@ -1,0 +1,223 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
+"use client"
+
+import { numberToWords } from "@/lib/utils/number-to-words"
+import { formatSignatureDate } from "@/lib/utils/format-signature-date"
+import { Printer } from "lucide-react"
+
+interface QuotationViewProps {
+  quotation: any
+}
+
+export function QuotationView({ quotation }: QuotationViewProps) {
+  const client = quotation.enquiry?.client
+
+  const safeItems = quotation.quotationItems || []
+  const subtotal = safeItems.reduce((sum: number, item: any) => sum + ((item.qty || 0) * (item.unitPrice || 0)), 0)
+  const vat = subtotal * 0.05
+  const total = subtotal + vat
+
+  const words = numberToWords(total)
+  const totalInWords = words.endsWith("Only") ? words : `${words} Only`
+
+  const qtnNoRaw = quotation.quotationNumber || quotation.enquiry?.enquiryNumber || quotation.id?.substring(0, 8).toUpperCase() || "N/A"
+  const qtnNo = qtnNoRaw.split(/ REV/i)[0]
+  const dateIssued = quotation.sentAt ? new Date(quotation.sentAt).toLocaleDateString("en-GB") : new Date(quotation.createdAt).toLocaleDateString("en-GB")
+  const rev = `REV${quotation.version ? Math.max(0, quotation.version - 1) : 0}`
+
+  return (
+    <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print-document print:shadow-none print:border-0 print:p-0 relative">
+      {/* BRANDED HEADER IMAGE */}
+      <div className="w-full">
+        <img src="/header-jsf.png" alt="Jedar Steel Factory Quotation Header" className="w-full h-auto object-cover" />
+      </div>
+
+      <div className="px-12 py-8 space-y-6">
+        {/* HEADER SECTION */}
+        <div className="grid grid-cols-2 gap-4">
+          {/* LEFT CLIENT INFO */}
+          <div className="space-y-1">
+            <h2 className="text-[13px] font-black text-[#17686F] tracking-tight uppercase">Jedar Steel Factory ®</h2>
+            <p className="text-[9px] text-slate-500 font-bold leading-tight">Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</p>
+            <p className="text-[9px] text-slate-500 font-bold">Email: info@jsf.ae | Mob: +971 56 225 9998</p>
+          </div>
+
+          {/* RIGHT META TABLE */}
+          <div>
+            <table className="w-full border-collapse border border-black text-center text-[10px] font-bold">
+              <tbody>
+                <tr>
+                  <td className="w-[35%] bg-[#07292A] text-white p-1 border border-black">Reference N°</td>
+                  <td className="w-[45%] bg-[#07292A] text-white p-1 border border-black">{qtnNo}</td>
+                  <td className="w-[20%] bg-[#07292A] text-white p-1 border border-black">{rev}</td>
+                </tr>
+                <tr>
+                  <td className="bg-white text-black p-1 border border-black">Date of issue</td>
+                  <td colSpan={2} className="bg-white text-black p-1 border border-black font-medium">{dateIssued}</td>
+                </tr>
+                <tr>
+                  <td className="bg-white text-black p-1 border border-black">Company Name</td>
+                  <td colSpan={2} className="bg-white text-black p-1 border border-black font-medium">{client?.name || "N/A"}</td>
+                </tr>
+                <tr>
+                  <td className="bg-white text-black p-1 border border-black">Client's Code</td>
+                  <td colSpan={2} className="bg-white text-black p-1 border border-black font-medium">
+                    {client?.clientCode || (client?.name ? client.name.substring(0, 3).toUpperCase() : "N/A")}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="bg-white text-black p-1 border border-black">Address</td>
+                  <td colSpan={2} className="bg-white text-black p-1 border border-black font-medium leading-tight">
+                    {[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}
+                  </td>
+                </tr>
+                <tr>
+                  <td className="bg-white text-black p-1 border border-black">E-mail</td>
+                  <td colSpan={2} className="bg-white text-sky-600 p-1 border border-black font-medium underline">{client?.email || "N/A"}</td>
+                </tr>
+                <tr>
+                  <td className="bg-white text-black p-1 border border-black">Phone Number</td>
+                  <td colSpan={2} className="bg-white text-black p-1 border border-black font-medium">{client?.phone || "N/A"}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        {/* ITEMS TABLE */}
+        <div>
+          <table className="w-full border-collapse border border-black text-[10px] text-center">
+            <thead>
+              <tr className="bg-[#17686F] text-white font-bold">
+                <th className="p-1 border border-black w-12">Item N°</th>
+                <th className="p-1 border border-black text-left">Item Description</th>
+                <th className="p-1 border border-black w-14">Unit</th>
+                <th className="p-1 border border-black w-24">Unit Price (AED)</th>
+                <th className="p-1 border border-black w-20">Quantity</th>
+                <th className="p-1 border border-black w-28">Amount (AED)</th>
+              </tr>
+            </thead>
+            <tbody>
+              {safeItems.map((item: any, idx: number) => (
+                <tr key={idx} className="bg-white text-black">
+                  <td className="p-1 border border-black font-bold">{idx + 1}</td>
+                  <td className="p-1 border border-black text-left leading-tight font-bold">
+                    {item.name}
+                    {item.spec ? <span className="font-medium text-slate-500"> ({item.spec})</span> : null}
+                  </td>
+                  <td className="p-1 border border-black font-bold">{item.unit || "PCS"}</td>
+                  <td className="p-1 border border-black">{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black font-bold">{(item.unitPrice * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                </tr>
+              ))}
+              {/* SUMMARY ROWS */}
+              <tr className="font-bold">
+                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Subtotal Before Tax</td>
+                <td colSpan={2} className="p-1 border border-black text-right pr-4">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+              </tr>
+              <tr className="font-bold">
+                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Tax (VAT 5%)</td>
+                <td colSpan={2} className="p-1 border border-black text-right pr-4">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+              </tr>
+              <tr className="font-bold">
+                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Total Amount</td>
+                <td colSpan={2} className="p-1 border border-black text-right pr-4">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+              </tr>
+              <tr className="bg-[#07292A] text-white font-bold">
+                <td colSpan={2} className="p-1 border border-black text-center">Total in Words</td>
+                <td colSpan={4} className="p-1 border border-black text-left pl-4">{totalInWords}</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        {/* TERMS AND CONDITIONS */}
+        <div className="space-y-2">
+          <h3 className="text-[11px] font-black tracking-wider text-black uppercase">TERMS AND CONDITIONS</h3>
+          <ul className="text-[9px] text-slate-800 space-y-1 pl-1 list-none font-medium leading-relaxed">
+            {quotation.paymentTerms ? (
+              <li><span className="font-bold">o Payment Terms: </span>{quotation.paymentTerms}</li>
+            ) : null}
+            {quotation.deliveryTerms ? (
+              <li><span className="font-bold">o Delivery Terms: </span>{quotation.deliveryTerms}</li>
+            ) : null}
+            {quotation.leadTime ? (
+              <li><span className="font-bold">o Lead Time: </span>{quotation.leadTime}</li>
+            ) : null}
+            {quotation.validity ? (
+              <li><span className="font-bold">o Validity: </span>{quotation.validity}</li>
+            ) : null}
+          </ul>
+        </div>
+
+        {/* Remarks Box */}
+        {quotation.remarks ? (
+          <div className="border border-black p-2.5 text-[9px] text-slate-800 leading-tight space-y-1 bg-slate-50/50">
+            {quotation.remarks.split('\n').map((rmk: string, i: number) => (
+              <div key={i} className="flex gap-2">
+                <span>-</span>
+                <span>{rmk.trim()}</span>
+              </div>
+            ))}
+          </div>
+        ) : null}
+
+        {/* Signatures */}
+        <div className="grid grid-cols-2 border border-black text-[10px]">
+          {/* Prepared By */}
+          <div className="border-r border-black flex flex-col">
+            <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
+              Prepared By
+            </div>
+            <div className="flex items-center gap-3 p-2 h-14">
+              {quotation.preparedBySignature ? (
+                <img src={quotation.preparedBySignature} alt="Prepared Signature" className="h-10 w-16 object-contain" />
+              ) : null}
+              {quotation.preparedBy ? (
+                <div className="flex flex-col justify-center leading-none">
+                  <span className="font-bold text-[8.5px]">Digitally signed by {quotation.preparedBy}</span>
+                  <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(quotation.createdAt)}</span>
+                </div>
+              ) : null}
+            </div>
+          </div>
+
+          {/* Approved By */}
+          <div className="flex flex-col">
+            <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
+              Approved By
+            </div>
+            <div className="flex items-center gap-3 p-2 h-14">
+              {quotation.approvedBySignature ? (
+                <img src={quotation.approvedBySignature} alt="Approved Signature" className="h-10 w-16 object-contain" />
+              ) : null}
+              {quotation.approvedBy ? (
+                <div className="flex flex-col justify-center leading-none">
+                  <span className="font-bold text-[8.5px]">Digitally signed by {quotation.approvedBy}</span>
+                  <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(quotation.updatedAt)}</span>
+                </div>
+              ) : null}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      {/* BRANDED FOOTER IMAGE */}
+      <div className="w-full print-document-footer">
+        <img src="/footer-jsf.png" alt="Jedar Steel Factory Quotation Footer" className="w-full h-auto object-cover" />
+      </div>
+
+      {/* ACTION BUTTON */}
+      <div className="px-12 mt-8 mb-4 flex justify-end print:hidden">
+        <button 
+          onClick={() => window.print()}
+          className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#17686F]/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer"
+        >
+          <Printer className="h-4 w-4" /> Print / Save as PDF
+        </button>
+      </div>
+    </div>
+  )
+}
