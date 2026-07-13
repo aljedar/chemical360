@@ -90,7 +90,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
             <thead>
               <tr className="bg-[#17686F] text-white font-bold">
                 <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-center">Item Description</th>
+                <th className="p-1 border border-black text-left">Item Description</th>
                 <th className="p-1 border border-black w-14">Unit</th>
                 <th className="p-1 border border-black w-24">Unit Price (AED)</th>
                 <th className="p-1 border border-black w-20">Quantity</th>
@@ -99,9 +99,9 @@ export function QuotationView({ quotation }: QuotationViewProps) {
             </thead>
             <tbody>
               {safeItems.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black text-center">
+                <tr key={idx} className="bg-white text-black">
                   <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-black text-center leading-tight font-bold">
+                  <td className="p-1 border border-black text-left leading-tight font-bold">
                     {item.name}
                     {item.spec ? <span className="font-medium text-slate-500"> ({item.spec})</span> : null}
                   </td>
