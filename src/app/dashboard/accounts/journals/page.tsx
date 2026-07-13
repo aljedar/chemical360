@@ -27,7 +27,7 @@ export default async function JournalEntriesPage() {
 
   const accounts = await prisma.ledgerAccount.findMany({
     orderBy: { accountNumber: 'asc' },
-    select: { id: true, name: true, accountNumber: true, type: true, parentId: true }
+    select: { id: true, name: true, accountNumber: true, type: true, parentId: true, isControlAccount: true }
   });
 
   const clients = await prisma.client.findMany({

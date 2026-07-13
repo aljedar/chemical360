@@ -59,7 +59,7 @@ export function CreateJournalDialog({
   triggerButton,
   onSuccess
 }: { 
-  accounts: { id: string, name: string, accountNumber: string, type: string, parentId: string | null }[],
+  accounts: { id: string, name: string, accountNumber: string, type: string, parentId: string | null, isControlAccount?: boolean }[],
   clients?: { id: string, name: string }[],
   suppliers?: { id: string, name: string }[],
   invoices?: { id: string, invoiceNumber: string, amount: number, amountPaid: number, clientName: string | null }[],
@@ -128,8 +128,8 @@ export function CreateJournalDialog({
   // ungroupedAccounts = top-level accounts with NO children → shown as directly selectable items (no header)
   const childAccounts    = accounts.filter(a => a.parentId !== null)
   const parentIdsUsed    = new Set(childAccounts.map(a => a.parentId))
-  const groupedParents   = accounts.filter(a => a.parentId === null && parentIdsUsed.has(a.id))
-  const ungroupedAccounts = accounts.filter(a => a.parentId === null && !parentIdsUsed.has(a.id))
+  const groupedParents   = accounts.filter(a => a.parentId === null && (parentIdsUsed.has(a.id) || a.isControlAccount))
+  const ungroupedAccounts = accounts.filter(a => a.parentId === null && !parentIdsUsed.has(a.id) && !a.isControlAccount)
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     if (!isBalanced) {
