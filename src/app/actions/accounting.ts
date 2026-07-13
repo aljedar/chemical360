@@ -752,7 +752,7 @@ export async function generateVendorBillJournalEntry(billId: string) {
     orderBy: { accountNumber: 'asc' }
   });
   const apAcc = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: { startsWith: '2205' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
+    where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
     orderBy: { accountNumber: 'asc' }                      // first child under CREDITORS group
   });
 

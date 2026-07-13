@@ -66,6 +66,29 @@ export async function createSupplierCandidate(data: {
       }
     })
 
+    // Auto-create Ledger Account under Accounts Payable (2100)
+    const apParent = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: "2100" }
+    })
+    
+    if (apParent) {
+      const existingLedger = await prisma.ledgerAccount.findFirst({
+        where: { accountNumber: supplierCode }
+      })
+      if (!existingLedger) {
+        await prisma.ledgerAccount.create({
+          data: {
+            accountNumber: supplierCode,
+            name: data.name,
+            type: "LIABILITY",
+            subType: "CURRENT_LIABILITY",
+            isActive: true,
+            parentId: apParent.id
+          }
+        })
+      }
+    }
+
     revalidatePath("/dashboard/suppliers")
     return supplier
   }, "Failed to register supplier candidate")

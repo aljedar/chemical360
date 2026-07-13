@@ -112,6 +112,29 @@ export async function createClient(formData: FormData) {
       }
     })
     
+    // Auto-create Ledger Account under DEBTORS (1205)
+    const arParent = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: "1205" }
+    })
+    
+    if (arParent) {
+      const existingLedger = await prisma.ledgerAccount.findFirst({
+        where: { accountNumber: finalCode }
+      })
+      if (!existingLedger) {
+        await prisma.ledgerAccount.create({
+          data: {
+            accountNumber: finalCode,
+            name: validatedData.name,
+            type: "ASSET",
+            subType: "CURRENT_ASSET",
+            isActive: true,
+            parentId: arParent.id
+          }
+        })
+      }
+    }
+    
     revalidatePath("/dashboard/clients")
     revalidatePath("/dashboard")
     
@@ -198,7 +221,19 @@ export async function updateClient(id: string, formData: FormData) {
 
 export async function deleteClient(id: string) {
   try {
+    const client = await prisma.client.findUnique({ where: { id } })
     await prisma.client.delete({ where: { id } })
+    
+    if (client?.clientCode) {
+      try {
+        await prisma.ledgerAccount.deleteMany({
+          where: { accountNumber: client.clientCode }
+        })
+      } catch (e) {
+        console.error("Could not delete associated ledger account", e)
+      }
+    }
+    
     revalidatePath("/dashboard/clients")
     revalidatePath("/dashboard")
     return { success: true }
