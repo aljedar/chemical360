@@ -30,7 +30,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
         <img src="/po-header.png" alt="Jedar Steel Factory PO Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="px-12 pt-4 pb-32 space-y-4">
+      <div className="px-12 py-8 space-y-6">
         {/* HEADER SECTION */}
         <div className="grid grid-cols-2 gap-4">
           {/* LEFT SUPPLIER INFO */}
@@ -97,7 +97,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
             <thead>
               <tr className="bg-[#17686F] text-white font-bold">
                 <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-center">Item Description</th>
+                <th className="p-1 border border-black text-left">Item Description</th>
                 <th className="p-1 border border-black w-14">Unit</th>
                 <th className="p-1 border border-black w-24">Unit Price (AED)</th>
                 <th className="p-1 border border-black w-20">Quantity</th>
@@ -106,9 +106,9 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
             </thead>
             <tbody>
               {items.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black text-center">
+                <tr key={idx} className="bg-white text-black">
                   <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-black text-center leading-tight font-bold">
+                  <td className="p-1 border border-black text-left leading-tight font-bold">
                     {item.itemMaster?.description || item.description}
                   </td>
                   <td className="p-1 border border-black font-bold">{item.itemMaster?.unit || item.unit || "PCS"}</td>

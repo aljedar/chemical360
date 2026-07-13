@@ -46,16 +46,16 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
   return (
-    <div className="bg-white shadow-2xl rounded-none max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print-document print:shadow-none print:border-0 print:p-0">
+    <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
         <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="px-12 pt-4 pb-32 space-y-4">
+      <div className="px-12 py-8 space-y-6">
 
         {/* META TABLES CONTAINER */}
-        <div className="flex flex-col gap-2.5">
+        <div className="flex flex-col gap-4">
           <div className="grid grid-cols-2 gap-4">
             {/* LEFT TABLE: BILL TO */}
             <div>
@@ -136,7 +136,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
                 {items.map((item: any, idx: number) => (
                   <tr key={idx} className="bg-white text-black text-center">
                     <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                    <td className="p-1 border border-black text-center font-bold">{item.description}</td>
+                    <td className="p-1 border border-black text-left font-bold">{item.description}</td>
                     <td className="p-1 border border-black font-bold">{item.unit}</td>
                     <td className="p-1 border border-black font-bold">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                     <td className="p-1 border border-black font-bold">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -162,10 +162,11 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
               </tbody>
             </table>
           </div>
+
           {/* BENEFICIARY DETAILS */}
-          <div className="mt-3 px-1">
-            <h3 className="text-[10.5px] font-black uppercase text-black mb-1 tracking-wide">BENEFICIARY DETAILS</h3>
-            <ul className="text-[10px] space-y-0.5 text-black font-semibold pl-1 mb-2.5 leading-snug">
+          <div className="mt-4 px-1">
+            <h3 className="text-sm font-medium uppercase text-black mb-2 tracking-wide">BENEFICIARY DETAILS</h3>
+            <ul className="text-[12px] space-y-1 text-black font-medium pl-1 mb-4 leading-snug">
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> Jedar Steel Factory LLC</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> The National Bank of Ras Al Khaimah (P.S.C.)</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> 0573646683001</span></li>
@@ -174,47 +175,47 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Remarks:</span></span></li>
             </ul>
             
-            <div className="p-2 border border-black text-[10px] italic text-black bg-white">
+            <div className="p-4 border border-black min-h-[90px] text-[12px] italic text-black bg-white">
               - CDC (100 % payment by cheque on delivery).
             </div>
           </div>
- 
+
           {/* SIGNATURES */}
-          <div className="mt-4 mb-2">
-            <div className="relative border border-black flex flex-row h-24">
+          <div className="mt-6 mb-4">
+            <div className="relative border border-black flex flex-row h-28">
               <div className="w-1/2 border-r border-black flex flex-col">
-                <div className="bg-[#07292A] text-white text-[10px] font-bold text-center p-1 border-b border-black">
+                <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
                   Authorized Signatory
                 </div>
-                <div className="flex-1 flex flex-row items-center px-2 py-0.5 relative bg-white">
+                <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
                   {invoice.authorizedBySignature && (
-                     <img src={invoice.authorizedBySignature} alt="Signature" className="h-14 w-[40%] object-contain mix-blend-multiply opacity-90" />
+                     <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
                   )}
                   {invoice.authorizedByName && (
                      <div className="flex-1 ml-2 flex flex-col justify-center">
-                       <div className="text-[8.5px] font-bold text-slate-800 tracking-tight">Digitally signed by {invoice.authorizedByName}</div>
-                       <div className="text-[7.5px] text-slate-600 mt-0.5">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</div>
-                      </div>
+                       <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {invoice.authorizedByName}</div>
+                       <div className="text-[8px] text-slate-600 mt-0.5">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</div>
+                     </div>
                   )}
                 </div>
               </div>
               <div className="w-1/2 flex flex-col relative">
-                <div className="bg-[#07292A] text-white text-[10px] font-bold text-center p-1 border-b border-black">
+                <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
                   Company Stamp
                 </div>
                 <div className="flex-1 bg-white"></div>
                 {/* PREMIUM STAMP OVERLAY */}
                 <div className="absolute left-[20%] top-[40%] -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
-                  <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-[100px] h-[100px] object-contain drop-shadow-sm" />
+                  <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-[115px] h-[115px] object-contain drop-shadow-sm" />
                 </div>
               </div>
             </div>
           </div>
         </div>
       </div>
- 
+
       {/* BRANDED FOOTER IMAGE */}
-      <div className="w-full print-document-footer">
+      <div className="w-full border-t border-slate-200 print-document-footer">
         <img src="/tax-footer.png" alt="Jedar Steel Factory Tax Footer" className="w-full h-auto object-cover" />
       </div>
 
