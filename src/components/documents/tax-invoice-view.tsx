@@ -186,31 +186,30 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
 
           {/* SIGNATURES */}
           <div className="mt-6 mb-4">
-            <div className="relative border border-black flex flex-row h-28">
-              <div className="w-1/2 border-r border-black flex flex-col">
-                <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
+            <div className="grid grid-cols-2 border border-black text-[10px] bg-white">
+              <div className="border-r border-black flex flex-col">
+                <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
                   Authorized Signatory
                 </div>
-                <div className="flex-1 flex flex-row items-center px-2 py-1 relative bg-white">
-                  {invoice.authorizedBySignature && (
-                     <img src={invoice.authorizedBySignature} alt="Signature" className="h-[4.5rem] w-[40%] object-contain mix-blend-multiply opacity-90" />
-                  )}
-                  {invoice.authorizedByName && (
-                     <div className="flex-1 ml-2 flex flex-col justify-center">
-                       <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {invoice.authorizedByName}</div>
-                       <div className="text-[8px] text-slate-600 mt-0.5">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</div>
-                     </div>
-                  )}
+                <div className="flex items-center gap-3 p-2 h-14 relative">
+                  {invoice.authorizedBySignature ? (
+                    <img src={invoice.authorizedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90" />
+                  ) : null}
+                  {invoice.authorizedByName ? (
+                    <div className="flex flex-col justify-center leading-none">
+                      <span className="font-bold text-[8.5px]">Digitally signed by {invoice.authorizedByName}</span>
+                      <span className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</span>
+                    </div>
+                  ) : null}
                 </div>
               </div>
-              <div className="w-1/2 flex flex-col relative">
-                <div className="bg-[#07292A] text-white text-[11px] font-bold text-center p-1.5 border-b border-black">
+
+              <div className="flex flex-col relative overflow-hidden">
+                <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black z-10">
                   Company Stamp
                 </div>
-                <div className="flex-1 bg-white"></div>
-                {/* PREMIUM STAMP OVERLAY */}
-                <div className="absolute left-[20%] top-[40%] -translate-x-1/2 -translate-y-1/2 pointer-events-none select-none flex items-center justify-center opacity-90">
-                  <img src="/jsf-seal.png" alt="Jedar Steel Factory Seal" className="w-[115px] h-[115px] object-contain drop-shadow-sm" />
+                <div className="flex-1 p-2 h-14 flex items-center justify-center">
+                  <img src="/jsf-seal.png" alt="Company Stamp" className="h-16 w-16 object-contain opacity-90" />
                 </div>
               </div>
             </div>
