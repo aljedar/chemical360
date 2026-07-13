@@ -131,8 +131,12 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
                 <td colSpan={2} className="p-1 border border-black text-right pr-4">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="bg-[#07292A] text-white font-bold">
-                <td colSpan={2} className="p-1 border border-black text-center">Total in Words</td>
-                <td colSpan={4} className="p-1 border border-black text-left pl-4">{totalInWords}</td>
+                <td colSpan={6} className="p-0 border border-black">
+                  <div className="flex w-full">
+                    <div style={{ width: "30%" }} className="border-r border-white p-1 flex items-center justify-center">Total in Words</div>
+                    <div style={{ width: "70%" }} className="p-1 flex items-center justify-center text-center">{totalInWords}</div>
+                  </div>
+                </td>
               </tr>
             </tbody>
           </table>

@@ -156,8 +156,12 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
                   <td className="bg-white text-black font-bold text-center p-1 border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                 </tr>
                 <tr>
-                  <td colSpan={2} className="bg-[#07292A] text-white font-bold text-center p-1.5 border border-black border-r-white w-[30%]">Total in Words</td>
-                  <td colSpan={4} className="bg-[#07292A] text-white font-bold text-center p-1.5 border border-black border-l-white italic">{totalInWords}</td>
+                  <td colSpan={6} className="p-0 border border-black bg-[#07292A] text-white">
+                    <div className="flex w-full">
+                      <div style={{ width: "30%" }} className="border-r border-white p-1.5 flex items-center justify-center font-bold">Total in Words</div>
+                      <div style={{ width: "70%" }} className="p-1.5 flex items-center justify-center text-center italic">{totalInWords}</div>
+                    </div>
+                  </td>
                 </tr>
               </tbody>
             </table>
