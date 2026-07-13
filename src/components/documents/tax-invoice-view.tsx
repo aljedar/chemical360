@@ -52,7 +52,7 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
         <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="px-12 py-8 space-y-6">
+      <div className="px-12 pt-2 pb-8 space-y-5">
 
         {/* META TABLES CONTAINER */}
         <div className="flex flex-col gap-4">
@@ -204,12 +204,12 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
                 </div>
               </div>
 
-              <div className="flex flex-col relative overflow-hidden">
+              <div className="flex flex-col relative">
                 <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black z-10">
                   Company Stamp
                 </div>
-                <div className="flex-1 p-2 h-14 flex items-center justify-center">
-                  <img src="/jsf-seal.png" alt="Company Stamp" className="h-16 w-16 object-contain opacity-90" />
+                <div className="flex-1 p-2 h-14 flex items-center justify-center relative">
+                  <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[3.5rem] w-[3.5rem] object-contain opacity-90" />
                 </div>
               </div>
             </div>
