@@ -29,7 +29,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
     <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print-document print:shadow-none print:border-0 print:p-0 relative">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
-        <img src="/header-jsf.png" alt="Jedar Steel Factory Quotation Header" className="w-full h-auto object-cover" />
+        <img src="/pdf-header.png" alt="Jedar Steel Factory Quotation Header" className="w-full h-auto object-cover" />
       </div>
 
       <div className="px-12 pt-4 pb-32 space-y-4">
@@ -206,7 +206,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
 
       {/* BRANDED FOOTER IMAGE */}
       <div className="w-full print-document-footer">
-        <img src="/footer-jsf.png" alt="Jedar Steel Factory Quotation Footer" className="w-full h-auto object-cover" />
+        <img src="/pdf-footer.png" alt="Jedar Steel Factory Quotation Footer" className="w-full h-auto object-cover" />
       </div>
 
       {/* ACTION BUTTON */}
