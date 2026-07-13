@@ -3,7 +3,7 @@
 
 import { numberToWords } from "@/lib/utils/number-to-words"
 import { formatSignatureDate } from "@/lib/utils/format-signature-date"
-import { Printer } from "lucide-react"
+import { Printer, MapPin, Mail, Phone, CheckCircle2 } from "lucide-react"
 
 interface QuotationViewProps {
   quotation: any
@@ -36,10 +36,22 @@ export function QuotationView({ quotation }: QuotationViewProps) {
         {/* HEADER SECTION */}
         <div className="grid grid-cols-2 gap-4">
           {/* LEFT CLIENT INFO */}
-          <div className="space-y-1">
-            <h2 className="text-[13px] font-black text-[#17686F] tracking-tight uppercase">Jedar Steel Factory ®</h2>
-            <p className="text-[9px] text-slate-500 font-bold leading-tight">Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</p>
-            <p className="text-[9px] text-slate-500 font-bold">Email: info@jsf.ae | Mob: +971 56 225 9998</p>
+          <div className="space-y-2 mt-1">
+            <h2 className="text-xl font-black text-black tracking-tight">Jedar Steel Factory ®</h2>
+            <div className="space-y-1.5 pt-1">
+              <div className="flex items-center gap-2">
+                <MapPin className="w-4 h-4 text-[#17686F]" />
+                <p className="text-[10px] text-slate-800 font-bold leading-tight">Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Mail className="w-4 h-4 text-[#17686F]" />
+                <p className="text-[10px] text-slate-800 font-bold">info@jsf.ae</p>
+              </div>
+              <div className="flex items-center gap-2">
+                <Phone className="w-4 h-4 text-[#17686F]" />
+                <p className="text-[10px] text-slate-800 font-bold">+971 56 225 9998</p>
+              </div>
+            </div>
           </div>
 
           {/* RIGHT META TABLE */}
@@ -90,7 +102,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
             <thead>
               <tr className="bg-[#17686F] text-white font-bold">
                 <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-left">Item Description</th>
+                <th className="p-1 border border-black text-center">Item Description</th>
                 <th className="p-1 border border-black w-14">Unit</th>
                 <th className="p-1 border border-black w-24">Unit Price (AED)</th>
                 <th className="p-1 border border-black w-20">Quantity</th>
@@ -99,9 +111,9 @@ export function QuotationView({ quotation }: QuotationViewProps) {
             </thead>
             <tbody>
               {safeItems.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black">
+                <tr key={idx} className="bg-white text-black text-center">
                   <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-black text-left leading-tight font-bold">
+                  <td className="p-1 border border-black text-center leading-tight font-bold">
                     {item.name}
                     {item.spec ? <span className="font-medium text-slate-500"> ({item.spec})</span> : null}
                   </td>
@@ -113,20 +125,20 @@ export function QuotationView({ quotation }: QuotationViewProps) {
               ))}
               {/* SUMMARY ROWS */}
               <tr className="font-bold">
-                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Subtotal Before Tax</td>
-                <td colSpan={2} className="p-1 border border-black text-right pr-4">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Subtotal Before Tax</td>
+                <td colSpan={1} className="p-1 border border-black text-center">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="font-bold">
-                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Tax (VAT 5%)</td>
-                <td colSpan={2} className="p-1 border border-black text-right pr-4">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Tax (VAT 5%)</td>
+                <td colSpan={1} className="p-1 border border-black text-center">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="font-bold">
-                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Total Amount</td>
-                <td colSpan={2} className="p-1 border border-black text-right pr-4">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Total Amount</td>
+                <td colSpan={1} className="p-1 border border-black text-center">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="bg-[#07292A] text-white font-bold">
                 <td colSpan={2} className="p-1 border border-black text-center">Total in Words</td>
-                <td colSpan={4} className="p-1 border border-black text-left pl-4">{totalInWords}</td>
+                <td colSpan={4} className="p-1 border border-black text-center">{totalInWords}</td>
               </tr>
             </tbody>
           </table>
@@ -135,7 +147,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
         {/* TERMS AND CONDITIONS */}
         <div className="space-y-2">
           <h3 className="text-[11px] font-black tracking-wider text-black uppercase">TERMS AND CONDITIONS</h3>
-          <ul className="text-[9px] text-slate-800 space-y-1 pl-1 list-none font-medium leading-relaxed">
+          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-bold leading-relaxed">
             {quotation.paymentTerms ? (
               <li><span className="font-bold">o Payment Terms: </span>{quotation.paymentTerms}</li>
             ) : null}
@@ -153,7 +165,7 @@ export function QuotationView({ quotation }: QuotationViewProps) {
 
         {/* Remarks Box */}
         {quotation.remarks ? (
-          <div className="border border-black p-2.5 text-[9px] text-slate-800 leading-tight space-y-1 bg-slate-50/50">
+          <div className="border border-black p-2.5 text-[9px] text-black font-bold leading-tight space-y-1">
             {quotation.remarks.split('\n').map((rmk: string, i: number) => (
               <div key={i} className="flex gap-2">
                 <span>-</span>
