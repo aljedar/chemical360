@@ -15,28 +15,28 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
 
   const items = invoice.items && invoice.items.length > 0 
     ? invoice.items.map((i: any) => ({
-        description: i.description,
-        unit: i.unit,
-        price: i.unitPrice,
-        qty: i.quantity
+        description: i.description || "N/A",
+        unit: i.unit || "PCS",
+        price: Number(i.unitPrice) || 0,
+        qty: Number(i.quantity) || 0
       }))
     : invoice.deliveryOrder 
       ? invoice.deliveryOrder.items.map((i: any) => ({
-          description: i.jobOrderItem.itemMaster.description,
-          unit: i.jobOrderItem.itemMaster.unit || "PCS",
-          price: i.jobOrderItem.unitPrice,
-          qty: i.qtyDelivered
+          description: i.jobOrderItem?.itemMaster?.description || i.jobOrderItem?.description || "N/A",
+          unit: i.jobOrderItem?.itemMaster?.unit || "PCS",
+          price: Number(i.jobOrderItem?.unitPrice) || 0,
+          qty: Number(i.qtyDelivered) || 0
         }))
       : invoice.jobOrder?.items?.map((i: any) => ({
-          description: i.itemMaster.description,
-          unit: i.itemMaster.unit || "PCS",
-          price: i.unitPrice,
-          qty: i.quantity
+          description: i.itemMaster?.description || "N/A",
+          unit: i.itemMaster?.unit || "PCS",
+          price: Number(i.unitPrice) || 0,
+          qty: Number(i.quantity) || 0
         })) || invoice.quotation?.quotationItems?.map((i: any) => ({
           description: i.name + (i.spec ? ` (${i.spec})` : ""),
-          unit: "PCS",
-          price: i.unitPrice,
-          qty: i.qty
+          unit: i.unit || "PCS",
+          price: Number(i.unitPrice) || 0,
+          qty: Number(i.qty) || 0
         })) || []
 
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)

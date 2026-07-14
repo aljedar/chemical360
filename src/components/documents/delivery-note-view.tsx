@@ -6,16 +6,16 @@ import { Button } from "@/components/ui/button"
 export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
   const client = deliveryOrder.jobOrder?.quotation?.enquiry?.client
   
-  const items = deliveryOrder.items.map((i: any) => {
+  const items = (deliveryOrder.items || []).map((i: any) => {
     // Total previously delivered for this JobOrderItem across all DOs
-    const totalDelivered = (i.jobOrderItem.deliveryItems || []).reduce((sum: number, di: any) => sum + di.qtyDelivered, 0)
+    const totalDelivered = (i.jobOrderItem?.deliveryItems || []).reduce((sum: number, di: any) => sum + di.qtyDelivered, 0)
     
     return {
-        description: i.jobOrderItem.itemMaster.description,
-        unit: i.jobOrderItem.itemMaster.unit || "PCS",
-        purchasedQty: i.jobOrderItem.quantity,
-        deliveredQty: i.qtyDelivered,
-        balance: Math.max(0, i.jobOrderItem.quantity - totalDelivered)
+        description: i.jobOrderItem?.itemMaster?.description || i.jobOrderItem?.description || "N/A",
+        unit: i.jobOrderItem?.itemMaster?.unit || "PCS",
+        purchasedQty: i.jobOrderItem?.quantity || 0,
+        deliveredQty: i.qtyDelivered || 0,
+        balance: Math.max(0, (i.jobOrderItem?.quantity || 0) - totalDelivered)
     }
   })
 

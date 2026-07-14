@@ -16,16 +16,16 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
   
   const items = invoice.items && invoice.items.length > 0 
     ? invoice.items.map((i: any) => ({
-        description: i.description,
-        unit: i.unit,
-        price: i.unitPrice,
-        qty: i.quantity
+        description: i.description || "N/A",
+        unit: i.unit || "PCS",
+        price: Number(i.unitPrice) || 0,
+        qty: Number(i.quantity) || 0
       }))
     : invoice.quotation?.quotationItems?.map((i: any) => ({
         description: i.name + (i.spec ? ` (${i.spec})` : ""),
-        unit: "PCS",
-        price: i.unitPrice,
-        qty: i.qty
+        unit: i.unit || "PCS",
+        price: Number(i.unitPrice) || 0,
+        qty: Number(i.qty) || 0
       })) || []
 
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)

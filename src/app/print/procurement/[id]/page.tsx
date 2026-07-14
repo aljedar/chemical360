@@ -52,6 +52,8 @@ export default async function PurchaseOrderPrintPage({ params }: { params: { id:
     },
     items: items.map(item => ({
       ...item,
+      unitPrice: Number(item.unitCost) || 0,
+      quantity: Number(item.qty) || 0,
       itemMaster: {
         description: item.itemDescription,
         unit: item.itemUnit
