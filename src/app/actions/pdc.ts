@@ -82,55 +82,57 @@ export async function getPDCs() {
 }
 
 export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAccountId: string) {
-  const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: bankAccountId } });
-  if (!bankAccount) throw new Error("Bank Account not found");
+  return await prisma.$transaction(async (tx) => {
+    const bankAccount = await tx.ledgerAccount.findUnique({ where: { id: bankAccountId } });
+    if (!bankAccount) throw new Error("Bank Account not found");
 
-  if (type === "RECEIPT") {
-    const receipt = await prisma.paymentReceipt.findUnique({ where: { id }, include: { account: true, invoice: true } });
-    if (!receipt || !receipt.account) throw new Error("Receipt or PDC Account not found");
-    if (receipt.chequeStatus === "CLEARED") throw new Error("Already cleared");
+    if (type === "RECEIPT") {
+      const receipt = await tx.paymentReceipt.findUnique({ where: { id }, include: { account: true, invoice: true } });
+      if (!receipt || !receipt.account) throw new Error("Receipt or PDC Account not found");
+      if (receipt.chequeStatus === "CLEARED") throw new Error("Already cleared");
 
-    // DR Main Bank / CR PDC Received  (moves money from PDC holding into real bank)
-    const journalResult = await createJournalEntry({
-      date:        new Date(),
-      description: `PDC Cleared: ${receipt.receiptNumber}`,
-      reference:   receipt.reference || receipt.receiptNumber,
-      sourceType:  "PDC_CLEARANCE",
-      sourceId:    receipt.id,
-      lines: [
-        { accountId: bankAccount.id,    debit: receipt.amount, credit: 0,              description: `Cheque deposited — ${receipt.receiptNumber}` },
-        { accountId: receipt.accountId!, debit: 0,              credit: receipt.amount, description: `PDC cleared — ${receipt.receiptNumber}` }
-      ]
-    });
-    if (!journalResult.success) throw new Error(journalResult.error);
+      // DR Main Bank / CR PDC Received  (moves money from PDC holding into real bank)
+      const journalResult = await createJournalEntry({
+        date:        new Date(),
+        description: `PDC Cleared: ${receipt.receiptNumber}`,
+        reference:   receipt.reference || receipt.receiptNumber,
+        sourceType:  "PDC_CLEARANCE",
+        sourceId:    receipt.id,
+        lines: [
+          { accountId: bankAccount.id,    debit: receipt.amount, credit: 0,              description: `Cheque deposited — ${receipt.receiptNumber}` },
+          { accountId: receipt.accountId!, debit: 0,              credit: receipt.amount, description: `PDC cleared — ${receipt.receiptNumber}` }
+        ]
+      }, tx);
+      if (!journalResult.success) throw new Error(journalResult.error);
 
-    await prisma.paymentReceipt.update({ where: { id }, data: { chequeStatus: "CLEARED" } });
+      await tx.paymentReceipt.update({ where: { id }, data: { chequeStatus: "CLEARED" } });
 
-  } else {
-    const payment = await prisma.vendorPayment.findUnique({ where: { id }, include: { account: true, bill: true } });
-    if (!payment || !payment.account) throw new Error("Payment or PDC Account not found");
-    if (payment.chequeStatus === "CLEARED") throw new Error("Already cleared");
+    } else {
+      const payment = await tx.vendorPayment.findUnique({ where: { id }, include: { account: true, bill: true } });
+      if (!payment || !payment.account) throw new Error("Payment or PDC Account not found");
+      if (payment.chequeStatus === "CLEARED") throw new Error("Already cleared");
 
-    // DR PDC Issued / CR Main Bank
-    const journalResult = await createJournalEntry({
-      date:        new Date(),
-      description: `PDC Cleared: ${payment.paymentNumber}`,
-      reference:   payment.reference || payment.paymentNumber,
-      sourceType:  "PDC_CLEARANCE",
-      sourceId:    payment.id,
-      lines: [
-        { accountId: payment.accountId!, debit: payment.amount, credit: 0,               description: `PDC issued cleared — ${payment.paymentNumber}` },
-        { accountId: bankAccount.id,     debit: 0,               credit: payment.amount,  description: `Bank out — ${payment.paymentNumber}` }
-      ]
-    });
-    if (!journalResult.success) throw new Error(journalResult.error);
+      // DR PDC Issued / CR Main Bank
+      const journalResult = await createJournalEntry({
+        date:        new Date(),
+        description: `PDC Cleared: ${payment.paymentNumber}`,
+        reference:   payment.reference || payment.paymentNumber,
+        sourceType:  "PDC_CLEARANCE",
+        sourceId:    payment.id,
+        lines: [
+          { accountId: payment.accountId!, debit: payment.amount, credit: 0,               description: `PDC issued cleared — ${payment.paymentNumber}` },
+          { accountId: bankAccount.id,     debit: 0,               credit: payment.amount,  description: `Bank out — ${payment.paymentNumber}` }
+        ]
+      }, tx);
+      if (!journalResult.success) throw new Error(journalResult.error);
 
-    await prisma.vendorPayment.update({ where: { id }, data: { chequeStatus: "CLEARED" } });
-  }
+      await tx.vendorPayment.update({ where: { id }, data: { chequeStatus: "CLEARED" } });
+    }
 
-  revalidatePath("/dashboard/accounts/pdc");
-  revalidatePath("/dashboard/treasury/pdc");
-  return { success: true };
+    revalidatePath("/dashboard/accounts/pdc");
+    revalidatePath("/dashboard/treasury/pdc");
+    return { success: true };
+  });
 }
 
 export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {

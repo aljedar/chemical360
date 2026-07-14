@@ -3,8 +3,13 @@ export function generateUniqueShortcode(name: string, takenCodes: Set<string>): 
   if (clean.length < 3) {
     const candidate = clean.padEnd(3, 'X');
     if (!takenCodes.has(candidate)) return candidate;
-    for (let i = 1; i <= 9; i++) {
-      const alt = clean.padEnd(2, 'X') + i;
+    for (let i = 1; i <= 99; i++) {
+      const alt = (clean.padEnd(2, 'X') + i).substring(0, 3);
+      if (!takenCodes.has(alt)) return alt;
+    }
+    // Deep fallback
+    for (let i = 1; i <= 999; i++) {
+      const alt = String(i).padStart(3, '0');
       if (!takenCodes.has(alt)) return alt;
     }
     return candidate;
@@ -22,8 +27,14 @@ export function generateUniqueShortcode(name: string, takenCodes: Set<string>): 
   }
   
   const base = clean.substring(0, 2);
-  for (let i = 1; i <= 99; i++) {
+  for (let i = 1; i <= 999; i++) {
     const code = (base + i).substring(0, 3);
+    if (!takenCodes.has(code)) return code;
+  }
+  
+  // Ultimate fallback
+  for (let i = 1; i <= 999; i++) {
+    const code = String(i).padStart(3, '0');
     if (!takenCodes.has(code)) return code;
   }
   

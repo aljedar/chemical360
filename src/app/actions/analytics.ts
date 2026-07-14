@@ -33,7 +33,10 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
 
   // 1. Enquiries by month (last 6 months)
   const enquiries = await prisma.enquiry.findMany({
-    where: { createdAt: { gte: sixMonthsAgo } },
+    where: { 
+      createdAt: { gte: sixMonthsAgo },
+      NOT: { description: "Auto-generated for Direct Quotation" }
+    },
     select: { createdAt: true }
   })
 

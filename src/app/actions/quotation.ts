@@ -171,7 +171,10 @@ export async function createQuotation(data: {
           where: { itemCode: item.itemCode },
           select: { unitPrice: true }
         })
-        if (allItems.length > 0) {
+        const itemMasterRecord = await tx.itemMaster.findFirst({
+          where: { itemCode: item.itemCode }
+        })
+        if (itemMasterRecord && allItems.length > 0) {
           const sum = allItems.reduce((acc, curr) => acc + curr.unitPrice, 0)
           const avg = sum / allItems.length
           await tx.itemMaster.update({
@@ -265,7 +268,7 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
   return newQuotation
 }
 
-export async function signQuotationRevision(quotationId: string, signatureData: string) {
+export async function signQuotationRevision(quotationId: string, signatureData: string, preparedBy?: string) {
   const session = await getServerSession(authOptions)
   
   await prisma.$transaction(async (tx) => {
@@ -273,7 +276,8 @@ export async function signQuotationRevision(quotationId: string, signatureData: 
       where: { id: quotationId },
       data: { 
         status: "AWAITING_APPROVAL",
-        preparedBySignature: signatureData
+        preparedBySignature: signatureData,
+        ...(preparedBy ? { preparedBy } : {})
       }
     })
 
@@ -293,7 +297,7 @@ export async function signQuotationRevision(quotationId: string, signatureData: 
   return { success: true }
 }
 
-export async function submitQuotationForApproval(quotationId: string, signatureData?: string) {
+export async function submitQuotationForApproval(quotationId: string, signatureData?: string, preparedBy?: string) {
   const session = await getServerSession(authOptions)
   
   await prisma.$transaction(async (tx) => {
@@ -302,7 +306,8 @@ export async function submitQuotationForApproval(quotationId: string, signatureD
       data: { 
         status: "AWAITING_APPROVAL",
         finalStatus: "PENDING",
-        ...(signatureData ? { preparedBySignature: signatureData } : {})
+        ...(signatureData ? { preparedBySignature: signatureData } : {}),
+        ...(preparedBy ? { preparedBy } : {})
       }
     })
 

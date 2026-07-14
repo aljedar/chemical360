@@ -14,7 +14,16 @@ export async function RecentActivity() {
     recentPOs,
     recentInvoices
   ] = await Promise.all([
-    prisma.enquiry.findMany({ take: 5, orderBy: { createdAt: 'desc' }, select: { id: true, enquiryNumber: true, status: true, createdAt: true } }),
+    prisma.enquiry.findMany({
+      where: {
+        NOT: {
+          description: "Auto-generated for Direct Quotation"
+        }
+      },
+      take: 5,
+      orderBy: { createdAt: 'desc' },
+      select: { id: true, enquiryNumber: true, status: true, createdAt: true }
+    }),
     prisma.quotation.findMany({ take: 4, orderBy: { sentAt: 'desc' }, select: { id: true, version: true, status: true, sentAt: true } }),
     prisma.jobOrder.findMany({ take: 4, orderBy: { startDate: 'desc' }, select: { id: true, status: true, startDate: true } }),
     prisma.purchaseOrder.findMany({ take: 4, select: { id: true, deliveryStatus: true } }),

@@ -50,6 +50,19 @@ export async function createManufacturingSheet(data: any) {
   return await safeAction(async () => {
     const { subAssemblies, operations, outsourced, boq, ...header } = data
     
+    // Verify uniqueness of sheetNumber
+    let sheetNumber = header.sheetNumber || "MSHT-001"
+    let existing = await prisma.manufacturingSheet.findUnique({ where: { sheetNumber } })
+    let count = 1
+    while (existing) {
+      const parts = sheetNumber.split("-")
+      const lastNum = parseInt(parts[1], 10) || 0
+      sheetNumber = `MSHT-${(lastNum + count).toString().padStart(3, '0')}`
+      existing = await prisma.manufacturingSheet.findUnique({ where: { sheetNumber } })
+      count++
+    }
+    header.sheetNumber = sheetNumber
+
     // Mark previous version as obsolete if this is a new revision
     if (header.revision > 0) {
       await prisma.manufacturingSheet.updateMany({

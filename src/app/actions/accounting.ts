@@ -525,14 +525,15 @@ export async function createJournalEntry(data: {
     chequeDate?: string;
     bankName?: string;   // drawer's bank — stored in PaymentReceipt.notes
   }[];
-}) {
+}, txClient?: any) {
   const session: any = await getServerSession(authOptions)
   if (!session || (session.user?.role !== "ADMIN" && session.user?.role !== "SALES")) {
     return { success: false, error: "Unauthorized. You do not have permission to post journal entries." }
   }
+  const db = txClient || prisma;
   try {
     // 1. Validate Accounting Period Locks
-    const closedPeriod = await prisma.accountingPeriod.findFirst({
+    const closedPeriod = await db.accountingPeriod.findFirst({
       where: {
         status: "CLOSED",
         startDate: { lte: data.date },
@@ -550,7 +551,7 @@ export async function createJournalEntry(data: {
     const totalDebit  = data.lines.reduce((sum, l) => sum + l.debit,  0);
     const totalCredit = data.lines.reduce((sum, l) => sum + l.credit, 0);
 
-    const entry = await prisma.journalEntry.create({
+    const entry = await db.journalEntry.create({
       data: {
         date: data.date,
         reference: data.reference,
@@ -577,15 +578,15 @@ export async function createJournalEntry(data: {
     // 1b. Create CustomerTransaction for manual journal lines linked to AR
     if ((data.sourceType || "MANUAL") === "MANUAL") {
       const accountIds = data.lines.map(l => l.accountId);
-      const accounts = await prisma.ledgerAccount.findMany({
+      const accounts = await db.ledgerAccount.findMany({
         where: { id: { in: accountIds } }
       });
-      const accountMap = new Map(accounts.map(acc => [acc.id, acc.accountNumber]));
+      const accountMap = new Map<string, string>(accounts.map((acc: any) => [acc.id, acc.accountNumber]));
 
       for (const l of data.lines) {
-        const accNum = accountMap.get(l.accountId);
+        const accNum = accountMap.get(l.accountId) as string | undefined;
         if (l.contactId && accNum?.startsWith("1205")) {
-          await prisma.customerTransaction.create({
+          await db.customerTransaction.create({
             data: {
               clientId: l.contactId,
               type: "JOURNAL",
@@ -603,26 +604,26 @@ export async function createJournalEntry(data: {
     // 2. Process Invoices & Vendor Bills
     for (const l of data.lines) {
       if (l.invoiceId && l.credit > 0) {
-        const acc = await prisma.ledgerAccount.findUnique({ where: { id: l.accountId }});
+        const acc = await db.ledgerAccount.findUnique({ where: { id: l.accountId }});
         if (acc && (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200"))) {
-          const inv = await prisma.invoice.findUnique({ where: { id: l.invoiceId }});
+          const inv = await db.invoice.findUnique({ where: { id: l.invoiceId }});
           if (inv) {
             const newAmountPaid = inv.amountPaid + l.credit;
             const status = newAmountPaid >= inv.amount - 0.01 ? "PAID" : "PARTIAL";
-            await prisma.invoice.update({
+            await db.invoice.update({
               where: { id: l.invoiceId },
               data: { amountPaid: newAmountPaid, status }
             });
           }
         }
       } else if (l.billId && l.debit > 0) {
-        const acc = await prisma.ledgerAccount.findUnique({ where: { id: l.accountId }});
+        const acc = await db.ledgerAccount.findUnique({ where: { id: l.accountId }});
         if (acc && (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2200") || acc.accountNumber.startsWith("2100"))) {
-          const bill = await prisma.vendorBill.findUnique({ where: { id: l.billId }});
+          const bill = await db.vendorBill.findUnique({ where: { id: l.billId }});
           if (bill) {
             const newAmountPaid = bill.amountPaid + l.debit;
             const status = newAmountPaid >= bill.amount - 0.01 ? "PAID" : "PARTIAL";
-            await prisma.vendorBill.update({
+            await db.vendorBill.update({
               where: { id: l.billId },
               data: { amountPaid: newAmountPaid, status }
             });
@@ -637,10 +638,10 @@ export async function createJournalEntry(data: {
     
     if (bankDebitLine) {
        const debtorCredit = data.lines.find(l => l.credit > 0 && l.contactId);
-       const count = await prisma.paymentReceipt.count();
+       const count = await db.paymentReceipt.count();
        const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
        
-       const receipt = await prisma.paymentReceipt.create({
+       await db.paymentReceipt.create({
          data: {
            receiptNumber,
            date: data.date,
@@ -648,21 +649,19 @@ export async function createJournalEntry(data: {
            reference: bankDebitLine.chequeRef || data.reference,
            paymentMode: bankDebitLine.chequeRef ? "CHEQUE" : "BANK_TRANSFER",
            dueDate: bankDebitLine.chequeDate ? new Date(bankDebitLine.chequeDate) : undefined,
-           notes: bankDebitLine.bankName || null,   // ← drawer's bank name
+           notes: bankDebitLine.bankName || null,
            invoiceId: debtorCredit?.invoiceId || null,
            accountId: bankDebitLine.accountId,
            journalEntryId: entry.id,
            chequeStatus: bankDebitLine.chequeRef ? "PENDING" : null,
          }
        });
-
-
     } else if (bankCreditLine) {
        const creditorDebit = data.lines.find(l => l.debit > 0 && l.contactId);
-       const count = await prisma.vendorPayment.count();
+       const count = await db.vendorPayment.count();
        const paymentNumber = `PAY-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
        
-       await prisma.vendorPayment.create({
+       await db.vendorPayment.create({
          data: {
            paymentNumber,
            date: data.date,
@@ -1413,4 +1412,26 @@ export async function getCRMContactQuickView(crmId: string, type: 'CLIENT' | 'SU
     console.error("Error in getCRMContactQuickView server action:", error)
     return { success: false, message: error.message || "Failed to load CRM details" }
   }
+}
+
+export async function getCRMShortcodeMap() {
+  const clients = await prisma.client.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+  const suppliers = await prisma.supplier.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+  
+  const takenCodes = new Set<string>()
+  const mapping: Record<string, string> = {}
+
+  for (const c of clients) {
+    const code = generateUniqueShortcode(c.name, takenCodes)
+    takenCodes.add(code)
+    mapping[c.id] = code
+  }
+
+  for (const s of suppliers) {
+    const code = generateUniqueShortcode(s.name, takenCodes)
+    takenCodes.add(code)
+    mapping[s.id] = code
+  }
+
+  return mapping
 }

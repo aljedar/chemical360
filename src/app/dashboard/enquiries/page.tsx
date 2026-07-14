@@ -9,6 +9,11 @@ import { PageHeader } from "@/components/layout/page-header"
 export default async function EnquiriesPage() {
   const [enquiries, clients] = await Promise.all([
     prisma.enquiry.findMany({
+      where: {
+        NOT: {
+          description: "Auto-generated for Direct Quotation"
+        }
+      },
       take: 50,
       orderBy: { createdAt: 'desc' },
       include: {

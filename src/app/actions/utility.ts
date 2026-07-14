@@ -17,7 +17,10 @@ export async function globalSearch(query: string) {
       take: 5
     }),
     prisma.enquiry.findMany({
-      where: { enquiryNumber: { contains: query } },
+      where: { 
+        enquiryNumber: { contains: query },
+        NOT: { description: "Auto-generated for Direct Quotation" }
+      },
       take: 5,
       include: { client: { select: { id: true, name: true, clientCode: true, country: true } } }
     }),
@@ -56,7 +59,12 @@ export async function getExportData(module: string) {
       data = await prisma.client.findMany()
       break
     case 'enquiries':
-      data = await prisma.enquiry.findMany({ include: { client: { select: { id: true, name: true, clientCode: true, country: true } } } })
+      data = await prisma.enquiry.findMany({ 
+        where: {
+          NOT: { description: "Auto-generated for Direct Quotation" }
+        },
+        include: { client: { select: { id: true, name: true, clientCode: true, country: true } } } 
+      })
       break
     case 'job-orders':
       data = await prisma.jobOrder.findMany({ include: { quotation: { include: { enquiry: { include: { client: { select: { id: true, name: true, clientCode: true, country: true } } } } } } } })

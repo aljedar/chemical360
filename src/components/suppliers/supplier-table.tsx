@@ -1,7 +1,7 @@
 "use client"
 
-import { useState, useTransition, useMemo } from "react"
-import { generateUniqueShortcode } from "@/lib/shortcode"
+import { useState, useTransition, useMemo, useEffect } from "react"
+import { getCRMShortcodeMap } from "@/app/actions/accounting"
 import { cn, getSupplierClassColor } from "@/lib/utils"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
@@ -24,6 +24,12 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [isDeleting, startTransition] = useTransition()
 
+  const [crmCodes, setCrmCodes] = useState<Record<string, string>>({})
+
+  useEffect(() => {
+    getCRMShortcodeMap().then(setCrmCodes).catch(console.error)
+  }, [])
+
   const handleDelete = async (id: string) => {
     startTransition(async () => {
       await deleteSupplier(id)
@@ -37,18 +43,6 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
     return format(new Date(supplier.auditLogs[0].createdAt), "dd MMM yyyy")
   }
 
-  const supplierShortcodes = useMemo(() => {
-    const sorted = [...suppliers].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
-    const taken = new Set<string>();
-    const mapping = new Map<string, string>();
-    for (const s of sorted) {
-      const code = generateUniqueShortcode(s.name, taken);
-      taken.add(code);
-      mapping.set(s.id, code);
-    }
-    return mapping;
-  }, [suppliers]);
-
   const filteredSuppliers = suppliers.filter(supplier => {
     const searchLower = searchQuery.toLowerCase()
     const nameMatch = supplier.name.toLowerCase().includes(searchLower)
@@ -56,7 +50,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
     const codeMatch = supplier.supplierCode?.toLowerCase().includes(searchLower)
     const categoryMatch = supplier.category?.toLowerCase().includes(searchLower)
     
-    const shortCode = supplierShortcodes.get(supplier.id) || ""
+    const shortCode = crmCodes[supplier.id] || ""
     const shortCodeMatch = shortCode.toLowerCase().includes(searchLower);
 
     return nameMatch || tagMatch || codeMatch || categoryMatch || shortCodeMatch
@@ -144,7 +138,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                         {supplier.name}
                       </span>
                       <span className="text-[10px] font-black text-slate-400 tracking-tighter mt-0.5">
-                        ID# {supplierShortcodes.get(supplier.id) || "PENDING"}
+                        ID# {crmCodes[supplier.id] || "PENDING"}
                       </span>
                       {supplier.auditReferenceNo && (
                         <span className="text-[9px] font-bold text-[#17686F]/70 mt-1">

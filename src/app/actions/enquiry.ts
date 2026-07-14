@@ -59,7 +59,18 @@ export async function createEnquiry(formData: FormData) {
     }
 
     const clientCode = clientShortcodes.get(validatedData.clientId) || "UNK"
-    const enquiryNumber = await generateEnquiryNumber(clientCode)
+    let enquiryNumber = await generateEnquiryNumber(clientCode)
+    let existing = await prisma.enquiry.findUnique({ where: { enquiryNumber } })
+    let count = 1
+    while (existing) {
+       const parts = enquiryNumber.split("/")
+       const lastNumStr = parts[parts.length - 1]
+       const baseNum = parseInt(lastNumStr, 10) || 0
+       parts[parts.length - 1] = (baseNum + count).toString().padStart(3, '0')
+       enquiryNumber = parts.join("/")
+       existing = await prisma.enquiry.findUnique({ where: { enquiryNumber } })
+       count++
+    }
 
     await prisma.enquiry.create({
       data: {

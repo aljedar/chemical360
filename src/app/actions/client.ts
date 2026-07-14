@@ -75,6 +75,13 @@ export async function createClient(formData: FormData) {
     let finalCode = validatedData.clientCode
     if (!finalCode) {
       finalCode = await generateUniqueCode(validatedData.name)
+    } else {
+      const existingLedger = await prisma.ledgerAccount.findFirst({
+        where: { accountNumber: finalCode }
+      })
+      if (existingLedger) {
+        return { success: false, message: "The specified Client ID ledger account number is already in use." }
+      }
     }
 
     const client = await prisma.client.create({
@@ -210,11 +217,18 @@ export async function deleteClient(id: string) {
     
     if (client?.clientCode) {
       try {
-        await prisma.ledgerAccount.deleteMany({
+        await prisma.ledgerAccount.delete({
           where: { accountNumber: client.clientCode }
         })
       } catch (e) {
-        console.error("Could not delete associated ledger account", e)
+        try {
+          await prisma.ledgerAccount.update({
+            where: { accountNumber: client.clientCode },
+            data: { isActive: false }
+          })
+        } catch (updateErr) {
+          console.error("Could not deactivate associated ledger account", updateErr)
+        }
       }
     }
     

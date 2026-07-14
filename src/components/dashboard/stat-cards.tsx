@@ -24,7 +24,12 @@ export async function StatCards() {
     invoiceTrends,
     quotationTrends
   ] = await Promise.all([
-    prisma.enquiry.count({ where: { status: { in: ['NEW', 'UNDER_REVIEW'] } } }),
+    prisma.enquiry.count({ 
+      where: { 
+        status: { in: ['NEW', 'UNDER_REVIEW'] },
+        NOT: { description: "Auto-generated for Direct Quotation" }
+      } 
+    }),
     prisma.jobOrder.groupBy({ by: ['status'], _count: true, where: { status: { in: ['OPEN', 'IN_PROGRESS', 'QC_REVIEW'] } } }),
     prisma.invoice.count({ where: { status: { in: ['DRAFT', 'SENT'] } } }),
     prisma.invoice.aggregate({
@@ -54,7 +59,13 @@ export async function StatCards() {
         }
       }
     }),
-    prisma.enquiry.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } }),
+    prisma.enquiry.findMany({ 
+      where: { 
+        createdAt: { gte: tenDaysAgo },
+        NOT: { description: "Auto-generated for Direct Quotation" }
+      }, 
+      select: { createdAt: true } 
+    }),
     prisma.jobOrder.findMany({ where: { startDate: { gte: tenDaysAgo } }, select: { startDate: true } }),
     prisma.invoice.findMany({ where: { issuedAt: { gte: tenDaysAgo } }, select: { issuedAt: true } }),
     prisma.quotation.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } })

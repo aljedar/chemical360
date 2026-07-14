@@ -56,7 +56,17 @@ export async function createPurchaseOrder(data: {
         }
       }
 
-      const poNumber = `PO-${year}-${nextSeq.toString().padStart(4, '0')}`
+      let poNumber = `PO-${year}-${nextSeq.toString().padStart(4, '0')}`
+      let existing = await tx.purchaseOrder.findUnique({ where: { poNumber } })
+      let collisionCount = 1
+      while (existing) {
+        const parts = poNumber.split('-')
+        const baseSeq = parseInt(parts[parts.length - 1], 10) || 0
+        parts[parts.length - 1] = (baseSeq + collisionCount).toString().padStart(4, '0')
+        poNumber = parts.join('-')
+        existing = await tx.purchaseOrder.findUnique({ where: { poNumber } })
+        collisionCount++
+      }
 
       const po = await tx.purchaseOrder.create({
         data: {

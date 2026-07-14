@@ -186,6 +186,23 @@ export async function deleteSupplier(id: string) {
       where: { id }
     })
 
+    if (supplier?.supplierCode) {
+      try {
+        await prisma.ledgerAccount.delete({
+          where: { accountNumber: supplier.supplierCode }
+        })
+      } catch (e) {
+        try {
+          await prisma.ledgerAccount.update({
+            where: { accountNumber: supplier.supplierCode },
+            data: { isActive: false }
+          })
+        } catch (updateErr) {
+          console.error("Could not deactivate associated supplier ledger account", updateErr)
+        }
+      }
+    }
+
     revalidatePath("/dashboard/suppliers")
     return supplier
   }, "Failed to delete supplier")

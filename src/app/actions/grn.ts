@@ -35,10 +35,26 @@ export async function createManualGRN(data: {
     qtyReceived: number 
   }[]
 }) {
-  // 1. Generate GRN Number: JSF/GRN/01, JSF/GRN/02, etc.
-  const counts = await prisma.$queryRaw`SELECT count(*)::int as count FROM "GoodsReceiptNotice"` as { count: number }[]
-  const count = counts[0]?.count || 0
-  const grnNumber = `JSF/GRN/${(count + 1).toString().padStart(2, '0')}`
+  // 1. Generate GRN Number: JSF/GRN/01, JSF/GRN/02, etc. (Robust sequence parsing)
+  const latestGRN = await prisma.goodsReceiptNotice.findFirst({
+    orderBy: { receivedAt: 'desc' },
+    select: { grnNumber: true }
+  })
+  let nextSeq = 1
+  if (latestGRN && latestGRN.grnNumber && latestGRN.grnNumber.startsWith("JSF/GRN/")) {
+    const parts = latestGRN.grnNumber.split("/")
+    const lastNum = parseInt(parts[parts.length - 1], 10)
+    if (!isNaN(lastNum)) {
+      nextSeq = lastNum + 1
+    }
+  }
+  let grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
+  let existing = await prisma.goodsReceiptNotice.findUnique({ where: { grnNumber } })
+  while (existing) {
+    nextSeq++
+    grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
+    existing = await prisma.goodsReceiptNotice.findUnique({ where: { grnNumber } })
+  }
   const grnId = crypto.randomUUID()
 
   // 2. Create Goods Receipt Notice

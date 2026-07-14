@@ -27,7 +27,10 @@ export default async function QuotationsPage() {
     }),
     prisma.enquiry.findMany({
       where: { 
-        status: { in: ["NEW", "APPROVED"] } 
+        status: { in: ["NEW", "APPROVED"] },
+        NOT: {
+          description: "Auto-generated for Direct Quotation"
+        }
       },
       include: { client: { select: { id: true, name: true, clientCode: true, country: true, website: true } } },
       orderBy: { createdAt: 'desc' }
