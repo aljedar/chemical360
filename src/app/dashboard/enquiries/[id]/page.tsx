@@ -10,6 +10,7 @@ import { handleEnquiryStatusAction } from "@/app/actions/enquiry"
 import { ArrowLeft, CheckCircle, XCircle, Hammer, Activity, Mail, ExternalLink } from "lucide-react"
 import Link from "next/link"
 import { CreateQuotationDialog } from "@/components/quotations/create-quotation-dialog"
+import { NewItemDialog } from "@/components/item-master/new-item-dialog"
 import { cn } from "@/lib/utils"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
@@ -67,7 +68,17 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
 
         <div className="flex items-center gap-3">
           {isApproved && (
-            <CreateQuotationDialog enquiryId={enquiry.id} enquiryNumber={enquiry.enquiryNumber} />
+            <>
+              <NewItemDialog 
+                defaultFamily="MAP" 
+                customTrigger={
+                  <Button className="h-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#07292A] hover:opacity-90 text-white font-bold text-[11px] uppercase tracking-widest px-6 shadow-sm transition-all gap-2 border-0">
+                    <Hammer className="h-4 w-4" /> Initialize Item Creation
+                  </Button>
+                }
+              />
+              <CreateQuotationDialog enquiryId={enquiry.id} enquiryNumber={enquiry.enquiryNumber} />
+            </>
           )}
           <SendAcknowledgementButton enquiryId={enquiry.id} />
           <Button variant="outline" className="h-12 rounded-2xl border-slate-100 text-slate-600 font-bold text-[11px] uppercase tracking-widest px-6 shadow-sm hover:bg-slate-50 transition-all gap-2">

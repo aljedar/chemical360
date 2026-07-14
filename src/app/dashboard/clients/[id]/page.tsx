@@ -9,6 +9,7 @@ import { NewEnquiryDialog } from "@/components/enquiries/new-enquiry-dialog"
 import { EditClientDialog } from "@/components/clients/edit-client-dialog"
 import { cn } from "@/lib/utils"
 import { ClientHistoryPipeline } from "./client-history-pipeline"
+import { generateUniqueShortcode } from "@/lib/shortcode"
 
 export const dynamic = "force-dynamic"
 
@@ -145,6 +146,30 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
   // Sort unified timeline by date descending
   pipelineData.sort((a, b) => new Date(b.date).getTime() - new Date(a.date).getTime())
   
+  // Load all clients ordered by createdAt to generate stable, unique 3-letter codes
+  const allClients = await prisma.client.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true }
+  })
+  const taken = new Set<string>()
+  let crmCode = "TOT" // fallback
+  for (const c of allClients) {
+    const code = generateUniqueShortcode(c.name, taken)
+    taken.add(code)
+    if (c.id === client.id) {
+      crmCode = code
+    }
+  }
+
+  // Calculate unique document count (exclude enquiries, merge quotation revisions)
+  const uniqueQuotationNumbers = new Set<string>()
+  allQuotations.forEach(q => {
+    if (q.quotationNumber) {
+      const baseNo = q.quotationNumber.split(" REV")[0]
+      uniqueQuotationNumbers.add(baseNo)
+    }
+  })
+  const totalDocuments = uniqueQuotationNumbers.size + allJobOrders.length + allInvoices.length
   // Calculate totals
   const totalRevenue = allQuotations
     .filter(q => q.status === "APPROVED" || q.clientResponse === "APPROVED")
@@ -169,7 +194,7 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
                </Badge>
             </div>
             <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">
-               Client ID: <span className="text-slate-600 ml-1">{client.clientCode || "PENDING"}</span>
+               Client ID: <span className="text-slate-600 ml-1">{crmCode}</span>
             </p>
           </div>
         </div>
@@ -186,7 +211,7 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
           <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/50 flex items-center justify-between">
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Total Documents</p>
-              <h3 className="text-3xl font-black text-[#1D3534]">{pipelineData.length}</h3>
+              <h3 className="text-3xl font-black text-[#1D3534]">{totalDocuments}</h3>
             </div>
             <div className="h-16 w-16 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500 shrink-0">
               <FileText className="h-8 w-8" />

@@ -134,14 +134,14 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
               </thead>
               <tbody>
                 {items.map((item: any, idx: number) => (
-                  <tr key={idx} className="bg-white text-black text-center">
-                    <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                    <td className="p-1 border border-black text-left font-bold">{item.description}</td>
-                    <td className="p-1 border border-black font-bold">{item.unit}</td>
-                    <td className="p-1 border border-black font-bold">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                    <td className="p-1 border border-black font-bold">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                    <td className="p-1 border border-black font-bold">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  </tr>
+                <tr key={idx} className="bg-white text-black text-center font-normal">
+                  <td className="p-1 border border-black">{idx + 1}</td>
+                  <td className="p-1 border border-black text-left">{item.description}</td>
+                  <td className="p-1 border border-black">{item.unit}</td>
+                  <td className="p-1 border border-black">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                </tr>
                 ))}
                 <tr>
                   <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Subtotal Before Tax</td>
@@ -179,8 +179,8 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Remarks:</span></span></li>
             </ul>
             
-            <div className="p-4 border border-black min-h-[90px] text-[12px] italic text-black bg-white">
-              - CDC (100 % payment by cheque on delivery).
+            <div className="p-4 border border-black min-h-[90px] text-[12px] italic text-black bg-white whitespace-pre-wrap">
+              {invoice.remarks || "- CDC (100 % payment by cheque on delivery)."}
             </div>
           </div>
 

@@ -107,8 +107,8 @@ export function CreateQuotationDialog({ enquiryId, enquiryNumber }: CreateQuotat
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
-        <Button className="w-full rounded-2xl h-16 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-xs tracking-[0.2em] shadow-xl shadow-[#17686F]/20 hover:shadow-2xl hover:-translate-y-1 transition-all border-0 gap-3">
-          <Hammer className="h-5 w-5" /> Initialize Item Creation
+        <Button className="h-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold text-[11px] uppercase tracking-widest px-6 shadow-sm hover:shadow-md transition-all border-0 gap-2">
+          <Plus className="h-4 w-4" /> Create Quotation
         </Button>
       </DialogTrigger>
       <DialogContent 

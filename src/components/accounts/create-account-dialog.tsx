@@ -44,7 +44,9 @@ const formSchema = z.object({
   subType: z.string().optional(),
   email: z.string().optional(),
   phone: z.string().optional(),
-  address: z.string().optional()
+  address: z.string().optional(),
+  crmClientId: z.string().optional(),
+  crmSupplierId: z.string().optional()
 }).superRefine((data, ctx) => {
   if (!data.isMainCategory && (!data.parentId || data.parentId === "none")) {
     ctx.addIssue({
@@ -64,7 +66,15 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>;
 
-export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: any[] }) {
+export function CreateAccountDialog({ 
+  mainCategories = [],
+  clients = [],
+  suppliers = []
+}: { 
+  mainCategories?: any[];
+  clients?: { id: string, name: string, email?: string | null, phone?: string | null, address?: string | null, clientCode?: string | null }[];
+  suppliers?: { id: string, name: string, email?: string | null, phone?: string | null, address?: string | null, supplierCode?: string | null }[];
+}) {
   const [open, setOpen] = React.useState(false)
   const [comboboxOpen, setComboboxOpen] = React.useState(false)
 
@@ -79,7 +89,9 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
       subType: "",
       email: "",
       phone: "",
-      address: ""
+      address: "",
+      crmClientId: "",
+      crmSupplierId: ""
     },
   })
   
@@ -89,7 +101,12 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
   const parent = selectedParentId && selectedParentId !== "none"
     ? mainCategories.find(c => c.id === selectedParentId)
     : undefined;
-  const isCrmAccount = parent && (parent.accountNumber.startsWith("1205") || parent.accountNumber.startsWith("2205"));
+  const isCrmAccount = parent && (
+    parent.accountNumber.startsWith("1205") || 
+    parent.accountNumber.startsWith("1200") || 
+    parent.accountNumber.startsWith("2205") || 
+    parent.accountNumber.startsWith("2100")
+  );
 
   // Auto-fill type based on parent
   React.useEffect(() => {
@@ -100,6 +117,36 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
       }
     }
   }, [parent, form]);
+
+  const parentCode = parent?.accountNumber || "";
+  const isDebtorCategory = parentCode.startsWith("1205") || parentCode.startsWith("1200");
+  const isCreditorCategory = parentCode.startsWith("2205") || parentCode.startsWith("2100");
+
+  const availableClients = React.useMemo(() => {
+    if (isDebtorCategory) {
+      return clients.filter(c => !c.clientCode);
+    }
+    if (isCreditorCategory) {
+      return clients.filter(c => {
+        const matchingSupplier = suppliers.find(s => s.name.toLowerCase() === c.name.toLowerCase() || (s.email && c.email && s.email.toLowerCase() === c.email.toLowerCase()));
+        return !matchingSupplier || !matchingSupplier.supplierCode;
+      });
+    }
+    return clients;
+  }, [clients, suppliers, isDebtorCategory, isCreditorCategory]);
+
+  const availableSuppliers = React.useMemo(() => {
+    if (isCreditorCategory) {
+      return suppliers.filter(s => !s.supplierCode);
+    }
+    if (isDebtorCategory) {
+      return suppliers.filter(s => {
+        const matchingClient = clients.find(c => c.name.toLowerCase() === s.name.toLowerCase() || (c.email && s.email && c.email.toLowerCase() === s.email.toLowerCase()));
+        return !matchingClient || !matchingClient.clientCode;
+      });
+    }
+    return suppliers;
+  }, [clients, suppliers, isDebtorCategory, isCreditorCategory]);
 
 
   async function onSubmit(values: FormValues) {
@@ -112,7 +159,9 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
         accountNumber: values.isMainCategory ? values.accountNumber : undefined,
         email: values.email || undefined,
         phone: values.phone || undefined,
-        address: values.address || undefined
+        address: values.address || undefined,
+        crmClientId: values.crmClientId || undefined,
+        crmSupplierId: values.crmSupplierId || undefined
       })
 
       if (!res.success) {
@@ -138,8 +187,8 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
           <Plus className="h-5 w-5" /> Add Account
         </Button>
       </DialogTrigger>
-      <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
-        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative">
+      <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
+        <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative shrink-0">
            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />
            <div className="relative z-10">
              <div className="flex items-center gap-3 mb-2">
@@ -154,7 +203,7 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
            </div>
         </div>
 
-        <div className="p-10 bg-slate-50/50">
+        <div className="p-10 bg-slate-50/50 overflow-y-auto flex-1">
           <Form {...form}>
             <form onSubmit={form.handleSubmit(onSubmit as any)} className="space-y-6">
               <div className="grid grid-cols-2 gap-6 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
@@ -233,6 +282,8 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                                     value={`${cat.accountNumber} ${cat.name}`}
                                     onSelect={() => {
                                       form.setValue("parentId", cat.id);
+                                      form.setValue("crmClientId", "");
+                                      form.setValue("crmSupplierId", "");
                                       setComboboxOpen(false);
                                     }}
                                     className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5"
@@ -342,8 +393,104 @@ export function CreateAccountDialog({ mainCategories = [] }: { mainCategories?: 
                 {isCrmAccount && (
                   <>
                     <div className="col-span-2 border-t border-slate-100 pt-4 mt-2">
-                      <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">CRM Details</h3>
+                      <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">CRM Link / Details</h3>
                     </div>
+
+                    <FormField
+                      control={form.control as any}
+                      name="crmClientId"
+                      render={({ field }) => (
+                        <FormItem className="col-span-1">
+                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                            Link to Existing Client (Optional)
+                          </FormLabel>
+                          <Select 
+                            onValueChange={(val) => {
+                              const actualVal = val === "new" ? "" : val;
+                              field.onChange(actualVal);
+                              if (actualVal) {
+                                form.setValue("crmSupplierId", "");
+                                const match = clients.find(item => item.id === actualVal);
+                                if (match) {
+                                  form.setValue("name", match.name);
+                                  form.setValue("email", match.email || "");
+                                  form.setValue("phone", match.phone || "");
+                                  form.setValue("address", match.address || "");
+                                }
+                              } else {
+                                form.setValue("name", "");
+                                form.setValue("email", "");
+                                form.setValue("phone", "");
+                                form.setValue("address", "");
+                              }
+                            }} 
+                            value={field.value || "new"}
+                          >
+                            <FormControl>
+                              <SelectTrigger className={inputStyle}>
+                                <SelectValue placeholder="Select Client..." />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent className="rounded-xl border border-slate-100 bg-white shadow-xl max-h-[250px] overflow-y-auto">
+                              <SelectItem value="new" className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">-- Select Client --</SelectItem>
+                              {availableClients.map((item) => (
+                                <SelectItem key={item.id} value={item.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
+                                  {item.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormItem>
+                      )}
+                    />
+
+                    <FormField
+                      control={form.control as any}
+                      name="crmSupplierId"
+                      render={({ field }) => (
+                        <FormItem className="col-span-1">
+                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                            Link to Existing Vendor (Optional)
+                          </FormLabel>
+                          <Select 
+                            onValueChange={(val) => {
+                              const actualVal = val === "new" ? "" : val;
+                              field.onChange(actualVal);
+                              if (actualVal) {
+                                form.setValue("crmClientId", "");
+                                const match = suppliers.find(item => item.id === actualVal);
+                                if (match) {
+                                  form.setValue("name", match.name);
+                                  form.setValue("email", match.email || "");
+                                  form.setValue("phone", match.phone || "");
+                                  form.setValue("address", match.address || "");
+                                }
+                              } else {
+                                form.setValue("name", "");
+                                form.setValue("email", "");
+                                form.setValue("phone", "");
+                                form.setValue("address", "");
+                              }
+                            }} 
+                            value={field.value || "new"}
+                          >
+                            <FormControl>
+                              <SelectTrigger className={inputStyle}>
+                                <SelectValue placeholder="Select Vendor..." />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent className="rounded-xl border border-slate-100 bg-white shadow-xl max-h-[250px] overflow-y-auto">
+                              <SelectItem value="new" className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">-- Select Vendor --</SelectItem>
+                              {availableSuppliers.map((item) => (
+                                <SelectItem key={item.id} value={item.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
+                                  {item.name}
+                                </SelectItem>
+                              ))}
+                            </SelectContent>
+                          </Select>
+                        </FormItem>
+                      )}
+                    />
                     
                     <FormField
                       control={form.control as any}

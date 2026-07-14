@@ -5,6 +5,7 @@ import { CreateAccountDialog } from "@/components/accounts/create-account-dialog
 import { BookOpen, Import, Eye } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import { Button } from "@/components/ui/button"
+import { generateUniqueShortcode } from "@/lib/shortcode"
 
 export const dynamic = "force-dynamic"
 
@@ -128,6 +129,32 @@ export default async function ChartOfAccountsPage({
     .filter(a => a.parentId === null)
     .sort((a, b) => a.accountNumber.localeCompare(b.accountNumber, undefined, { numeric: true }));
 
+  const clients = await prisma.client.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true, email: true, phone: true, address: true, clientCode: true }
+  });
+
+  const suppliers = await prisma.supplier.findMany({
+    orderBy: { createdAt: 'asc' },
+    select: { id: true, name: true, email: true, phone: true, address: true, supplierCode: true }
+  });
+
+  const takenCodes = new Set<string>();
+  const clientShortcodes = new Map<string, string>();
+  const supplierShortcodes = new Map<string, string>();
+
+  for (const c of clients) {
+    const code = generateUniqueShortcode(c.name, takenCodes);
+    takenCodes.add(code);
+    clientShortcodes.set(c.id, code);
+  }
+
+  for (const s of suppliers) {
+    const code = generateUniqueShortcode(s.name, takenCodes);
+    takenCodes.add(code);
+    supplierShortcodes.set(s.id, code);
+  }
+
   // First, compute raw standalone balances for ALL accounts
   let rawBalances: Record<string, number> = {};
   groupedAccounts.forEach(account => {
@@ -153,9 +180,32 @@ export default async function ChartOfAccountsPage({
       }
     }
 
+    let crmCode: string | null = null;
+    let crmType: "CLIENT" | "SUPPLIER" | null = null;
+    let crmId: string | null = null;
+
+    if (account.accountNumber.startsWith("1205") || account.accountNumber.startsWith("1200")) {
+      const client = clients.find(c => c.clientCode === account.accountNumber || c.name.toLowerCase() === account.name.toLowerCase());
+      if (client) {
+        crmCode = clientShortcodes.get(client.id) || null;
+        crmType = "CLIENT";
+        crmId = client.id;
+      }
+    } else if (account.accountNumber.startsWith("2205") || account.accountNumber.startsWith("2100")) {
+      const supplier = suppliers.find(s => s.supplierCode === account.accountNumber || s.name.toLowerCase() === account.name.toLowerCase());
+      if (supplier) {
+        crmCode = supplierShortcodes.get(supplier.id) || null;
+        crmType = "SUPPLIER";
+        crmId = supplier.id;
+      }
+    }
+
     return {
       ...account,
-      balance
+      balance,
+      crmCode,
+      crmType,
+      crmId
     };
   });
 
@@ -181,7 +231,7 @@ export default async function ChartOfAccountsPage({
               <Eye className="h-4 w-4" /> {showInactive ? "Hide Inactive" : "Show Inactive"}
             </a>
           </Button>
-          <CreateAccountDialog mainCategories={mainCategoriesList} />
+          <CreateAccountDialog mainCategories={mainCategoriesList} clients={clients} suppliers={suppliers} />
         </div>
       </PageHeader>
 

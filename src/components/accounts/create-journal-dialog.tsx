@@ -16,6 +16,7 @@ import { cn } from "@/lib/utils"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
 import { Check, ChevronsUpDown } from "lucide-react"
+import { CRMQuickViewSheet } from "./crm-quick-view-sheet"
 
 const lineSchema = z.object({
   accountId: z.string().min(1, "Account is required"),
@@ -60,8 +61,8 @@ export function CreateJournalDialog({
   onSuccess
 }: { 
   accounts: { id: string, name: string, accountNumber: string, type: string, parentId: string | null, isControlAccount?: boolean }[],
-  clients?: { id: string, name: string }[],
-  suppliers?: { id: string, name: string }[],
+  clients?: { id: string, name: string, clientCode?: string | null }[],
+  suppliers?: { id: string, name: string, supplierCode?: string | null }[],
   invoices?: { id: string, invoiceNumber: string, amount: number, amountPaid: number, clientName: string | null }[],
   bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[],
   initialData?: any,
@@ -70,6 +71,8 @@ export function CreateJournalDialog({
 }) {
   const [open, setOpen] = React.useState(false)
   const [comboboxStates, setComboboxStates] = React.useState<Record<number, boolean>>({})
+
+  console.log("DIAGNOSTIC - suppliers passed to dialog:", suppliers);
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema),
@@ -121,6 +124,38 @@ export function CreateJournalDialog({
   const totalDebit = watchLines.reduce((sum, line) => sum + (Number(line.debit) || 0), 0)
   const totalCredit = watchLines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0)
   const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
+
+  const handleAccountSelect = (index: number, accountId: string) => {
+    form.setValue(`lines.${index}.accountId`, accountId);
+    
+    // Auto-resolve contactId if it is a debtor/creditor
+    const acc = accounts.find(a => a.id === accountId);
+    if (acc) {
+      if (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200")) {
+        const client = clients.find(c => c.clientCode === acc.accountNumber)
+          || clients.find(c => c.name.toLowerCase() === acc.name.toLowerCase());
+        if (client) {
+          form.setValue(`lines.${index}.contactId`, client.id);
+        } else {
+          form.setValue(`lines.${index}.contactId`, "");
+        }
+        form.setValue(`lines.${index}.invoiceId`, "");
+      } else if (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2100")) {
+        const supplier = suppliers.find(s => s.supplierCode === acc.accountNumber)
+          || suppliers.find(s => s.name.toLowerCase() === acc.name.toLowerCase());
+        if (supplier) {
+          form.setValue(`lines.${index}.contactId`, supplier.id);
+        } else {
+          form.setValue(`lines.${index}.contactId`, "");
+        }
+        form.setValue(`lines.${index}.billId`, "");
+      } else {
+        form.setValue(`lines.${index}.contactId`, "");
+        form.setValue(`lines.${index}.invoiceId`, "");
+        form.setValue(`lines.${index}.billId`, "");
+      }
+    }
+  };
 
   // ── Grouped account structure for the selector ───────────────────────────
   // parentAccounts = top-level (parentId === null) that have at least one child → shown as group headers (non-selectable)
@@ -181,7 +216,11 @@ export function CreateJournalDialog({
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="max-w-4xl bg-white rounded-[2rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col">
+      <DialogContent 
+        className="max-w-4xl bg-white rounded-[2rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col"
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
         <div className="bg-[#17686F] p-8 text-white relative shrink-0">
            <div className="flex items-center gap-3 mb-2">
               <div className="h-12 w-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center border border-white/20">
@@ -262,8 +301,8 @@ export function CreateJournalDialog({
                     const acc = accounts.find(a => a.id === lineAccountId);
                     // Name-based PDC detection — works for any account number (e.g. 1105, 1203)
                     const isPDCLine  = acc?.name?.toLowerCase().includes('pdc') ?? false;
-                    const isDebtor   = acc?.accountNumber.startsWith("1205") ?? false;
-                    const isCreditor = acc?.accountNumber.startsWith("2205") ?? false;
+                    const isDebtor   = (acc?.accountNumber.startsWith("1205") || acc?.accountNumber.startsWith("1200")) ?? false;
+                    const isCreditor = (acc?.accountNumber.startsWith("2205") || acc?.accountNumber.startsWith("2100")) ?? false;
                     // isBankOrPDC: original number-based list PLUS name-based PDC check
                     const isBankOrPDC = ["1201", "1202", "1203", "2103"].some(prefix => acc?.accountNumber.startsWith(prefix))
                       || isPDCLine;
@@ -318,9 +357,9 @@ export function CreateJournalDialog({
                                             .map(child => (
                                               <CommandItem
                                                 key={child.id}
-                                                value={`${child.accountNumber} ${child.name}`}
+                                                value={`${child.accountNumber} ${child.name} ${parent.accountNumber} ${parent.name}`}
                                                 onSelect={() => {
-                                                  form.setValue(`lines.${index}.accountId`, child.id);
+                                                  handleAccountSelect(index, child.id);
                                                   setComboboxStates(prev => ({ ...prev, [index]: false }));
                                                 }}
                                                 className="font-bold text-xs cursor-pointer pl-6 focus:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5"
@@ -344,7 +383,7 @@ export function CreateJournalDialog({
                                               key={acc.id}
                                               value={`${acc.accountNumber} ${acc.name}`}
                                               onSelect={() => {
-                                                form.setValue(`lines.${index}.accountId`, acc.id);
+                                                handleAccountSelect(index, acc.id);
                                                 setComboboxStates(prev => ({ ...prev, [index]: false }));
                                               }}
                                               className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5"
@@ -438,44 +477,51 @@ export function CreateJournalDialog({
                       {/* Dynamic Sub-Fields */}
                       {(isDebtor || isCreditor || isBankOrPDC) && (
                         <div className="grid grid-cols-12 gap-4 pl-4 border-l-2 border-[#17686F]/20 ml-2 pt-2">
-                           {isBankOrPDC && (
-                             <>
-                               <div className="col-span-3">
-                                  <FormField control={form.control} name={`lines.${index}.chequeRef`} render={({field}) => (
-                                    <Input placeholder="Cheque / Ref Number" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
-                                  )} />
-                               </div>
-                               <div className="col-span-3">
-                                   <FormField control={form.control} name={`lines.${index}.chequeDate`} render={({field}) => (
-                                     <Input type="date" placeholder="DD/MM/YYYY" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
+                            {isBankOrPDC && (
+                              <>
+                                <div className="col-span-3">
+                                   <FormField control={form.control} name={`lines.${index}.chequeRef`} render={({field}) => (
+                                     <Input placeholder="Cheque / Ref Number" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
                                    )} />
                                 </div>
-                               {isPDCLine && (
-                                 <div className="col-span-4">
-                                   <FormField control={form.control} name={`lines.${index}.bankName`} render={({field}) => (
-                                     <Input
-                                       placeholder="Drawer's Bank Name (e.g. HSBC, FAB)"
-                                       className={`${inputStyle} h-9 text-[11px]`}
-                                       {...field}
-                                       value={field.value || ''}
-                                     />
-                                   )} />
+                                <div className="col-span-3">
+                                    <FormField control={form.control} name={`lines.${index}.chequeDate`} render={({field}) => (
+                                      <Input type="date" placeholder="DD/MM/YYYY" className={`${inputStyle} h-9 text-[11px]`} {...field} value={field.value || ''} />
+                                    )} />
                                  </div>
-                               )}
-                             </>
-                           )}
+                                {isPDCLine && (
+                                  <div className="col-span-4">
+                                    <FormField control={form.control} name={`lines.${index}.bankName`} render={({field}) => (
+                                      <Input
+                                        placeholder="Drawer's Bank Name (e.g. HSBC, FAB)"
+                                        className={`${inputStyle} h-9 text-[11px]`}
+                                        {...field}
+                                        value={field.value || ''}
+                                      />
+                                    )} />
+                                  </div>
+                                )}
+                              </>
+                            )}
 
-                           {isDebtor && (
+                            {isDebtor && (
                               <>
                                 <div className="col-span-4">
-                                  <FormField control={form.control} name={`lines.${index}.contactId`} render={({field}) => (
-                                    <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
-                                      <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Select Client..." /></SelectTrigger>
-                                      <SelectContent>
-                                        {clients.map(c => <SelectItem key={c.id} value={c.id}>{c.name}</SelectItem>)}
-                                      </SelectContent>
-                                    </Select>
-                                  )}/>
+                                  <FormField control={form.control} name={`lines.${index}.contactId`} render={({field}) => {
+                                    const client = clients.find(c => c.id === field.value);
+                                    return (
+                                      <div className="flex h-9 items-center rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 px-3 font-bold text-[11px] truncate" title={client?.name}>
+                                        <span className="truncate flex-1">Client: {client ? client.name : "No matching CRM record"}</span>
+                                        {client && (
+                                          <CRMQuickViewSheet 
+                                            crmId={client.id} 
+                                            crmType="CLIENT" 
+                                            triggerCode={client.clientCode || ""} 
+                                          />
+                                        )}
+                                      </div>
+                                    );
+                                  }}/>
                                 </div>
                                 <div className="col-span-5">
                                   <FormField control={form.control} name={`lines.${index}.invoiceId`} render={({field}) => {
@@ -495,19 +541,26 @@ export function CreateJournalDialog({
                                   }}/>
                                 </div>
                               </>
-                           )}
+                            )}
 
-                           {isCreditor && (
+                            {isCreditor && (
                               <>
                                 <div className="col-span-4">
-                                  <FormField control={form.control} name={`lines.${index}.contactId`} render={({field}) => (
-                                    <Select onValueChange={field.onChange} defaultValue={field.value || undefined}>
-                                      <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Select Vendor..." /></SelectTrigger>
-                                      <SelectContent>
-                                        {suppliers.map(s => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}
-                                      </SelectContent>
-                                    </Select>
-                                  )}/>
+                                  <FormField control={form.control} name={`lines.${index}.contactId`} render={({field}) => {
+                                    const supplier = suppliers.find(s => s.id === field.value);
+                                    return (
+                                      <div className="flex h-9 items-center rounded-xl bg-amber-50 border border-amber-200 text-amber-800 px-3 font-bold text-[11px] truncate" title={supplier?.name}>
+                                        <span className="truncate flex-1">Vendor: {supplier ? supplier.name : "No matching CRM record"}</span>
+                                        {supplier && (
+                                          <CRMQuickViewSheet 
+                                            crmId={supplier.id} 
+                                            crmType="SUPPLIER" 
+                                            triggerCode={supplier.supplierCode || ""} 
+                                          />
+                                        )}
+                                      </div>
+                                    );
+                                  }}/>
                                 </div>
                                 <div className="col-span-5">
                                   <FormField control={form.control} name={`lines.${index}.billId`} render={({field}) => {
@@ -527,7 +580,7 @@ export function CreateJournalDialog({
                                   }}/>
                                 </div>
                               </>
-                           )}
+                            )}
                         </div>
                       )}
                     </div>

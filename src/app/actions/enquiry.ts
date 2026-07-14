@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { generateUniqueShortcode } from "@/lib/shortcode"
 
 const enquirySchema = z.object({
   clientId: z.string().min(1, "Please select a client"),
@@ -43,8 +44,21 @@ export async function createEnquiry(formData: FormData) {
     
     const validatedData = enquirySchema.parse(rawData)
     
-    const client = await prisma.client.findUnique({ where: { id: validatedData.clientId } })
-    const clientCode = client?.clientCode || "UNK"
+    const allClients = await prisma.client.findMany({
+      orderBy: { createdAt: 'asc' },
+      select: { id: true, name: true }
+    })
+    
+    const takenCodes = new Set<string>()
+    const clientShortcodes = new Map<string, string>()
+
+    for (const c of allClients) {
+      const code = generateUniqueShortcode(c.name, takenCodes)
+      takenCodes.add(code)
+      clientShortcodes.set(c.id, code)
+    }
+
+    const clientCode = clientShortcodes.get(validatedData.clientId) || "UNK"
     const enquiryNumber = await generateEnquiryNumber(clientCode)
 
     await prisma.enquiry.create({

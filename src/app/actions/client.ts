@@ -21,47 +21,31 @@ const clientSchema = z.object({
 })
 
 export async function generateUniqueCode(name: string): Promise<string> {
-  // Extract only letters and uppercase
-  const clean = name.replace(/[^a-zA-Z]/g, '').toUpperCase();
-  
-  // If name is too short, pad with X and handle as special case
-  if (clean.length < 3) {
-    const base = clean.padEnd(2, 'X').substring(0, 2);
-    let code = base + "1"; // Fallback to numbers immediately for very short names
-    let counter = 1;
-    while (await prisma.client.findUnique({ where: { clientCode: code } })) {
-      code = base + counter;
-      counter++;
+  const arParent = await prisma.ledgerAccount.findFirst({
+    where: {
+      OR: [
+        { accountNumber: "1205" },
+        { accountNumber: "1200" }
+      ]
     }
-    return code;
+  })
+
+  if (arParent) {
+    const children = await prisma.ledgerAccount.findMany({
+      where: { parentId: arParent.id },
+      orderBy: { accountNumber: 'desc' }
+    })
+
+    const numericChildren = children.filter(c => /^\d+$/.test(c.accountNumber))
+    if (numericChildren.length > 0) {
+      const lastCode = numericChildren[0].accountNumber
+      const lastNum = parseInt(lastCode.slice(arParent.accountNumber.length))
+      return arParent.accountNumber + String(lastNum + 1).padStart(4, '0')
+    }
+    return arParent.accountNumber + "0001"
   }
 
-  const prefix = clean.substring(0, 2);
-  const remainingChars = clean.substring(2);
-
-  // 1. Try sequential characters from the remaining name
-  for (let i = 0; i < remainingChars.length; i++) {
-    const candidate = prefix + remainingChars[i];
-    const exists = await prisma.client.findUnique({ where: { clientCode: candidate } });
-    if (!exists) return candidate;
-  }
-
-  // 2. Numerical Fallback if name characters are exhausted (e.g. AL1, AL2)
-  let counter = 1;
-  while (true) {
-    const candidate = prefix + counter;
-    const exists = await prisma.client.findUnique({ where: { clientCode: candidate } });
-    if (!exists) return candidate;
-    counter++;
-    // If somehow we reach very high numbers, the length will grow beyond 3, 
-    // but for realistic company databases, AL1..AL9, AL10 etc is safe.
-    // However, the user said "ONLY 3 character", so for 10+ it would be 4 chars.
-    // In rare collision cases we might need to truncate or change strategy.
-    if (counter > 999) break; // Safety break
-  }
-
-  // Ultimate fallback using random chars if name is extremely repetitive
-  return Math.random().toString(36).substring(2, 5).toUpperCase();
+  return "12050001"
 }
 
 export async function createClient(formData: FormData) {

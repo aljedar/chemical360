@@ -131,16 +131,16 @@ export function QuotationView({ quotation }: QuotationViewProps) {
             </thead>
             <tbody>
               {safeItems.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black text-center">
-                  <td className="p-1 border border-black font-bold">{idx + 1}</td>
-                  <td className="p-1 border border-black text-center leading-tight font-bold">
+                <tr key={idx} className="bg-white text-black text-center font-normal">
+                  <td className="p-1 border border-black">{idx + 1}</td>
+                  <td className="p-1 border border-black text-center leading-tight">
                     {item.name}
-                    {item.spec ? <span className="font-medium text-slate-500"> ({item.spec})</span> : null}
+                    {item.spec ? <span className="text-slate-500"> ({item.spec})</span> : null}
                   </td>
-                  <td className="p-1 border border-black font-bold">{item.unit || "PCS"}</td>
+                  <td className="p-1 border border-black">{item.unit || "PCS"}</td>
                   <td className="p-1 border border-black">{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black font-bold">{(item.unitPrice * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{(item.unitPrice * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                 </tr>
               ))}
               {/* SUMMARY ROWS */}
@@ -171,8 +171,8 @@ export function QuotationView({ quotation }: QuotationViewProps) {
 
         {/* TERMS AND CONDITIONS */}
         <div className="space-y-2">
-          <h3 className="text-[11px] font-black tracking-wider text-black uppercase">TERMS AND CONDITIONS</h3>
-          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-bold leading-relaxed">
+          <h3 className="text-[11px] font-black tracking-wider text-black uppercase text-center">TERMS AND CONDITIONS</h3>
+          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-normal leading-relaxed">
             {quotation.paymentTerms ? (
               <li><span className="font-bold">o Payment Terms: </span>{quotation.paymentTerms}</li>
             ) : null}
@@ -190,13 +190,16 @@ export function QuotationView({ quotation }: QuotationViewProps) {
 
         {/* Remarks Box */}
         {quotation.remarks ? (
-          <div className="border border-black p-2.5 text-[9px] text-black font-bold leading-tight space-y-1">
-            {quotation.remarks.split('\n').map((rmk: string, i: number) => (
-              <div key={i} className="flex gap-2">
-                <span>-</span>
-                <span>{rmk.trim()}</span>
-              </div>
-            ))}
+          <div className="space-y-1.5">
+            <span className="text-[10px] font-black tracking-wider text-black uppercase block">REMARKS</span>
+            <div className="border border-black p-2.5 text-[9px] text-black font-normal leading-tight space-y-1">
+              {quotation.remarks.split('\n').map((rmk: string, i: number) => (
+                <div key={i} className="flex gap-2">
+                  <span>-</span>
+                  <span>{rmk.trim()}</span>
+                </div>
+              ))}
+            </div>
           </div>
         ) : null}
 

@@ -8,6 +8,7 @@ import { EditAccountDialog } from "@/components/accounts/edit-account-dialog"
 import { deleteLedgerAccount, restoreLedgerAccount } from "@/app/actions/accounting"
 import { toast } from "sonner"
 import { RotateCcw } from "lucide-react"
+import { CRMQuickViewSheet } from "@/components/accounts/crm-quick-view-sheet"
 
 export type LedgerAccountRow = {
   id: string
@@ -18,6 +19,9 @@ export type LedgerAccountRow = {
   isActive: boolean
   isControlAccount: boolean
   balance: number
+  crmCode?: string | null
+  crmType?: "CLIENT" | "SUPPLIER" | null
+  crmId?: string | null
 }
 
 export const columns: ColumnDef<LedgerAccountRow>[] = [
@@ -38,6 +42,7 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
   {
     accessorKey: "name",
     header: "Account Name",
+    accessorFn: (row) => `${row.name} ${row.crmCode || ""}`,
     cell: ({ row }) => {
       const isSubLedger = row.original.accountNumber.length > 4;
       return (
@@ -48,6 +53,13 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
           <span className={`text-[13px] ${isSubLedger ? 'font-semibold text-slate-500' : 'font-bold text-[#2D3436]'}`}>
             {row.original.name}
           </span>
+          {row.original.crmId && row.original.crmType && row.original.crmCode && (
+            <CRMQuickViewSheet 
+              crmId={row.original.crmId} 
+              crmType={row.original.crmType} 
+              triggerCode={row.original.crmCode} 
+            />
+          )}
         </div>
       )
     },

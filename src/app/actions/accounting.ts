@@ -6,6 +6,7 @@ const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catc
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { validateJournalLines } from "@/lib/accounting-utils"
+import { generateUniqueShortcode } from "@/lib/shortcode"
 
 export async function createLedgerAccount(data: {
   accountNumber?: string;
@@ -17,6 +18,8 @@ export async function createLedgerAccount(data: {
   email?: string;
   phone?: string;
   address?: string;
+  crmClientId?: string;
+  crmSupplierId?: string;
 }) {
   try {
     let finalAccountNumber = data.accountNumber;
@@ -68,29 +71,68 @@ export async function createLedgerAccount(data: {
         }
       });
 
-      if (finalNum.startsWith("1205")) {
-        await tx.client.create({
-          data: {
-            name: data.name,
-            clientCode: finalNum,
-            email: data.email || null,
-            phone: data.phone || null,
-            address: data.address || null
-          }
-        });
+      if (finalNum.startsWith("1205") || finalNum.startsWith("1200")) {
+        if (data.crmClientId) {
+          await tx.client.update({
+            where: { id: data.crmClientId },
+            data: { clientCode: finalNum }
+          });
+        } else if (data.crmSupplierId) {
+          const supplier = await tx.supplier.findUnique({ where: { id: data.crmSupplierId } });
+          if (!supplier) throw new Error("Supplier not found");
+          await tx.client.create({
+            data: {
+              name: supplier.name,
+              clientCode: finalNum,
+              email: supplier.email,
+              phone: supplier.phone,
+              address: supplier.address
+            }
+          });
+        } else {
+          await tx.client.create({
+            data: {
+              name: data.name,
+              clientCode: finalNum,
+              email: data.email || null,
+              phone: data.phone || null,
+              address: data.address || null
+            }
+          });
+        }
       }
 
-      if (finalNum.startsWith("2205")) {
-        await tx.supplier.create({
-          data: {
-            name: data.name,
-            supplierCode: finalNum,
-            status: "APPROVED",
-            email: data.email || null,
-            phone: data.phone || null,
-            address: data.address || null
-          }
-        });
+      if (finalNum.startsWith("2205") || finalNum.startsWith("2100")) {
+        if (data.crmSupplierId) {
+          await tx.supplier.update({
+            where: { id: data.crmSupplierId },
+            data: { supplierCode: finalNum }
+          });
+        } else if (data.crmClientId) {
+          const client = await tx.client.findUnique({ where: { id: data.crmClientId } });
+          if (!client) throw new Error("Client not found");
+          await tx.supplier.create({
+            data: {
+              name: client.name,
+              supplierCode: finalNum,
+              status: "APPROVED",
+              email: client.email,
+              phone: client.phone,
+              address: client.address
+            }
+          });
+        } else {
+          await tx.supplier.create({
+            data: {
+              name: data.name,
+              supplierCode: finalNum,
+              status: "APPROVED",
+              email: data.email || null,
+              phone: data.phone || null,
+              address: data.address || null
+            }
+          });
+        }
       }
 
       return createdAccount;
@@ -1253,4 +1295,122 @@ export async function generateCreditNoteJournalEntry(invoiceId: string) {
   });
 
   return entry;
+}
+
+export async function getCRMContactQuickView(crmId: string, type: 'CLIENT' | 'SUPPLIER') {
+  try {
+    let profile: any = null
+    let outstandingInvoices = 0
+    let totalPaid = 0
+    let outstandingBills = 0
+
+    if (type === 'CLIENT') {
+      profile = await prisma.client.findUnique({ where: { id: crmId } })
+      if (!profile) throw new Error("Client not found")
+    } else {
+      profile = await prisma.supplier.findUnique({ where: { id: crmId } })
+      if (!profile) throw new Error("Supplier not found")
+    }
+
+    // Find matching ledger account to fetch direct posted journal transactions and balance
+    let ledgerAccountId: string | null = null
+    const ledgerAccount = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: type === 'CLIENT' ? profile.clientCode : profile.supplierCode }
+    })
+    if (ledgerAccount) {
+      ledgerAccountId = ledgerAccount.id
+
+      // Calculate accurate outstanding balances and payments from actual posted ledger entries
+      const allLines = await prisma.journalLine.findMany({
+        where: { accountId: ledgerAccountId, journalEntry: { status: "POSTED" } }
+      })
+      const totalDebits = allLines.reduce((sum, line) => sum + line.debit, 0)
+      const totalCredits = allLines.reduce((sum, line) => sum + line.credit, 0)
+
+      if (type === 'CLIENT') {
+        outstandingInvoices = totalDebits - totalCredits
+        totalPaid = totalCredits
+      } else {
+        outstandingBills = totalCredits - totalDebits
+        totalPaid = totalDebits
+      }
+    }
+
+
+
+    const journalLines = await prisma.journalLine.findMany({
+      where: {
+        OR: [
+          ...(ledgerAccountId ? [{ accountId: ledgerAccountId }] : []),
+          { contactId: crmId }
+        ]
+      },
+      include: {
+        journalEntry: true,
+        account: true
+      },
+      orderBy: { journalEntry: { date: 'desc' } },
+      take: 25
+    })
+
+    // Load all clients and suppliers sorted by createdAt to build consistent unique shortcode map
+    const clients = await prisma.client.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+    const suppliers = await prisma.supplier.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+    
+    const takenCodes = new Set<string>()
+    const clientShortcodes = new Map<string, string>()
+    const supplierShortcodes = new Map<string, string>()
+
+    for (const c of clients) {
+      const code = generateUniqueShortcode(c.name, takenCodes)
+      takenCodes.add(code)
+      clientShortcodes.set(c.id, code)
+    }
+
+    for (const s of suppliers) {
+      const code = generateUniqueShortcode(s.name, takenCodes)
+      takenCodes.add(code)
+      supplierShortcodes.set(s.id, code)
+    }
+
+    const calculatedCode = type === 'CLIENT' 
+      ? (clientShortcodes.get(crmId) || "UNK") 
+      : (supplierShortcodes.get(crmId) || "UNK")
+
+    return {
+      success: true,
+      profile: {
+        name: profile.name,
+        code: calculatedCode,
+        email: profile.email || "-",
+        phone: profile.phone || "-",
+        address: profile.address || "-",
+        website: profile.website || "-",
+        trn: profile.trn || "-",
+        country: profile.country || "-",
+        category: profile.category || "-",
+        class: profile.class || "C",
+        status: profile.status || "ACTIVE"
+      },
+      balances: {
+        outstandingInvoices,
+        outstandingBills,
+        totalPaid
+      },
+      transactions: journalLines.map(line => ({
+        id: line.id,
+        date: line.journalEntry.date,
+        journalNumber: `JE-${String(line.journalEntry.journalNumber).padStart(4, '0')}`,
+        sourceType: line.journalEntry.sourceType,
+        description: line.description || line.journalEntry.description,
+        accountCode: line.account.accountNumber,
+        accountName: line.account.name,
+        debit: line.debit,
+        credit: line.credit
+      }))
+    }
+  } catch (error: any) {
+    console.error("Error in getCRMContactQuickView server action:", error)
+    return { success: false, message: error.message || "Failed to load CRM details" }
+  }
 }

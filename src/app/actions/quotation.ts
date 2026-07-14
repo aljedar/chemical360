@@ -90,7 +90,7 @@ export async function createQuotation(data: {
       if (baseQuote && baseQuote.quotationNumber) {
         version = baseQuote.version + 1;
         const baseStr = baseQuote.quotationNumber.split(' REV')[0];
-        quotationNumber = `${baseStr} REV${version}`;
+        quotationNumber = `${baseStr} REV${version - 1}`;
         initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : "PENDING"; // Revisions default to PENDING
         
         // Also update the old quotation status if needed

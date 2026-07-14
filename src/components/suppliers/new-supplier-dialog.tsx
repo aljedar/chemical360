@@ -97,7 +97,11 @@ export function NewSupplierDialog() {
       <DialogTrigger className="rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-[0.2em] text-[10px] px-10 shadow-xl shadow-[#17686F]/20 transition-all border-0 group flex items-center justify-center gap-4 outline-none">
         <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Candidate
       </DialogTrigger>
-      <DialogContent className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0">
+      <DialogContent 
+        className="max-w-2xl bg-white rounded-[3rem] border-none shadow-2xl overflow-hidden p-0"
+        onPointerDownOutside={(e) => e.preventDefault()}
+        onInteractOutside={(e) => e.preventDefault()}
+      >
         <div className="bg-gradient-to-br from-[#17686F] to-[#07292A] p-8 text-white relative overflow-hidden">
            {/* DECORATIVE ELEMENTS */}
            <div className="absolute top-0 right-0 w-64 h-64 bg-white/5 rounded-full -mr-32 -mt-32 blur-3xl" />

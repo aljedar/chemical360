@@ -100,8 +100,8 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
                 <td className="p-3 border border-black">{item.description}</td>
                 <td className="p-3 border border-black text-center">{item.unit}</td>
                 <td className="p-3 border border-black text-center">{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                <td className="p-3 border border-black text-center font-bold">{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
-                <td className="p-3 border border-black text-center font-bold">{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td className="p-3 border border-black text-center">{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td className="p-3 border border-black text-center">{item.balance.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
               </tr>
             ))}
           </tbody>

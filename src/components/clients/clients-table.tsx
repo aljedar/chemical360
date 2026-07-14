@@ -1,6 +1,7 @@
 "use client"
 
 import * as React from "react"
+import { generateUniqueShortcode } from "@/lib/shortcode"
 import { Plus, Eye, Search, Building2, TrendingUp, Calendar, Hash, ShieldCheck, Edit3, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -22,6 +23,7 @@ interface Client {
   phone?: string | null
   website?: string | null
   revenue?: number
+  address?: string | null
   createdAt: Date
 }
 
@@ -54,12 +56,30 @@ export function ClientsTable({ clients }: ClientsTableProps) {
     }
   }
 
-  const filtered = clients.filter(c => 
-    c.name.toLowerCase().includes(search.toLowerCase()) ||
-    (c.clientCode || "").toLowerCase().includes(search.toLowerCase()) ||
-    (c.trn || "").toLowerCase().includes(search.toLowerCase()) ||
-    (c.category || "").toLowerCase().includes(search.toLowerCase())
-  )
+  const clientShortcodes = React.useMemo(() => {
+    const sorted = [...clients].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    const taken = new Set<string>();
+    const mapping = new Map<string, string>();
+    for (const c of sorted) {
+      const code = generateUniqueShortcode(c.name, taken);
+      taken.add(code);
+      mapping.set(c.id, code);
+    }
+    return mapping;
+  }, [clients]);
+
+  const filtered = clients.filter(c => {
+    const searchLower = search.toLowerCase()
+    const nameMatch = c.name.toLowerCase().includes(searchLower)
+    const codeMatch = (c.clientCode || "").toLowerCase().includes(searchLower)
+    const trnMatch = (c.trn || "").toLowerCase().includes(searchLower)
+    const categoryMatch = (c.category || "").toLowerCase().includes(searchLower)
+    
+    const shortCode = clientShortcodes.get(c.id) || ""
+    const shortCodeMatch = shortCode.toLowerCase().includes(searchLower);
+
+    return nameMatch || codeMatch || trnMatch || categoryMatch || shortCodeMatch
+  })
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -127,7 +147,9 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                       <span className="font-bold text-[14px] text-[#1D3534] tracking-tight leading-tight break-words">{client.name}</span>
                       <span className="flex items-center gap-1.5 mt-1">
                         <Hash className="h-3 w-3 text-[#17686F]" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">ID: {client.clientCode || "PENDING"}</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">
+                          ID: {clientShortcodes.get(client.id) || "PENDING"}
+                        </span>
                       </span>
                     </div>
                   </div>
@@ -193,7 +215,8 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                         phone: client.phone ?? null,
                         website: client.website ?? null,
                         country: client.country ?? null,
-                        category: client.category ?? null
+                        category: client.category ?? null,
+                        address: client.address ?? null
                       }}
                       customTrigger={
                         <Button variant="ghost" size="icon" className="h-8 w-8 rounded-lg text-slate-400 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all">

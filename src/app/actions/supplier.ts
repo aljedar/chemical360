@@ -8,25 +8,25 @@ import { authOptions } from "@/lib/auth"
 import { SUPPLIER_CATEGORIES } from "@/lib/constants/supplier-categories"
 
 export async function generateSupplierCode(name: string): Promise<string> {
-  const clean = name.replace(/[^a-zA-Z]/g, '').toUpperCase()
-  if (clean.length < 4) return clean.padEnd(4, 'X')
+  const apParent = await prisma.ledgerAccount.findFirst({
+    where: { accountNumber: "2100" }
+  })
 
-  let code = clean.substring(0, 4)
-  let index = 4
-  
-  while (await prisma.supplier.findUnique({ where: { supplierCode: code } })) {
-    if (index >= clean.length) {
-      // If we run out of letters, add numbers
-      code = clean.substring(0, 3) + (index - 3).toString()
-    } else {
-      // Use the 5th letter, then 6th, etc.
-      code = clean.substring(0, 3) + clean[index]
+  if (apParent) {
+    const children = await prisma.ledgerAccount.findMany({
+      where: { parentId: apParent.id },
+      orderBy: { accountNumber: 'desc' }
+    })
+
+    const numericChildren = children.filter(c => /^\d+$/.test(c.accountNumber))
+    if (numericChildren.length > 0) {
+      const lastCode = numericChildren[0].accountNumber
+      const lastNum = parseInt(lastCode.slice(4))
+      return "2100" + String(lastNum + 1).padStart(4, '0')
     }
-    index++
-    if (index > clean.length + 10) break // Safety
   }
-  
-  return code
+
+  return "21000001"
 }
 
 export async function createSupplierCandidate(data: {
@@ -202,4 +202,48 @@ export async function getSupplierAuditHistory(supplierId: string) {
     console.error("Error fetching full audit history", error)
     return [];
   }
+}
+
+export async function updateSupplier(id: string, data: {
+  name: string
+  country: string
+  category: string
+  phone?: string
+  email?: string
+  website?: string
+  address?: string
+  scopeOfWork?: string
+  tags?: string
+  class?: string
+}) {
+  return await safeAction(async () => {
+    const current = await prisma.supplier.findUnique({ where: { id } })
+    if (!current) throw new Error("Supplier not found")
+
+    const supplier = await prisma.supplier.update({
+      where: { id },
+      data: {
+        name: data.name,
+        country: data.country,
+        category: data.category,
+        phone: data.phone || null,
+        email: data.email || null,
+        website: data.website || null,
+        address: data.address || null,
+        scopeOfWork: data.scopeOfWork || null,
+        tags: data.tags || null,
+        class: data.class || current.class
+      }
+    })
+
+    if (supplier.supplierCode) {
+      await prisma.ledgerAccount.updateMany({
+        where: { accountNumber: supplier.supplierCode },
+        data: { name: supplier.name }
+      })
+    }
+
+    revalidatePath("/dashboard/suppliers")
+    return supplier
+  }, "Failed to update supplier details")
 }

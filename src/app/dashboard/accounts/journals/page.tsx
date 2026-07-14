@@ -26,16 +26,17 @@ export default async function JournalEntriesPage() {
   });
 
   const accounts = await prisma.ledgerAccount.findMany({
+    where: { isActive: true },
     orderBy: { accountNumber: 'asc' },
     select: { id: true, name: true, accountNumber: true, type: true, parentId: true, isControlAccount: true }
   });
 
   const clients = await prisma.client.findMany({
-    select: { id: true, name: true }
+    select: { id: true, name: true, clientCode: true }
   });
 
   const suppliers = await prisma.supplier.findMany({
-    select: { id: true, name: true }
+    select: { id: true, name: true, supplierCode: true }
   });
 
   const invoices = await prisma.invoice.findMany({

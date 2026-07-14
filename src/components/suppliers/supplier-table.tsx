@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useTransition } from "react"
+import { useState, useTransition, useMemo } from "react"
+import { generateUniqueShortcode } from "@/lib/shortcode"
 import { cn, getSupplierClassColor } from "@/lib/utils"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
@@ -12,6 +13,7 @@ import { format } from "date-fns"
 import { deleteSupplier } from "@/app/actions/supplier"
 import { StatusActionDialog } from "./status-action-dialog"
 import { DeleteSupplierDialog } from "./delete-supplier-dialog"
+import { EditSupplierDialog } from "./edit-supplier-dialog"
 
 interface SupplierTableProps {
   suppliers: any[]
@@ -35,13 +37,29 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
     return format(new Date(supplier.auditLogs[0].createdAt), "dd MMM yyyy")
   }
 
+  const supplierShortcodes = useMemo(() => {
+    const sorted = [...suppliers].sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    const taken = new Set<string>();
+    const mapping = new Map<string, string>();
+    for (const s of sorted) {
+      const code = generateUniqueShortcode(s.name, taken);
+      taken.add(code);
+      mapping.set(s.id, code);
+    }
+    return mapping;
+  }, [suppliers]);
+
   const filteredSuppliers = suppliers.filter(supplier => {
     const searchLower = searchQuery.toLowerCase()
     const nameMatch = supplier.name.toLowerCase().includes(searchLower)
     const tagMatch = supplier.tags?.toLowerCase().includes(searchLower)
     const codeMatch = supplier.supplierCode?.toLowerCase().includes(searchLower)
     const categoryMatch = supplier.category?.toLowerCase().includes(searchLower)
-    return nameMatch || tagMatch || codeMatch || categoryMatch
+    
+    const shortCode = supplierShortcodes.get(supplier.id) || ""
+    const shortCodeMatch = shortCode.toLowerCase().includes(searchLower);
+
+    return nameMatch || tagMatch || codeMatch || categoryMatch || shortCodeMatch
   })
 
   const getStatusColor = (status: string) => {
@@ -126,7 +144,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                         {supplier.name}
                       </span>
                       <span className="text-[10px] font-black text-slate-400 tracking-tighter mt-0.5">
-                        ID# {supplier.supplierCode || "PENDING"}
+                        ID# {supplierShortcodes.get(supplier.id) || "PENDING"}
                       </span>
                       {supplier.auditReferenceNo && (
                         <span className="text-[9px] font-bold text-[#17686F]/70 mt-1">
@@ -211,6 +229,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                           <Eye className="h-4 w-4" />
                         </Button>
                       </Link>
+                      <EditSupplierDialog supplier={supplier} />
                       <StatusActionDialog supplier={supplier} />
                       
                       <DeleteSupplierDialog 

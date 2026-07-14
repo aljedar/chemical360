@@ -17,6 +17,7 @@ export default async function ClientsPage() {
         c.email,
         c.phone,
         c.website, 
+        c.address,
         c."createdAt",
           COALESCE((
             SELECT SUM(i.amount)

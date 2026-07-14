@@ -70,7 +70,7 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
         <div className="flex items-center gap-4">
           <ProformaInvoiceDialog quotation={quotation} />
           <StatusChangeBadge currentStatus={quotation.status} />
-          <PDFViewButton quotation={quotation} />
+          {/* <PDFViewButton quotation={quotation} /> */}
           <PDFDownloadButton quotation={quotation} client={quotation.enquiry.client} items={items} />
         </div>
       </div>

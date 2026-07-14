@@ -170,13 +170,8 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
             <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Remarks:</span> <span></span></li>
           </ul>
           
-          <div className="border border-black p-3 text-[12px] text-black bg-white mt-4 min-h-[100px]">
-            <div className="mb-1">Payment terms:</div>
-            {invoice.paymentTerms ? (
-              <div className="whitespace-pre-line">{invoice.paymentTerms}</div>
-            ) : (
-              <div className="text-gray-400 italic">No payment terms specified</div>
-            )}
+          <div className="border border-black p-3 text-[12px] text-black bg-white mt-4 min-h-[100px] whitespace-pre-wrap">
+            {invoice.remarks || invoice.paymentTerms || "- CDC (100 % payment by cheque on delivery)."}
           </div>
         </div>
 
