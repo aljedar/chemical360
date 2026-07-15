@@ -110,7 +110,7 @@ export default async function InvoicesPage() {
           }
         }
       }
-    })
+    }),
     prisma.employee.findMany({
       select: { id: true, name: true, lastName: true },
       orderBy: { name: 'asc' }
