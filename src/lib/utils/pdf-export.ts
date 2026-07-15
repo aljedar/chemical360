@@ -317,7 +317,7 @@ export const exportGRNPDF = (grn: any, action: 'download' | 'view' = 'download')
   
   autoTable(doc, {
     startY: y + 3,
-    head: [['Item Description', 'Unit', 'Batch ID', 'PO Qty', 'Received', 'Rem.']],
+    head: [['Item Description', 'Unit', 'Batch ID', 'PO Qty', 'Received', 'Remaining']],
     body: grn.items.map((item: any) => {
       const purchased = item.poItem?.qty || 0
       const receivedToDate = item.poItem?.receivedQty || 0
@@ -338,6 +338,21 @@ export const exportGRNPDF = (grn: any, action: 'download' | 'view' = 'download')
   })
 
   y = (doc as any).lastAutoTable.finalY + 15
+
+  if (grn.notes) {
+    doc.setFontSize(9)
+    doc.setFont('helvetica', 'bold')
+    doc.setTextColor(23, 104, 111)
+    doc.text('Remarks / Notes:', 15, y)
+    doc.setFont('helvetica', 'normal')
+    doc.setTextColor(50)
+    
+    // Split text to handle multi-line remarks
+    const splitNotes = doc.splitTextToSize(grn.notes, pageWidth - 30)
+    doc.text(splitNotes, 15, y + 5)
+    
+    y += (splitNotes.length * 4) + 10
+  }
 
   doc.setDrawColor(200)
   doc.line(15, y + 20, 75, y + 20)

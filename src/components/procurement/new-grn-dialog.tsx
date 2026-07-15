@@ -13,9 +13,12 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { ClipboardCheck, Search, Check, Loader2, ArrowRight, Package } from "lucide-react"
 import { getActivePurchaseOrders, createManualGRN } from "@/app/actions/grn"
+import { getEmployees } from "@/app/actions/hr"
 import { toast } from "sonner"
 import { exportGRNPDF } from "@/lib/utils/pdf-export"
 import { Badge } from "@/components/ui/badge"
+import { Textarea } from "@/components/ui/textarea"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 
 export function NewGRNDialog() {
@@ -28,7 +31,9 @@ export function NewGRNDialog() {
   
   const [invoiceNumber, setInvoiceNumber] = React.useState("")
   const [receivedBy, setReceivedBy] = React.useState("")
+  const [notes, setNotes] = React.useState("")
   const [items, setItems] = React.useState<any[]>([])
+  const [employees, setEmployees] = React.useState<any[]>([])
 
   const [searchQuery, setSearchQuery] = React.useState("")
 
@@ -37,8 +42,10 @@ export function NewGRNDialog() {
     try {
       const data = await getActivePurchaseOrders()
       setPos(data)
+      const empData = await getEmployees()
+      setEmployees(empData)
     } catch (err) {
-      toast.error("Failed to fetch Purchase Orders")
+      toast.error("Failed to fetch data")
     } finally {
       setLoading(false)
     }
@@ -51,6 +58,7 @@ export function NewGRNDialog() {
       setSelectedPO(null)
       setInvoiceNumber("")
       setReceivedBy("")
+      setNotes("")
       setSearchQuery("")
     }
   }, [open])
@@ -82,6 +90,7 @@ export function NewGRNDialog() {
         poId: selectedPO.id,
         invoiceNumber,
         receivedBy,
+        notes,
         items: items.map(it => ({
           poItemId: it.id,
           qtyReceived: Number(it.newlyReceived)
@@ -198,12 +207,16 @@ export function NewGRNDialog() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Received By</Label>
-                  <Input 
-                    value={receivedBy}
-                    onChange={(e) => setReceivedBy(e.target.value)}
-                    placeholder="NAME..." 
-                    className="h-12 rounded-xl bg-slate-50 border-0 font-bold"
-                  />
+                  <Select value={receivedBy} onValueChange={setReceivedBy}>
+                    <SelectTrigger className="h-12 rounded-xl bg-slate-50 border-0 font-bold">
+                      <SelectValue placeholder="Select Employee" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {employees.map(emp => (
+                        <SelectItem key={emp.id} value={emp.name}>{emp.name}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                 </div>
               </div>
 
@@ -244,6 +257,16 @@ export function NewGRNDialog() {
                     </div>
                   ))}
                 </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks / Notes</Label>
+                <Textarea 
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Enter any remarks..." 
+                  className="rounded-xl bg-slate-50 border-0 font-bold resize-none h-20"
+                />
               </div>
 
               {selectedPO?.receipts?.length > 0 && (

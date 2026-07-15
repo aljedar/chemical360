@@ -35,94 +35,148 @@ export async function createManualGRN(data: {
     qtyReceived: number 
   }[]
 }) {
-  // 1. Generate GRN Number: JSF/GRN/01, JSF/GRN/02, etc. (Robust sequence parsing)
-  const latestGRN = await prisma.goodsReceiptNotice.findFirst({
-    orderBy: { receivedAt: 'desc' },
-    select: { grnNumber: true }
-  })
-  let nextSeq = 1
-  if (latestGRN && latestGRN.grnNumber && latestGRN.grnNumber.startsWith("JSF/GRN/")) {
-    const parts = latestGRN.grnNumber.split("/")
-    const lastNum = parseInt(parts[parts.length - 1], 10)
-    if (!isNaN(lastNum)) {
-      nextSeq = lastNum + 1
-    }
-  }
-  let grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
-  let existing = await prisma.goodsReceiptNotice.findUnique({ where: { grnNumber } })
-  while (existing) {
-    nextSeq++
-    grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
-    existing = await prisma.goodsReceiptNotice.findUnique({ where: { grnNumber } })
-  }
-  const grnId = crypto.randomUUID()
-
-  // 2. Create Goods Receipt Notice
-  await prisma.$executeRaw`
-    INSERT INTO "GoodsReceiptNotice" (
-      "id", "grnNumber", "poId", "invoiceNumber", "receivedAt", "receivedBy", "notes"
-    ) VALUES (
-      ${grnId}, ${grnNumber}, ${data.poId}, ${data.invoiceNumber}, NOW(), ${data.receivedBy || 'System Admin'}, ${data.notes || null}
-    )
-  `
-
-  let allReceived = true
-
-  for (const item of data.items) {
-    if (item.qtyReceived <= 0) continue
-
-    // 3. Create GRN Item record
-    const grnItemId = crypto.randomUUID()
-    await prisma.$executeRaw`
-      INSERT INTO "GRNItem" ("id", "grnId", "poItemId", "qtyReceived", "addedToStock")
-      VALUES (${grnItemId}, ${grnId}, ${item.poItemId}, ${item.qtyReceived}, true)
-    `
-
-    // 4. Update PO Item received quantity
-    // First get current receivedQty
-    const poItem = await prisma.purchaseOrderItem.findUnique({
-      where: { id: item.poItemId }
-    })
-    
-    if (poItem) {
-      const newReceivedQty = poItem.receivedQty + item.qtyReceived
-      await prisma.$executeRaw`
-        UPDATE "PurchaseOrderItem" SET "receivedQty" = ${newReceivedQty} WHERE id = ${item.poItemId}
-      `
+  try {
+    const grn = await prisma.$transaction(async (tx) => {
+      // 1. Generate GRN Number
+      const latestGRN = await tx.goodsReceiptNotice.findFirst({
+        orderBy: { receivedAt: 'desc' },
+        select: { grnNumber: true }
+      })
       
-      if (newReceivedQty < poItem.qty) {
-        allReceived = false
+      let nextSeq = 1
+      if (latestGRN && latestGRN.grnNumber && latestGRN.grnNumber.startsWith("JSF/GRN/")) {
+        const parts = latestGRN.grnNumber.split("/")
+        const lastNum = parseInt(parts[parts.length - 1], 10)
+        if (!isNaN(lastNum)) {
+          nextSeq = lastNum + 1
+        }
+      }
+      
+      let grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
+      let existing = await tx.goodsReceiptNotice.findUnique({ where: { grnNumber } })
+      while (existing) {
+        nextSeq++
+        grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
+        existing = await tx.goodsReceiptNotice.findUnique({ where: { grnNumber } })
       }
 
-      // 5. Create Stock Movement (Only if itemMasterId is present)
-      if (poItem.itemMasterId) {
-        const movementId = crypto.randomUUID()
-        await prisma.$executeRaw`
-          INSERT INTO "StockMovement" ("id", "itemMasterId", "material", "type", "quantity", "referenceId", "date")
-          VALUES (${movementId}, ${poItem.itemMasterId}, ${poItem.description}, 'GRN', ${item.qtyReceived}, ${data.poId}, NOW())
-        `
+      // 2. Create Goods Receipt Notice
+      const newGrn = await tx.goodsReceiptNotice.create({
+        data: {
+          grnNumber,
+          poId: data.poId,
+          invoiceNumber: data.invoiceNumber,
+          receivedBy: data.receivedBy || 'System Admin',
+          notes: data.notes || null,
+          items: {
+            create: data.items
+              .filter(item => item.qtyReceived > 0)
+              .map(item => ({
+                poItemId: item.poItemId,
+                qtyReceived: item.qtyReceived,
+                batchId: "DEFAULT",
+                addedToStock: true
+              }))
+          }
+        },
+        include: { items: true }
+      })
+
+      // 3. Process Items for Stock and PO updates
+      for (const item of data.items) {
+        if (item.qtyReceived <= 0) continue
+
+        const poItem = await tx.purchaseOrderItem.findUnique({
+          where: { id: item.poItemId }
+        })
+
+        if (poItem) {
+          // Update PO Item received qty
+          await tx.purchaseOrderItem.update({
+            where: { id: item.poItemId },
+            data: { receivedQty: { increment: item.qtyReceived } }
+          })
+
+          // Update Stock if linked to ItemMaster
+          if (poItem.itemMasterId) {
+            const batchId = "DEFAULT"
+            
+            const batch = await tx.stockBatch.upsert({
+              where: {
+                itemMasterId_batchNumber: {
+                  itemMasterId: poItem.itemMasterId,
+                  batchNumber: batchId
+                }
+              },
+              create: {
+                itemMasterId: poItem.itemMasterId,
+                batchNumber: batchId,
+                quantityReceived: item.qtyReceived,
+                quantityRemaining: item.qtyReceived
+              },
+              update: {
+                quantityReceived: { increment: item.qtyReceived },
+                quantityRemaining: { increment: item.qtyReceived }
+              }
+            })
+
+            await tx.stockMovement.create({
+              data: {
+                itemMasterId: poItem.itemMasterId,
+                batchId: batch.id,
+                type: "GRN",
+                quantity: item.qtyReceived,
+                referenceId: grnNumber,
+                linkType: "STOCK",
+                date: new Date()
+              }
+            })
+          }
+        }
       }
-    }
+
+      // 4. Update PO delivery status
+      const po = await tx.purchaseOrder.findUnique({
+        where: { id: data.poId },
+        include: { items: true }
+      })
+
+      if (po && po.items.length > 0) {
+        let allDelivered = true
+        let anyReceived = false
+
+        for (const pi of po.items) {
+          if (pi.receivedQty >= pi.qty) {
+            anyReceived = true
+          } else if (pi.receivedQty > 0) {
+            anyReceived = true
+            allDelivered = false
+          } else {
+            allDelivered = false
+          }
+        }
+
+        const newDeliveryStatus = allDelivered ? "DELIVERED" : (anyReceived ? "PARTIAL_DELIVERY" : "PENDING")
+        
+        if (po.deliveryStatus !== newDeliveryStatus) {
+          await tx.purchaseOrder.update({
+            where: { id: data.poId },
+            data: { deliveryStatus: newDeliveryStatus }
+          })
+        }
+      }
+
+      return newGrn
+    })
+
+    revalidatePath("/dashboard/procurement")
+    revalidatePath("/dashboard/stock")
+    
+    return { success: true, grnNumber: grn.grnNumber, grnId: grn.id }
+  } catch (error: any) {
+    console.error("GRN Processing Error:", error)
+    return { success: false, error: error.message }
   }
-
-  // 6. Update PO delivery status by checking ALL items
-  const allItems = await prisma.purchaseOrderItem.findMany({
-    where: { poId: data.poId }
-  })
-  
-  const totalAllReceived = allItems.every(it => it.receivedQty >= it.qty)
-  const totalAnyReceived = allItems.some(it => it.receivedQty > 0)
-  
-  const finalStatus = totalAllReceived ? "DELIVERED" : (totalAnyReceived ? "PARTIAL_DELIVERY" : "PENDING")
-  
-  await prisma.$executeRaw`
-    UPDATE "PurchaseOrder" SET "deliveryStatus" = ${finalStatus}, "updatedAt" = NOW() WHERE id = ${data.poId}
-  `
-
-  revalidatePath("/dashboard/procurement")
-  revalidatePath("/dashboard/stock")
-  
-  return { success: true, grnNumber, grnId }
 }
 
 export async function getGRNDetails(grnId: string) {
