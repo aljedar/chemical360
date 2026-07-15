@@ -2,6 +2,8 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { sendEmail, emailTemplates } from "@/lib/mail"
+import { getServerSession } from "next-auth/next"
+import { authOptions } from "@/lib/auth"
 
 export async function updateJobOrderStatus(id: string, status: string) {
   const jobOrder = await prisma.jobOrder.update({
