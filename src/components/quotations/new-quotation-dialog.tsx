@@ -273,7 +273,20 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
                             <Select onValueChange={field.onChange} defaultValue={field.value}>
                               <FormControl>
                                 <SelectTrigger className={inputStyle}>
-                                  <SelectValue placeholder="SELECT CLIENT..." />
+                                  <SelectValue placeholder="SELECT CLIENT...">
+                                    {field.value && (() => {
+                                      const client = clients?.find(c => c.id === field.value);
+                                      if (!client) return "SELECT CLIENT...";
+                                      return (
+                                        <div className="flex items-center gap-2 overflow-hidden text-left">
+                                          <span className="font-black text-[#1D3534] truncate">{client.name}</span>
+                                          <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-wider shrink-0">
+                                            {client.clientCode || "NO CODE"}
+                                          </span>
+                                        </div>
+                                      );
+                                    })()}
+                                  </SelectValue>
                                 </SelectTrigger>
                               </FormControl>
                               <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl">
@@ -622,26 +635,28 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
                             </div>
                           </div>
                           <FormControl>
-                            <div className="relative group">
-                              <input 
-                                {...field} 
-                                list="users-list"
-                                className={cn(inputStyle, "bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]")} 
-                                placeholder="TYPE NAME TO SIGN..." 
-                              />
-                              <datalist id="users-list">
-                                {users.map(u => {
-                                  const fullName = [u.name, u.lastName].filter(Boolean).join(" ")
-                                  return fullName ? <option key={u.id} value={fullName} /> : null
-                                })}
-                              </datalist>
-                              {form.watch('preparedBySignature') && (
-                                <div className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center gap-1.5 px-2 py-1 bg-[#17686F]/5 rounded-lg border border-[#17686F]/10">
-                                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                                  <img src={form.watch('preparedBySignature')} alt="Signature" className="h-6 w-auto mix-blend-multiply" />
-                                </div>
-                              )}
-                            </div>
+                              <div className="relative group">
+                                <Select onValueChange={field.onChange} defaultValue={field.value}>
+                                  <SelectTrigger className={cn(inputStyle, "bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F] pr-20")}>
+                                    <SelectValue placeholder="SELECT SIGNEE..." />
+                                  </SelectTrigger>
+                                  <SelectContent>
+                                    {users.map(u => {
+                                      const fullName = [u.name, u.lastName].filter(Boolean).join(" ");
+                                      return fullName ? (
+                                        <SelectItem key={u.id} value={fullName}>
+                                          {fullName}
+                                        </SelectItem>
+                                      ) : null;
+                                    })}
+                                  </SelectContent>
+                                </Select>
+                                {form.watch('preparedBySignature') && (
+                                  <div className="absolute right-8 top-1/2 -translate-y-1/2 pointer-events-none">
+                                    <img src={form.watch('preparedBySignature')} alt="Signature" className="h-6 w-auto mix-blend-multiply" />
+                                  </div>
+                                )}
+                              </div>
                           </FormControl>
                           <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
                         </FormItem>
