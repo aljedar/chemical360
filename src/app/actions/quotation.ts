@@ -88,16 +88,65 @@ export async function createQuotation(data: {
     if (data.baseQuotationId) {
       const baseQuote = await tx.quotation.findUnique({ where: { id: data.baseQuotationId } });
       if (baseQuote && baseQuote.quotationNumber) {
-        version = baseQuote.version + 1;
-        const baseStr = baseQuote.quotationNumber.split(' REV')[0];
-        quotationNumber = `${baseStr} REV${version - 1}`;
-        initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : "PENDING"; // Revisions default to PENDING
-        
-        // Also update the old quotation status if needed
-        await tx.quotation.update({
-          where: { id: baseQuote.id },
-          data: { status: "MODIFIED", finalStatus: "PENDING" }
-        });
+        if (!baseQuote.preparedBySignature && baseQuote.status === "DRAFT") {
+          // EDIT IN PLACE (No revision bump)
+          const updatedQuote = await tx.quotation.update({
+            where: { id: baseQuote.id },
+            data: {
+              enquiryId: resolvedEnquiryId,
+              status: initialStatus,
+              submittedBy: session?.user?.email,
+              preparedBy: data.preparedBy,
+              preparedBySignature: data.preparedBySignature,
+              approvedBySignature: data.approvedBySignature,
+              paymentTerms: data.paymentTerms,
+              deliveryTerms: data.deliveryTerms,
+              leadTime: data.leadTime,
+              validity: data.validity,
+              remarks: data.remarks,
+              updatedAt: new Date(),
+            }
+          });
+          // Sync items
+          await tx.quotationItem.deleteMany({ where: { quotationId: baseQuote.id } });
+          await tx.quotationItem.createMany({
+            data: data.items.map(item => ({
+              quotationId: baseQuote.id,
+              itemCode: item.itemCode,
+              name: item.name,
+              qty: item.qty,
+              unit: item.unit || "PCS",
+              unitPrice: item.unitPrice,
+              totalPrice: item.qty * item.unitPrice
+            }))
+          });
+          
+          await tx.auditLog.create({
+            data: {
+              entityType: "QUOTATION",
+              entityId: baseQuote.id,
+              action: "EDIT_DRAFT",
+              newState: updatedQuote.status,
+              userId: session?.user?.id,
+              userName: session?.user?.name,
+              comments: "Draft edited in-place (no revision change)"
+            }
+          });
+          
+          return { success: true, id: baseQuote.id, enquiryId: resolvedEnquiryId };
+        } else {
+          // REVISE LOGIC (Bump revision)
+          version = baseQuote.version + 1;
+          const baseStr = baseQuote.quotationNumber.split(' REV')[0];
+          quotationNumber = `${baseStr} REV${version - 1}`;
+          initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : "PENDING"; // Revisions default to PENDING
+          
+          // Also update the old quotation status if needed
+          await tx.quotation.update({
+            where: { id: baseQuote.id },
+            data: { status: "MODIFIED", finalStatus: "PENDING" }
+          });
+        }
       }
     }
 

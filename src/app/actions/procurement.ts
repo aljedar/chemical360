@@ -216,6 +216,9 @@ export async function updatePurchaseOrder(id: string, data: {
     }
 
     return await prisma.$transaction(async (tx) => {
+      const existingPO = await tx.purchaseOrder.findUnique({ where: { id } });
+      const isSigned = !!existingPO?.authorizedBySignature;
+
       // 1. Update PO core data
       await tx.purchaseOrder.update({
         where: { id },
@@ -231,7 +234,7 @@ export async function updatePurchaseOrder(id: string, data: {
           generalRemarks: data.generalRemarks || null,
           authorizedBy: data.authorizedBy || null,
           authorizedBySignature: data.authorizedBySignature || null,
-          revision: { increment: 1 },
+          revision: isSigned ? { increment: 1 } : undefined,
           updatedAt: new Date()
         }
       })

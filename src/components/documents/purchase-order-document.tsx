@@ -495,9 +495,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
                   <Text style={{ fontSize: 8, fontWeight: "bold" }}>Remarks:</Text>
                 </View>
                 <View style={{ borderWidth: 1, borderColor: "#000000", padding: 8, marginLeft: 15, marginTop: 2 }}>
-                  {po.generalRemarks.split('\n').map((line: string, i: number) => (
-                    <Text key={i} style={{ fontSize: 8, marginBottom: 3, paddingLeft: 10 }}>-   {line}</Text>
-                  ))}
+                  <Text style={{ fontSize: 8 }}>{po.generalRemarks}</Text>
                 </View>
               </>
             )}

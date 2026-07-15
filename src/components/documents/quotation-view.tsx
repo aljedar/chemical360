@@ -194,13 +194,8 @@ export function QuotationView({ quotation }: QuotationViewProps) {
         {/* Remarks Box */}
         {quotation.remarks ? (
           <div className="space-y-1.5 mt-2">
-            <div className="border border-black p-2.5 text-[9px] text-black font-normal leading-tight space-y-1">
-              {quotation.remarks.split('\n').map((rmk: string, i: number) => (
-                <div key={i} className="flex gap-2">
-                  <span>-</span>
-                  <span>{rmk.trim()}</span>
-                </div>
-              ))}
+            <div className="border border-black p-2.5 text-[9px] text-black font-normal leading-tight space-y-1 whitespace-pre-wrap">
+              {quotation.remarks}
             </div>
           </div>
         ) : null}

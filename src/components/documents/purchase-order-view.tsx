@@ -164,13 +164,8 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
         {/* Remarks Box */}
         {po.remarks ? (
           <div className="space-y-1.5 mt-2">
-            <div className="border border-black p-2.5 text-[9px] text-slate-800 leading-tight space-y-1 bg-slate-50/50 font-normal">
-              {po.remarks.split('\n').map((rmk: string, i: number) => (
-                <div key={i} className="flex gap-2">
-                  <span>-</span>
-                  <span>{rmk.trim()}</span>
-                </div>
-              ))}
+            <div className="border border-black p-2.5 text-[9px] text-slate-800 leading-tight space-y-1 bg-slate-50/50 font-normal whitespace-pre-wrap">
+              {po.remarks}
             </div>
           </div>
         ) : null}

@@ -543,12 +543,7 @@ export const QuotationDocument = ({
         {/* Remarks Box */}
         {quotation?.remarks ? (
           <View style={styles.remarksBox} wrap={false}>
-            {quotation?.remarks.split('\n').map((rmk: string, i: number) => (
-              <View style={styles.remarkItem} key={i}>
-                <Text style={styles.remarkDash}>-</Text>
-                <Text style={styles.remarkText}>{rmk.trim()}</Text>
-              </View>
-            ))}
+            <Text style={{ fontSize: 8 }}>{quotation?.remarks}</Text>
           </View>
         ) : null}
 
