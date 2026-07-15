@@ -229,7 +229,7 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
                   <Link key={quotation.id} href={`/dashboard/quotations/${quotation.id}`} className="block">
                      <div className="p-4 bg-slate-50 border border-slate-100 hover:border-[#17686F]/30 hover:bg-white transition-all group rounded-xl flex items-center justify-between">
                          <div className="flex flex-col">
-                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">REV v{quotation.version}</span>
+                             <span className="text-[9px] font-black text-slate-400 uppercase tracking-widest">REV{Math.max(0, quotation.version - 1)}</span>
                              <span className="text-xs font-black text-slate-900 mt-1 tracking-widest group-hover:text-[#17686F]">{quotation.quotationNumber || `QUT-${quotation.id.slice(0,8).toUpperCase()}`}</span>
                          </div>
                      </div>

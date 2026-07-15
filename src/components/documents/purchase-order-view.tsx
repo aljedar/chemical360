@@ -155,13 +155,15 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
             {po.leadTime ? (
               <li><span className="font-bold">o Lead Time: </span>{po.leadTime}</li>
             ) : null}
+            {po.remarks ? (
+              <li><span className="font-bold">o Remarks: </span></li>
+            ) : null}
           </ul>
         </div>
 
         {/* Remarks Box */}
         {po.remarks ? (
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-black tracking-wider text-black uppercase block">REMARKS</span>
+          <div className="space-y-1.5 mt-2">
             <div className="border border-black p-2.5 text-[9px] text-slate-800 leading-tight space-y-1 bg-slate-50/50 font-normal">
               {po.remarks.split('\n').map((rmk: string, i: number) => (
                 <div key={i} className="flex gap-2">

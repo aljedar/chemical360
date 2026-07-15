@@ -185,13 +185,15 @@ export function QuotationView({ quotation }: QuotationViewProps) {
             {quotation.validity ? (
               <li><span className="font-bold">o Validity: </span>{quotation.validity}</li>
             ) : null}
+            {quotation.remarks ? (
+              <li><span className="font-bold">o Remarks: </span></li>
+            ) : null}
           </ul>
         </div>
 
         {/* Remarks Box */}
         {quotation.remarks ? (
-          <div className="space-y-1.5">
-            <span className="text-[10px] font-black tracking-wider text-black uppercase block">REMARKS</span>
+          <div className="space-y-1.5 mt-2">
             <div className="border border-black p-2.5 text-[9px] text-black font-normal leading-tight space-y-1">
               {quotation.remarks.split('\n').map((rmk: string, i: number) => (
                 <div key={i} className="flex gap-2">
