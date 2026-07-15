@@ -43,7 +43,11 @@ export function NewGRNDialog() {
       const data = await getActivePurchaseOrders()
       setPos(data)
       const empData = await getEmployees()
-      setEmployees(empData)
+      if (empData.success && empData.data) {
+        setEmployees(empData.data)
+      } else {
+        setEmployees([])
+      }
     } catch (err) {
       toast.error("Failed to fetch data")
     } finally {
