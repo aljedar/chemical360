@@ -38,6 +38,8 @@ export async function createJobOrder(data: {
   startDate?: Date;
   dueDate?: Date;
   status: string;
+  preparedBy?: string;
+  preparedBySignature?: string;
   checkpoints?: string[];
 }) {
   let resolvedAssignedToName = data.assignedTo
@@ -156,6 +158,8 @@ export async function createJobOrder(data: {
       startDate: data.startDate,
       dueDate: data.dueDate,
       status: data.status,
+      preparedBy: data.preparedBy,
+      preparedBySignature: data.preparedBySignature,
       operations: JSON.stringify((data.checkpoints || []).map(cp => ({ name: cp, status: "PENDING" }))),
     }
   })
@@ -371,4 +375,100 @@ export async function assignJobOrderLead(id: string, employeeId: string) {
   
   revalidatePath(`/dashboard/job-orders/${id}`)
   return { success: true }
+}
+
+export async function reviseJobOrder(id: string, data: {
+  clientPurchaseOrder?: string
+  startDate?: Date
+  dueDate?: Date
+  items: {
+    itemCode: string
+    description: string
+    quantity: number
+    unitPrice: number
+    unit: string
+  }[]
+}) {
+  const session = await getServerSession(authOptions)
+  
+  return await prisma.$transaction(async (tx) => {
+    const existing = await tx.jobOrder.findUnique({ where: { id } })
+    if (!existing) throw new Error("Job Order not found")
+
+    let newJobOrderNumber = existing.jobOrderNumber || ""
+    const isLocked = existing.status !== "OPEN"
+
+    if (isLocked) {
+      // In-place revision bump
+      if (!newJobOrderNumber.includes(' REV')) {
+        newJobOrderNumber = `${newJobOrderNumber} REV1`
+      } else {
+        const parts = newJobOrderNumber.split(' REV')
+        const currentRev = parseInt(parts[1], 10) || 0
+        newJobOrderNumber = `${parts[0]} REV${currentRev + 1}`
+      }
+    }
+
+    // 1. Update Core Data
+    const updated = await tx.jobOrder.update({
+      where: { id },
+      data: {
+        jobOrderNumber: newJobOrderNumber,
+        clientPurchaseOrder: data.clientPurchaseOrder,
+        startDate: data.startDate,
+        dueDate: data.dueDate,
+        revision: isLocked ? { increment: 1 } : undefined,
+        updatedAt: new Date()
+      }
+    })
+
+    // 2. Sync Items
+    await tx.jobOrderItem.deleteMany({ where: { jobOrderId: id } })
+    let totalPriceSum = 0
+    
+    for (const item of data.items) {
+      let itemMasterId = null
+      if (item.itemCode) {
+        const im = await tx.itemMaster.findUnique({ where: { itemCode: item.itemCode } })
+        if (im) itemMasterId = im.id
+      }
+      const lineTotal = item.quantity * item.unitPrice
+      totalPriceSum += lineTotal
+
+      await tx.jobOrderItem.create({
+        data: {
+          jobOrderId: id,
+          itemMasterId,
+          description: item.description,
+          quantity: item.quantity,
+          unitPrice: item.unitPrice,
+          totalPrice: lineTotal,
+          unit: item.unit || "PCS"
+        }
+      })
+    }
+
+    // Update JO Total
+    await tx.jobOrder.update({
+      where: { id },
+      data: { totalPrice: totalPriceSum }
+    })
+
+    await tx.auditLog.create({
+      data: {
+        entityType: "JOB_ORDER",
+        entityId: id,
+        action: "REVISE",
+        newState: existing.status,
+        userId: session?.user?.id,
+        userName: session?.user?.name,
+        comments: isLocked ? `Revised to ${newJobOrderNumber} (In-Place)` : "Draft edited in-place (no revision change)"
+      }
+    })
+
+    revalidatePath(`/dashboard/job-orders/${id}`)
+    revalidatePath(`/dashboard/job-orders`)
+
+    return { success: true, newJobOrderId: id }
+  })
 }

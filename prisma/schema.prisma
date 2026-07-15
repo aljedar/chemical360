@@ -191,9 +191,12 @@ model JobOrder {
   quotationId         String?
   clientPurchaseOrder String?         // Added as per doc Image 4
   status              String          @default("OPEN")
+  revision            Int             @default(0)
   assignedTo          String?
   assignedToId        String?
   assignedToEmployee  Employee?       @relation("EmployeeJobOrders", fields: [assignedToId], references: [id])
+  preparedBy          String?
+  preparedBySignature String?
   startDate           DateTime?
   dueDate             DateTime?       // Added as per doc Image 2
   deliveredAt         DateTime?       // Added as per doc Image 2
@@ -466,6 +469,8 @@ model Invoice {
 
   authorizedByName      String?
   authorizedBySignature String?
+  preparedBy            String?
+  preparedBySignature   String?
 
   jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
   quotation       Quotation?     @relation(fields: [quotationId], references: [id])

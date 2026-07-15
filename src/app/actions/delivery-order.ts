@@ -157,9 +157,13 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
     })
     if (!doRecord) throw new Error("DO not found")
 
-    const newRevisionNumber = doRecord.revision + 1
+    const isInPlace = doRecord.status === "DRAFT" || doRecord.status === "NOT SIGNED"
+
+    const newRevisionNumber = isInPlace ? doRecord.revision : doRecord.revision + 1
     const baseDoNumber = doRecord.doNumber.split(' REV')[0]
-    const newDoNumber = `${baseDoNumber} REV${newRevisionNumber}`
+    const newDoNumber = isInPlace 
+      ? doRecord.doNumber 
+      : `${baseDoNumber} REV${newRevisionNumber}`
 
     const itemsToCreate = newItems && newItems.length > 0 
       ? newItems 
@@ -169,28 +173,40 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
         }))
 
     const newDO = await prisma.$transaction(async (tx) => {
-      // Create new DO
-      const createdDO = await tx.deliveryOrder.create({
-        data: {
-          doNumber: newDoNumber,
-          revision: newRevisionNumber,
-          jobOrderId: doRecord.jobOrderId,
-          date: doRecord.date,
-          remarks: doRecord.remarks,
-          status: "DRAFT", // New revision starts as DRAFT
-          items: {
-            create: itemsToCreate
+      if (isInPlace) {
+        await tx.deliveryOrderItem.deleteMany({ where: { deliveryOrderId: id } })
+        return await tx.deliveryOrder.update({
+          where: { id },
+          data: {
+            items: {
+              create: itemsToCreate
+            }
           }
-        }
-      })
+        })
+      } else {
+        // Create new DO
+        const createdDO = await tx.deliveryOrder.create({
+          data: {
+            doNumber: newDoNumber,
+            revision: newRevisionNumber,
+            jobOrderId: doRecord.jobOrderId,
+            date: doRecord.date,
+            remarks: doRecord.remarks,
+            status: "DRAFT", // New revision starts as DRAFT
+            items: {
+              create: itemsToCreate
+            }
+          }
+        })
 
-      // Mark old DO as REVISED
-      await tx.deliveryOrder.update({
-        where: { id },
-        data: { status: "REVISED" }
-      })
+        // Mark old DO as REVISED
+        await tx.deliveryOrder.update({
+          where: { id },
+          data: { status: "REVISED" }
+        })
 
-      return createdDO
+        return createdDO
+      }
     })
 
     revalidatePath("/dashboard/delivery-orders")

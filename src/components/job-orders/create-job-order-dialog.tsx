@@ -50,6 +50,8 @@ const formSchema = z.object({
   startDate: z.date().optional(),
   dueDate: z.date().optional(),
   status: z.string().min(1, "Please select a status"),
+  preparedBy: z.string().min(1, "Prepared by is required"),
+  preparedBySignature: z.string().optional(),
   checkpoints: z.array(z.string()).default([]),
 }).refine((data) => {
   if (!data.isInternal && !data.quotationId && !data.clientId) return false;
@@ -78,6 +80,7 @@ interface CreateJobOrderDialogProps {
   employees: {
     id: string;
     name: string;
+    lastName?: string | null;
     department: string;
     employeeCode: string;
   }[]
@@ -103,6 +106,8 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
       startDate: undefined,
       dueDate: undefined,
       status: "OPEN",
+      preparedBy: "",
+      preparedBySignature: "",
       checkpoints: [] as string[],
     },
   })
@@ -122,6 +127,8 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
         startDate: values.startDate,
         dueDate: values.dueDate,
         status: values.status,
+        preparedBy: values.preparedBy,
+        preparedBySignature: values.preparedBySignature,
         checkpoints: values.checkpoints,
       })
       toast.success("Job Order initialized")
@@ -483,6 +490,67 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                         </PopoverContent>
                       </Popover>
                       <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
+                    </FormItem>
+                  )}
+                />
+              </div>
+
+              {/* PREPARED BY SECTION */}
+              <div className="pt-6 border-t border-slate-50">
+                <FormField
+                  control={form.control}
+                  name="preparedBy"
+                  render={({ field }) => (
+                    <FormItem className="space-y-2">
+                      <div className="flex items-center justify-between">
+                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By</FormLabel>
+                        <div className="relative">
+                          <input 
+                            type="file" 
+                            className="hidden" 
+                            id="prepared-sig-jo" 
+                            accept="image/*"
+                            onChange={(e) => {
+                              const file = e.target.files?.[0];
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onloadend = () => {
+                                  form.setValue('preparedBySignature', reader.result as string);
+                                };
+                                reader.readAsDataURL(file);
+                              }
+                            }}
+                          />
+                          <label htmlFor="prepared-sig-jo" className="text-[9px] font-black text-[#17686F] uppercase tracking-widest cursor-pointer hover:underline">
+                            {form.watch('preparedBySignature') ? "Change Signature" : "Upload Signature"}
+                          </label>
+                        </div>
+                      </div>
+                      <FormControl>
+                          <div className="relative group">
+                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                              <SelectTrigger className={cn(inputStyle, "bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F] pr-20")}>
+                                <SelectValue placeholder="SELECT SIGNEE..." />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {employees.map(u => {
+                                  const fullName = [u.name, u.lastName].filter(Boolean).join(" ");
+                                  return fullName ? (
+                                    <SelectItem key={u.id} value={fullName}>
+                                      {fullName}
+                                    </SelectItem>
+                                  ) : null;
+                                })}
+                              </SelectContent>
+                            </Select>
+                            {form.watch('preparedBySignature') && (
+                              <div className="absolute right-8 top-1/2 -translate-y-1/2 pointer-events-none">
+                                <img src={form.watch('preparedBySignature')} alt="Signature" className="h-6 w-auto mix-blend-multiply" />
+                              </div>
+                            )}
+                          </div>
+                      </FormControl>
+                      <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
                     </FormItem>
                   )}
                 />

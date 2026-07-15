@@ -28,7 +28,7 @@ interface SideNavProps {
 const SECTION_ICONS: Record<string, any> = {
   "Control Panel": LayoutDashboard,
   "Sales": Briefcase,
-  "Purchases": ShoppingCart,
+  "Supply Chain & Stock": ShoppingCart,
   "Engineering & Production": Cog,
   "Accountant": BookOpen,
   "Reports": Receipt,

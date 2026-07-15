@@ -186,7 +186,26 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
 
           {/* SIGNATURES */}
           <div className="mt-6 mb-4">
-            <div className="grid grid-cols-2 border border-black text-[10px] bg-white">
+            <div className="grid grid-cols-3 border border-black text-[10px] bg-white">
+              {/* Prepared By */}
+              <div className="border-r border-black flex flex-col">
+                <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
+                  Prepared By
+                </div>
+                <div className="flex items-center gap-3 p-2 h-14 relative">
+                  {invoice.preparedBySignature ? (
+                    <img src={invoice.preparedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90" />
+                  ) : null}
+                  {invoice.preparedBy ? (
+                    <div className="flex flex-col justify-center leading-none">
+                      <span className="font-bold text-[8.5px]">Digitally signed by {invoice.preparedBy}</span>
+                      <span className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</span>
+                    </div>
+                  ) : null}
+                </div>
+              </div>
+
+              {/* Authorized Signatory */}
               <div className="border-r border-black flex flex-col">
                 <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
                   Authorized Signatory

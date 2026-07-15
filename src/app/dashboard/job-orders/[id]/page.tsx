@@ -11,6 +11,7 @@ import { ProductionStatusActions, JobOrderItemsRegistry, OperationsChecklist } f
 import { AssignLeadDropdown } from "@/components/job-orders/assign-lead-dropdown"
 import { GenerateInvoiceButton } from "@/components/job-orders/invoice-button"
 import { DeliveryOrderDialog } from "@/components/job-orders/delivery-order-dialog"
+import { ReviseJobOrderDialog } from "@/components/job-orders/revise-job-order-dialog"
 
 export default async function JobOrderDetailPage({ params }: { params: { id: string } }) {
   const jobOrder = await prisma.jobOrder.findUnique({
@@ -99,6 +100,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
           </div>
         </div>
         <div className="flex items-center gap-3">
+           <ReviseJobOrderDialog jobOrder={jobOrder} />
            <Badge className="rounded-xl bg-background border border-slate-200 text-slate-900 font-black uppercase text-[10px] tracking-widest px-6 py-2.5 shadow-sm">
               {jobOrder.status}
            </Badge>

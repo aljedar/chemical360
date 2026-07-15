@@ -43,7 +43,7 @@ export default async function JobOrdersPage() {
   })
 
   const employees = await prisma.employee.findMany({
-    select: { id: true, name: true, department: true, employeeCode: true },
+    select: { id: true, name: true, lastName: true, department: true, employeeCode: true },
     orderBy: { name: 'asc' }
   })
 

@@ -51,7 +51,7 @@ export default async function ProcurementPage() {
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
         tagline="Supply Chain & Acquisition"
-        title="Procurement Center"
+        title="Purchase Orders"
         description="Strategic material sourcing and purchase order management."
         icon={Plus}
       >

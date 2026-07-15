@@ -538,6 +538,20 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         <View style={styles.signatureContainer} wrap={false}>
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
+              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared By</Text></View>
+              <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
+                {invoice.preparedBySignature ? (
+                  <Image src={invoice.preparedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                ) : null}
+                {invoice.preparedBy ? (
+                  <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                    <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.preparedBy}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.issuedAt)}</Text>
+                  </View>
+                ) : null}
+              </View>
+            </View>
+            <View style={[styles.signatureBoxLeft, { borderLeftWidth: 0 }]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Authorized Signatory</Text></View>
               <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
                 {invoice.authorizedBySignature ? (

@@ -215,6 +215,8 @@ export async function createManualInvoice(data: {
   clientEmail?: string
   clientPhone?: string
   lpoNumber?: string
+  preparedBy?: string
+  preparedBySignature?: string
   items: {
     jobOrderItemId?: string
     description: string
@@ -253,6 +255,203 @@ export async function createManualInvoice(data: {
       clientEmail: data.clientEmail,
       clientPhone: data.clientPhone,
       lpoNumber: data.lpoNumber,
+      preparedBy: data.preparedBy,
+      preparedBySignature: data.preparedBySignature,
+      items: {
+        create: data.items.map(i => ({
+          jobOrderItemId: i.jobOrderItemId,
+          description: i.description,
+          unit: i.unit,
+          unitPrice: i.unitPrice,
+          quantity: i.quantity,
+          total: i.total
+        }))
+      }
+    }
+  })
+
+  revalidatePath("/dashboard/invoices")
+  revalidatePath(`/dashboard/job-orders/${data.jobOrderId}`)
+
+  // AUTO-JOURNAL: fire for ISSUED/SENT invoices immediately
+  if (data.status !== "DRAFT") {
+    try {
+      const { generateInvoiceJournalEntry } = await import("@/app/actions/accounting")
+      await generateInvoiceJournalEntry(invoice.id)
+    } catch (err) {
+      console.error("Auto-journal failed for manual invoice", invoice.invoiceNumber, err)
+    }
+  }
+
+  return invoice
+}
+
+export async function updateInvoiceStatus(id: string, status: string) {
+  const invoice = await prisma.invoice.update({
+    where: { id },
+    data: { status },
+    include: {
+      jobOrder: {
+        include: {
+          quotation: {
+            include: { enquiry: { include: { client: { select: { name: true, clientCode: true, country: true, email: true } } } } }
+          }
+        }
+      }
+    }
+  })
+
+  // Notify when sent to client
+  const clientEmail = invoice.jobOrder?.quotation?.enquiry?.client?.email
+  if (status === "SENT") {
+    // 1. Generate Accounting Journal Entry (Double-Entry)
+    // We import dynamically or standard way to avoid circular dependency if any.
+    // Wait, let's just use the action directly.
+    const { generateInvoiceJournalEntry } = await import("@/app/actions/accounting");
+    await generateInvoiceJournalEntry(invoice.id);
+
+    // 2. Send Email
+    if (clientEmail) {
+      const template = emailTemplates.invoiceIssued(invoice.invoiceNumber, invoice.amount)
+      await sendEmail({
+        to: clientEmail,
+        subject: template.subject,
+        html: template.html
+      })
+    }
+  }
+
+  revalidatePath(`/dashboard/invoices/${id}`)
+  revalidatePath("/dashboard/invoices")
+  return { success: true }
+}
+
+export async function deleteInvoice(id: string) {
+  await prisma.$transaction(async (tx) => {
+    // Find if there is a Journal Entry auto-generated for this invoice
+    const autoJournal = await tx.journalEntry.findFirst({
+      where: {
+        sourceType: "INVOICE",
+        sourceId: id
+      }
+    });
+
+    // If an auto-journal exists, delete it first (this will cascade to its JournalLines)
+    if (autoJournal) {
+      await tx.journalEntry.delete({
+        where: { id: autoJournal.id }
+      });
+    }
+
+    // Now delete the invoice (this will now cascade to CustomerTransactions because of Phase 1 Schema changes)
+    await tx.invoice.delete({
+      where: { id }
+    });
+  });
+  
+  revalidatePath("/dashboard/invoices");
+  return { success: true };
+}
+
+export async function reviseProformaInvoice(id: string, updates: { 
+  paymentTerms?: string
+  deliveryTerms?: string
+  dueDate?: Date
+  remarks?: string
+  authorizedByName?: string
+  authorizedBySignature?: string
+}) {
+  const existing = await prisma.invoice.findUnique({
+    where: { id },
+    include: { items: true }
+  })
+jobOrder: {
+        include: {
+          quotation: {
+            include: { enquiry: { include: { client: true } } }
+          },
+          items: { include: { itemMaster: true } }
+        }
+      },
+      quotation: {
+        include: { 
+          enquiry: { include: { client: true } },
+          quotationItems: true 
+        }
+      },
+      deliveryOrder: {
+        include: {
+          items: {
+            include: { jobOrderItem: { include: { itemMaster: true } } }
+          }
+        }
+      },
+      payments: {
+        include: {
+          account: { select: { name: true, accountNumber: true } }
+        },
+        orderBy: { date: 'desc' }
+      },
+      items: true,
+    }
+  })
+}
+
+export async function createManualInvoice(data: {
+  jobOrderId: string
+  amount: number
+  vatAmount: number
+  status: string
+  dueDate: Date
+  remarks?: string
+  clientName?: string
+  clientTrn?: string
+  clientAddress?: string
+  clientEmail?: string
+  clientPhone?: string
+  lpoNumber?: string
+  preparedBy?: string
+  preparedBySignature?: string
+  items: {
+    jobOrderItemId?: string
+    description: string
+    unit: string
+    unitPrice: number
+    quantity: number
+    total: number
+  }[]
+}) {
+  const yearStr = new Date().getFullYear().toString().slice(-2)
+  const count = await prisma.invoice.count({
+    where: {
+      type: "TAX",
+      issuedAt: {
+        gte: new Date(new Date().getFullYear(), 0, 1),
+        lt: new Date(new Date().getFullYear() + 1, 0, 1)
+      }
+    }
+  })
+  const sequence = (count + 1).toString().padStart(2, '0')
+  const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
+
+  const invoice = await prisma.invoice.create({
+    data: {
+      invoiceNumber,
+      jobOrderId: data.jobOrderId,
+      amount: data.amount,
+      vatAmount: data.vatAmount,
+      status: data.status,
+      dueDate: data.dueDate,
+      issuedAt: new Date(),
+      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
+      clientName: data.clientName,
+      clientTrn: data.clientTrn,
+      clientAddress: data.clientAddress,
+      clientEmail: data.clientEmail,
+      clientPhone: data.clientPhone,
+      lpoNumber: data.lpoNumber,
+      preparedBy: data.preparedBy,
+      preparedBySignature: data.preparedBySignature,
       items: {
         create: data.items.map(i => ({
           jobOrderItemId: i.jobOrderItemId,
@@ -465,70 +664,72 @@ export async function reviseInvoice(id: string, newItems?: any[]) {
            await reverseJournalEntry(originalJournalEntry.id, new Date(), "Reversed due to Invoice Revision")
          } catch(e) {
            console.error("Failed to reverse journal entry:", e)
-           // We might still want to proceed, or fail here. Let's proceed and just log it.
          }
       }
     }
 
-    const newRevisionNumber = invoice.revision + 1
-    const baseInvoiceNumber = invoice.invoiceNumber.split('-REV')[0]
-    const newInvoiceNumber = `${baseInvoiceNumber}-REV${newRevisionNumber}`
-
-    // Calculate new amounts if newItems provided
-    let newAmount = invoice.amount
-    let newVatAmount = invoice.vatAmount
-    let itemsToCreate = invoice.items.map(item => ({
-      jobOrderItemId: item.jobOrderItemId,
-      description: item.description,
-      unit: item.unit,
-      unitPrice: item.unitPrice,
-      quantity: item.quantity,
-      total: item.total
+    const newAmount = newItems?.reduce((sum, item) => sum + item.total, 0) || 0
+    const newVatAmount = newItems?.reduce((sum, item) => sum + (item.total * 0.05), 0) || 0 // Assuming 5% VAT
+    const itemsToCreate = newItems?.map(i => ({
+      jobOrderItemId: i.jobOrderItemId,
+      description: i.description,
+      unit: i.unit,
+      unitPrice: i.unitPrice,
+      quantity: i.quantity,
+      total: i.total
     }))
 
-    if (newItems && newItems.length > 0) {
-      const subtotal = newItems.reduce((acc, item) => acc + (item.quantity * item.unitPrice), 0)
-      newVatAmount = subtotal * 0.05
-      newAmount = subtotal + newVatAmount
-      itemsToCreate = newItems.map(item => ({
-        jobOrderItemId: item.jobOrderItemId,
-        description: item.description,
-        unit: item.unit,
-        unitPrice: item.unitPrice,
-        quantity: item.quantity,
-        total: item.quantity * item.unitPrice
-      }))
-    }
+    const isInPlace = invoice.status === "DRAFT" || invoice.status === "NOT SIGNED"
+    
+    const newRevisionNumber = isInPlace ? invoice.revision : invoice.revision + 1
+    const baseInvoiceNumber = invoice.invoiceNumber.split('-REV')[0]
+    const newInvoiceNumber = isInPlace 
+      ? invoice.invoiceNumber 
+      : `${baseInvoiceNumber}-REV${newRevisionNumber}`
 
     const newInvoice = await prisma.$transaction(async (tx) => {
-      // Create new Revision
-      const created = await tx.invoice.create({
-        data: {
-          invoiceNumber: newInvoiceNumber,
-          revision: newRevisionNumber,
-          type: invoice.type,
-          jobOrderId: invoice.jobOrderId,
-          quotationId: invoice.quotationId,
-          deliveryOrderId: invoice.deliveryOrderId,
-          amount: newAmount,
-          vatAmount: newVatAmount,
-          status: "DRAFT", // New revision starts as DRAFT
-          paymentTerms: invoice.paymentTerms,
-          deliveryTerms: invoice.deliveryTerms,
-          dueDate: invoice.dueDate,
-          items: {
-            create: itemsToCreate
+      if (isInPlace) {
+        await tx.invoiceItem.deleteMany({ where: { invoiceId: id } })
+        return await tx.invoice.update({
+          where: { id },
+          data: {
+            amount: newAmount,
+            vatAmount: newVatAmount,
+            items: {
+              create: itemsToCreate
+            }
           }
-        }
-      })
+        })
+      } else {
+        // Create new Revision
+        const created = await tx.invoice.create({
+          data: {
+            invoiceNumber: newInvoiceNumber,
+            revision: newRevisionNumber,
+            type: invoice.type,
+            jobOrderId: invoice.jobOrderId,
+            quotationId: invoice.quotationId,
+            deliveryOrderId: invoice.deliveryOrderId,
+            amount: newAmount,
+            vatAmount: newVatAmount,
+            status: "DRAFT", // New revision starts as DRAFT
+            paymentTerms: invoice.paymentTerms,
+            deliveryTerms: invoice.deliveryTerms,
+            dueDate: invoice.dueDate,
+            items: {
+              create: itemsToCreate
+            }
+          }
+        })
 
-      // Update old invoice status
-      await tx.invoice.update({
-        where: { id },
-        data: { status: "REVISED" }
-      })
+        // Update old invoice status
+        await tx.invoice.update({
+          where: { id },
+          data: { status: "REVISED" }
+        })
 
-      return created
+        return created
+      }
     })
 
     revalidatePath("/dashboard/invoices")
@@ -539,6 +740,7 @@ export async function reviseInvoice(id: string, newItems?: any[]) {
     return { success: false, error: error.message }
   }
 }
+
 export async function issueCreditNote(invoiceId: string) {
   const original = await prisma.invoice.findUnique({
     where: { id: invoiceId },

@@ -12,7 +12,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { PageHeader } from "@/components/layout/page-header"
 
 export default async function InvoicesPage() {
-  const [invoices, jobOrders, deliveryOrders] = await Promise.all([
+  const [invoices, jobOrders, deliveryOrders, employees] = await Promise.all([
     prisma.invoice.findMany({
       take: 50,
       orderBy: { issuedAt: 'desc' },
@@ -111,6 +111,10 @@ export default async function InvoicesPage() {
         }
       }
     })
+    prisma.employee.findMany({
+      select: { id: true, name: true, lastName: true },
+      orderBy: { name: 'asc' }
+    })
   ])
 
   const taxInvoices = invoices.filter(i => i.type === "TAX")
@@ -125,7 +129,7 @@ export default async function InvoicesPage() {
         icon={Plus}
       >
         <div className="flex items-center gap-3">
-          <CreateInvoiceDialog jobOrders={jobOrders} customTrigger={
+          <CreateInvoiceDialog jobOrders={jobOrders} employees={employees} customTrigger={
             <button className="h-12 w-12 flex items-center justify-center bg-white border border-slate-200 text-slate-500 rounded-2xl hover:bg-slate-50 hover:text-[#17686F] hover:border-[#17686F]/30 transition-all shadow-sm" title="Add Manual Invoice">
               <Receipt className="h-5 w-5" />
             </button>

@@ -34,7 +34,7 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
-  section: "Control Panel" | "Sales" | "Purchases" | "Engineering & Production" | "Accountant" | "Reports" | "Administration" | "Human Resources"
+  section: "Control Panel" | "Sales" | "Supply Chain & Stock" | "Engineering & Production" | "Accountant" | "Reports" | "Administration" | "Human Resources"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
@@ -150,7 +150,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/suppliers",
     icon: Users,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Purchases",
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
   {
@@ -159,7 +159,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/procurement",
     icon: ShoppingCart,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Purchases",
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
   {
@@ -168,7 +168,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/vendor-bills",
     icon: FileText,
     roles: ["ADMIN", "FINANCE"],
-    section: "Purchases",
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
   {
@@ -177,7 +177,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/accounts/vendor-payments",
     icon: Receipt,
     roles: ["ADMIN", "FINANCE"],
-    section: "Purchases",
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
   {
@@ -186,7 +186,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/stock",
     icon: Package,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Purchases",
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
   {
@@ -195,7 +195,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/item-master",
     icon: Package,
     roles: ["ADMIN", "PROCUREMENT", "MANAGER"],
-    section: "Purchases",
+    section: "Supply Chain & Stock",
     status: "ACTIVE"
   },
 
