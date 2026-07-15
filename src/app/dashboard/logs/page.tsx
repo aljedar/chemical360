@@ -101,12 +101,12 @@ export default async function GlobalSystemLogsPage() {
                         </div>
                       </TableCell>
                       <TableCell className="py-4 whitespace-nowrap">
-                        <Badge variant="secondary" className={\`\${getModuleColor(log.entityType)} font-bold tracking-wider text-[10px] uppercase border-0\`}>
+                        <Badge variant="secondary" className={`${getModuleColor(log.entityType)} font-bold tracking-wider text-[10px] uppercase border-0`}>
                           {log.entityType.replace("_", " ")}
                         </Badge>
                       </TableCell>
                       <TableCell className="py-4 whitespace-nowrap">
-                        <Badge variant="outline" className={\`\${getActionColor(log.action)} font-bold text-[10px] uppercase tracking-wider\`}>
+                        <Badge variant="outline" className={`${getActionColor(log.action)} font-bold text-[10px] uppercase tracking-wider`}>
                           {log.action.replace("_", " ")}
                         </Badge>
                       </TableCell>
