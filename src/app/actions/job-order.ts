@@ -428,23 +428,43 @@ export async function reviseJobOrder(id: string, data: {
     let totalPriceSum = 0
     
     for (const item of data.items) {
-      let itemMasterId: string | undefined = undefined
+      let itemMasterId: string
       if (item.itemCode) {
-        const im = await tx.itemMaster.findUnique({ where: { itemCode: item.itemCode } })
-        if (im) itemMasterId = im.id
+        let im = await tx.itemMaster.findUnique({ where: { itemCode: item.itemCode } })
+        if (!im) {
+          im = await tx.itemMaster.create({
+            data: {
+              itemCode: item.itemCode,
+              description: item.description,
+              unit: item.unit || "PCS",
+              sellingPrice: item.unitPrice
+            }
+          })
+        }
+        itemMasterId = im.id
+      } else {
+        const tempCode = `TEMP-${Date.now()}-${Math.floor(Math.random() * 1000)}`
+        const im = await tx.itemMaster.create({
+          data: {
+            itemCode: tempCode,
+            description: item.description,
+            unit: item.unit || "PCS",
+            sellingPrice: item.unitPrice
+          }
+        })
+        itemMasterId = im.id
       }
+      
       const lineTotal = item.quantity * item.unitPrice
       totalPriceSum += lineTotal
 
       await tx.jobOrderItem.create({
         data: {
           jobOrderId: id,
-          itemMasterId,
-          description: item.description,
+          itemMasterId: itemMasterId,
           quantity: item.quantity,
           unitPrice: item.unitPrice,
-          totalPrice: lineTotal,
-          unit: item.unit || "PCS"
+          totalPrice: lineTotal
         }
       })
     }
