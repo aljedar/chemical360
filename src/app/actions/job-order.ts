@@ -428,7 +428,7 @@ export async function reviseJobOrder(id: string, data: {
     let totalPriceSum = 0
     
     for (const item of data.items) {
-      let itemMasterId = null
+      let itemMasterId: string | undefined = undefined
       if (item.itemCode) {
         const im = await tx.itemMaster.findUnique({ where: { itemCode: item.itemCode } })
         if (im) itemMasterId = im.id
