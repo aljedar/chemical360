@@ -11,6 +11,7 @@ export type EnquiryRow = {
   id: string
   enquiryNumber: string
   status: string
+  isClosed: boolean
   createdAt: Date
   client: {
     name: string
