@@ -15,7 +15,8 @@ import { cn } from "@/lib/utils"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { SendAcknowledgementButton } from "./send-ack-button"
-
+import { ModifyEnquiryButton } from "./modify-enquiry-button"
+import { CloseEnquiryButton } from "./close-enquiry-button"
 export default async function EnquiryDetailPage({ params }: { params: { id: string } }) {
   const enquiry = await prisma.enquiry.findUnique({
     where: { id: params.id },
@@ -34,7 +35,7 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
   const session = await getServerSession(authOptions)
   const isAdmin = (session?.user as any)?.role === "ADMIN"
   const isApproved = enquiry.status === "APPROVED"
-  const isLocked = enquiry.status === "REJECTED" || enquiry.status === "APPROVED"
+  const isLocked = enquiry.isClosed || enquiry.status === "REJECTED" || enquiry.status === "APPROVED"
 
 
   return (
@@ -57,6 +58,11 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
               )}>
                 {enquiry.status}
               </Badge>
+              {enquiry.isClosed && (
+                <Badge className="rounded-lg px-2.5 py-0.5 text-[10px] font-black uppercase tracking-widest bg-slate-800 text-slate-100">
+                  CLOSED
+                </Badge>
+              )}
             </div>
             <p className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.2em] flex items-center gap-2">
               <span className="text-[#17686F]">{enquiry.client.name}</span>
@@ -80,6 +86,8 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
               <CreateQuotationDialog enquiryId={enquiry.id} enquiryNumber={enquiry.enquiryNumber} />
             </>
           )}
+          <ModifyEnquiryButton enquiry={enquiry} />
+          <CloseEnquiryButton enquiry={enquiry} />
           <SendAcknowledgementButton enquiryId={enquiry.id} />
           <Button variant="outline" className="h-12 rounded-2xl border-slate-100 text-slate-600 font-bold text-[11px] uppercase tracking-widest px-6 shadow-sm hover:bg-slate-50 transition-all gap-2">
             <ExternalLink className="h-4 w-4" /> Export Protocol
@@ -138,6 +146,20 @@ export default async function EnquiryDetailPage({ params }: { params: { id: stri
                       <p className="text-[11px] font-black text-[#17686F] uppercase tracking-widest">Protocol Notes</p>
                       <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-100">
                         &quot;{enquiry.reviewNotes}&quot;
+                      </p>
+                    </div>
+                  </div>
+                )}
+
+                {enquiry.closeRemark && (
+                  <div className="flex gap-6">
+                    <div className="h-10 w-10 rounded-2xl bg-slate-800 flex items-center justify-center shrink-0 border border-slate-700">
+                      <XCircle className="h-5 w-5 text-slate-100" />
+                    </div>
+                    <div className="space-y-2">
+                      <p className="text-[11px] font-black text-slate-800 uppercase tracking-widest">Closing Remark</p>
+                      <p className="text-sm text-slate-600 leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-200">
+                        &quot;{enquiry.closeRemark}&quot;
                       </p>
                     </div>
                   </div>

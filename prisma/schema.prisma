@@ -103,6 +103,8 @@ model Enquiry {
   clientId      String
   enquiryNumber String      @unique
   status        String      @default("NEW")
+  isClosed      Boolean     @default(false)
+  closeRemark   String?
   description   String?
   reviewNotes   String?
   createdAt     DateTime    @default(now())

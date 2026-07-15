@@ -35,7 +35,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
         <div className="grid grid-cols-2 gap-4">
           {/* LEFT SUPPLIER INFO */}
           <div>
-            <table className="w-full border-collapse border border-black text-center text-[10px] font-bold">
+            <table className="w-full border-collapse border border-black text-center text-[10px]">
               <tbody>
                 <tr>
                   <td className="w-[30%] bg-[#07292A] text-white p-1 border border-black">Vendor</td>
@@ -63,7 +63,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
 
           {/* RIGHT META TABLE */}
           <div>
-            <table className="w-full border-collapse border border-black text-center text-[10px] font-bold">
+            <table className="w-full border-collapse border border-black text-center text-[10px]">
               <tbody>
                 <tr>
                   <td className="w-[40%] bg-[#07292A] text-white p-1 border border-black">LPO N°</td>
@@ -108,7 +108,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
               {items.map((item: any, idx: number) => (
                 <tr key={idx} className="bg-white text-black font-normal">
                   <td className="p-1 border border-black">{idx + 1}</td>
-                  <td className="p-1 border border-black text-left leading-tight">
+                  <td className="p-1 border border-black text-center leading-tight">
                     {item.itemMaster?.description || item.description}
                   </td>
                   <td className="p-1 border border-black">{item.itemMaster?.unit || item.unit || "PCS"}</td>
@@ -119,16 +119,16 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
               ))}
               {/* SUMMARY ROWS */}
               <tr className="font-bold">
-                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Subtotal Before Tax</td>
-                <td colSpan={2} className="p-1 border border-black text-right pr-4">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Subtotal Before Tax</td>
+                <td className="p-1 border border-black text-center">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="font-bold">
-                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Tax (VAT 5%)</td>
-                <td colSpan={2} className="p-1 border border-black text-right pr-4">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Tax (VAT 5%)</td>
+                <td className="p-1 border border-black text-center">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="font-bold">
-                <td colSpan={4} className="bg-[#17686F] text-white p-1 border border-black text-right pr-4">Total Amount After Tax</td>
-                <td colSpan={2} className="p-1 border border-black text-right pr-4">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Total Amount After Tax</td>
+                <td className="p-1 border border-black text-center">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
               </tr>
               <tr className="bg-[#07292A] text-white font-bold">
                 <td colSpan={6} className="p-0 border border-black">

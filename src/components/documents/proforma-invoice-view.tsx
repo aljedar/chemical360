@@ -41,12 +41,12 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
         <img src="/piheader.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
       </div>
 
-      <div className="px-12 pt-2 pb-8 space-y-5">
+      <div className="px-12 pt-2 pb-16 space-y-5">
         {/* META TABLES CONTAINER */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* LEFT TABLE: BILL TO */}
           <div>
-            <table className="w-full border-collapse border border-black text-center text-[11px] font-bold">
+            <table className="w-full border-collapse border border-black text-center text-[11px]">
               <tbody>
                 <tr>
                   <td className="w-[30%] bg-[#17686F] text-white p-1.5 border border-black">Bill to</td>
@@ -74,7 +74,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
 
           {/* RIGHT TABLE: DOCUMENT INFO */}
           <div>
-            <table className="w-full border-collapse border border-black text-center text-[11px] font-bold">
+            <table className="w-full border-collapse border border-black text-center text-[11px]">
               <tbody>
                 <tr>
                   <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-black">Proforma Invoice N°</td>
@@ -108,7 +108,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
 
         {/* ITEMS TABLE */}
         <div>
-          <table className="w-full border-collapse border border-black text-center text-[11px] font-bold">
+          <table className="w-full border-collapse border border-black text-center text-[11px]">
             <thead>
               <tr className="bg-[#17686F] text-white">
                 <th className="p-1.5 border border-black w-16">Item N°</th>
@@ -176,7 +176,7 @@ export function ProformaInvoiceView({ invoice }: { invoice: any }) {
         </div>
 
         {/* SIGNatures */}
-        <div className="grid grid-cols-2 border border-black text-[10px] bg-white">
+        <div className="grid grid-cols-2 border border-black text-[10px] bg-white mb-6">
           {/* Authorized Signatory */}
           <div className="border-r border-black flex flex-col">
             <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">

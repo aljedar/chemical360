@@ -14,24 +14,28 @@ async function generateEnquiryNumber(clientCode: string) {
   const yearStr = new Date().getFullYear().toString().substring(2)
   const startOfYear = new Date(new Date().getFullYear(), 0, 1)
   
-  const lastEnquiry = await prisma.enquiry.findFirst({
+  const currentYearEnquiries = await prisma.enquiry.findMany({
     where: {
       createdAt: { gte: startOfYear }
     },
-    orderBy: {
-      createdAt: 'desc'
-    }
+    select: { enquiryNumber: true }
   })
 
-  let nextNum = 1
-  if (lastEnquiry && lastEnquiry.enquiryNumber.includes(`/${yearStr}/`)) {
-    const parts = lastEnquiry.enquiryNumber.split("/")
-    const lastNumStr = parts[parts.length - 1]
-    if (lastNumStr && !isNaN(parseInt(lastNumStr, 10))) {
-      nextNum = parseInt(lastNumStr, 10) + 1
+  let maxNum = 0
+  for (const enq of currentYearEnquiries) {
+    if (enq.enquiryNumber.includes(`/${yearStr}/`)) {
+      const parts = enq.enquiryNumber.split("/")
+      const lastNumStr = parts[parts.length - 1]
+      if (lastNumStr) {
+        const num = parseInt(lastNumStr, 10)
+        if (!isNaN(num) && num > maxNum) {
+          maxNum = num
+        }
+      }
     }
   }
 
+  const nextNum = maxNum + 1
   return `ENQ/${clientCode}/${yearStr}/${nextNum.toString().padStart(3, '0')}`
 }
 
@@ -130,4 +134,38 @@ export async function handleEnquiryStatusAction(formData: FormData) {
   const id = formData.get("id") as string
   
   await updateEnquiryStatus(id, status, notes)
+}
+
+export async function closeEnquiry(enquiryId: string, remark: string) {
+  try {
+    await prisma.enquiry.update({
+      where: { id: enquiryId },
+      data: {
+        isClosed: true,
+        closeRemark: remark,
+      }
+    })
+    revalidatePath(`/dashboard/enquiries/${enquiryId}`)
+    revalidatePath("/dashboard/enquiries")
+    return { success: true }
+  } catch {
+    return { success: false, message: "Failed to close enquiry" }
+  }
+}
+
+export async function updateEnquiryDescription(enquiryId: string, description: string) {
+  try {
+    await prisma.enquiry.update({
+      where: { id: enquiryId },
+      data: {
+        description,
+        status: "NEW", // Reset status back to NEW for review
+      }
+    })
+    revalidatePath(`/dashboard/enquiries/${enquiryId}`)
+    revalidatePath("/dashboard/enquiries")
+    return { success: true }
+  } catch {
+    return { success: false, message: "Failed to update description" }
+  }
 }

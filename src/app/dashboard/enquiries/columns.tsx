@@ -67,15 +67,27 @@ export const columns: ColumnDef<EnquiryRow>[] = [
     header: "Status",
     cell: ({ row }) => {
       const status = row.getValue("status") as string
+      const isClosed = row.original.isClosed
       return (
-        <Badge className={`rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border-0 transition-all ${
-          status === "NEW" ? "bg-indigo-50 text-indigo-600 hover:bg-indigo-100" :
-          status === "UNDER_REVIEW" ? "bg-amber-50 text-amber-600 hover:bg-amber-100" :
-          status === "APPROVED" ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100" :
-          "bg-rose-50 text-rose-600 hover:bg-rose-100"
-        }`}>
-          {status.replace('_', ' ')}
-        </Badge>
+        <div className="flex flex-col gap-1 items-start">
+          <Badge className={`rounded-xl px-4 py-1.5 font-black uppercase text-[9px] tracking-widest border-0 transition-all ${
+            status === "NEW" ? "bg-indigo-50 text-indigo-600 hover:bg-indigo-100" :
+            status === "UNDER_REVIEW" ? "bg-amber-50 text-amber-600 hover:bg-amber-100" :
+            status === "APPROVED" ? "bg-emerald-50 text-emerald-600 hover:bg-emerald-100" :
+            "bg-rose-50 text-rose-600 hover:bg-rose-100"
+          }`}>
+            {status.replace('_', ' ')}
+          </Badge>
+          {isClosed ? (
+            <Badge className="rounded-xl px-2 py-0.5 font-black uppercase text-[8px] tracking-widest bg-slate-800 text-slate-100 hover:bg-slate-700">
+              CLOSED
+            </Badge>
+          ) : (
+            <Badge className="rounded-xl px-2 py-0.5 font-black uppercase text-[8px] tracking-widest bg-emerald-100 text-emerald-700 border border-emerald-200">
+              ACTIVE
+            </Badge>
+          )}
+        </div>
       )
     },
   },

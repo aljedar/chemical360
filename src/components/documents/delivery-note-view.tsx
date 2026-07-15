@@ -29,7 +29,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
         <div className="flex gap-4 mb-8">
           {/* Left Table */}
           <table className="w-1/2 border-collapse border border-black">
-            <tbody className="text-[11px] uppercase tracking-tight">
+            <tbody className="text-[11px]">
               <tr className="bg-[#093638] text-white">
                 <td className="p-2 border border-black font-bold w-1/3 text-center">Delivered to</td>
                 <td className="p-2 border border-black font-black text-center">{client?.name || "N/A"}</td>
@@ -55,7 +55,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
 
           {/* Right Table */}
           <table className="w-1/2 border-collapse border border-black">
-            <tbody className="text-[11px] uppercase tracking-tight">
+            <tbody className="text-[11px]">
               <tr className="bg-[#093638] text-white">
                 <td className="p-2 border border-black font-bold w-[40%] text-center">Deliver Order N°</td>
                 <td className="p-2 border border-black font-black text-center w-[40%]">{deliveryOrder.doNumber}</td>
@@ -93,7 +93,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               <th className="p-3 border border-black text-center w-24">Balance</th>
             </tr>
           </thead>
-          <tbody className="text-[11px] text-slate-800 uppercase tracking-tight">
+          <tbody className="text-[11px] text-slate-800">
             {items.map((item: any, idx: number) => (
               <tr key={idx} className="h-10">
                 <td className="p-3 border border-black text-center">{idx + 1}</td>
@@ -124,7 +124,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
         </div>
 
         {/* FOOTER / SIGNATURES */}
-        <div className="grid grid-cols-2 gap-8 mb-16">
+        <div className="grid grid-cols-2 gap-8 mb-24">
           <div className="border border-black flex flex-col h-24 relative">
             <div className="bg-[#093638] text-white text-[10px] font-bold text-center py-1 border-b border-black">
               Authorized Signatory
