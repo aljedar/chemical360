@@ -92,6 +92,18 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
     },
   },
   {
+    id: "revision",
+    header: "Revision",
+    cell: ({ row }) => {
+      const po = row.original
+      return (
+        <span className="text-[10px] font-black text-slate-500 bg-slate-100 px-2 py-1 rounded-md tracking-widest uppercase">
+          REV{po.revision}
+        </span>
+      )
+    },
+  },
+  {
     accessorKey: "jobOrder.id",
     header: "Operation Link",
     cell: ({ row }) => {

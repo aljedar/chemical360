@@ -40,30 +40,28 @@ export async function createPurchaseOrder(data: {
 
     return await prisma.$transaction(async (tx) => {
       // Robust PO Number generation: Find the highest sequence for the current year
-      const year = new Date().getFullYear()
+      const yearStr = new Date().getFullYear().toString().slice(-2) // e.g. "26"
+      const prefix = `JSF/PO/${yearStr}/`
       const latestPO = await tx.purchaseOrder.findFirst({
-        where: { poNumber: { startsWith: `PO-${year}` } },
+        where: { poNumber: { startsWith: prefix } },
         orderBy: { poNumber: 'desc' },
         select: { poNumber: true }
       })
 
       let nextSeq = 1
       if (latestPO) {
-        const parts = latestPO.poNumber.split('-')
+        const parts = latestPO.poNumber.split('/')
         const lastSeq = parseInt(parts[parts.length - 1], 10)
         if (!isNaN(lastSeq)) {
           nextSeq = lastSeq + 1
         }
       }
 
-      let poNumber = `PO-${year}-${nextSeq.toString().padStart(4, '0')}`
+      let poNumber = `${prefix}${nextSeq.toString().padStart(3, '0')}`
       let existing = await tx.purchaseOrder.findUnique({ where: { poNumber } })
       let collisionCount = 1
       while (existing) {
-        const parts = poNumber.split('-')
-        const baseSeq = parseInt(parts[parts.length - 1], 10) || 0
-        parts[parts.length - 1] = (baseSeq + collisionCount).toString().padStart(4, '0')
-        poNumber = parts.join('-')
+        poNumber = `${prefix}${(nextSeq + collisionCount).toString().padStart(3, '0')}`
         existing = await tx.purchaseOrder.findUnique({ where: { poNumber } })
         collisionCount++
       }
