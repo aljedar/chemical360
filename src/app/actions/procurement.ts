@@ -114,6 +114,18 @@ export async function createPurchaseOrder(data: {
         }
       }
 
+      await tx.auditLog.create({
+        data: {
+          entityType: "PURCHASE_ORDER",
+          entityId: po.id,
+          action: "CREATE",
+          newState: "SENT_FOR_APPROVAL",
+          userId: session?.user?.id,
+          userName: session?.user?.name,
+          comments: `Created Purchase Order ${poNumber} for supplier ${data.supplierId}`
+        }
+      })
+
       return { success: true, id: po.id }
     })
   } catch (error) {
@@ -134,14 +146,43 @@ export async function updatePOStatusRaw(id: string, status: string, reason?: str
     if (status === "REJECTED" && reason) {
       dataToUpdate.generalRemarks = `REJECTION REASON: ${reason}`
     }
+    const previous = await prisma.purchaseOrder.findUnique({ where: { id }, select: { controlStatus: true }})
     await prisma.purchaseOrder.update({
       where: { id },
       data: dataToUpdate
     })
+    const session: any = await getServerSession(authOptions)
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PURCHASE_ORDER",
+        entityId: id,
+        action: "STATUS_CHANGE",
+        previousState: previous?.controlStatus || null,
+        newState: status,
+        userId: session?.user?.id,
+        userName: session?.user?.name,
+        comments: reason ? `Status updated to ${status}. Reason: ${reason}` : `Status updated to ${status}`
+      }
+    })
   } else if (deliveryStatuses.includes(status)) {
+    const previous = await prisma.purchaseOrder.findUnique({ where: { id }, select: { deliveryStatus: true }})
     await prisma.purchaseOrder.update({
       where: { id },
       data: { deliveryStatus: status as any, updatedAt: new Date() }
+    })
+    
+    const session: any = await getServerSession(authOptions)
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PURCHASE_ORDER",
+        entityId: id,
+        action: "DELIVERY_STATUS_CHANGE",
+        previousState: previous?.deliveryStatus || null,
+        newState: status,
+        userId: session?.user?.id,
+        userName: session?.user?.name,
+        comments: `Delivery status updated to ${status}`
+      }
     })
     
     // Logic: The UI should trigger Stock Receipt and Create GRN through the inventory processGRN method.
@@ -283,6 +324,18 @@ export async function updatePurchaseOrder(id: string, data: {
         }
       }
 
+      await tx.auditLog.create({
+        data: {
+          entityType: "PURCHASE_ORDER",
+          entityId: id,
+          action: "UPDATE",
+          newState: "SENT_FOR_APPROVAL",
+          userId: session?.user?.id,
+          userName: session?.user?.name,
+          comments: `Purchase Order updated`
+        }
+      })
+
       return { success: true }
     })
   } catch (error: any) {
@@ -304,6 +357,19 @@ export async function approvePurchaseOrder(id: string, name: string, signature: 
         approvedBy: name,
         approvedBySignature: signature,
         updatedAt: new Date()
+      }
+    })
+    
+    const session: any = await getServerSession(authOptions)
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PURCHASE_ORDER",
+        entityId: id,
+        action: "APPROVE",
+        newState: "APPROVED",
+        userId: session?.user?.id,
+        userName: session?.user?.name || name,
+        comments: `Purchase Order approved by ${name}`
       }
     })
     
@@ -354,6 +420,20 @@ export async function receiveStock(data: {
       referenceId: data.referenceId
     }
   })
+
+  if (data.referenceId) {
+    const session: any = await getServerSession(authOptions)
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PURCHASE_ORDER",
+        entityId: data.referenceId,
+        action: "RECEIVE_STOCK",
+        userId: session?.user?.id,
+        userName: session?.user?.name,
+        comments: `Received stock for item ${data.itemMasterId} (Qty: ${data.quantity})`
+      }
+    })
+  }
 
   revalidatePath("/dashboard/stock")
   revalidatePath("/dashboard/procurement")

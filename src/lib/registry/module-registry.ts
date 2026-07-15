@@ -23,7 +23,8 @@ import {
   Clock,
   Landmark,
   WalletCards,
-  CalendarDays
+  CalendarDays,
+  Activity
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -344,6 +345,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "System Settings",
     href: "/dashboard/settings?tab=appearance",
     icon: Settings,
+    roles: ["ADMIN"],
+    section: "Administration",
+    status: "ACTIVE"
+  },
+  {
+    id: "admin.logs",
+    name: "System Logs",
+    href: "/dashboard/logs",
+    icon: Activity,
     roles: ["ADMIN"],
     section: "Administration",
     status: "ACTIVE"

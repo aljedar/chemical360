@@ -14,6 +14,7 @@ import { format } from "date-fns"
 import { POApprovalActions } from "@/components/procurement/po-approval-actions"
 import { PODownloadButton } from "@/components/procurement/po-download-button"
 import { POPDFViewButton } from "@/components/procurement/po-pdf-view-button"
+import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 
 export const dynamic = 'force-dynamic'
 
@@ -352,6 +353,10 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
              </div>
           </div>
         </div>
+      </div>
+
+      <div className="mt-12">
+        <ActivityTimeline entityId={po.id} />
       </div>
     </div>
   )
