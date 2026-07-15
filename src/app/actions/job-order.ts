@@ -419,8 +419,7 @@ export async function reviseJobOrder(id: string, data: {
         clientPurchaseOrder: data.clientPurchaseOrder,
         startDate: data.startDate,
         dueDate: data.dueDate,
-        revision: isLocked ? { increment: 1 } : undefined,
-        updatedAt: new Date()
+        revision: isLocked ? { increment: 1 } : undefined
       }
     })
 
