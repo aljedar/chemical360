@@ -86,7 +86,7 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
             </div>
             <span className="font-black text-[13px] text-[#2D3436] leading-tight truncate max-w-[150px]">{supplier?.name || "Undefined"}</span>
           </div>
-          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-7">{supplier?.country || "N/A"}</span>
+          <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-7">{supplier?.supplierCode || "N/A"}</span>
         </div>
       )
     },

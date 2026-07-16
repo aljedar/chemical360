@@ -266,7 +266,7 @@ export async function updatePurchaseOrder(id: string, data: {
           jobOrderId: data.jobOrderId || null,
           type: data.type || "JOB_ORDER",
           totalCost,
-          controlStatus: 'SENT_FOR_APPROVAL',
+          controlStatus: (!isSigned && existingPO?.controlStatus === 'DRAFT') ? 'DRAFT' : 'SENT_FOR_APPROVAL',
           deliveryStatus: 'PENDING',
           paymentTerms: data.paymentTerms || null,
           leadTime: data.leadTime || null,

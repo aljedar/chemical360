@@ -21,31 +21,27 @@ const clientSchema = z.object({
 })
 
 export async function generateUniqueCode(name: string): Promise<string> {
-  const arParent = await prisma.ledgerAccount.findFirst({
-    where: {
-      OR: [
-        { accountNumber: "1205" },
-        { accountNumber: "1200" }
-      ]
-    }
-  })
+  const baseCode = name
+    .replace(/[^a-zA-Z]/g, "")
+    .substring(0, 3)
+    .toUpperCase()
+    .padEnd(3, "X");
+  
+  let finalCode = baseCode;
+  let counter = 1;
+  let existing = await prisma.client.findFirst({
+    where: { clientCode: finalCode }
+  });
 
-  if (arParent) {
-    const children = await prisma.ledgerAccount.findMany({
-      where: { parentId: arParent.id },
-      orderBy: { accountNumber: 'desc' }
-    })
-
-    const numericChildren = children.filter(c => /^\d+$/.test(c.accountNumber))
-    if (numericChildren.length > 0) {
-      const lastCode = numericChildren[0].accountNumber
-      const lastNum = parseInt(lastCode.slice(arParent.accountNumber.length))
-      return arParent.accountNumber + String(lastNum + 1).padStart(4, '0')
-    }
-    return arParent.accountNumber + "0001"
+  while (existing) {
+    finalCode = `${baseCode}${counter}`;
+    existing = await prisma.client.findFirst({
+      where: { clientCode: finalCode }
+    });
+    counter++;
   }
 
-  return "12050001"
+  return finalCode;
 }
 
 export async function createClient(formData: FormData) {
@@ -75,15 +71,8 @@ export async function createClient(formData: FormData) {
     let finalCode = validatedData.clientCode
     if (!finalCode) {
       finalCode = await generateUniqueCode(validatedData.name)
-    } else {
-      const existingLedger = await prisma.ledgerAccount.findFirst({
-        where: { accountNumber: finalCode }
-      })
-      if (existingLedger) {
-        return { success: false, message: "The specified Client ID ledger account number is already in use." }
-      }
     }
-
+    
     const client = await prisma.client.create({
       data: {
         name: validatedData.name,
@@ -109,13 +98,26 @@ export async function createClient(formData: FormData) {
     })
     
     if (arParent) {
+      const children = await prisma.ledgerAccount.findMany({
+        where: { parentId: arParent.id },
+        orderBy: { accountNumber: 'desc' }
+      })
+
+      const numericChildren = children.filter(c => /^\d+$/.test(c.accountNumber))
+      let newAccountNumber = arParent.accountNumber + "0001"
+      if (numericChildren.length > 0) {
+        const lastCode = numericChildren[0].accountNumber
+        const lastNum = parseInt(lastCode.slice(arParent.accountNumber.length))
+        newAccountNumber = arParent.accountNumber + String(lastNum + 1).padStart(4, '0')
+      }
+
       const existingLedger = await prisma.ledgerAccount.findFirst({
-        where: { accountNumber: finalCode }
+        where: { accountNumber: newAccountNumber }
       })
       if (!existingLedger) {
         await prisma.ledgerAccount.create({
           data: {
-            accountNumber: finalCode,
+            accountNumber: newAccountNumber,
             name: validatedData.name,
             type: "ASSET",
             subType: "CURRENT_ASSET",

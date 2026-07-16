@@ -36,7 +36,7 @@ export async function createQuotation(data: {
   remarks?: string
 }) {
   const session = await getServerSession(authOptions)
-  
+  try {
   const quotation = await prisma.$transaction(async (tx) => {
     let resolvedEnquiryId = data.enquiryId;
     if (!resolvedEnquiryId && data.clientId) {
@@ -116,8 +116,7 @@ export async function createQuotation(data: {
               name: item.name,
               qty: item.qty,
               unit: item.unit || "PCS",
-              unitPrice: item.unitPrice,
-              totalPrice: item.qty * item.unitPrice
+              unitPrice: item.unitPrice
             }))
           });
           
@@ -241,6 +240,10 @@ export async function createQuotation(data: {
   revalidatePath(`/dashboard/enquiries/${data.enquiryId}`)
   
   return quotation
+  } catch (error: any) {
+    console.error("CREATE QUOTATION ERROR:", error);
+    throw error;
+  }
 }
 
 export async function modifyQuotation(quotationId: string, items: QuotationItem[]) {

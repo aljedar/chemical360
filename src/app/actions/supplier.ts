@@ -8,25 +8,27 @@ import { authOptions } from "@/lib/auth"
 import { SUPPLIER_CATEGORIES } from "@/lib/constants/supplier-categories"
 
 export async function generateSupplierCode(name: string): Promise<string> {
-  const apParent = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: "2100" }
-  })
+  const baseCode = name
+    .replace(/[^a-zA-Z]/g, "")
+    .substring(0, 4)
+    .toUpperCase()
+    .padEnd(4, "X");
+  
+  let finalCode = baseCode;
+  let counter = 1;
+  let existing = await prisma.supplier.findFirst({
+    where: { supplierCode: finalCode }
+  });
 
-  if (apParent) {
-    const children = await prisma.ledgerAccount.findMany({
-      where: { parentId: apParent.id },
-      orderBy: { accountNumber: 'desc' }
-    })
-
-    const numericChildren = children.filter(c => /^\d+$/.test(c.accountNumber))
-    if (numericChildren.length > 0) {
-      const lastCode = numericChildren[0].accountNumber
-      const lastNum = parseInt(lastCode.slice(4))
-      return "2100" + String(lastNum + 1).padStart(4, '0')
-    }
+  while (existing) {
+    finalCode = `${baseCode}${counter}`;
+    existing = await prisma.supplier.findFirst({
+      where: { supplierCode: finalCode }
+    });
+    counter++;
   }
 
-  return "21000001"
+  return finalCode;
 }
 
 export async function createSupplierCandidate(data: {
@@ -72,13 +74,26 @@ export async function createSupplierCandidate(data: {
     })
     
     if (apParent) {
+      const children = await prisma.ledgerAccount.findMany({
+        where: { parentId: apParent.id },
+        orderBy: { accountNumber: 'desc' }
+      })
+
+      const numericChildren = children.filter(c => /^\d+$/.test(c.accountNumber))
+      let newAccountNumber = apParent.accountNumber + "0001"
+      if (numericChildren.length > 0) {
+        const lastCode = numericChildren[0].accountNumber
+        const lastNum = parseInt(lastCode.slice(4))
+        newAccountNumber = "2100" + String(lastNum + 1).padStart(4, '0')
+      }
+
       const existingLedger = await prisma.ledgerAccount.findFirst({
-        where: { accountNumber: supplierCode }
+        where: { accountNumber: newAccountNumber }
       })
       if (!existingLedger) {
         await prisma.ledgerAccount.create({
           data: {
-            accountNumber: supplierCode,
+            accountNumber: newAccountNumber,
             name: data.name,
             type: "LIABILITY",
             subType: "CURRENT_LIABILITY",

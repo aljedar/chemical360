@@ -33,7 +33,7 @@ import { processMIN, getInventoryRegistry } from "@/app/actions/inventory"
 import { cn } from "@/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-export function MINProcessDialog({ customTrigger }: { customTrigger?: React.ReactNode }) {
+export function MINProcessDialog({ customTrigger, employees = [] }: { customTrigger?: React.ReactNode, employees?: { id: string, name: string, employeeCode: string, department: string }[] }) {
   const [open, setOpen] = React.useState(false)
   const [step, setStep] = React.useState(1)
   const [loading, setLoading] = React.useState(false)
@@ -239,14 +239,18 @@ export function MINProcessDialog({ customTrigger }: { customTrigger?: React.Reac
                           />
                        </div>
                     </div>
-                    <div className="space-y-2">
+                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Requested By</Label>
-                       <Input 
-                         value={requestedBy}
-                         onChange={(e) => setRequestedBy(e.target.value)}
-                         placeholder="Enter Name..." 
-                         className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs" 
-                       />
+                       <Select value={requestedBy} onValueChange={setRequestedBy}>
+                         <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs">
+                           <SelectValue placeholder="Select Employee..." />
+                         </SelectTrigger>
+                         <SelectContent>
+                           {employees.map(emp => (
+                             <SelectItem key={emp.id} value={emp.name}>{emp.name}</SelectItem>
+                           ))}
+                         </SelectContent>
+                       </Select>
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks</Label>

@@ -33,7 +33,7 @@ import { processAdjustment, getInventoryRegistry } from "@/app/actions/inventory
 import { cn } from "@/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
-export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React.ReactNode }) {
+export function StockAdjustmentDialog({ customTrigger, employees = [] }: { customTrigger?: React.ReactNode, employees?: { id: string, name: string, employeeCode: string, department: string }[] }) {
   const [open, setOpen] = React.useState(false)
   const [step, setStep] = React.useState(1)
   const [loading, setLoading] = React.useState(false)
@@ -207,12 +207,16 @@ export function StockAdjustmentDialog({ customTrigger }: { customTrigger?: React
                     </div>
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Issued By</Label>
-                       <Input 
-                         value={issuedBy}
-                         onChange={(e) => setIssuedBy(e.target.value)}
-                         placeholder="Enter Name..." 
-                         className="rounded-xl h-12 bg-white border-amber-100 font-bold text-xs" 
-                       />
+                       <Select value={issuedBy} onValueChange={setIssuedBy}>
+                         <SelectTrigger className="rounded-xl h-12 bg-white border-amber-100 font-bold text-xs">
+                           <SelectValue placeholder="Select Employee..." />
+                         </SelectTrigger>
+                         <SelectContent>
+                           {employees.map(emp => (
+                             <SelectItem key={emp.id} value={emp.name}>{emp.name}</SelectItem>
+                           ))}
+                         </SelectContent>
+                       </Select>
                     </div>
                     <div className="col-span-2 space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-amber-900/40 ml-1">Reason / Remarks</Label>

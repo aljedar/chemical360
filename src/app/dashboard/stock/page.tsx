@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils"
 export const dynamic = "force-dynamic"
 
 export default async function StockDashboardPage() {
-  const [registry, movements, grnReports, minReports] = await Promise.all([
+  const [registry, movements, grnReports, minReports, employees] = await Promise.all([
     getInventoryRegistry(),
     prisma.stockMovement.findMany({
       orderBy: { date: 'desc' },
@@ -70,6 +70,10 @@ export default async function StockDashboardPage() {
           }
         }
       }
+    }),
+    prisma.employee.findMany({
+      select: { id: true, name: true, employeeCode: true, department: true },
+      orderBy: { name: 'asc' }
     })
   ])
 
@@ -83,17 +87,17 @@ export default async function StockDashboardPage() {
       >
         <div className="flex items-center gap-4">
            <div className="flex bg-white p-1 rounded-2xl border border-slate-100 shadow-sm">
-              <GRNProcessDialog customTrigger={
+              <GRNProcessDialog employees={employees} customTrigger={
                 <Button variant="ghost" className="rounded-xl h-10 px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-[#17686F] hover:bg-[#17686F]/5 transition-all">
                    <PackagePlus className="h-4 w-4 mr-2" /> Add Stock (GRN)
                 </Button>
               } />
-              <MINProcessDialog customTrigger={
+              <MINProcessDialog employees={employees} customTrigger={
                 <Button variant="ghost" className="rounded-xl h-10 px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-rose-500 hover:bg-rose-50/50 transition-all">
                    <Minus className="h-4 w-4 mr-2" /> Release (MIN)
                 </Button>
               } />
-              <StockAdjustmentDialog customTrigger={
+              <StockAdjustmentDialog employees={employees} customTrigger={
                 <Button variant="ghost" className="rounded-xl h-10 px-4 text-[10px] font-black uppercase tracking-widest text-slate-500 hover:text-amber-500 hover:bg-amber-50/50 transition-all">
                    <RefreshCw className="h-3.5 w-3.5 mr-2" /> Adjust
                 </Button>

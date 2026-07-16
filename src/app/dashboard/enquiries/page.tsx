@@ -21,6 +21,7 @@ export default async function EnquiriesPage() {
           select: {
             name: true,
             email: true,
+            phone: true,
             clientCode: true
           }
         },

@@ -11,6 +11,13 @@ import {
   DialogTitle,
   DialogTrigger,
 } from "@/components/ui/dialog"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { 
@@ -49,13 +56,14 @@ interface PurchaseOrder {
   }[]
 }
 
-export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.ReactNode }) {
+export function GRNProcessDialog({ customTrigger, employees = [] }: { customTrigger?: React.ReactNode, employees?: { id: string, name: string, employeeCode: string, department: string }[] }) {
   const [open, setOpen] = React.useState(false)
   const [step, setStep] = React.useState(1)
   const [pos, setPos] = React.useState<PurchaseOrder[]>([])
   const [loading, setLoading] = React.useState(false)
   const [selectedPO, setSelectedPO] = React.useState<PurchaseOrder | null>(null)
   const [invoiceNumber, setInvoiceNumber] = React.useState("")
+  const [receivedBy, setReceivedBy] = React.useState("")
   const [grnNumber, setGrnNumber] = React.useState(`JSF/GRN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
   const [items, setItems] = React.useState<any[]>([])
   const [searchQuery, setSearchQuery] = React.useState("")
@@ -100,6 +108,10 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
       toast.error("Invoice number is required")
       return
     }
+    if (!receivedBy) {
+      toast.error("Received By is required")
+      return
+    }
 
     setLoading(true)
     try {
@@ -107,6 +119,7 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
          grnNumber,
          poId: selectedPO!.id,
          invoiceNumber,
+         receivedBy,
          items: items
            .filter(i => Number(i.qtyReceived) > 0)
            .map(i => ({
@@ -229,7 +242,7 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
               </div>
            ) : (
               <div className="space-y-8">
-                 <div className="grid grid-cols-3 gap-8 p-8 rounded-3xl bg-slate-50 border border-slate-100">
+                 <div className="grid grid-cols-4 gap-8 p-8 rounded-3xl bg-slate-50 border border-slate-100">
                     <div className="space-y-2">
                        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">GRN Reference</Label>
                        <Input 
@@ -257,6 +270,19 @@ export function GRNProcessDialog({ customTrigger }: { customTrigger?: React.Reac
                          placeholder="Enter Invoice No..." 
                          className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30" 
                        />
+                    </div>
+                    <div className="space-y-2">
+                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Received By</Label>
+                       <Select value={receivedBy} onValueChange={setReceivedBy}>
+                         <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs">
+                           <SelectValue placeholder="Select Employee..." />
+                         </SelectTrigger>
+                         <SelectContent>
+                           {employees.map(emp => (
+                             <SelectItem key={emp.id} value={emp.name}>{emp.name}</SelectItem>
+                           ))}
+                         </SelectContent>
+                       </Select>
                     </div>
                  </div>
 

@@ -14,41 +14,14 @@ export const authOptions: AuthOptions = {
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        if (credentials?.username === "accounts" && credentials?.password === "jsf2026") {
-          return { 
-            id: "cmp3w55u20000rhccii4vaccounts", 
-            name: "Accounts Admin", 
-            email: "accounts@jsfgroups.com", 
-            role: "ADMIN" 
-          }
-        } else if (credentials?.username === "jsfadmin" && credentials?.password === "jsf2026") {
-          return { 
-            id: "cmp3w55u20000rhccii4vbemy", 
-            name: "JSF Admin", 
-            email: "admin@jsfgroups.com", 
-            role: "ADMIN" 
-          }
-        } else if (credentials?.username === "hr" && credentials?.password === "jsf2026") {
-          return { 
-            id: "cmp53vz950000rhw8y5nahruser", 
-            name: "HR User", 
-            email: "hr@jsfgroups.com", 
-            role: "HR" 
-          }
-        } else if (credentials?.username === "sales" && credentials?.password === "jsf2026") {
-          return { 
-            id: "cmp53vz950000rhw8y5nafdus", 
-            name: "Sales User", 
-            email: "sales@jsfgroups.com", 
-            role: "SALES" 
-          }
-        } else if (credentials?.username === "ricky" && credentials?.password === "jsf2026") {
-          return {
-            id: "cmq2ricky000001adminjsfg",
-            name: "Ricky",
-            email: "ricky@jsfgroups.com",
-            role: "ADMIN"
-          }
+        if (credentials?.username === "Raphael Constantine" && credentials?.password === "jsf2026") {
+          return { id: "user_raphael", name: "Raphael Constantine", email: "raphael@jsfgroups.com", role: "ADMIN" }
+        } else if (credentials?.username === "Elizabeth Garcia" && credentials?.password === "jsf2026") {
+          return { id: "user_elizabeth", name: "Elizabeth Garcia", email: "elizabeth@jsfgroups.com", role: "ADMIN" }
+        } else if (credentials?.username === "Joel Valenzuela" && credentials?.password === "jsf2026") {
+          return { id: "user_joel", name: "Joel Valenzuela", email: "joel@jsfgroups.com", role: "ADMIN" }
+        } else if (credentials?.username === "Ricky Reyes" && credentials?.password === "jsf2026") {
+          return { id: "user_ricky", name: "Ricky Reyes", email: "ricky@jsfgroups.com", role: "ADMIN" }
         }
         return null
       }
