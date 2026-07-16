@@ -85,9 +85,19 @@ export function SignatureSelector({
   }
 
   const handleEndDrawing = () => {
-    if (sigCanvas.current) {
-      setDrawnSignature(sigCanvas.current.getTrimmedCanvas().toDataURL('image/png'))
-    }
+    setTimeout(() => {
+      if (sigCanvas.current && typeof sigCanvas.current.isEmpty === 'function') {
+        if (sigCanvas.current.isEmpty()) {
+          setDrawnSignature(null)
+        } else {
+          try {
+            setDrawnSignature(sigCanvas.current.getTrimmedCanvas().toDataURL('image/png'))
+          } catch (e) {
+            console.error("Signature canvas error:", e)
+          }
+        }
+      }
+    }, 50) // Small delay to ensure drawing is committed
   }
 
   const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -168,10 +178,15 @@ export function SignatureSelector({
 
             <TabsContent value="draw" className="mt-0">
               <div className="space-y-3">
-                <div className={cn(
-                  "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative touch-none",
-                  largePreview ? "h-40" : "h-32"
-                )}>
+                <div 
+                  className={cn(
+                    "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative touch-none",
+                    largePreview ? "h-40" : "h-32"
+                  )}
+                  onMouseUp={handleEndDrawing}
+                  onTouchEnd={handleEndDrawing}
+                  onMouseLeave={handleEndDrawing}
+                >
                   <SignatureCanvas 
                     // @ts-ignore
                     canvasRef={sigCanvas}
