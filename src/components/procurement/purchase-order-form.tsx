@@ -560,6 +560,7 @@ export function PurchaseOrderForm({
                 <div className="h-12 w-px bg-slate-100 hidden lg:block mx-4" />
 
                 <div className="flex flex-col gap-2 w-full mt-4">
+                         <input type="hidden" {...form.register("authorizedBySignature")} />
                          <SignatureSelector 
                            value={form.watch("authorizedBy") || ""} 
                            onChange={(val: string) => {

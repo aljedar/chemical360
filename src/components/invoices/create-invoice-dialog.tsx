@@ -485,6 +485,7 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
 
                   {/* PREPARED BY SECTION */}
                   <div className="pt-6 pb-2 border-t border-slate-50">
+                    <input type="hidden" {...form.register("preparedBySignature")} />
                     <FormField
                       control={form.control}
                       name="preparedBy"

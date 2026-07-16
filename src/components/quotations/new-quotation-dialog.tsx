@@ -606,6 +606,7 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
 
                   {/* PREPARED BY SECTION */}
                   <div className="pt-6 border-t border-slate-50">
+                    <input type="hidden" {...form.register("preparedBySignature")} />
                     <FormField
                       control={form.control}
                       name="preparedBy"
