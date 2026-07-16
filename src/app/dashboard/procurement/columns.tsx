@@ -24,6 +24,7 @@ export type PurchaseOrderRow = {
   supplier: {
     name: string | null
     country: string | null
+    supplierCode?: string | null
   } | null
   jobOrder: {
     id: string

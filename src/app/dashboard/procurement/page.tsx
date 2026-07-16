@@ -25,6 +25,7 @@ export default async function ProcurementPage() {
       s.name as "supplierName",
       s.country as "supplierCountry",
       s.class as "supplierClass",
+      s."supplierCode" as "supplierCode",
       c.name as "clientName",
       (SELECT g."grnNumber" FROM "GoodsReceiptNotice" g WHERE g."poId" = po.id LIMIT 1) as "grnNumber"
     FROM "PurchaseOrder" po
@@ -39,7 +40,7 @@ export default async function ProcurementPage() {
   // Map raw data to the expected format
   const purchaseOrders = purchaseOrdersRaw.map(po => ({
     ...po,
-    supplier: { name: po.supplierName, country: po.supplierCountry, class: po.supplierClass },
+    supplier: { name: po.supplierName, country: po.supplierCountry, class: po.supplierClass, supplierCode: po.supplierCode },
     jobOrder: po.jobOrderId ? {
       id: po.jobOrderId,
       quotation: { enquiry: { client: { name: po.clientName } } }
