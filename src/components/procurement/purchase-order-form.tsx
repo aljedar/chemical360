@@ -559,21 +559,18 @@ export function PurchaseOrderForm({
 
                 <div className="h-12 w-px bg-slate-100 hidden lg:block mx-4" />
 
-                <div className="flex flex-col gap-2 flex-1 max-w-md w-full">
-                   <div className="flex items-center justify-between gap-4">
-                      <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Authorized By (Signee Name)</label>
-                   </div>
-                   <div className="relative group">
-                      <SignatureSelector 
-                        value={form.watch("authorizedBy") || ""} 
-                        onChange={(val: string) => {
-                          form.setValue("authorizedBy", val)
-                          form.setValue("authorizedBySignature", `/signatures/${val.replace(/ /g, '_')}.png`)
-                        }} 
-                        className="bg-slate-50 border-slate-100 h-11 text-[11px] font-bold"
-                        placeholder="NAME TO SIGN..."
-                      />
-                   </div>
+                <div className="flex flex-col gap-2 w-full mt-4">
+                         <SignatureSelector 
+                           value={form.watch("authorizedBy") || ""} 
+                           onChange={(val: string) => {
+                             form.setValue("authorizedBy", val)
+                             form.setValue("authorizedBySignature", `/signatures/${val.replace(/ /g, '_')}.png`)
+                           }} 
+                           className="bg-slate-50 border-slate-100 h-11 text-[11px] font-bold"
+                           placeholder="NAME TO SIGN..."
+                           label="Authorized By (Signee Name)"
+                           previewLabel="Digital Signature"
+                         />
                 </div>
              </div>
           </div>

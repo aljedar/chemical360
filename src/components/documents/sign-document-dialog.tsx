@@ -113,14 +113,16 @@ export function SignDocumentDialog({ documentType, documentNumber, currentName, 
         </div>
 
         <div className="p-8 space-y-6">
-          <div className="space-y-2">
-            <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">Authorized Signatory Name</Label>
+          <div>
             <SignatureSelector 
               value={authorizedByUserId} 
               onChange={setAuthorizedByUserId} 
               disabled={isSigned}
               className="rounded-xl h-12 bg-slate-50 border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
               placeholder="SELECT AUTHORIZED PERSON..."
+              label="Authorized Signatory Name"
+              previewLabel="Signature Preview"
+              largePreview={true}
             />
           </div>
 

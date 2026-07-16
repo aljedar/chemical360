@@ -502,15 +502,14 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                   control={form.control}
                   name="preparedBy"
                   render={({ field }) => (
-                    <FormItem className="space-y-2">
-                      <div className="flex items-center justify-between">
-                        <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By</FormLabel>
-                          </div>
+                    <FormItem className="space-y-0">
                           <FormControl>
                               <SignatureSelector 
                                 value={field.value || ""} 
                                 onChange={field.onChange} 
                                 className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
+                                label="Prepared By (Signee Name)"
+                                previewLabel="Digital Signature"
                               />
                           </FormControl>
                       <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
