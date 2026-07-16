@@ -175,8 +175,8 @@ export function QuotationWorkflowActions({
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Your Signature</Label>
                     <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden relative">
-                       {authorizedSignatureImage ? (
-                         <img src={signatureImage} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
+                       {signatureImage ? (
+                         <img src={signatureImage || undefined} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
                        ) : (
                          <div className="text-center space-y-2 opacity-30">
                            <Info className="h-6 w-6 mx-auto text-[#17686F]" />
@@ -192,7 +192,7 @@ export function QuotationWorkflowActions({
                         toast.error("Prepared By name is required")
                         return
                       }
-                      if (!authorizedSignatureImage) {
+                      if (!signatureImage) {
                         toast.error("Signature image is required for submission")
                         return
                       }
@@ -264,8 +264,8 @@ export function QuotationWorkflowActions({
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Your Signature</Label>
                     <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden relative">
-                       {authorizedSignatureImage ? (
-                         <img src={signatureImage} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
+                       {signatureImage ? (
+                         <img src={signatureImage || undefined} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
                        ) : (
                          <div className="text-center space-y-2 opacity-30">
                            <Info className="h-6 w-6 mx-auto text-[#17686F]" />
@@ -345,7 +345,7 @@ export function QuotationWorkflowActions({
                          <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden transition-all hover:bg-slate-50">
                            {authorizedSignatureImage ? (
                              /* eslint-disable-next-line @next/next/no-img-element */
-                             <img src={authorizedSignatureImage} alt="Preview" className="h-[90%] w-auto object-contain mix-blend-multiply" />
+                             <img src={authorizedSignatureImage || undefined} alt="Preview" className="h-[90%] w-auto object-contain mix-blend-multiply" />
                            ) : (
                              <div className="text-center space-y-2 opacity-30">
                                <Plus className="h-6 w-6 mx-auto text-[#17686F]" />
