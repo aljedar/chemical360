@@ -1,3 +1,5 @@
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 "use server"
 
 import { prisma } from "@/lib/prisma"
@@ -9,6 +11,9 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
   remarks?: string,
   items: { jobOrderItemId: string, qtyDelivered: number }[]
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   let result;
   let retries = 3;
   let currentDoNumber = data.doNumber;
@@ -94,6 +99,9 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
 }
 
 export async function getNextDONumber() {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const yearStr = new Date().getFullYear().toString().slice(-2)
   const existingDOs = await prisma.deliveryOrder.findMany({
     where: { doNumber: { startsWith: `JSF-DO-${yearStr}-` } },
@@ -116,6 +124,9 @@ export async function getNextDONumber() {
 }
 
 export async function getDeliveryOrder(id: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await prisma.deliveryOrder.findUnique({
     where: { id },
     include: {
@@ -146,6 +157,9 @@ export async function getDeliveryOrder(id: string) {
 }
 
 export async function signDeliveryOrder(id: string, data: { authorizedByName: string; authorizedBySignature: string }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const updated = await prisma.deliveryOrder.update({
       where: { id },
@@ -165,6 +179,9 @@ export async function signDeliveryOrder(id: string, data: { authorizedByName: st
 }
 
 export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemId: string, qtyDelivered: number }[]) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const doRecord = await prisma.deliveryOrder.findUnique({ 
       where: { id },

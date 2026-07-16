@@ -26,6 +26,9 @@ export async function createPurchaseOrder(data: {
   authorizedBy?: string
   authorizedBySignature?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const session: any = await getServerSession(authOptions)
   if (session?.user?.role !== "ADMIN") {
     return { success: false, message: "Only Administrators can create Purchase Orders" }
@@ -137,6 +140,9 @@ export async function createPurchaseOrder(data: {
 }
 
 export async function updatePOStatusRaw(id: string, status: string, reason?: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   // Determine if we are updating controlStatus or deliveryStatus
   const controlStatuses = ["DRAFT", "SENT_FOR_APPROVAL", "APPROVED", "REJECTED", "TO_BE_MODIFIED"]
   const deliveryStatuses = ["PENDING", "IN_PROGRESS", "PARTIAL_DELIVERY", "DELIVERED", "ON_HOLD", "CANCELLED"]
@@ -196,6 +202,9 @@ export async function updatePOStatusRaw(id: string, status: string, reason?: str
 }
 
 export async function handlePOUpdateAction(poId: string, status: string, reason?: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const session: any = await getServerSession(authOptions)
   if (session?.user?.role !== "ADMIN") {
     return { success: false, message: "Only Administrators can modify Purchase Order statuses" }
@@ -210,6 +219,9 @@ export async function handlePOUpdateAction(poId: string, status: string, reason?
 }
 
 export async function deletePurchaseOrderRaw(id: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const session: any = await getServerSession(authOptions)
   if (session?.user?.role !== "ADMIN") {
     return { success: false, message: "Only Administrators can delete Purchase Orders" }
@@ -241,6 +253,9 @@ export async function updatePurchaseOrder(id: string, data: {
   authorizedBy?: string
   authorizedBySignature?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const session: any = await getServerSession(authOptions)
   if (session?.user?.role !== "ADMIN") {
     return { success: false, message: "Only Administrators can edit Purchase Orders" }
@@ -349,6 +364,9 @@ export async function updatePurchaseOrder(id: string, data: {
 }
 
 export async function approvePurchaseOrder(id: string, name: string, signature: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     await prisma.purchaseOrder.update({
       where: { id },
@@ -390,6 +408,9 @@ export async function issueStock(data: {
   quantity: number
   referenceId?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.stockMovement.create({
     data: {
       itemMasterId: data.itemMasterId,
@@ -411,6 +432,9 @@ export async function receiveStock(data: {
   quantity: number
   referenceId?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.stockMovement.create({
     data: {
       itemMasterId: data.itemMasterId,
@@ -441,6 +465,9 @@ export async function receiveStock(data: {
 }
 
 export async function getFullPurchaseOrder(id: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const po = await prisma.purchaseOrder.findUnique({
       where: { id },

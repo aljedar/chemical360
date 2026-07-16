@@ -21,6 +21,9 @@ export async function generateSupplierCode(name: string): Promise<string> {
   });
 
   while (existing) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
     finalCode = `${baseCode}${counter}`;
     existing = await prisma.supplier.findFirst({
       where: { supplierCode: finalCode }
@@ -42,6 +45,9 @@ export async function createSupplierCandidate(data: {
   scopeOfWork?: string
   tags?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await safeAction(async () => {
     const session = await getServerSession(authOptions)
     const supplierCode = await generateSupplierCode(data.name)
@@ -110,6 +116,9 @@ export async function createSupplierCandidate(data: {
 }
 
 export async function getSuppliers(type: "APPROVED" | "CANDIDATE") {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const statuses = type === "APPROVED"
       ? ["ACTIVE", "APPROVED", "ON_HOLD", "BLOCKED", "ON_TRIAL"]
@@ -134,6 +143,9 @@ export async function getSuppliers(type: "APPROVED" | "CANDIDATE") {
 }
 
 export async function updateSupplierStatus(id: string, toStatus: string, notes: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await safeAction(async () => {
     const session = await getServerSession(authOptions)
     const current = await prisma.supplier.findUnique({ where: { id } })
@@ -161,6 +173,9 @@ export async function updateSupplierStatus(id: string, toStatus: string, notes: 
 }
 
 export async function approveSupplier(id: string, auditReferenceNo: string, notes: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await safeAction(async () => {
     const session = await getServerSession(authOptions)
     const current = await prisma.supplier.findUnique({ where: { id } })
@@ -191,6 +206,9 @@ export async function approveSupplier(id: string, auditReferenceNo: string, note
 }
 
 export async function deleteSupplier(id: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await safeAction(async () => {
     // Delete associated audit logs first (or prisma will handle if cascade is set)
     await prisma.supplierAudit.deleteMany({
@@ -224,6 +242,9 @@ export async function deleteSupplier(id: string) {
 }
 
 export async function getSupplierAuditHistory(supplierId: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const logs = await prisma.supplierAudit.findMany({
       where: { supplierId },
@@ -248,6 +269,9 @@ export async function updateSupplier(id: string, data: {
   tags?: string
   class?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await safeAction(async () => {
     const current = await prisma.supplier.findUnique({ where: { id } })
     if (!current) throw new Error("Supplier not found")

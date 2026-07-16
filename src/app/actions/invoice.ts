@@ -1,3 +1,5 @@
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 "use server"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
@@ -5,6 +7,9 @@ const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catc
 import { sendEmail, emailTemplates } from "@/lib/mail"
 
 export async function createInvoice(jobOrderId: string, remarks?: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const jobOrder = await prisma.jobOrder.findUnique({
     where: { id: jobOrderId },
     include: {
@@ -83,6 +88,9 @@ export async function createProformaInvoice(quotationId: string, data: {
   authorizedByName?: string,
   authorizedBySignature?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const year = new Date().getFullYear()
 
   // Resolve client from quotation chain — snapshot so it always shows correctly
@@ -138,6 +146,9 @@ export async function createProformaInvoice(quotationId: string, data: {
 }
 
 export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId: string, amount: number, remarks?: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const randomSuffix = Math.floor(1000 + Math.random() * 9000)
   const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
   const vatAmount = amount * 0.05
@@ -216,6 +227,9 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
 }
 
 export async function getInvoice(id: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   return await prisma.invoice.findUnique({
     where: { id },
     include: {
@@ -275,6 +289,9 @@ export async function createManualInvoice(data: {
     total: number
   }[]
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const yearStr = new Date().getFullYear().toString().slice(-2)
 
   let invoice;
@@ -352,6 +369,9 @@ export async function createManualInvoice(data: {
 }
 
 export async function updateInvoiceStatus(id: string, status: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const invoice = await prisma.invoice.update({
     where: { id },
     data: { status },
@@ -392,6 +412,9 @@ export async function updateInvoiceStatus(id: string, status: string) {
 }
 
 export async function deleteInvoice(id: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.$transaction(async (tx) => {
     // Find if there is a Journal Entry auto-generated for this invoice
     const autoJournal = await tx.journalEntry.findFirst({
@@ -426,6 +449,9 @@ export async function reviseProformaInvoice(id: string, updates: {
   authorizedByName?: string
   authorizedBySignature?: string
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const existing = await prisma.invoice.findUnique({
     where: { id },
     include: { items: true }
@@ -490,10 +516,16 @@ export async function reviseProformaInvoice(id: string, updates: {
 }
 
 export async function handleInvoiceUpdateAction(invoiceId: string, status: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await updateInvoiceStatus(invoiceId, status)
 }
 
 export async function signInvoice(id: string, data: { authorizedByName: string; authorizedBySignature: string }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const updated = await prisma.invoice.update({
       where: { id },
@@ -513,6 +545,9 @@ export async function signInvoice(id: string, data: { authorizedByName: string; 
 }
 
 export async function reviseInvoice(id: string, newItems?: any[]) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   try {
     const invoice = await prisma.invoice.findUnique({ 
       where: { id },
@@ -611,6 +646,9 @@ export async function reviseInvoice(id: string, newItems?: any[]) {
 }
 
 export async function issueCreditNote(invoiceId: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const original = await prisma.invoice.findUnique({
     where: { id: invoiceId },
     include: { items: true }

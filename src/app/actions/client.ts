@@ -4,6 +4,8 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
 const clientSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -45,6 +47,9 @@ export async function generateUniqueCode(name: string): Promise<string> {
 }
 
 export async function createClient(formData: FormData) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
+
   try {
     const rawData = {
       name: formData.get("name") as string,
@@ -152,6 +157,9 @@ export async function createClient(formData: FormData) {
 }
 
 export async function updateClient(id: string, formData: FormData) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
+
   try {
     const rawData = {
       name: formData.get("name") as string,
@@ -213,6 +221,9 @@ export async function updateClient(id: string, formData: FormData) {
 }
 
 export async function deleteClient(id: string) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
+
   try {
     const client = await prisma.client.findUnique({ where: { id } })
     await prisma.client.delete({ where: { id } })

@@ -6,6 +6,9 @@ import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
 
 export async function updateJobOrderStatus(id: string, status: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const jobOrder = await prisma.jobOrder.update({
     where: { id },
     data: { status },
@@ -44,6 +47,9 @@ export async function createJobOrder(data: {
   preparedBySignature?: string;
   checkpoints?: string[];
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   let resolvedAssignedToName = data.assignedTo
   
   if (data.assignedToId) {
@@ -232,6 +238,9 @@ export async function addJobOrderItem(joId: string, data: {
   quantity: number,
   unitPrice?: number
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   let item = await prisma.itemMaster.findUnique({
     where: { itemCode: data.itemCode }
   })
@@ -283,6 +292,9 @@ export async function addJobOrderItem(joId: string, data: {
 }
 
 export async function removeJobOrderItem(joId: string, itemId: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.jobOrderItem.delete({
     where: { id: itemId }
   })
@@ -308,6 +320,9 @@ export async function removeJobOrderItem(joId: string, itemId: string) {
 }
 
 export async function addBOQItem(joId: string, data: { material: string, quantity: number, unit: string }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   if (!data.material || data.material.trim() === "") {
     throw new Error("Material name is required")
   }
@@ -326,6 +341,9 @@ export async function addBOQItem(joId: string, data: { material: string, quantit
 }
 
 export async function toggleBOQInStock(itemId: string, inStock: boolean, joId: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.bOQItem.update({
     where: { id: itemId },
     data: { inStock }
@@ -335,6 +353,9 @@ export async function toggleBOQInStock(itemId: string, inStock: boolean, joId: s
 }
 
 export async function deleteBOQItem(itemId: string, joId: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.bOQItem.delete({
     where: { id: itemId }
   })
@@ -344,6 +365,9 @@ export async function deleteBOQItem(itemId: string, joId: string) {
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 export async function updateOperations(id: string, operations: any[]) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   await prisma.jobOrder.update({
     where: { id },
     data: {
@@ -356,6 +380,9 @@ export async function updateOperations(id: string, operations: any[]) {
 }
 
 export async function assignJobOrderLead(id: string, employeeId: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   let assignedTo = null
   let assignedToId = null
 
@@ -391,6 +418,9 @@ export async function reviseJobOrder(id: string, data: {
     unit: string
   }[]
 }) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
   const session = await getServerSession(authOptions)
   
   return await prisma.$transaction(async (tx) => {
