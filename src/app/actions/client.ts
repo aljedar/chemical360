@@ -1,5 +1,5 @@
-/* eslint-disable @typescript-eslint/no-explicit-any */
 "use server"
+/* eslint-disable @typescript-eslint/no-explicit-any */
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"

@@ -1,15 +1,16 @@
-import { PrismaClient } from '@prisma/client';
-const prisma = new PrismaClient();
+import { PrismaClient } from '@prisma/client'
+
+const prisma = new PrismaClient()
 
 async function main() {
-  const entries = await prisma.journalEntry.findMany({
-    include: { lines: { include: { account: true } } },
+  const quote = await prisma.quotation.findFirst({
     orderBy: { createdAt: 'desc' },
-    take: 5
-  });
-  console.log(JSON.stringify(entries, null, 2));
+  })
+  if (quote) {
+    console.log("Quote:", quote.id)
+    console.log("PreparedBySignature starts with:", quote.preparedBySignature?.substring(0, 100))
+    console.log("PreparedBySignature length:", quote.preparedBySignature?.length)
+  }
 }
 
-main()
-  .catch(console.error)
-  .finally(() => prisma.$disconnect());
+main().catch(console.error).finally(() => prisma.$disconnect())

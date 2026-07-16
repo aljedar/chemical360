@@ -1,6 +1,7 @@
+"use server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-"use server"
+
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
