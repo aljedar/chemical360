@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
@@ -34,10 +35,7 @@ const formSchema = z.object({
   vatAmount: z.number()
 })
 
-export function ProformaInvoiceDialog({ quotation, customTrigger }: { 
-  quotation: any, 
-  customTrigger?: React.ReactNode 
-}) {
+export function ProformaInvoiceDialog({ quotation, admins = [], customTrigger }: { quotation: any, admins?: any[], customTrigger?: React.ReactNode }) {
   const [open, setOpen] = React.useState(false)
   const [isCalendarOpen, setIsCalendarOpen] = React.useState(false)
   const [isPending, setIsPending] = React.useState(false)
