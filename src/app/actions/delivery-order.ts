@@ -9,69 +9,84 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
   remarks?: string,
   items: { jobOrderItemId: string, qtyDelivered: number }[]
 }) {
-  const result = await prisma.$transaction(async (tx) => {
-    // 1. Create the DO header
-    const doHeader = await tx.deliveryOrder.create({
-      data: {
-        doNumber: data.doNumber,
-        jobOrderId,
-        date: data.date,
-        remarks: data.remarks,
-        status: "ISSUED",
-        items: {
-          create: data.items.map(item => ({
-            jobOrderItemId: item.jobOrderItemId,
-            qtyDelivered: item.qtyDelivered
-          }))
-        }
-      }
-    })
+  let result;
+  let retries = 3;
+  let currentDoNumber = data.doNumber;
 
-    // 2. Fetch Job Order Details to generate Invoice
-    const jobOrder = await tx.jobOrder.findUnique({
-      where: { id: jobOrderId },
-      include: {
-        items: { include: { itemMaster: true, deliveryItems: true } },
-        quotation: {
-          include: {
-            enquiry: {
-              include: { client: true }
+  while (retries > 0) {
+    try {
+      result = await prisma.$transaction(async (tx) => {
+        // 1. Create the DO header
+        const doHeader = await tx.deliveryOrder.create({
+          data: {
+            doNumber: currentDoNumber,
+            jobOrderId,
+            date: data.date,
+            remarks: data.remarks,
+            status: "ISSUED",
+            items: {
+              create: data.items.map(item => ({
+                jobOrderItemId: item.jobOrderItemId,
+                qtyDelivered: item.qtyDelivered
+              }))
             }
           }
-        }
-      }
-    })
-
-    if (jobOrder) {
-
-
-      // 5. Update Job Order Status
-      let totalRequired = 0
-      let totalDelivered = 0
-      
-      jobOrder.items.forEach(item => {
-        totalRequired += item.quantity
-        const deliveredForThisItem = item.deliveryItems.reduce((sum, di) => sum + di.qtyDelivered, 0)
-        totalDelivered += deliveredForThisItem
-      })
-
-      let newStatus = jobOrder.status
-      if (totalDelivered >= totalRequired && totalRequired > 0) {
-        newStatus = "DELIVERED"
-      } else if (totalDelivered > 0) {
-        newStatus = "PARTIAL DELIVERY"
-      }
-
-      if (newStatus !== jobOrder.status) {
-        await tx.jobOrder.update({
-          where: { id: jobOrderId },
-          data: { status: newStatus }
         })
+
+        // 2. Fetch Job Order Details to generate Invoice
+        const jobOrder = await tx.jobOrder.findUnique({
+          where: { id: jobOrderId },
+          include: {
+            items: { include: { itemMaster: true, deliveryItems: true } },
+            quotation: {
+              include: {
+                enquiry: {
+                  include: { client: true }
+                }
+              }
+            }
+          }
+        })
+
+        if (jobOrder) {
+          // 5. Update Job Order Status
+          let totalRequired = 0
+          let totalDelivered = 0
+          
+          jobOrder.items.forEach(item => {
+            totalRequired += item.quantity
+            const deliveredForThisItem = item.deliveryItems.reduce((sum, di) => sum + di.qtyDelivered, 0)
+            totalDelivered += deliveredForThisItem
+          })
+
+          let newStatus = jobOrder.status
+          if (totalDelivered >= totalRequired && totalRequired > 0) {
+            newStatus = "DELIVERED"
+          } else if (totalDelivered > 0) {
+            newStatus = "PARTIAL DELIVERY"
+          }
+
+          if (newStatus !== jobOrder.status) {
+            await tx.jobOrder.update({
+              where: { id: jobOrderId },
+              data: { status: newStatus }
+            })
+          }
+        }
+
+        return doHeader
+      })
+      break; // Success, exit retry loop
+    } catch (error: any) {
+      if (error.code === 'P2002' && error.meta?.target?.includes('doNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique DO Number after multiple attempts. Please try again.");
+        currentDoNumber = await getNextDONumber(); // Auto-fetch next and retry
+      } else {
+        throw error; // Other errors should bubble up
       }
     }
-
-    return doHeader
-  })
+  }
 
   revalidatePath(`/dashboard/job-orders/${jobOrderId}`)
   revalidatePath("/dashboard/delivery-orders")

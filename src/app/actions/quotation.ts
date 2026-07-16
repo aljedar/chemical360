@@ -36,205 +36,220 @@ export async function createQuotation(data: {
   remarks?: string
 }) {
   const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   try {
-  const quotation = await prisma.$transaction(async (tx) => {
-    let resolvedEnquiryId = data.enquiryId;
-    if (!resolvedEnquiryId && data.clientId) {
-      // Auto-generate an enquiry to link the quotation to the client
-      const client = await tx.client.findUnique({ where: { id: data.clientId } });
-      if (!client) throw new Error("Client not found");
+  let quotation;
+  let retries = 3;
+  while (retries > 0) {
+    try {
+      quotation = await prisma.$transaction(async (tx) => {
+        let resolvedEnquiryId = data.enquiryId;
+        if (!resolvedEnquiryId && data.clientId) {
+          // Auto-generate an enquiry to link the quotation to the client
+          const client = await tx.client.findUnique({ where: { id: data.clientId } });
+          if (!client) throw new Error("Client not found");
 
-      const lastEnq = await tx.enquiry.findFirst({ 
-        where: { enquiryNumber: { startsWith: 'JSF/ENQ/' } },
-        orderBy: { createdAt: 'desc' } 
-      });
-      let newNumber = "JSF/ENQ/001";
-      if (lastEnq && lastEnq.enquiryNumber) {
-         const parts = lastEnq.enquiryNumber.split("/");
-         if (parts.length >= 3) {
-            const num = parseInt(parts[2], 10);
-            if (!isNaN(num)) {
-               newNumber = `JSF/ENQ/${String(num + 1).padStart(3, "0")}`;
+          const lastEnq = await tx.enquiry.findFirst({ 
+            where: { enquiryNumber: { startsWith: 'JSF/ENQ/' } },
+            orderBy: { createdAt: 'desc' } 
+          });
+          let newNumber = "JSF/ENQ/001";
+          if (lastEnq && lastEnq.enquiryNumber) {
+            const parts = lastEnq.enquiryNumber.split("/");
+            if (parts.length >= 3) {
+                const num = parseInt(parts[2], 10);
+                if (!isNaN(num)) {
+                  newNumber = `JSF/ENQ/${String(num + 1).padStart(3, "0")}`;
+                }
             }
-         }
-      }
-      // Extra safety to avoid conflicts
-      let existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
-      let counter = 1;
-      while (existing) {
-         const parts = lastEnq?.enquiryNumber?.split("/") || [];
-         const baseNum = parts.length >= 3 ? parseInt(parts[2], 10) : 0;
-         newNumber = `JSF/ENQ/${String(baseNum + counter).padStart(3, "0")}`;
-         existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
-         counter++;
-      }
-      const newEnquiry = await tx.enquiry.create({
-        data: {
-          clientId: data.clientId,
-          enquiryNumber: newNumber,
-          status: "APPROVED",
-          description: "Auto-generated for Direct Quotation",
-        }
-      });
-      resolvedEnquiryId = newEnquiry.id;
-    }
-    
-    if (!resolvedEnquiryId) throw new Error("enquiryId or clientId is required");
-
-    let quotationNumber: string | undefined = undefined;
-    let version = 1;
-    let initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : (data.status || "DRAFT");
-
-    if (data.baseQuotationId) {
-      const baseQuote = await tx.quotation.findUnique({ where: { id: data.baseQuotationId } });
-      if (baseQuote && baseQuote.quotationNumber) {
-        if (!baseQuote.preparedBySignature && baseQuote.status === "DRAFT") {
-          // EDIT IN PLACE (No revision bump)
-          const updatedQuote = await tx.quotation.update({
-            where: { id: baseQuote.id },
+          }
+          // Extra safety to avoid conflicts
+          let existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
+          let counter = 1;
+          while (existing) {
+            const parts = lastEnq?.enquiryNumber?.split("/") || [];
+            const baseNum = parts.length >= 3 ? parseInt(parts[2], 10) : 0;
+            newNumber = `JSF/ENQ/${String(baseNum + counter).padStart(3, "0")}`;
+            existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
+            counter++;
+          }
+          const newEnquiry = await tx.enquiry.create({
             data: {
-              enquiryId: resolvedEnquiryId,
-              status: initialStatus,
-              submittedBy: session?.user?.email,
-              preparedBy: data.preparedBy,
-              preparedBySignature: data.preparedBySignature,
-              approvedBySignature: data.approvedBySignature,
-              paymentTerms: data.paymentTerms,
-              deliveryTerms: data.deliveryTerms,
-              leadTime: data.leadTime,
-              validity: data.validity,
-              remarks: data.remarks,
-              updatedAt: new Date(),
+              clientId: data.clientId,
+              enquiryNumber: newNumber,
+              status: "APPROVED",
+              description: "Auto-generated for Direct Quotation",
             }
           });
-          // Sync items
-          await tx.quotationItem.deleteMany({ where: { quotationId: baseQuote.id } });
-          await tx.quotationItem.createMany({
-            data: data.items.map(item => ({
-              quotationId: baseQuote.id,
-              itemCode: item.itemCode,
-              name: item.name,
-              qty: item.qty,
-              unit: item.unit || "PCS",
-              unitPrice: item.unitPrice
-            }))
-          });
-          
-          await tx.auditLog.create({
-            data: {
-              entityType: "QUOTATION",
-              entityId: baseQuote.id,
-              action: "EDIT_DRAFT",
-              newState: updatedQuote.status,
-              userId: session?.user?.id,
-              userName: session?.user?.name,
-              comments: "Draft edited in-place (no revision change)"
+          resolvedEnquiryId = newEnquiry.id;
+        }
+        
+        if (!resolvedEnquiryId) throw new Error("enquiryId or clientId is required");
+
+        let quotationNumber: string | undefined = undefined;
+        let version = 1;
+        let initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : (data.status || "DRAFT");
+
+        if (data.baseQuotationId) {
+          const baseQuote = await tx.quotation.findUnique({ where: { id: data.baseQuotationId } });
+          if (baseQuote && baseQuote.quotationNumber) {
+            if (!baseQuote.preparedBySignature && baseQuote.status === "DRAFT") {
+              // EDIT IN PLACE (No revision bump)
+              const updatedQuote = await tx.quotation.update({
+                where: { id: baseQuote.id },
+                data: {
+                  enquiryId: resolvedEnquiryId,
+                  status: initialStatus,
+                  submittedBy: session?.user?.email,
+                  preparedBy: data.preparedBy,
+                  preparedBySignature: data.preparedBySignature,
+                  approvedBySignature: data.approvedBySignature,
+                  paymentTerms: data.paymentTerms,
+                  deliveryTerms: data.deliveryTerms,
+                  leadTime: data.leadTime,
+                  validity: data.validity,
+                  remarks: data.remarks,
+                  updatedAt: new Date(),
+                }
+              });
+              // Sync items
+              await tx.quotationItem.deleteMany({ where: { quotationId: baseQuote.id } });
+              await tx.quotationItem.createMany({
+                data: data.items.map(item => ({
+                  quotationId: baseQuote.id,
+                  itemCode: item.itemCode,
+                  name: item.name,
+                  qty: item.qty,
+                  unit: item.unit || "PCS",
+                  unitPrice: item.unitPrice
+                }))
+              });
+              
+              await tx.auditLog.create({
+                data: {
+                  entityType: "QUOTATION",
+                  entityId: baseQuote.id,
+                  action: "EDIT_DRAFT",
+                  newState: updatedQuote.status,
+                  userId: session?.user?.id,
+                  userName: session?.user?.name,
+                  comments: "Draft edited in-place (no revision change)"
+                }
+              });
+              
+              return { success: true, id: baseQuote.id, enquiryId: resolvedEnquiryId };
+            } else {
+              // REVISE LOGIC (Bump revision)
+              version = baseQuote.version + 1;
+              const baseStr = baseQuote.quotationNumber.split(' REV')[0];
+              quotationNumber = `${baseStr} REV${version - 1}`;
+              initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : "PENDING"; // Revisions default to PENDING
+              
+              // Also update the old quotation status if needed
+              await tx.quotation.update({
+                where: { id: baseQuote.id },
+                data: { status: "MODIFIED", finalStatus: "PENDING" }
+              });
             }
-          });
-          
-          return { success: true, id: baseQuote.id, enquiryId: resolvedEnquiryId };
-        } else {
-          // REVISE LOGIC (Bump revision)
-          version = baseQuote.version + 1;
-          const baseStr = baseQuote.quotationNumber.split(' REV')[0];
-          quotationNumber = `${baseStr} REV${version - 1}`;
-          initialStatus = data.preparedBySignature ? "AWAITING_APPROVAL" : "PENDING"; // Revisions default to PENDING
-          
-          // Also update the old quotation status if needed
-          await tx.quotation.update({
-            where: { id: baseQuote.id },
-            data: { status: "MODIFIED", finalStatus: "PENDING" }
-          });
+          }
         }
-      }
-    }
 
-    if (!quotationNumber) {
-      const yearString = new Date().getFullYear().toString().slice(-2)
-      const latestQuote = await tx.quotation.findFirst({
-        where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
-        orderBy: { createdAt: 'desc' }
-      })
-      
-      let nextSeq = 100
-      if (latestQuote && latestQuote.quotationNumber) {
-        const parts = latestQuote.quotationNumber.split('/')
-        if (parts.length >= 4) {
-          const lastSeqStr = parts[3].split(' ')[0] // handle REV0
-          const lastSeq = parseInt(lastSeqStr, 10)
-          if (!isNaN(lastSeq)) nextSeq = Math.max(100, lastSeq + 1)
-        }
-      }
-      quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
-      let qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
-      while (qExisting) {
-          nextSeq++;
-          quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`;
-          qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
-      }
-    }
-
-    const quote = await tx.quotation.create({
-      data: {
-        enquiryId: resolvedEnquiryId,
-        quotationNumber,
-        version,
-        status: initialStatus,
-        submittedBy: session?.user?.email,
-        preparedBy: data.preparedBy,
-        preparedBySignature: data.preparedBySignature,
-        approvedBySignature: data.approvedBySignature,
-        paymentTerms: data.paymentTerms,
-        deliveryTerms: data.deliveryTerms,
-        leadTime: data.leadTime,
-        validity: data.validity,
-        remarks: data.remarks,
-        quotationItems: {
-          create: data.items
-        }
-      },
-      include: {
-        enquiry: {
-          include: { client: { select: { name: true, clientCode: true, country: true, email: true } } }
-        },
-        quotationItems: true
-      }
-    })
-
-    await tx.auditLog.create({
-      data: {
-        entityType: "QUOTATION",
-        entityId: quote.id,
-        action: "CREATE",
-        newState: quote.status,
-        userId: session?.user?.id,
-        userName: session?.user?.name,
-        comments: "Initial quotation creation"
-      }
-    })
-
-    for (const item of data.items) {
-      if (item.itemCode) {
-        const allItems = await tx.quotationItem.findMany({
-          where: { itemCode: item.itemCode },
-          select: { unitPrice: true }
-        })
-        const itemMasterRecord = await tx.itemMaster.findFirst({
-          where: { itemCode: item.itemCode }
-        })
-        if (itemMasterRecord && allItems.length > 0) {
-          const sum = allItems.reduce((acc, curr) => acc + curr.unitPrice, 0)
-          const avg = sum / allItems.length
-          await tx.itemMaster.update({
-            where: { itemCode: item.itemCode },
-            data: { sellingPrice: avg }
+        if (!quotationNumber) {
+          const yearString = new Date().getFullYear().toString().slice(-2)
+          const latestQuote = await tx.quotation.findFirst({
+            where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
+            orderBy: { createdAt: 'desc' }
           })
+          
+          let nextSeq = 100
+          if (latestQuote && latestQuote.quotationNumber) {
+            const parts = latestQuote.quotationNumber.split('/')
+            if (parts.length >= 4) {
+              const lastSeqStr = parts[3].split(' ')[0] // handle REV0
+              const lastSeq = parseInt(lastSeqStr, 10)
+              if (!isNaN(lastSeq)) nextSeq = Math.max(100, lastSeq + 1)
+            }
+          }
+          quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
+          let qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+          while (qExisting) {
+              nextSeq++;
+              quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`;
+              qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
+          }
         }
+
+        const quote = await tx.quotation.create({
+          data: {
+            enquiryId: resolvedEnquiryId,
+            quotationNumber,
+            version,
+            status: initialStatus,
+            submittedBy: session?.user?.email,
+            preparedBy: data.preparedBy,
+            preparedBySignature: data.preparedBySignature,
+            approvedBySignature: data.approvedBySignature,
+            paymentTerms: data.paymentTerms,
+            deliveryTerms: data.deliveryTerms,
+            leadTime: data.leadTime,
+            validity: data.validity,
+            remarks: data.remarks,
+            quotationItems: {
+              create: data.items
+            }
+          },
+          include: {
+            enquiry: {
+              include: { client: { select: { name: true, clientCode: true, country: true, email: true } } }
+            },
+            quotationItems: true
+          }
+        })
+
+        await tx.auditLog.create({
+          data: {
+            entityType: "QUOTATION",
+            entityId: quote.id,
+            action: "CREATE",
+            newState: quote.status,
+            userId: session?.user?.id,
+            userName: session?.user?.name,
+            comments: "Initial quotation creation"
+          }
+        })
+
+        for (const item of data.items) {
+          if (item.itemCode) {
+            const allItems = await tx.quotationItem.findMany({
+              where: { itemCode: item.itemCode },
+              select: { unitPrice: true }
+            })
+            const itemMasterRecord = await tx.itemMaster.findFirst({
+              where: { itemCode: item.itemCode }
+            })
+            if (itemMasterRecord && allItems.length > 0) {
+              const sum = allItems.reduce((acc, curr) => acc + curr.unitPrice, 0)
+              const avg = sum / allItems.length
+              await tx.itemMaster.update({
+                where: { itemCode: item.itemCode },
+                data: { sellingPrice: avg }
+              })
+            }
+          }
+        }
+
+        return quote
+      })
+      break;
+    } catch (error: any) {
+      if (error.code === 'P2002' && (error.meta?.target?.includes('quotationNumber') || error.meta?.target?.includes('enquiryNumber'))) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique document number due to high concurrency. Please try again.");
+      } else {
+        throw error;
       }
     }
-
-    return quote
-  })
+  }
 
   revalidatePath(`/dashboard/quotations`)
   revalidatePath(`/dashboard/enquiries/${data.enquiryId}`)
@@ -248,6 +263,7 @@ export async function createQuotation(data: {
 
 export async function modifyQuotation(quotationId: string, items: QuotationItem[]) {
   const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   const oldQuotation = await prisma.quotation.findUnique({
     where: { id: quotationId },
     include: { quotationItems: true }
@@ -322,6 +338,7 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
 
 export async function signQuotationRevision(quotationId: string, signatureData: string, preparedBy?: string) {
   const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   
   await prisma.$transaction(async (tx) => {
     await tx.quotation.update({
@@ -351,6 +368,7 @@ export async function signQuotationRevision(quotationId: string, signatureData: 
 
 export async function submitQuotationForApproval(quotationId: string, signatureData?: string, preparedBy?: string) {
   const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   
   await prisma.$transaction(async (tx) => {
     const quote = await tx.quotation.update({
@@ -577,6 +595,8 @@ export async function sendQuotationToClient(quotationId: string) {
 }
 
 export async function updateQuotationStatus(quotationId: string, status: string) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   await prisma.quotation.update({
     where: { id: quotationId },
     data: { 
@@ -590,6 +610,8 @@ export async function updateQuotationStatus(quotationId: string, status: string)
   return { success: true }
 }
 export async function updateQuotationFinalStatus(quotationId: string, finalStatus: string) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   await prisma.quotation.update({
     where: { id: quotationId },
     data: { finalStatus }
@@ -601,6 +623,7 @@ export async function updateQuotationFinalStatus(quotationId: string, finalStatu
 
 export async function updateQuotationClientResponse(quotationId: string, clientResponse: string, poNumber?: string) {
   const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const dataToUpdate: any = { clientResponse }
@@ -627,55 +650,10 @@ export async function updateQuotationClientResponse(quotationId: string, clientR
 
   // Auto-generate Job Order if both conditions are met
   if (clientResponse === "APPROVED") {
-    const fullQuotation = await prisma.quotation.findUnique({
-      where: { id: quotationId },
-      include: { enquiry: true, quotationItems: true }
-    })
-
-    if (fullQuotation && fullQuotation.status === "APPROVED") {
-      const existingJo = await prisma.jobOrder.findFirst({
-        where: { quotationId }
-      })
-
-      if (!existingJo) {
-        let clientCode = "GEN"
-        const client = await prisma.client.findUnique({ where: { id: fullQuotation.enquiry.clientId } })
-        if (client && client.clientCode) clientCode = client.clientCode
-
-        let counter = (await prisma.jobOrder.count({ where: { clientId: fullQuotation.enquiry.clientId } })) + 1
-        let jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
-
-        let existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-        while (existingJoNum) {
-          counter++
-          jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
-          existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-        }
-
-        const totalQuotationPrice = fullQuotation.quotationItems.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0)
-
-        const jobOrder = await prisma.jobOrder.create({
-          data: {
-            jobOrderNumber,
-            clientId: fullQuotation.enquiry.clientId,
-            quotationId: fullQuotation.id,
-            status: "OPEN",
-            totalPrice: totalQuotationPrice,
-            clientPurchaseOrder: poNumber?.trim() || fullQuotation.clientPurchaseOrder,
-          },
-        })
-
-        await prisma.auditLog.create({
-          data: {
-            entityType: "JOB_ORDER",
-            entityId: jobOrder.id,
-            action: "AUTO_GENERATED",
-            newState: "OPEN",
-            userName: "SYSTEM",
-            comments: `Auto-generated from approved Quotation ${fullQuotation.quotationNumber || fullQuotation.id}`,
-          }
-        })
-      }
+    try {
+      await createJobOrderFromQuotation(quotationId)
+    } catch (error) {
+      console.error("Auto-generate Job Order failed:", error)
     }
   }
 
@@ -718,88 +696,96 @@ export async function createJobOrderFromQuotation(quotationId: string, checkpoin
   })
   if (existingJo) throw new Error("Job order already exists for this quotation")
 
-  let clientCode = quotation.enquiry.client.clientCode || "GEN"
-  let counter = (await prisma.jobOrder.count({ where: { clientId: quotation.enquiry.clientId } })) + 1
-  let jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
+  let retries = 3
+  while (retries > 0) {
+    try {
+      await prisma.$transaction(async (tx) => {
+        let clientCode = quotation.enquiry.client.clientCode || "GEN"
+        let counter = (await tx.jobOrder.count({ where: { clientId: quotation.enquiry.clientId } })) + 1
+        let jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
 
-  let existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-  while (existingJoNum) {
-    counter++
-    jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
-    existingJoNum = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-  }
-
-  const jo = await prisma.jobOrder.create({
-    data: {
-      jobOrderNumber,
-      clientId: quotation.enquiry.clientId,
-      quotationId: quotation.id,
-      clientPurchaseOrder: quotation.clientPurchaseOrder,
-      status: "OPEN",
-      operations: JSON.stringify((checkpoints || []).map(cp => ({ name: cp, status: "PENDING" }))),
-    }
-  })
-
-  const quoteItems = await prisma.quotationItem.findMany({
-    where: { quotationId }
-  })
-
-  if (quoteItems.length > 0) {
-    for (const qi of quoteItems) {
-      let itemMaster = await prisma.itemMaster.findUnique({
-        where: { itemCode: qi.itemCode }
-      })
-
-      if (!itemMaster) {
-        itemMaster = await prisma.itemMaster.create({
+        const jo = await tx.jobOrder.create({
           data: {
-            itemCode: qi.itemCode,
-            description: qi.name + (qi.spec ? ` - ${qi.spec}` : ''),
-            sellingPrice: qi.unitPrice,
-            unit: qi.unit || "PCS",
+            jobOrderNumber,
+            clientId: quotation.enquiry.clientId,
+            quotationId: quotation.id,
+            clientPurchaseOrder: quotation.clientPurchaseOrder,
+            status: "OPEN",
+            operations: JSON.stringify((checkpoints || []).map(cp => ({ name: cp, status: "PENDING" }))),
           }
         })
-      }
 
-      await prisma.jobOrderItem.create({
-        data: {
-          jobOrderId: jo.id,
-          itemMasterId: itemMaster.id,
-          quantity: qi.qty,
-          unitPrice: qi.unitPrice,
-          totalPrice: qi.unitPrice * qi.qty
+        const quoteItems = await tx.quotationItem.findMany({
+          where: { quotationId }
+        })
+
+        if (quoteItems.length > 0) {
+          for (const qi of quoteItems) {
+            let itemMaster = await tx.itemMaster.findUnique({
+              where: { itemCode: qi.itemCode }
+            })
+
+            if (!itemMaster) {
+              itemMaster = await tx.itemMaster.create({
+                data: {
+                  itemCode: qi.itemCode,
+                  description: qi.name + (qi.spec ? ` - ${qi.spec}` : ''),
+                  sellingPrice: qi.unitPrice,
+                  unit: qi.unit || "PCS",
+                }
+              })
+            }
+
+            await tx.jobOrderItem.create({
+              data: {
+                jobOrderId: jo.id,
+                itemMasterId: itemMaster.id,
+                quantity: qi.qty,
+                unitPrice: qi.unitPrice,
+                totalPrice: qi.unitPrice * qi.qty
+              }
+            })
+          }
+
+          const items = await tx.jobOrderItem.findMany({
+            where: { jobOrderId: jo.id },
+            include: { itemMaster: true }
+          })
+          
+          const totalCost = items.reduce((sum, i) => sum + (i.itemMaster.totalCost * i.quantity), 0)
+          const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
+          
+          await tx.jobOrder.update({
+            where: { id: jo.id },
+            data: { 
+              totalCost,
+              totalPrice: totalPriceSum
+            }
+          })
         }
+
+        await tx.auditLog.create({
+          data: {
+            entityType: "QUOTATION",
+            entityId: quotationId,
+            action: "CREATE_JOB_ORDER",
+            newState: "JOB_ORDER_CREATED",
+            userId: session?.user?.id,
+            userName: session?.user?.name,
+            comments: "Job order creation after client approval"
+          }
+        })
       })
-    }
-
-    const items = await prisma.jobOrderItem.findMany({
-      where: { jobOrderId: jo.id },
-      include: { itemMaster: true }
-    })
-    
-    const totalCost = items.reduce((sum, i) => sum + (i.itemMaster.totalCost * i.quantity), 0)
-    const totalPriceSum = items.reduce((sum, i) => sum + i.totalPrice, 0)
-    
-    await prisma.jobOrder.update({
-      where: { id: jo.id },
-      data: { 
-        totalCost,
-        totalPrice: totalPriceSum
+      break; // Success
+    } catch (error: any) {
+      if (error.code === 'P2002' && error.meta?.target?.includes('jobOrderNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate Job Order number due to high concurrency. Please try again.");
+      } else {
+        throw error;
       }
-    })
-  }
-
-  await prisma.auditLog.create({
-    data: {
-      entityType: "QUOTATION",
-      entityId: quotationId,
-      action: "CREATE_JOB_ORDER",
-      newState: "JOB_ORDER_CREATED",
-      userId: session?.user?.id,
-      userName: session?.user?.name,
-      comments: "Manual job order creation after client approval"
     }
-  })
+  }
 
   revalidatePath(`/dashboard/quotations`)
   revalidatePath(`/dashboard/job-orders`)

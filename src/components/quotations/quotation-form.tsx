@@ -167,7 +167,8 @@ export function QuotationForm({
     setIsSubmitting(true)
     try {
       const result = await createQuotation(values)
-      toast.success("Quotation submitted successfully")
+      if (!result) throw new Error("Failed to create quotation")
+      toast.success("Quotation generated successfully")
       router.push(`/dashboard/quotations/${result.id}`)
     } catch {
       toast.error("Failed to submit quotation")

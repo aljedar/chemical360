@@ -29,29 +29,45 @@ export async function createInvoice(jobOrderId: string, remarks?: string) {
   const total = subtotal + vatAmount
 
   const year = new Date().getFullYear()
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-  const invoiceNumber = `JSF-TINV-${year}-${randomSuffix}`
+  
+  let invoice;
+  let retries = 5;
+  while (retries > 0) {
+    try {
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000)
+      const invoiceNumber = `JSF-TINV-${year}-${randomSuffix}`
 
-  const invoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber,
-      jobOrderId,
-      type: "TAX",
-      amount: total,
-      vatAmount,
-      status: "DRAFT",
-      issuedAt: new Date(),
-      dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
-      remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
-      // Always snapshot client info so AR Aging, PDC list, ledger never show "Unknown"
-      clientName:    client?.name    || null,
-      clientEmail:   client?.email   || null,
-      clientTrn:     client?.trn     || null,
-      clientAddress: client?.address || null,
-      clientPhone:   client?.phone   || null,
+      invoice = await prisma.invoice.create({
+        data: {
+          invoiceNumber,
+          jobOrderId,
+          type: "TAX",
+          amount: total,
+          vatAmount,
+          status: "DRAFT",
+          issuedAt: new Date(),
+          dueDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000),
+          remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
+          // Always snapshot client info so AR Aging, PDC list, ledger never show "Unknown"
+          clientName:    client?.name    || null,
+          clientEmail:   client?.email   || null,
+          clientTrn:     client?.trn     || null,
+          clientAddress: client?.address || null,
+          clientPhone:   client?.phone   || null,
+        }
+      })
+      break;
+    } catch (e: any) {
+      if (e.code === 'P2002' && e.meta?.target?.includes('invoiceNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique Invoice number. Please try again.");
+      } else {
+        throw e;
+      }
     }
-  })
+  }
 
+  if (!invoice) throw new Error("Failed to create invoice")
   revalidatePath(`/dashboard/job-orders/${jobOrderId}`)
   revalidatePath("/dashboard/invoices")
   return invoice
@@ -68,8 +84,6 @@ export async function createProformaInvoice(quotationId: string, data: {
   authorizedBySignature?: string
 }) {
   const year = new Date().getFullYear()
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-  const invoiceNumber = `JSF-PRO-${year}-${randomSuffix}`
 
   // Resolve client from quotation chain — snapshot so it always shows correctly
   const quotation = await prisma.quotation.findUnique({
@@ -78,30 +92,47 @@ export async function createProformaInvoice(quotationId: string, data: {
   })
   const client = quotation?.enquiry?.client
 
-  const invoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber,
-      quotationId,
-      type: "PROFORMA",
-      amount: data.amount + data.vatAmount,
-      vatAmount: data.vatAmount,
-      paymentTerms: data.paymentTerms,
-      dueDate: data.dueDate,
-      status: data.authorizedBySignature ? "PENDING" : "NOT SIGNED",
-      issuedAt: new Date(),
-      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
-      lpoNumber: data.lpoNumber,
-      authorizedByName: data.authorizedByName,
-      authorizedBySignature: data.authorizedBySignature,
-      // Always snapshot client info on creation
-      clientName:    client?.name    || null,
-      clientEmail:   client?.email   || null,
-      clientTrn:     client?.trn     || null,
-      clientAddress: client?.address || null,
-      clientPhone:   client?.phone   || null,
+  let invoice;
+  let retries = 5;
+  while (retries > 0) {
+    try {
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000)
+      const invoiceNumber = `JSF-PRO-${year}-${randomSuffix}`
+      invoice = await prisma.invoice.create({
+        data: {
+          invoiceNumber,
+          quotationId,
+          type: "PROFORMA",
+          amount: data.amount + data.vatAmount,
+          vatAmount: data.vatAmount,
+          paymentTerms: data.paymentTerms,
+          dueDate: data.dueDate,
+          status: data.authorizedBySignature ? "PENDING" : "NOT SIGNED",
+          issuedAt: new Date(),
+          remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
+          lpoNumber: data.lpoNumber,
+          authorizedByName: data.authorizedByName,
+          authorizedBySignature: data.authorizedBySignature,
+          // Always snapshot client info on creation
+          clientName:    client?.name    || null,
+          clientEmail:   client?.email   || null,
+          clientTrn:     client?.trn     || null,
+          clientAddress: client?.address || null,
+          clientPhone:   client?.phone   || null,
+        }
+      })
+      break;
+    } catch (e: any) {
+      if (e.code === 'P2002' && e.meta?.target?.includes('invoiceNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique Proforma Invoice number. Please try again.");
+      } else {
+        throw e;
+      }
     }
-  })
+  }
 
+  if (!invoice) throw new Error("Failed to create invoice")
   revalidatePath("/dashboard/invoices")
   return invoice
 }
@@ -131,26 +162,44 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
   const client = deliveryOrder?.jobOrder?.quotation?.enquiry?.client ||
                  deliveryOrder?.jobOrder?.client
 
-  const invoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber,
-      deliveryOrderId,
-      jobOrderId,
-      type: "TAX",
-      amount: amount + vatAmount,
-      vatAmount,
-      dueDate,
-      status: "ISSUED",  // Mark as ISSUED immediately — not DRAFT
-      issuedAt: new Date(),
-      remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
-      // Snapshot client details for the invoice
-      clientName: client?.name || null,
-      clientEmail: client?.email || null,
-      clientAddress: client?.address || null,
-      clientTrn: client?.trn || null,
-    }
-  })
+  let invoice;
+  let retries = 5;
+  while (retries > 0) {
+    try {
+      const randomSuffix = Math.floor(1000 + Math.random() * 9000)
+      const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
 
+      invoice = await prisma.invoice.create({
+        data: {
+          invoiceNumber,
+          deliveryOrderId,
+          jobOrderId,
+          type: "TAX",
+          amount: amount + vatAmount,
+          vatAmount,
+          dueDate,
+          status: "ISSUED",  // Mark as ISSUED immediately — not DRAFT
+          issuedAt: new Date(),
+          remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
+          // Snapshot client details for the invoice
+          clientName: client?.name || null,
+          clientEmail: client?.email || null,
+          clientAddress: client?.address || null,
+          clientTrn: client?.trn || null,
+        }
+      })
+      break;
+    } catch (e: any) {
+      if (e.code === 'P2002' && e.meta?.target?.includes('invoiceNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique Invoice number. Please try again.");
+      } else {
+        throw e;
+      }
+    }
+  }
+
+  if (!invoice) throw new Error("Failed to create invoice")
   // AUTO-JOURNAL: Fire immediately on creation — DR Debtors / CR Sales / CR VAT
   try {
     const { generateInvoiceJournalEntry } = await import("@/app/actions/accounting")
@@ -227,49 +276,65 @@ export async function createManualInvoice(data: {
   }[]
 }) {
   const yearStr = new Date().getFullYear().toString().slice(-2)
-  const count = await prisma.invoice.count({
-    where: {
-      type: "TAX",
-      issuedAt: {
-        gte: new Date(new Date().getFullYear(), 0, 1),
-        lt: new Date(new Date().getFullYear() + 1, 0, 1)
+
+  let invoice;
+  let retries = 3;
+  while (retries > 0) {
+    try {
+      const count = await prisma.invoice.count({
+        where: {
+          type: "TAX",
+          issuedAt: {
+            gte: new Date(new Date().getFullYear(), 0, 1),
+            lt: new Date(new Date().getFullYear() + 1, 0, 1)
+          }
+        }
+      })
+      const sequence = (count + 1).toString().padStart(2, '0')
+      const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
+
+      invoice = await prisma.invoice.create({
+        data: {
+          invoiceNumber,
+          jobOrderId: data.jobOrderId,
+          amount: data.amount,
+          vatAmount: data.vatAmount,
+          status: data.status,
+          dueDate: data.dueDate,
+          issuedAt: new Date(),
+          remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
+          clientName: data.clientName,
+          clientTrn: data.clientTrn,
+          clientAddress: data.clientAddress,
+          clientEmail: data.clientEmail,
+          clientPhone: data.clientPhone,
+          lpoNumber: data.lpoNumber,
+          preparedBy: data.preparedBy,
+          preparedBySignature: data.preparedBySignature,
+          items: {
+            create: data.items.map(i => ({
+              jobOrderItemId: i.jobOrderItemId,
+              description: i.description,
+              unit: i.unit,
+              unitPrice: i.unitPrice,
+              quantity: i.quantity,
+              total: i.total
+            }))
+          }
+        }
+      })
+      break;
+    } catch (e: any) {
+      if (e.code === 'P2002' && e.meta?.target?.includes('invoiceNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique Invoice number. Please try again.");
+      } else {
+        throw e;
       }
     }
-  })
-  const sequence = (count + 1).toString().padStart(2, '0')
-  const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
+  }
 
-  const invoice = await prisma.invoice.create({
-    data: {
-      invoiceNumber,
-      jobOrderId: data.jobOrderId,
-      amount: data.amount,
-      vatAmount: data.vatAmount,
-      status: data.status,
-      dueDate: data.dueDate,
-      issuedAt: new Date(),
-      remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
-      clientName: data.clientName,
-      clientTrn: data.clientTrn,
-      clientAddress: data.clientAddress,
-      clientEmail: data.clientEmail,
-      clientPhone: data.clientPhone,
-      lpoNumber: data.lpoNumber,
-      preparedBy: data.preparedBy,
-      preparedBySignature: data.preparedBySignature,
-      items: {
-        create: data.items.map(i => ({
-          jobOrderItemId: i.jobOrderItemId,
-          description: i.description,
-          unit: i.unit,
-          unitPrice: i.unitPrice,
-          quantity: i.quantity,
-          total: i.total
-        }))
-      }
-    }
-  })
-
+  if (!invoice) throw new Error("Failed to create invoice")
   revalidatePath("/dashboard/invoices")
   revalidatePath(`/dashboard/job-orders/${data.jobOrderId}`)
 
@@ -555,46 +620,62 @@ export async function issueCreditNote(invoiceId: string) {
   if (original.type === "CREDIT_NOTE") throw new Error("Cannot issue a credit note for a credit note");
 
   const yearStr = new Date().getFullYear().toString().slice(-2);
-  const existingNotes = await prisma.invoice.findMany({
-    where: { invoiceNumber: { startsWith: "JSF-CN-" + yearStr + "-" } },
-    select: { invoiceNumber: true }
-  });
 
-  let maxSeq = 0;
-  existingNotes.forEach(note => {
-    const parts = note.invoiceNumber.split('-');
-    if (parts.length >= 4) {
-      const num = parseInt(parts[3], 10);
-      if (!isNaN(num)) maxSeq = Math.max(maxSeq, num);
-    }
-  });
-  const nextNum = maxSeq + 1;
-  const cnNumber = "JSF-CN-" + yearStr + "-" + nextNum.toString().padStart(4, '0');
+  let cn;
+  let retries = 3;
+  while (retries > 0) {
+    try {
+      const existingNotes = await prisma.invoice.findMany({
+        where: { invoiceNumber: { startsWith: "JSF-CN-" + yearStr + "-" } },
+        select: { invoiceNumber: true }
+      });
 
-  const cn = await prisma.invoice.create({
-    data: {
-      invoiceNumber: cnNumber,
-      type: "CREDIT_NOTE",
-      parentInvoiceId: original.id,
-      jobOrderId: original.jobOrderId,
-      quotationId: original.quotationId,
-      deliveryOrderId: original.deliveryOrderId,
-      amount: original.amount,
-      vatAmount: original.vatAmount,
-      status: "ISSUED",
-      items: {
-        create: original.items.map(item => ({
-          jobOrderItemId: item.jobOrderItemId,
-          description: item.description,
-          unit: item.unit,
-          unitPrice: item.unitPrice,
-          quantity: item.quantity,
-          total: item.total
-        }))
+      let maxSeq = 0;
+      existingNotes.forEach(note => {
+        const parts = note.invoiceNumber.split('-');
+        if (parts.length >= 4) {
+          const num = parseInt(parts[3], 10);
+          if (!isNaN(num)) maxSeq = Math.max(maxSeq, num);
+        }
+      });
+      const nextNum = maxSeq + 1;
+      const cnNumber = "JSF-CN-" + yearStr + "-" + nextNum.toString().padStart(4, '0');
+
+      cn = await prisma.invoice.create({
+        data: {
+          invoiceNumber: cnNumber,
+          type: "CREDIT_NOTE",
+          parentInvoiceId: original.id,
+          jobOrderId: original.jobOrderId,
+          quotationId: original.quotationId,
+          deliveryOrderId: original.deliveryOrderId,
+          amount: original.amount,
+          vatAmount: original.vatAmount,
+          status: "ISSUED",
+          items: {
+            create: original.items.map(item => ({
+              jobOrderItemId: item.jobOrderItemId,
+              description: item.description,
+              unit: item.unit,
+              unitPrice: item.unitPrice,
+              quantity: item.quantity,
+              total: item.total
+            }))
+          }
+        }
+      });
+      break;
+    } catch (e: any) {
+      if (e.code === 'P2002' && e.meta?.target?.includes('invoiceNumber')) {
+        retries--;
+        if (retries === 0) throw new Error("Could not generate a unique Credit Note number. Please try again.");
+      } else {
+        throw e;
       }
     }
-  });
+  }
 
+  if (!cn) throw new Error("Failed to create credit note")
   const { generateCreditNoteJournalEntry } = await import("@/app/actions/accounting");
   await generateCreditNoteJournalEntry(cn.id);
 

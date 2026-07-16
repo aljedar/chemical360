@@ -93,6 +93,8 @@ export function CreateQuotationDialog({ enquiryId, enquiryNumber }: CreateQuotat
   async function onSubmit(values: FormValues) {
     try {
       const result = await createQuotation(values)
+      if (!result) throw new Error("Failed to create quotation")
+      
       toast.success("Quotation generated and sent")
       setOpen(false)
       form.reset()
