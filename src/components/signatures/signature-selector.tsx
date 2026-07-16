@@ -169,7 +169,7 @@ export function SignatureSelector({
             <TabsContent value="draw" className="mt-0">
               <div className="space-y-3">
                 <div className={cn(
-                  "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative",
+                  "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative touch-none",
                   largePreview ? "h-40" : "h-32"
                 )}>
                   <SignatureCanvas 
@@ -177,7 +177,7 @@ export function SignatureSelector({
                     canvasRef={sigCanvas}
                     onEnd={handleEndDrawing}
                     canvasProps={{
-                      className: 'w-full h-full absolute inset-0 cursor-crosshair'
+                      className: 'w-full h-full cursor-crosshair'
                     }}
                     backgroundColor="transparent"
                     penColor="#000000"
