@@ -14,7 +14,7 @@ import { Button } from "@/components/ui/button"
 import { Upload, PenTool, Image as ImageIcon, Eraser, Check } from "lucide-react"
 import dynamic from 'next/dynamic'
 
-const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false })
+const SignatureCanvas = dynamic(() => import('./signature-wrapper'), { ssr: false })
 
 export const OFFICIAL_SIGNATORIES = [
   "Raphael Constantine",
@@ -166,7 +166,7 @@ export function SignatureSelector({
               </div>
             </TabsContent>
 
-            <TabsContent value="draw" className="mt-0">
+            <TabsContent value="draw" className={cn("mt-0", activeTab !== "draw" && "hidden")} forceMount>
               <div className="space-y-3">
                 <div className={cn(
                   "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative",
@@ -174,7 +174,7 @@ export function SignatureSelector({
                 )}>
                   <SignatureCanvas 
                     // @ts-ignore
-                    ref={sigCanvas}
+                    canvasRef={sigCanvas}
                     onEnd={handleEndDrawing}
                     canvasProps={{
                       className: 'w-full h-full absolute inset-0 cursor-crosshair'
