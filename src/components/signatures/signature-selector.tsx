@@ -52,9 +52,12 @@ export function SignatureSelector({
   
   const [drawnSignature, setDrawnSignature] = React.useState<string | null>(null)
   const [uploadedSignature, setUploadedSignature] = React.useState<string | null>(null)
+  const [imageError, setImageError] = React.useState(false)
 
   // Current auto signature
   const currentAutoSignature = value ? `/signatures/${value.replace(/ /g, '_')}.png` : null
+
+  React.useEffect(() => { setImageError(false) }, [value])
 
   // Emit the active signature whenever it changes
   React.useEffect(() => {
@@ -207,7 +210,19 @@ export function SignatureSelector({
         )}>
           {activeTab === "auto" ? (
             currentAutoSignature ? (
-              <img src={currentAutoSignature} alt="Signature" className="h-full w-full object-contain p-4 mix-blend-multiply" />
+              {!imageError ? (
+                <img 
+                  src={currentAutoSignature} 
+                  alt="Signature" 
+                  className="h-full w-full object-contain p-4 mix-blend-multiply" 
+                  onError={() => setImageError(true)}
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-2 text-rose-300">
+                  <ImageIcon className="h-8 w-8 opacity-20" />
+                  <span className="text-[10px] font-bold uppercase tracking-widest opacity-50">Not Configured</span>
+                </div>
+              )}
             ) : (
               <div className="flex flex-col items-center gap-2 text-slate-300">
                 <ImageIcon className="h-8 w-8 opacity-20" />
