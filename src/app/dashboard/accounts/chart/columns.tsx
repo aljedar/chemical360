@@ -50,16 +50,20 @@ export const columns: ColumnDef<LedgerAccountRow>[] = [
           <div className={`h-8 w-8 rounded-lg flex items-center justify-center shrink-0 border ${isSubLedger ? 'bg-slate-50 text-slate-400 border-slate-100' : 'bg-[#17686F]/10 text-[#17686F] border-[#17686F]/10'}`}>
             <AlignLeft className="h-4 w-4" />
           </div>
-          <span className={`text-[13px] ${isSubLedger ? 'font-semibold text-slate-500' : 'font-bold text-[#2D3436]'}`}>
-            {row.original.name}
-          </span>
-          {row.original.crmId && row.original.crmType && row.original.crmCode && (
-            <CRMQuickViewSheet 
-              crmId={row.original.crmId} 
-              crmType={row.original.crmType} 
-              triggerCode={row.original.crmCode} 
-            />
-          )}
+          <div className="flex-1 leading-tight py-1">
+            <span className={`text-[13px] align-middle ${isSubLedger ? 'font-semibold text-slate-500' : 'font-bold text-[#2D3436]'}`}>
+              {row.original.name}
+            </span>
+            {row.original.crmId && row.original.crmType && row.original.crmCode && (
+              <span className="inline-block align-middle ml-1">
+                <CRMQuickViewSheet 
+                  crmId={row.original.crmId} 
+                  crmType={row.original.crmType} 
+                  triggerCode={row.original.crmCode} 
+                />
+              </span>
+            )}
+          </div>
         </div>
       )
     },

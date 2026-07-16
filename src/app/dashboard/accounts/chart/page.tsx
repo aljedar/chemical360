@@ -144,13 +144,13 @@ export default async function ChartOfAccountsPage({
   const supplierShortcodes = new Map<string, string>();
 
   for (const c of clients) {
-    const code = generateUniqueShortcode(c.name, takenCodes);
+    const code = c.clientCode || generateUniqueShortcode(c.name, takenCodes);
     takenCodes.add(code);
     clientShortcodes.set(c.id, code);
   }
 
   for (const s of suppliers) {
-    const code = generateUniqueShortcode(s.name, takenCodes);
+    const code = s.supplierCode || generateUniqueShortcode(s.name, takenCodes);
     takenCodes.add(code);
     supplierShortcodes.set(s.id, code);
   }
