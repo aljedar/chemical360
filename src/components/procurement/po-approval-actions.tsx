@@ -4,6 +4,7 @@ import { useState, useTransition } from "react"
 import { CheckCircle, XCircle, ShieldCheck, Plus, Info } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
 import { 
   Dialog, 
@@ -29,8 +30,10 @@ export function POApprovalActions({
 }: POApprovalActionsProps) {
   const [isPending, startTransition] = useTransition()
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
-  const [authorizedName, setAuthorizedName] = useState("")
-  const [signatureImage, setSignatureImage] = useState<string | null>(null)
+  const [authorizedByUserId, setAuthorizedByUserId] = useState("")
+  const selectedAdmin = users.find((u: any) => u.id === authorizedByUserId)
+  const authorizedName = selectedAdmin?.name || ""
+  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId}.png` : null
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false)
   const [rejectReason, setRejectReason] = useState("")
 
@@ -93,45 +96,28 @@ export function POApprovalActions({
             <div className="space-y-8">
                <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Authorized Manager Name</Label>
-                  <Input 
-                   placeholder="ENTER FULL LEGAL NAME..."
-                   value={authorizedName}
-                   onChange={(e) => setAuthorizedName(e.target.value)}
-                   list="users-list-approver"
-                   className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
-                  />
-                  <datalist id="users-list-approver">
-                    {users.map((u: any) => {
-                      const fullName = u.name
-                      return fullName ? <option key={u.id} value={fullName} /> : null
-                    })}
-                  </datalist>
+                  <Select value={authorizedByUserId} onValueChange={setAuthorizedByUserId}>
+                    <SelectTrigger className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
+                      <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {users && users.length > 0 && (
+                        <SelectGroup>
+                          <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
+                          {users.map((u: any) => (
+                            <SelectItem key={u.id} value={u.id}>
+                              {u.name || u.email}
+                            </SelectItem>
+                          ))}
+                        </SelectGroup>
+                      )}
+                    </SelectContent>
+                  </Select>
                </div>
 
                <div className="space-y-4">
                  <div className="flex items-center justify-between ml-1">
                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Digital Signature</Label>
-                   <div className="relative">
-                     <input 
-                       type="file" 
-                       className="hidden" 
-                       id="mgmt-sig" 
-                       accept="image/*"
-                       onChange={(e) => {
-                         const file = e.target.files?.[0];
-                         if (file) {
-                           const reader = new FileReader();
-                           reader.onloadend = () => {
-                             setSignatureImage(reader.result as string);
-                           };
-                           reader.readAsDataURL(file);
-                         }
-                       }}
-                     />
-                     <label htmlFor="mgmt-sig" className="text-[10px] font-black text-[#17686F] uppercase tracking-widest cursor-pointer hover:underline">
-                       {signatureImage ? "Change" : "Upload Registry File"}
-                     </label>
-                   </div>
                  </div>
                  <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden transition-all hover:bg-slate-50">
                    {signatureImage ? (
@@ -139,8 +125,8 @@ export function POApprovalActions({
                      <img src={signatureImage} alt="Preview" className="h-[90%] w-auto object-contain mix-blend-multiply" />
                    ) : (
                      <div className="text-center space-y-2 opacity-30">
-                       <Plus className="h-6 w-6 mx-auto text-[#17686F]" />
-                       <p className="text-[9px] font-black uppercase tracking-widest">Connect Signature Node</p>
+                       <Info className="h-6 w-6 mx-auto text-[#17686F]" />
+                       <p className="text-[9px] font-black uppercase tracking-widest">Select an approver to preview signature</p>
                      </div>
                    )}
                  </div>
