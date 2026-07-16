@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { getCRMShortcodeMap } from "@/app/actions/accounting"
+
 import { Plus, Eye, Search, Building2, TrendingUp, Calendar, Hash, ShieldCheck, Edit3, Trash2 } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -35,12 +35,7 @@ import { PageHeader } from "../layout/page-header"
 
 export function ClientsTable({ clients }: ClientsTableProps) {
   const [search, setSearch] = React.useState("")
-  const [crmCodes, setCrmCodes] = React.useState<Record<string, string>>({})
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
-
-  React.useEffect(() => {
-    getCRMShortcodeMap().then(setCrmCodes).catch(console.error)
-  }, [])
 
   const handleDelete = async (id: string, name: string) => {
     if (!confirm(`Are you sure you want to delete ${name}? This cannot be undone.`)) return
@@ -68,7 +63,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
     const trnMatch = (c.trn || "").toLowerCase().includes(searchLower)
     const categoryMatch = (c.category || "").toLowerCase().includes(searchLower)
     
-    const shortCode = crmCodes[c.id] || ""
+    const shortCode = c.clientCode || ""
     const shortCodeMatch = shortCode.toLowerCase().includes(searchLower);
 
     return nameMatch || codeMatch || trnMatch || categoryMatch || shortCodeMatch
@@ -141,7 +136,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                       <span className="flex items-center gap-1.5 mt-1">
                         <Hash className="h-3 w-3 text-[#17686F]" />
                         <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">
-                          ID: {crmCodes[client.id] || "PENDING"}
+                          ID: {client.clientCode || "PENDING"}
                         </span>
                       </span>
                     </div>

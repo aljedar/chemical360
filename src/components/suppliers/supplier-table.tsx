@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useTransition, useMemo, useEffect } from "react"
-import { getCRMShortcodeMap } from "@/app/actions/accounting"
+
 import { cn, getSupplierClassColor } from "@/lib/utils"
 import { getFlagUrl } from "@/lib/countries"
 import { Badge } from "@/components/ui/badge"
@@ -24,11 +24,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
   const [searchQuery, setSearchQuery] = useState("")
   const [isDeleting, startTransition] = useTransition()
 
-  const [crmCodes, setCrmCodes] = useState<Record<string, string>>({})
 
-  useEffect(() => {
-    getCRMShortcodeMap().then(setCrmCodes).catch(console.error)
-  }, [])
 
   const handleDelete = async (id: string) => {
     startTransition(async () => {
@@ -50,7 +46,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
     const codeMatch = supplier.supplierCode?.toLowerCase().includes(searchLower)
     const categoryMatch = supplier.category?.toLowerCase().includes(searchLower)
     
-    const shortCode = crmCodes[supplier.id] || ""
+    const shortCode = supplier.supplierCode || ""
     const shortCodeMatch = shortCode.toLowerCase().includes(searchLower);
 
     return nameMatch || tagMatch || codeMatch || categoryMatch || shortCodeMatch
@@ -138,7 +134,7 @@ export function SupplierTable({ suppliers, type }: SupplierTableProps) {
                         {supplier.name}
                       </span>
                       <span className="text-[10px] font-black text-slate-400 tracking-tighter mt-0.5">
-                        ID# {crmCodes[supplier.id] || "PENDING"}
+                        ID# {supplier.supplierCode || "PENDING"}
                       </span>
                       {supplier.auditReferenceNo && (
                         <span className="text-[9px] font-bold text-[#17686F]/70 mt-1">
