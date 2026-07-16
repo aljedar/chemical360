@@ -22,6 +22,11 @@ import { IssueCreditNoteDialog } from "@/components/documents/issue-credit-note-
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
 
+  const admins = await prisma.user.findMany({
+    where: { role: "ADMIN" },
+    select: { id: true, name: true, email: true }
+  })
+
   if (!invoice) {
     notFound()
   }
@@ -99,7 +104,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             />
           )}
           {invoice.type === "PROFORMA" && invoice.status !== "SUPERSEDED" && (
-            <ReviseProformaDialog invoice={invoice} />
+            <ReviseProformaDialog invoice={invoice} admins={admins} />
           )}
           {isTax && invoice.status !== "SUPERSEDED" && invoice.status !== "REVISED" && (
             <>
@@ -110,6 +115,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
               ) : (
                 <SignDocumentDialog 
                   documentType="Invoice"
+                  admins={admins}
                   documentNumber={invoice.invoiceNumber}
                   currentName={invoice.authorizedByName || undefined}
                   currentSignature={invoice.authorizedBySignature || undefined}
