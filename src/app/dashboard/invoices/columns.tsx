@@ -21,10 +21,15 @@ export type InvoiceRow = {
   dueDate: Date | null
   jobOrder?: {
     id: string
+    client?: {
+      name: string
+      clientCode?: string | null
+    } | null
     quotation?: {
       enquiry: {
         client: {
           name: string
+          clientCode?: string | null
         }
       }
     } | null
@@ -34,6 +39,7 @@ export type InvoiceRow = {
     enquiry: {
       client: {
         name: string
+        clientCode?: string | null
       }
     }
   } | null
@@ -52,8 +58,8 @@ export const columns: ColumnDef<InvoiceRow>[] = [
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate">{inv.invoiceNumber}</span>
-            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity truncate">
-                {inv.jobOrder ? `JO-${inv.jobOrder.id.slice(0, 4)}` : inv.quotation ? `QU-${inv.quotation.id.slice(0, 4)}` : "DIRECT"}
+            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 truncate">
+                {inv.jobOrder?.client?.clientCode || inv.jobOrder?.quotation?.enquiry?.client?.clientCode || inv.quotation?.enquiry?.client?.clientCode || "DIRECT"}
             </span>
           </div>
         </div>

@@ -43,8 +43,8 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
           </div>
           <div className="flex flex-col min-w-0">
             <span className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate">{dOrder.doNumber}</span>
-            <span className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mt-1.5 opacity-0 group-hover:opacity-100 transition-opacity truncate">
-                {dOrder.jobOrder?.jobOrderNumber || `JO-${dOrder.jobOrder?.id.slice(0, 8).toUpperCase()}`}
+            <span className="text-[10px] font-bold text-amber-600 uppercase tracking-widest mt-1.5 truncate">
+                {dOrder.jobOrder?.client?.clientCode || dOrder.jobOrder?.quotation?.enquiry?.client?.clientCode || "DIRECT"}
             </span>
           </div>
         </div>
