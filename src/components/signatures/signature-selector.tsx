@@ -59,18 +59,25 @@ export function SignatureSelector({
 
   React.useEffect(() => { setImageError(false) }, [value])
 
+  // Use a ref to store the latest callback to avoid infinite loops
+  const onSignatureChangeRef = React.useRef(onSignatureChange)
+  React.useEffect(() => {
+    onSignatureChangeRef.current = onSignatureChange
+  }, [onSignatureChange])
+
   // Emit the active signature whenever it changes
   React.useEffect(() => {
-    if (!onSignatureChange) return
+    const changeFn = onSignatureChangeRef.current
+    if (!changeFn) return
     
     if (activeTab === "auto") {
-      onSignatureChange(currentAutoSignature)
+      changeFn(currentAutoSignature)
     } else if (activeTab === "draw") {
-      onSignatureChange(drawnSignature)
+      changeFn(drawnSignature)
     } else if (activeTab === "upload") {
-      onSignatureChange(uploadedSignature)
+      changeFn(uploadedSignature)
     }
-  }, [activeTab, currentAutoSignature, drawnSignature, uploadedSignature, onSignatureChange])
+  }, [activeTab, currentAutoSignature, drawnSignature, uploadedSignature])
 
   const clearCanvas = () => {
     sigCanvas.current?.clear()
