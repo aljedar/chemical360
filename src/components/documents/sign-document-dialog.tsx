@@ -8,6 +8,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGr
 import { Label } from "@/components/ui/label"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { PenTool, CheckCircle2, RotateCcw } from "lucide-react"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { toast } from "sonner"
 
 interface SignDocumentDialogProps {
@@ -33,9 +34,8 @@ export function SignDocumentDialog({ documentType, documentNumber, currentName, 
     }
     return ""
   })
-  const selectedAdmin = admins.find((u: any) => u.id === authorizedByUserId)
-  const authorizedName = selectedAdmin?.name || currentName || ""
-  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId}.png` : (currentSignature || null)
+  const authorizedName = authorizedByUserId
+  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId.replace(/ /g, '_')}.png` : (currentSignature || null)
 
   const isSigned = !!currentSignature && status === "ISSUED"
 
@@ -115,39 +115,13 @@ export function SignDocumentDialog({ documentType, documentNumber, currentName, 
         <div className="p-8 space-y-6">
           <div className="space-y-2">
             <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">Authorized Signatory Name</Label>
-            <Select value={authorizedByUserId} onValueChange={setAuthorizedByUserId} disabled={isSigned}>
-              <SelectTrigger className="rounded-xl h-12 bg-slate-50 border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
-                <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
-              </SelectTrigger>
-              <SelectContent>
-                {admins && admins.length > 0 && (
-                  <SelectGroup>
-                    <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
-                    {admins.map((u: any) => (
-                      <SelectItem key={u.id} value={u.id}>
-                        {u.name || u.email}
-                      </SelectItem>
-                    ))}
-                  </SelectGroup>
-                )}
-              </SelectContent>
-            </Select>
-          </div>
-
-          <div className="space-y-2">
-            <Label className="text-xs font-bold uppercase tracking-widest text-slate-500">Signature</Label>
-            {signatureImage ? (
-              <div className="p-6 rounded-2xl bg-slate-50 border border-slate-100 flex justify-center h-32">
-                <img src={signatureImage} alt="Signature" className="h-full object-contain mix-blend-multiply" />
-              </div>
-            ) : (
-              <div className="border-2 border-dashed border-slate-200 rounded-2xl overflow-hidden bg-slate-50/50 h-32 flex items-center justify-center">
-                <div className="text-center space-y-2 opacity-30">
-                  <PenTool className="h-6 w-6 mx-auto text-[#17686F]" />
-                  <p className="text-[9px] font-black uppercase tracking-widest">Select an approver</p>
-                </div>
-              </div>
-            )}
+            <SignatureSelector 
+              value={authorizedByUserId} 
+              onChange={setAuthorizedByUserId} 
+              disabled={isSigned}
+              className="rounded-xl h-12 bg-slate-50 border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
+              placeholder="SELECT AUTHORIZED PERSON..."
+            />
           </div>
 
           {!isSigned && (

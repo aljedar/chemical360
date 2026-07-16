@@ -23,6 +23,7 @@ import {
   TableRow,
 } from "@/components/ui/table"
 import { createPurchaseOrder, updatePurchaseOrder } from "@/app/actions/procurement"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { PlusCircle, Trash2, ShoppingBag, ShieldCheck, ArrowRight, Info, Search, X, Check, Activity, CreditCard, Clock, FileText } from "lucide-react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
@@ -560,44 +561,18 @@ export function PurchaseOrderForm({
 
                 <div className="flex flex-col gap-2 flex-1 max-w-md w-full">
                    <div className="flex items-center justify-between gap-4">
-                      <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Authorized By</label>
-                      <input 
-                        type="file" 
-                        id="po-sig" 
-                        className="hidden" 
-                        accept="image/*"
-                        onChange={(e) => {
-                          const file = e.target.files?.[0]
-                          if (file) {
-                            const reader = new FileReader()
-                            reader.onloadend = () => form.setValue("authorizedBySignature", reader.result as string)
-                            reader.readAsDataURL(file)
-                          }
-                        }}
-                      />
-                      <label htmlFor="po-sig" className="text-[8px] font-black text-[#17686F] uppercase tracking-widest cursor-pointer hover:underline underline-offset-4">
-                        {form.watch("authorizedBySignature") ? "Change Signature" : "Upload Registry Signature"}
-                      </label>
+                      <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Authorized By (Signee Name)</label>
                    </div>
                    <div className="relative group">
-                      <input 
-                        {...form.register("authorizedBy")}
-                        list="users-list-po"
-                        className="rounded-xl h-11 bg-slate-50 border border-slate-100 text-[11px] font-bold px-4 w-full focus:ring-1 ring-[#17686F]/20 outline-none"
+                      <SignatureSelector 
+                        value={form.watch("authorizedBy") || ""} 
+                        onChange={(val: string) => {
+                          form.setValue("authorizedBy", val)
+                          form.setValue("authorizedBySignature", `/signatures/${val.replace(/ /g, '_')}.png`)
+                        }} 
+                        className="bg-slate-50 border-slate-100 h-11 text-[11px] font-bold"
                         placeholder="NAME TO SIGN..."
                       />
-                      <datalist id="users-list-po">
-                        {users.map((u: any) => {
-                          const fullName = u.name
-                          return fullName ? <option key={u.id} value={fullName} /> : null
-                        })}
-                      </datalist>
-                      {form.watch("authorizedBySignature") && (
-                        <div className="absolute top-1/2 -translate-y-1/2 right-2 flex items-center bg-white px-2 py-1 rounded-lg border border-slate-100 shadow-sm">
-                           {/* eslint-disable-next-line @next/next/no-img-element */}
-                           <img src={form.watch("authorizedBySignature")} className="h-5 w-auto mix-blend-multiply" alt="Sig" />
-                        </div>
-                      )}
                    </div>
                 </div>
              </div>

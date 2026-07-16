@@ -5,6 +5,7 @@ import * as React from "react"
 import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -491,51 +492,13 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                         <FormItem className="space-y-2">
                           <div className="flex items-center justify-between">
                             <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By</FormLabel>
-                            <div className="relative">
-                              <input 
-                                type="file" 
-                                className="hidden" 
-                                id="prepared-sig-inv" 
-                                accept="image/*"
-                                onChange={(e) => {
-                                  const file = e.target.files?.[0];
-                                  if (file) {
-                                    const reader = new FileReader();
-                                    reader.onloadend = () => {
-                                      form.setValue('preparedBySignature', reader.result as string);
-                                    };
-                                    reader.readAsDataURL(file);
-                                  }
-                                }}
-                              />
-                              <label htmlFor="prepared-sig-inv" className="text-[9px] font-black text-[#17686F] uppercase tracking-widest cursor-pointer hover:underline">
-                                {form.watch('preparedBySignature') ? "Change Signature" : "Upload Signature"}
-                              </label>
-                            </div>
                           </div>
                           <FormControl>
-                              <div className="relative group">
-                                <Select onValueChange={field.onChange} defaultValue={field.value}>
-                                  <SelectTrigger className={cn(inputStyle, "bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F] pr-20")}>
-                                    <SelectValue placeholder="SELECT SIGNEE..." />
-                                  </SelectTrigger>
-                                  <SelectContent>
-                                    {employees.map(u => {
-                                      const fullName = [u.name, u.lastName].filter(Boolean).join(" ");
-                                      return fullName ? (
-                                        <SelectItem key={u.id} value={fullName}>
-                                          {fullName}
-                                        </SelectItem>
-                                      ) : null;
-                                    })}
-                                  </SelectContent>
-                                </Select>
-                                {form.watch('preparedBySignature') && (
-                                  <div className="absolute right-8 top-1/2 -translate-y-1/2 pointer-events-none">
-                                    <img src={form.watch('preparedBySignature')} alt="Signature" className="h-6 w-auto mix-blend-multiply" />
-                                  </div>
-                                )}
-                              </div>
+                              <SignatureSelector 
+                                value={field.value || ""} 
+                                onChange={field.onChange} 
+                                className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
+                              />
                           </FormControl>
                           <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
                         </FormItem>

@@ -30,6 +30,7 @@ import {
   signQuotationRevision,
   updateQuotationClientResponse
 } from "@/app/actions/quotation"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { toast } from "sonner"
 import Link from "next/link"
 
@@ -62,14 +63,12 @@ export function QuotationWorkflowActions({
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
   const [approveComments, setApproveComments] = useState("")
   const [preparedByUserId, setPreparedByUserId] = useState("")
-  const selectedPreparedAdmin = admins.find(a => a.id === preparedByUserId)
-  const preparedByName = selectedPreparedAdmin?.name || ""
-  const signatureImage = preparedByUserId ? `/signatures/${preparedByUserId}.png` : null
+  const preparedByName = preparedByUserId
+  const signatureImage = preparedByUserId ? `/signatures/${preparedByUserId.replace(/ /g, '_')}.png` : null
 
   const [authorizedByUserId, setAuthorizedByUserId] = useState("")
-  const selectedAuthorizedAdmin = admins.find(a => a.id === authorizedByUserId)
-  const authorizedName = selectedAuthorizedAdmin?.name || ""
-  const authorizedSignatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId}.png` : null
+  const authorizedByName = authorizedByUserId
+  const authorizedSignatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId.replace(/ /g, '_')}.png` : null
   const [isClientResponseDialogOpen, setIsClientResponseDialogOpen] = useState(false)
   const [clientResponse, setClientResponse] = useState<"APPROVED" | "REJECTED">("APPROVED")
   const [clientPoNumber, setClientPoNumber] = useState("")
@@ -94,7 +93,7 @@ export function QuotationWorkflowActions({
   }
 
   const handleApprove = () => {
-    if (!authorizedName) {
+    if (!authorizedByName) {
       toast.error("Authorized person name is required")
       return
     }
@@ -102,7 +101,7 @@ export function QuotationWorkflowActions({
       toast.error("Signature image is required for approval")
       return
     }
-    handleAction(() => approveQuotation(quotationId, approveComments, authorizedName, authorizedSignatureImage), "Quotation approved")
+    handleAction(() => approveQuotation(quotationId, approveComments, authorizedByName, authorizedSignatureImage), "Quotation approved")
     setIsApproveDialogOpen(false)
   }
 
@@ -153,37 +152,12 @@ export function QuotationWorkflowActions({
                 <div className="space-y-6">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By (Signee Name)</Label>
-                    <Select value={preparedByUserId} onValueChange={setPreparedByUserId}>
-                      <SelectTrigger className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
-                        <SelectValue placeholder="SELECT SIGNEE..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {admins && admins.length > 0 && (
-                          <SelectGroup>
-                            <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
-                            {admins.map(admin => (
-                              <SelectItem key={admin.id} value={admin.id}>
-                                {admin.name || admin.email}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        )}
-                      </SelectContent>
-                    </Select>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Your Signature</Label>
-                    <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden relative">
-                       {signatureImage ? (
-                         <img src={signatureImage || undefined} alt="Signature" className="h-[90%] w-auto object-contain mix-blend-multiply" />
-                       ) : (
-                         <div className="text-center space-y-2 opacity-30">
-                           <Info className="h-6 w-6 mx-auto text-[#17686F]" />
-                           <p className="text-[9px] font-black uppercase tracking-widest">Select a signee to view signature</p>
-                         </div>
-                       )}
-                    </div>
+                    <SignatureSelector 
+                      value={preparedByUserId} 
+                      onChange={setPreparedByUserId} 
+                      className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
+                      placeholder="SELECT SIGNEE..."
+                    />
                   </div>
 
                   <Button 
@@ -242,23 +216,12 @@ export function QuotationWorkflowActions({
                 <div className="space-y-6">
                   <div className="space-y-2">
                     <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By (Signee Name)</Label>
-                    <Select value={preparedByUserId} onValueChange={setPreparedByUserId}>
-                      <SelectTrigger className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
-                        <SelectValue placeholder="SELECT SIGNEE..." />
-                      </SelectTrigger>
-                      <SelectContent>
-                        {admins && admins.length > 0 && (
-                          <SelectGroup>
-                            <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
-                            {admins.map(admin => (
-                              <SelectItem key={admin.id} value={admin.id}>
-                                {admin.name || admin.email}
-                              </SelectItem>
-                            ))}
-                          </SelectGroup>
-                        )}
-                      </SelectContent>
-                    </Select>
+                    <SignatureSelector 
+                      value={preparedByUserId} 
+                      onChange={setPreparedByUserId} 
+                      className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
+                      placeholder="SELECT SIGNEE..."
+                    />
                   </div>
 
                   <div className="space-y-2">
@@ -319,40 +282,12 @@ export function QuotationWorkflowActions({
                     <div className="space-y-8">
                        <div className="space-y-2">
                           <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Authorized Person Name</Label>
-                           <Select value={authorizedByUserId} onValueChange={setAuthorizedByUserId}>
-                             <SelectTrigger className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
-                               <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
-                             </SelectTrigger>
-                             <SelectContent>
-                               {admins && admins.length > 0 && (
-                                 <SelectGroup>
-                                   <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
-                                   {admins.map(admin => (
-                                     <SelectItem key={admin.id} value={admin.id}>
-                                       {admin.name || admin.email}
-                                     </SelectItem>
-                                   ))}
-                                 </SelectGroup>
-                               )}
-                             </SelectContent>
-                           </Select>
-                       </div>
-
-                       <div className="space-y-4">
-                         <div className="flex items-center justify-between ml-1">
-                           <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Digital Signature</Label>
-                         </div>
-                         <div className="h-32 w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden transition-all hover:bg-slate-50">
-                           {authorizedSignatureImage ? (
-                             /* eslint-disable-next-line @next/next/no-img-element */
-                             <img src={authorizedSignatureImage || undefined} alt="Preview" className="h-[90%] w-auto object-contain mix-blend-multiply" />
-                           ) : (
-                             <div className="text-center space-y-2 opacity-30">
-                               <Plus className="h-6 w-6 mx-auto text-[#17686F]" />
-                               <p className="text-[9px] font-black uppercase tracking-widest">Connect Signature Node</p>
-                             </div>
-                           )}
-                         </div>
+                           <SignatureSelector 
+                             value={authorizedByUserId} 
+                             onChange={setAuthorizedByUserId} 
+                             className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
+                             placeholder="SELECT AUTHORIZED PERSON..."
+                           />
                        </div>
 
                        <div className="space-y-2">
@@ -368,7 +303,7 @@ export function QuotationWorkflowActions({
                        <div className="flex flex-col gap-3 pt-4">
                          <Button 
                            onClick={handleApprove} 
-                           disabled={isPending || !authorizedName || !authorizedSignatureImage} 
+                           disabled={isPending || !authorizedByName || !authorizedSignatureImage} 
                            className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0"
                          >
                            {isPending ? "Syncing protocol..." : "Authorize & Set Approved"}
