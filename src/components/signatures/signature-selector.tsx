@@ -166,7 +166,7 @@ export function SignatureSelector({
               </div>
             </TabsContent>
 
-            <TabsContent value="draw" className={cn("mt-0", activeTab !== "draw" && "hidden")} forceMount>
+            <TabsContent value="draw" className="mt-0">
               <div className="space-y-3">
                 <div className={cn(
                   "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative",
