@@ -1,3 +1,4 @@
+"use client"
 import * as React from "react"
 import {
   Select,
@@ -8,6 +9,12 @@ import {
 } from "@/components/ui/select"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Button } from "@/components/ui/button"
+import { Upload, PenTool, Image as ImageIcon, Eraser, Check } from "lucide-react"
+import dynamic from 'next/dynamic'
+
+const SignatureCanvas = dynamic(() => import('react-signature-canvas'), { ssr: false })
 
 export const OFFICIAL_SIGNATORIES = [
   "Raphael Constantine",
@@ -19,6 +26,7 @@ export const OFFICIAL_SIGNATORIES = [
 interface SignatureSelectorProps {
   value: string
   onChange: (value: string) => void
+  onSignatureChange?: (base64: string | null) => void
   disabled?: boolean
   className?: string
   placeholder?: string
@@ -30,58 +38,201 @@ interface SignatureSelectorProps {
 export function SignatureSelector({ 
   value, 
   onChange, 
+  onSignatureChange,
   disabled, 
   className, 
   placeholder = "SELECT SIGNEE...",
-  label,
-  previewLabel,
+  label = "Signatory Name",
+  previewLabel = "Signature Preview",
   largePreview = false
 }: SignatureSelectorProps) {
-  const signatureImage = value ? `/signatures/${value.replace(/ /g, '_')}.png` : null
+  const [activeTab, setActiveTab] = React.useState("auto")
+  const sigCanvas = React.useRef<any>(null)
+  const fileInputRef = React.useRef<HTMLInputElement>(null)
+  
+  const [drawnSignature, setDrawnSignature] = React.useState<string | null>(null)
+  const [uploadedSignature, setUploadedSignature] = React.useState<string | null>(null)
+
+  // Current auto signature
+  const currentAutoSignature = value ? `/signatures/${value.replace(/ /g, '_')}.png` : null
+
+  // Emit the active signature whenever it changes
+  React.useEffect(() => {
+    if (!onSignatureChange) return
+    
+    if (activeTab === "auto") {
+      onSignatureChange(currentAutoSignature)
+    } else if (activeTab === "draw") {
+      onSignatureChange(drawnSignature)
+    } else if (activeTab === "upload") {
+      onSignatureChange(uploadedSignature)
+    }
+  }, [activeTab, currentAutoSignature, drawnSignature, uploadedSignature, onSignatureChange])
+
+  const clearCanvas = () => {
+    sigCanvas.current?.clear()
+    setDrawnSignature(null)
+  }
+
+  const handleEndDrawing = () => {
+    if (sigCanvas.current) {
+      setDrawnSignature(sigCanvas.current.getTrimmedCanvas().toDataURL('image/png'))
+    }
+  }
+
+  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (file) {
+      const reader = new FileReader()
+      reader.onload = (event) => {
+        setUploadedSignature(event.target?.result as string)
+      }
+      reader.readAsDataURL(file)
+    }
+  }
 
   return (
-    <div className={cn("w-full", largePreview ? "flex flex-col gap-4" : "grid grid-cols-2 gap-4")}>
-      {/* Selector Column */}
-      <div className="space-y-2 flex flex-col w-full">
-        {label && <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{label}</Label>}
-        <div className="relative group w-full flex-1">
-          <Select onValueChange={onChange} value={value} disabled={disabled}>
-            <SelectTrigger className={cn("bg-white border-slate-200 h-11 text-xs font-bold text-[#1D3534] focus:ring-1 focus:ring-[#17686F]/20 w-full", className)}>
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent>
-              {OFFICIAL_SIGNATORIES.map(name => (
-                <SelectItem key={name} value={name}>
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+    <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
+      {/* LEFT COLUMN: Input Control */}
+      <div className="space-y-4">
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{label}</Label>
+          <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+            <TabsList className="grid w-full grid-cols-3 h-12 rounded-xl mb-4 p-1 bg-slate-100">
+              <TabsTrigger value="auto" className="rounded-lg text-[10px] font-bold uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-[#17686F] data-[state=active]:shadow-sm transition-all h-full">
+                Auto
+              </TabsTrigger>
+              <TabsTrigger value="upload" className="rounded-lg text-[10px] font-bold uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-[#17686F] data-[state=active]:shadow-sm transition-all h-full">
+                Upload
+              </TabsTrigger>
+              <TabsTrigger value="draw" className="rounded-lg text-[10px] font-bold uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-[#17686F] data-[state=active]:shadow-sm transition-all h-full">
+                Draw
+              </TabsTrigger>
+            </TabsList>
+
+            <TabsContent value="auto" className="mt-0">
+              <Select value={value} onValueChange={onChange} disabled={disabled}>
+                <SelectTrigger className={cn("w-full transition-all focus:ring-[#17686F]/20", className)}>
+                  <SelectValue placeholder={placeholder} />
+                </SelectTrigger>
+                <SelectContent className="border-slate-100 rounded-xl shadow-xl">
+                  {OFFICIAL_SIGNATORIES.map((name) => (
+                    <SelectItem 
+                      key={name} 
+                      value={name}
+                      className="text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer"
+                    >
+                      {name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </TabsContent>
+
+            <TabsContent value="upload" className="mt-0">
+              <div className="flex flex-col gap-3">
+                <input 
+                  type="file" 
+                  accept="image/*" 
+                  className="hidden" 
+                  ref={fileInputRef}
+                  onChange={handleFileUpload}
+                />
+                <Button 
+                  type="button"
+                  variant="outline" 
+                  className={cn("w-full gap-2 transition-all hover:bg-slate-50", className)}
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={disabled}
+                >
+                  <Upload className="h-4 w-4" />
+                  {uploadedSignature ? "Change Image" : "Upload Image"}
+                </Button>
+                {uploadedSignature && (
+                  <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-2 rounded-lg">
+                    <Check className="h-3 w-3" /> Image Uploaded
+                  </div>
+                )}
+              </div>
+            </TabsContent>
+
+            <TabsContent value="draw" className="mt-0">
+              <div className="space-y-3">
+                <div className={cn(
+                  "w-full rounded-xl border border-slate-200 bg-white overflow-hidden relative",
+                  largePreview ? "h-40" : "h-32"
+                )}>
+                  <SignatureCanvas 
+                    // @ts-ignore
+                    ref={sigCanvas}
+                    onEnd={handleEndDrawing}
+                    canvasProps={{
+                      className: 'w-full h-full absolute inset-0 cursor-crosshair'
+                    }}
+                    backgroundColor="transparent"
+                    penColor="#000000"
+                  />
+                  {!drawnSignature && (
+                    <div className="absolute inset-0 pointer-events-none flex items-center justify-center">
+                      <span className="text-slate-200 text-sm font-medium opacity-50 flex items-center gap-2">
+                        <PenTool className="h-4 w-4" /> Sign Here
+                      </span>
+                    </div>
+                  )}
+                </div>
+                <div className="flex justify-end">
+                  <Button 
+                    type="button"
+                    variant="ghost" 
+                    size="sm" 
+                    onClick={clearCanvas}
+                    className="h-8 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-500 hover:text-red-600 hover:bg-red-50 rounded-lg gap-1.5"
+                    disabled={disabled}
+                  >
+                    <Eraser className="h-3.5 w-3.5" /> Clear
+                  </Button>
+                </div>
+              </div>
+            </TabsContent>
+          </Tabs>
         </div>
       </div>
 
-      {/* Preview Column */}
-      <div className="space-y-2 flex flex-col w-full">
-        {previewLabel && <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{previewLabel}</Label>}
+      {/* RIGHT COLUMN: Preview Control */}
+      <div className="space-y-2">
+        <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{previewLabel}</Label>
         <div className={cn(
-          "rounded-xl border border-dashed border-slate-200 bg-slate-50/50 flex items-center justify-center overflow-hidden transition-all w-full flex-1",
-          largePreview ? "h-32" : (className?.includes("h-10") ? "h-10" : (className?.includes("h-14") ? "h-14" : "h-11"))
+          "w-full bg-slate-50/50 rounded-2xl border border-dashed border-slate-200 flex items-center justify-center overflow-hidden relative transition-all duration-300",
+          largePreview ? "h-40" : "h-32"
         )}>
-          {signatureImage ? (
-            /* eslint-disable-next-line @next/next/no-img-element */
-            <img 
-              src={signatureImage} 
-              alt="Signature" 
-              className={cn("w-auto object-contain mix-blend-multiply", largePreview ? "h-[90%]" : "h-[80%]")} 
-              onError={(e) => {
-                (e.target as HTMLImageElement).style.display = 'none'
-              }}
-            />
-          ) : (
-             <div className="text-center space-y-2 opacity-30 flex flex-col items-center justify-center h-full w-full">
-               <p className="text-[9px] font-black uppercase tracking-widest px-2 text-center text-slate-400">Preview</p>
-             </div>
-          )}
+          {activeTab === "auto" ? (
+            currentAutoSignature ? (
+              <img src={currentAutoSignature} alt="Signature" className="h-full w-full object-contain p-4 mix-blend-multiply" />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-slate-300">
+                <ImageIcon className="h-8 w-8 opacity-20" />
+                <span className="text-[10px] font-bold uppercase tracking-widest opacity-50">No Selection</span>
+              </div>
+            )
+          ) : activeTab === "upload" ? (
+            uploadedSignature ? (
+              <img src={uploadedSignature} alt="Signature" className="h-full w-full object-contain p-4 mix-blend-multiply" />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-slate-300">
+                <ImageIcon className="h-8 w-8 opacity-20" />
+                <span className="text-[10px] font-bold uppercase tracking-widest opacity-50">Upload Pending</span>
+              </div>
+            )
+          ) : activeTab === "draw" ? (
+            drawnSignature ? (
+              <img src={drawnSignature} alt="Signature" className="h-full w-full object-contain p-4 mix-blend-multiply" />
+            ) : (
+              <div className="flex flex-col items-center gap-2 text-slate-300">
+                <PenTool className="h-8 w-8 opacity-20" />
+                <span className="text-[10px] font-bold uppercase tracking-widest opacity-50">Draw Signature</span>
+              </div>
+            )
+          ) : null}
         </div>
       </div>
     </div>

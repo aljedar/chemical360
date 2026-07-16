@@ -64,11 +64,11 @@ export function QuotationWorkflowActions({
   const [approveComments, setApproveComments] = useState("")
   const [preparedByUserId, setPreparedByUserId] = useState("")
   const preparedByName = preparedByUserId
-  const signatureImage = preparedByUserId ? `/signatures/${preparedByUserId.replace(/ /g, '_')}.png` : null
+  const [signatureImage, setSignatureImage] = useState<string | null>(null)
 
   const [authorizedByUserId, setAuthorizedByUserId] = useState("")
   const authorizedByName = authorizedByUserId
-  const authorizedSignatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId.replace(/ /g, '_')}.png` : null
+  const [authorizedSignatureImage, setAuthorizedSignatureImage] = useState<string | null>(null)
   const [isClientResponseDialogOpen, setIsClientResponseDialogOpen] = useState(false)
   const [clientResponse, setClientResponse] = useState<"APPROVED" | "REJECTED">("APPROVED")
   const [clientPoNumber, setClientPoNumber] = useState("")
@@ -155,8 +155,12 @@ export function QuotationWorkflowActions({
                     <SignatureSelector 
                       value={preparedByUserId} 
                       onChange={setPreparedByUserId} 
+                      onSignatureChange={(val) => setSignatureImage(val || "")}
                       className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
                       placeholder="SELECT SIGNEE..."
+                      label="Prepared By (Signee Name)"
+                      previewLabel="Signature Preview"
+                      largePreview={true}
                     />
                   </div>
 
@@ -219,6 +223,7 @@ export function QuotationWorkflowActions({
                     <SignatureSelector 
                       value={preparedByUserId} 
                       onChange={setPreparedByUserId} 
+                      onSignatureChange={(val) => setSignatureImage(val || "")}
                       className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
                       placeholder="SELECT SIGNEE..."
                     />

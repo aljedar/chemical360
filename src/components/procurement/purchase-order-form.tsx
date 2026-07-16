@@ -564,12 +564,12 @@ export function PurchaseOrderForm({
                            value={form.watch("authorizedBy") || ""} 
                            onChange={(val: string) => {
                              form.setValue("authorizedBy", val)
-                             form.setValue("authorizedBySignature", `/signatures/${val.replace(/ /g, '_')}.png`)
                            }} 
-                           className="bg-slate-50 border-slate-100 h-11 text-[11px] font-bold"
-                           placeholder="NAME TO SIGN..."
-                           label="Authorized By (Signee Name)"
-                           previewLabel="Digital Signature"
+                           onSignatureChange={(val) => form.setValue("authorizedBySignature", val || "")}
+                           className="h-14 rounded-xl border border-slate-200 bg-white shadow-sm"
+                           label="Authorized By (Manager)"
+                           previewLabel="Authorized Signature"
+                           largePreview={true}
                          />
                 </div>
              </div>

@@ -35,7 +35,7 @@ export function SignDocumentDialog({ documentType, documentNumber, currentName, 
     return ""
   })
   const authorizedName = authorizedByUserId
-  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId.replace(/ /g, '_')}.png` : (currentSignature || null)
+  const [signatureImage, setSignatureImage] = useState<string | null>(currentSignature || null)
 
   const isSigned = !!currentSignature && status === "ISSUED"
 
@@ -117,6 +117,7 @@ export function SignDocumentDialog({ documentType, documentNumber, currentName, 
             <SignatureSelector 
               value={authorizedByUserId} 
               onChange={setAuthorizedByUserId} 
+              onSignatureChange={(val) => setSignatureImage(val)}
               disabled={isSigned}
               className="rounded-xl h-12 bg-slate-50 border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
               placeholder="SELECT AUTHORIZED PERSON..."
