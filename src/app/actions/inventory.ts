@@ -31,6 +31,7 @@ export async function processGRN(data: {
   grnNumber: string
   poId: string
   invoiceNumber: string
+  receivedBy: string
   items: {
     poItemId: string
     itemId: string
@@ -46,6 +47,7 @@ export async function processGRN(data: {
           grnNumber: data.grnNumber,
           poId: data.poId,
           invoiceNumber: data.invoiceNumber,
+          receivedBy: data.receivedBy,
           items: {
             create: data.items.map(item => ({
               poItemId: item.poItemId,
