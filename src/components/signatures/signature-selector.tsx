@@ -114,9 +114,29 @@ export function SignatureSelector({
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
       {/* LEFT COLUMN: Input Control */}
-      <div className="space-y-4">
+      <div className="space-y-5">
         <div className="space-y-2">
-          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{label}</Label>
+          {label && <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{label}</Label>}
+          <Select value={value} onValueChange={onChange} disabled={disabled}>
+            <SelectTrigger className={cn("w-full transition-all focus:ring-[#17686F]/20", className)}>
+              <SelectValue placeholder={placeholder} />
+            </SelectTrigger>
+            <SelectContent className="border-slate-100 rounded-xl shadow-xl">
+              {OFFICIAL_SIGNATORIES.map((name) => (
+                <SelectItem 
+                  key={name} 
+                  value={name}
+                  className="text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer"
+                >
+                  {name}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        </div>
+
+        <div className="space-y-2">
+          <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Signature Method</Label>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
             <TabsList className="grid w-full grid-cols-3 h-12 rounded-xl mb-4 p-1 bg-slate-100">
               <TabsTrigger value="auto" className="rounded-lg text-[10px] font-bold uppercase tracking-widest data-[state=active]:bg-white data-[state=active]:text-[#17686F] data-[state=active]:shadow-sm transition-all h-full">
@@ -131,22 +151,9 @@ export function SignatureSelector({
             </TabsList>
 
             <TabsContent value="auto" className="mt-0">
-              <Select value={value} onValueChange={onChange} disabled={disabled}>
-                <SelectTrigger className={cn("w-full transition-all focus:ring-[#17686F]/20", className)}>
-                  <SelectValue placeholder={placeholder} />
-                </SelectTrigger>
-                <SelectContent className="border-slate-100 rounded-xl shadow-xl">
-                  {OFFICIAL_SIGNATORIES.map((name) => (
-                    <SelectItem 
-                      key={name} 
-                      value={name}
-                      className="text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer"
-                    >
-                      {name}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="flex items-center gap-2 text-[10px] font-bold text-emerald-600 bg-emerald-50 px-3 py-3 rounded-xl border border-emerald-100/50">
+                <Check className="h-3.5 w-3.5" /> {value ? "Auto-loading from profile" : "Select a signee above"}
+              </div>
             </TabsContent>
 
             <TabsContent value="upload" className="mt-0">

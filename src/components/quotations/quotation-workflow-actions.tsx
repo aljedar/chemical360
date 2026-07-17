@@ -290,8 +290,10 @@ export function QuotationWorkflowActions({
                            <SignatureSelector 
                              value={authorizedByUserId} 
                              onChange={setAuthorizedByUserId} 
+                             onSignatureChange={(val) => setAuthorizedSignatureImage(val || "")}
                              className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
                              placeholder="SELECT AUTHORIZED PERSON..."
+                             label=""
                            />
                        </div>
 

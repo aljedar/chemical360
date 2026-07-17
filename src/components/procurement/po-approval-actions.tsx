@@ -33,7 +33,7 @@ export function POApprovalActions({
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
   const [authorizedByUserId, setAuthorizedByUserId] = useState("")
   const authorizedName = authorizedByUserId
-  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId.replace(/ /g, '_')}.png` : null
+  const [signatureImage, setSignatureImage] = useState<string | null>(null)
   const [isRejectDialogOpen, setIsRejectDialogOpen] = useState(false)
   const [rejectReason, setRejectReason] = useState("")
 
@@ -98,6 +98,7 @@ export function POApprovalActions({
                   <SignatureSelector 
                     value={authorizedByUserId} 
                     onChange={setAuthorizedByUserId} 
+                    onSignatureChange={(val) => setSignatureImage(val || "")}
                     className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
                     placeholder="SELECT AUTHORIZED PERSON..."
                     label="Authorized Manager Name"
