@@ -27,6 +27,7 @@ export default async function ProcurementPage() {
       s.class as "supplierClass",
       s."supplierCode" as "supplierCode",
       c.name as "clientName",
+      jo."jobOrderNumber" as "jobOrderNumber",
       (SELECT g."grnNumber" FROM "GoodsReceiptNotice" g WHERE g."poId" = po.id LIMIT 1) as "grnNumber"
     FROM "PurchaseOrder" po
     LEFT JOIN "Supplier" s ON po."supplierId" = s.id
@@ -43,6 +44,7 @@ export default async function ProcurementPage() {
     supplier: { name: po.supplierName, country: po.supplierCountry, class: po.supplierClass, supplierCode: po.supplierCode },
     jobOrder: po.jobOrderId ? {
       id: po.jobOrderId,
+      jobOrderNumber: po.jobOrderNumber,
       quotation: { enquiry: { client: { name: po.clientName } } }
     } : null,
     grnNumber: po.grnNumber

@@ -28,6 +28,7 @@ export type PurchaseOrderRow = {
   } | null
   jobOrder: {
     id: string
+    jobOrderNumber?: string
     quotation: {
       enquiry: {
         client: {
@@ -110,8 +111,8 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
     cell: ({ row }) => {
       const po = row.original
       const type = po.type
-      const joId = po.jobOrder?.id.slice(0, 8).toUpperCase() || "N/A"
-      const clientName = po.jobOrder?.quotation.enquiry.client.name || "N/A"
+      const joId = po.jobOrder?.jobOrderNumber || (po.jobOrder?.id ? `JO-${po.jobOrder.id.slice(0, 8).toUpperCase()}` : "N/A")
+      const clientName = po.jobOrder?.quotation?.enquiry?.client?.name || "N/A"
       
       return (
         <div className="flex flex-col gap-1.5 py-1">
@@ -121,7 +122,7 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
               type === "MRO" ? "bg-amber-50 text-amber-600" :
               "bg-slate-50 text-slate-600"
             }`}>
-              {type === "JOB_ORDER" ? `JO-${joId}` : type}
+              {type === "JOB_ORDER" ? joId : type}
             </Badge>
           </div>
           {type === "JOB_ORDER" && (
