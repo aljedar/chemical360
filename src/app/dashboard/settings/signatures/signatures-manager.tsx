@@ -63,7 +63,7 @@ export function SignaturesManager({ users }: { users: any[] }) {
               {/* Try to load the image. Fallback using object-error or similar could be complex, 
                   so we just assume it exists if uploaded, otherwise broken image alt shows */}
               <img 
-                src={`/signatures/${user.id}.png?t=${cacheBuster}`} 
+                src={user.signatureUrl || `/signatures/${user.id}.png?t=${cacheBuster}`} 
                 alt={`${user.name} signature`}
                 className="max-h-full max-w-full object-contain mix-blend-multiply opacity-80"
                 onError={(e) => {

@@ -361,6 +361,11 @@ export async function updateInvoiceStatus(id: string, status: string) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
 
+  const existing = await prisma.invoice.findUnique({ where: { id }, select: { status: true } });
+  if (existing && (existing.status === "PAID" || existing.status === "PARTIAL")) {
+    throw new Error("Cannot manually modify the status of an invoice that has applied payments. Status is locked.");
+  }
+
   const invoice = await prisma.invoice.update({
     where: { id },
     data: { status },
@@ -403,6 +408,11 @@ export async function updateInvoiceStatus(id: string, status: string) {
 export async function deleteInvoice(id: string) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
+
+  const existing = await prisma.invoice.findUnique({ where: { id }, select: { status: true, amountPaid: true } });
+  if (existing && (existing.status === "PAID" || existing.status === "PARTIAL" || existing.amountPaid > 0)) {
+    throw new Error("Cannot delete an invoice that has applied payments. Please process a formal reversal or issue a Credit Note.");
+  }
 
   await prisma.$transaction(async (tx) => {
     // Find if there is a Journal Entry auto-generated for this invoice
@@ -514,6 +524,11 @@ export async function handleInvoiceUpdateAction(invoiceId: string, status: strin
 export async function signInvoice(id: string, data: { authorizedByName: string; authorizedBySignature: string }) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
+
+  const existing = await prisma.invoice.findUnique({ where: { id }, select: { status: true } });
+  if (existing && (existing.status === "PAID" || existing.status === "PARTIAL")) {
+    throw new Error("Cannot sign an invoice that has already been paid or partially paid.");
+  }
 
   try {
     const updated = await prisma.invoice.update({

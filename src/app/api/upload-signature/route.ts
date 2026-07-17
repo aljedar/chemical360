@@ -1,9 +1,8 @@
 import { NextResponse } from 'next/server'
-import { writeFile, mkdir } from 'fs/promises'
-import { join } from 'path'
-import { existsSync } from 'fs'
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { put } from '@vercel/blob'
+import { prisma } from '@/lib/prisma'
 
 export async function POST(request: Request) {
   try {
@@ -30,24 +29,30 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: 'Unauthorized' }, { status: 403 })
     }
 
-    const bytes = await file.arrayBuffer()
-    const buffer = Buffer.from(bytes)
-
-    const signaturesDir = join(process.cwd(), 'public', 'signatures')
-    
-    // Ensure directory exists
-    if (!existsSync(signaturesDir)) {
-      await mkdir(signaturesDir, { recursive: true })
+    // Validation: Check file type
+    if (!file.type.startsWith('image/')) {
+      return NextResponse.json({ success: false, error: 'Invalid file type. Only images are allowed.' }, { status: 400 })
     }
 
-    // Save as [userId].png, assuming it's an image.
-    // E.g. user_raphael.png
-    const fileName = `${userId}.png`
-    const path = join(signaturesDir, fileName)
+    // Validation: Check file size (<= 1MB)
+    const MAX_SIZE_MB = 1
+    if (file.size > MAX_SIZE_MB * 1024 * 1024) {
+      return NextResponse.json({ success: false, error: `File size exceeds ${MAX_SIZE_MB}MB limit.` }, { status: 400 })
+    }
 
-    await writeFile(path, buffer)
+    // Upload to Vercel Blob
+    const blob = await put(`signatures/${userId}-${Date.now()}-${file.name}`, file, {
+      access: 'public',
+      contentType: file.type
+    })
 
-    return NextResponse.json({ success: true, fileName })
+    // Save the returned Blob URL to the database
+    await prisma.user.update({
+      where: { id: userId },
+      data: { signatureUrl: blob.url }
+    })
+
+    return NextResponse.json({ success: true, fileName: blob.url, url: blob.url })
   } catch (error: any) {
     console.error('Error uploading signature:', error)
     return NextResponse.json({ success: false, error: error.message }, { status: 500 })

@@ -40,6 +40,7 @@ model User {
   emailVerified    DateTime?
   hashedPassword   String?
   image            String?
+  signatureUrl     String?
   role             String        @default("ADMIN")
   accounts         Account[]
   receivedMessages ChatMessage[] @relation("ReceivedMessages")

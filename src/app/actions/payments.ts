@@ -57,6 +57,7 @@ export async function recordPaymentReceipt(data: {
   });
 
   if (!invoice) throw new Error("Invoice not found");
+  if (invoice.status === "PAID") throw new Error("This invoice has already been fully paid. Cannot apply further payments.");
 
   // ── Resolve clientId from chain ───────────────────────────────────────────
   const clientId =
