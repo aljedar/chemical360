@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { revalidatePath } from "next/cache"
 
-export async function updateSequenceConfig(id: string, data: { prefix?: string; includeYear?: boolean; yearFormat?: string | null; padLength?: number; resetPeriod?: string }) {
+export async function updateSequenceConfig(id: string, data: { prefix?: string; includeYear?: boolean; yearFormat?: string | null; padLength?: number; resetPeriod?: string; currentValue?: number }) {
   const session = await getServerSession(authOptions)
   if (!session || (session.user as any).role !== "ADMIN") throw new Error("Unauthorized")
 

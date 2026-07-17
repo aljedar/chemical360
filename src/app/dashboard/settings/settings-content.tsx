@@ -376,54 +376,7 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
               </TableHeader>
               <TableBody>
                 {sequences.map(s => (
-                  <TableRow key={s.id}>
-                    <TableCell className="font-medium">{s.label}</TableCell>
-                    <TableCell>
-                      <Input 
-                        defaultValue={s.prefix} 
-                        onBlur={async (e) => {
-                          if (e.target.value !== s.prefix) {
-                            try {
-                              await updateSequenceConfig(s.id, { prefix: e.target.value })
-                              toast.success("Prefix updated")
-                            } catch(err:any) { toast.error(err.message) }
-                          }
-                        }}
-                        className="h-8 w-32"
-                      />
-                    </TableCell>
-                    <TableCell>
-                      <Select defaultValue={s.includeYear ? "yes" : "no"} onValueChange={async (val) => {
-                        try {
-                          await updateSequenceConfig(s.id, { includeYear: val === "yes" })
-                          toast.success("Updated year inclusion")
-                        } catch(err:any) { toast.error(err.message) }
-                      }}>
-                        <SelectTrigger className="w-24 h-8"><SelectValue /></SelectTrigger>
-                        <SelectContent><SelectItem value="yes">Yes</SelectItem><SelectItem value="no">No</SelectItem></SelectContent>
-                      </Select>
-                    </TableCell>
-                    <TableCell>
-                      <Input 
-                        type="number" 
-                        defaultValue={s.padLength} 
-                        onBlur={async (e) => {
-                          const val = parseInt(e.target.value)
-                          if (val !== s.padLength && val > 0) {
-                            try {
-                              await updateSequenceConfig(s.id, { padLength: val })
-                              toast.success("Pad length updated")
-                            } catch(err:any) { toast.error(err.message) }
-                          }
-                        }}
-                        className="h-8 w-20"
-                      />
-                    </TableCell>
-                    <TableCell className="text-right">{s.currentValue}</TableCell>
-                    <TableCell className="text-right">
-                      <Button variant="outline" size="sm" onClick={() => toast.info("To modify currentValue, use database directly to avoid collisions.")}>Info</Button>
-                    </TableCell>
-                  </TableRow>
+                  <SequenceRow key={s.id} s={s} />
                 ))}
               </TableBody>
             </Table>
@@ -631,5 +584,63 @@ function ResetPasswordDialog({ isOpen, onOpenChange, user }: { isOpen: boolean, 
         </form>
       </DialogContent>
     </Dialog>
+  )
+}
+
+function SequenceRow({ s }: { s: Sequence }) {
+  const [loading, setLoading] = React.useState(false)
+  const [prefix, setPrefix] = React.useState(s.prefix)
+  const [includeYear, setIncludeYear] = React.useState(s.includeYear)
+  const [padLength, setPadLength] = React.useState(s.padLength)
+  const [currentValue, setCurrentValue] = React.useState(s.currentValue)
+
+  const hasChanges = prefix !== s.prefix || includeYear !== s.includeYear || padLength !== s.padLength || currentValue !== s.currentValue
+
+  const handleSave = async () => {
+    setLoading(true)
+    try {
+      await updateSequenceConfig(s.id, {
+        prefix,
+        includeYear,
+        padLength,
+        currentValue
+      })
+      toast.success("Sequence saved")
+    } catch(err:any) {
+      toast.error(err.message)
+    } finally {
+      setLoading(false)
+    }
+  }
+
+  return (
+    <TableRow>
+      <TableCell className="font-medium">{s.label}</TableCell>
+      <TableCell>
+        <Input value={prefix} onChange={e => setPrefix(e.target.value)} className="h-8 w-32" />
+      </TableCell>
+      <TableCell>
+        <Select value={includeYear ? "yes" : "no"} onValueChange={(val) => setIncludeYear(val === "yes")}>
+          <SelectTrigger className="w-24 h-8"><SelectValue /></SelectTrigger>
+          <SelectContent><SelectItem value="yes">Yes</SelectItem><SelectItem value="no">No</SelectItem></SelectContent>
+        </Select>
+      </TableCell>
+      <TableCell>
+        <Input type="number" value={padLength} onChange={e => setPadLength(parseInt(e.target.value) || 0)} className="h-8 w-20" />
+      </TableCell>
+      <TableCell className="text-right">
+        <Input type="number" value={currentValue} onChange={e => setCurrentValue(parseInt(e.target.value) || 0)} className="h-8 w-24 ml-auto text-right" />
+      </TableCell>
+      <TableCell className="text-right">
+        <Button 
+          size="sm" 
+          disabled={!hasChanges || loading}
+          onClick={handleSave}
+          className={hasChanges ? "bg-[#17686F] hover:bg-[#17686F]/90 text-white" : ""}
+        >
+          {loading ? "Saving..." : "Save"}
+        </Button>
+      </TableCell>
+    </TableRow>
   )
 }
