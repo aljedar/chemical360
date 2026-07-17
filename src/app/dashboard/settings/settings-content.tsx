@@ -61,7 +61,7 @@ interface SettingsContentProps {
 }
 
 export function SettingsContent({ users, initialSettings, sequences, approvals, auditLogs, initialTab }: SettingsContentProps) {
-  const [activeSection, setActiveSection] = React.useState<string | null>(initialTab || null)
+  const [activeSection, setActiveSection] = React.useState<string | null>(initialTab || "appearance")
   const [settings, setSettings] = React.useState(initialSettings)
   const [isSaving, setIsSaving] = React.useState(false)
 
@@ -78,8 +78,6 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
     { id: "approvals", label: "Approvals", desc: "Multi-level Sign-offs", icon: ShieldCheck, color: "text-rose-500", bg: "bg-rose-50/50", accent: "bg-rose-500" },
     { id: "audit", label: "Audit Logs", desc: "System Tracking", icon: History, color: "text-sky-500", bg: "bg-sky-50/50", accent: "bg-sky-500" }
   ]
-
-  const toggle = (section: string) => setActiveSection(prev => prev === section ? null : section)
 
   const handleSettingChange = (key: string, value: string) => {
     setSettings(prev => ({ ...prev, [key]: value }))
@@ -119,8 +117,8 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
   }
 
   return (
-    <div className="space-y-12 py-8 bg-[#FBFCFD]/50 min-h-screen px-1">
-      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-4">
+    <div className="py-8 bg-[#FBFCFD]/50 min-h-screen px-4 md:px-6">
+      <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-8">
         <div className="space-y-3">
           <div className="flex items-center gap-3">
             <div className="h-1 w-8 bg-gradient-to-r from-[#17686F] to-emerald-400 rounded-full" />
@@ -131,45 +129,50 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
         </div>
       </div>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-        {sections.map((section) => {
-          const isActive = activeSection === section.id
-          return (
-            <div key={section.id} className="perspective-1000">
+      <div className="flex flex-col md:flex-row gap-8 items-start">
+        {/* Sidebar Menu */}
+        <div className="w-full md:w-72 shrink-0 flex flex-col gap-2">
+          {sections.map((section) => {
+            const isActive = activeSection === section.id
+            return (
               <button
-                onClick={() => toggle(section.id)}
+                key={section.id}
+                onClick={() => setActiveSection(section.id)}
                 className={cn(
-                  "w-full text-left p-10 rounded-[3rem] border bg-white transition-all duration-700 relative overflow-hidden group",
+                  "w-full text-left px-5 py-4 rounded-2xl transition-all duration-300 flex items-center gap-4 group relative overflow-hidden",
                   isActive 
-                    ? "border-[#17686F] shadow-[0_40px_80px_-15px_rgba(23,104,111,0.15)] -translate-y-2" 
-                    : "border-slate-50 hover:border-slate-200 hover:shadow-2xl hover:shadow-slate-200/50 hover:-translate-y-2"
+                    ? "bg-white shadow-sm border border-slate-200" 
+                    : "hover:bg-white/50 border border-transparent"
                 )}
               >
-                <div className={cn("absolute -top-4 -right-4 w-32 h-32 blur-[50px] opacity-0 transition-opacity duration-700", isActive ? "opacity-20" : "group-hover:opacity-10", section.accent)} />
-                <div className="relative z-10">
-                  <div className="flex justify-between items-start mb-10">
-                    <div className={cn("h-16 w-16 rounded-[1.5rem] flex items-center justify-center transition-all duration-700 shadow-sm", section.bg, section.color, isActive && "scale-110 shadow-lg shadow-[#17686F]/10 border border-[#17686F]/10")}>
-                      <section.icon className="h-7 w-7 transition-all group-hover:rotate-12" />
-                    </div>
-                    {isActive ? <ChevronDown className="h-6 w-6 text-[#17686F] animate-bounce" /> : <ChevronRight className="h-6 w-6 text-slate-100 group-hover:text-[#17686F] group-hover:translate-x-1 transition-all" />}
-                  </div>
-                  <div className="space-y-2 mb-8">
-                    <h3 className={cn("text-2xl font-black tracking-tighter leading-none transition-colors", isActive ? "text-[#17686F]" : "text-[#1D3534]")}>
-                      {section.label}
-                    </h3>
-                    <p className="text-[10px] font-black uppercase tracking-[0.2em] text-slate-400 opacity-60">
-                      {section.desc}
-                    </p>
-                  </div>
+                <div className={cn(
+                  "h-12 w-12 rounded-xl flex items-center justify-center transition-colors shrink-0", 
+                  isActive ? cn(section.bg, section.color) : "bg-slate-100 text-slate-500 group-hover:bg-slate-200 group-hover:text-slate-700"
+                )}>
+                  <section.icon className="h-5 w-5" />
                 </div>
-                <div className="absolute bottom-0 left-0 right-0 h-1.5 bg-slate-50 overflow-hidden">
-                  <div className={cn("h-full bg-[#17686F] transition-all duration-1000", isActive ? "w-full" : "w-0 group-hover:w-full")} />
+                <div className="flex-1 min-w-0">
+                  <h3 className={cn("text-[15px] font-bold truncate transition-colors", isActive ? "text-[#17686F]" : "text-[#1D3534]")}>
+                    {section.label}
+                  </h3>
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-slate-400 opacity-80 mt-1 truncate">
+                    {section.desc}
+                  </p>
                 </div>
+                {isActive && (
+                  <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-[#17686F]" />
+                )}
+                <ChevronRight className={cn(
+                  "h-4 w-4 transition-all",
+                  isActive ? "text-[#17686F]" : "text-slate-300 group-hover:text-slate-400"
+                )} />
               </button>
-            </div>
-          )
-        })}
-      </div>
+            )
+          })}
+        </div>
+
+        {/* Main Content Area */}
+        <div className="flex-1 w-full min-w-0 space-y-8">
 
       {activeSection === "appearance" && (
         <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm animate-in fade-in slide-in-from-bottom-4">
@@ -476,6 +479,8 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
         </div>
       )}
 
+        </div>
+      </div>
     </div>
   )
 }
