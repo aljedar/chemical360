@@ -14,10 +14,15 @@ export async function GET(
       return new NextResponse("File not found", { status: 404 })
     }
 
+    const safeMimeTypes = ['image/jpeg', 'image/png', 'image/webp', 'application/pdf', 'image/gif']
+    const disposition = safeMimeTypes.includes(file.mimeType) ? 'inline' : 'attachment'
+
     return new NextResponse(Buffer.from(file.data), {
       headers: {
         "Content-Type": file.mimeType,
-        "Content-Disposition": `inline; filename="${file.name}"`,
+        "Content-Disposition": `${disposition}; filename="${file.name}"`,
+        "X-Content-Type-Options": "nosniff",
+        "Content-Security-Policy": "default-src 'none'; sandbox;", // Extra layer of XSS protection
       },
     })
   } catch (error) {

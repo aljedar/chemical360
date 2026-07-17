@@ -65,3 +65,12 @@ export const authOptions: AuthOptions = {
     },
   },
 }
+
+export async function requireAdmin() {
+  const { getServerSession } = await import("next-auth")
+  const session: any = await getServerSession(authOptions)
+  if (!session || session.user.role !== "ADMIN") {
+    throw new Error("Unauthorized: Admin privileges required.")
+  }
+  return session
+}

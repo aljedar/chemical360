@@ -406,8 +406,8 @@ export async function updateInvoiceStatus(id: string, status: string) {
 }
 
 export async function deleteInvoice(id: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  const { requireAdmin } = await import("@/lib/auth");
+  await requireAdmin();
 
   const existing = await prisma.invoice.findUnique({ where: { id }, select: { status: true, amountPaid: true } });
   if (existing && (existing.status === "PAID" || existing.status === "PARTIAL" || existing.amountPaid > 0)) {
@@ -650,8 +650,8 @@ export async function reviseInvoice(id: string, newItems?: any[]) {
 }
 
 export async function issueCreditNote(invoiceId: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  const { requireAdmin } = await import("@/lib/auth");
+  await requireAdmin();
 
   const original = await prisma.invoice.findUnique({
     where: { id: invoiceId },

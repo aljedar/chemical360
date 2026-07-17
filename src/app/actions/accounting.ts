@@ -21,8 +21,8 @@ export async function createLedgerAccount(data: {
   crmClientId?: string;
   crmSupplierId?: string;
 }) {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    const { requireAdmin } = await import("@/lib/auth");
+    await requireAdmin();
   try {
     let finalAccountNumber = data.accountNumber;
 
@@ -158,8 +158,8 @@ export async function updateLedgerAccount(id: string, data: {
   subType?: string;
   isActive?: boolean;
 }) {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    const { requireAdmin } = await import("@/lib/auth");
+    await requireAdmin();
   try {
     const existing = await prisma.ledgerAccount.findUnique({
       where: { accountNumber: data.accountNumber }
@@ -189,8 +189,8 @@ export async function updateLedgerAccount(id: string, data: {
 }
 
 export async function deleteLedgerAccount(id: string) {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    const { requireAdmin } = await import("@/lib/auth");
+    await requireAdmin();
   try {
     // Soft deactivate instead of hard delete
     const account = await prisma.ledgerAccount.update({
@@ -205,8 +205,8 @@ export async function deleteLedgerAccount(id: string) {
 }
 
 export async function restoreLedgerAccount(id: string) {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    const { requireAdmin } = await import("@/lib/auth");
+    await requireAdmin();
   try {
     const account = await prisma.ledgerAccount.update({
       where: { id },
@@ -220,8 +220,8 @@ export async function restoreLedgerAccount(id: string) {
 }
 
 export async function getAccountLedger(id: string) {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    const { requireAdmin } = await import("@/lib/auth");
+    await requireAdmin();
   const account = await prisma.ledgerAccount.findUnique({
     where: { id }
   });
