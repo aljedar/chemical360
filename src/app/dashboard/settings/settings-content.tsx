@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Palette, Users, Globe, ChevronRight, ChevronDown, Upload, Save, Building2, Phone, Plus, Key, Trash2 } from "lucide-react"
+import { Palette, Users, Globe, ChevronRight, ChevronDown, Upload, Save, Building2, Phone, Plus, Key, Trash2, Hash, ShieldCheck, History } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -10,6 +10,7 @@ import { toast } from "sonner"
 import { cn } from "@/lib/utils"
 import { updateSystemSetting, uploadCompanyLogo } from "@/app/actions/settings"
 import { createUser, resetUserPassword, updateUserRole, deleteUser } from "@/app/actions/users"
+import { updateSequenceConfig, createApprovalRule, deleteApprovalRule } from "@/app/actions/system-config"
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger, DialogFooter } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
@@ -21,13 +22,45 @@ interface User {
   role: string
 }
 
+interface Sequence {
+  id: string
+  key: string
+  label: string
+  prefix: string
+  includeYear: boolean
+  yearFormat: string | null
+  padLength: number
+  currentValue: number
+  resetPeriod: string
+}
+
+interface Approval {
+  id: string
+  entityType: string
+  amountThreshold: number
+  requiredRole: string
+}
+
+interface Audit {
+  id: string
+  entityType: string
+  entityId: string
+  action: string
+  userId: string | null
+  userName: string | null
+  createdAt: Date
+}
+
 interface SettingsContentProps {
   users: User[]
   initialSettings: Record<string, string>
+  sequences: Sequence[]
+  approvals: Approval[]
+  auditLogs: Audit[]
   initialTab?: string
 }
 
-export function SettingsContent({ users, initialSettings, initialTab }: SettingsContentProps) {
+export function SettingsContent({ users, initialSettings, sequences, approvals, auditLogs, initialTab }: SettingsContentProps) {
   const [activeSection, setActiveSection] = React.useState<string | null>(initialTab || null)
   const [settings, setSettings] = React.useState(initialSettings)
   const [isSaving, setIsSaving] = React.useState(false)
@@ -41,6 +74,9 @@ export function SettingsContent({ users, initialSettings, initialTab }: Settings
     { id: "appearance", label: "Company Profile", desc: "Logo, Name & Phone", icon: Palette, color: "text-[#17686F]", bg: "bg-emerald-50/50", accent: "bg-[#17686F]" },
     { id: "bank", label: "Bank & PDFs", desc: "Bank Details & PDF Headers", icon: Globe, color: "text-violet-500", bg: "bg-violet-50/50", accent: "bg-violet-500" },
     { id: "users", label: "Authority", desc: "Role & Nodes Management", icon: Users, color: "text-indigo-500", bg: "bg-indigo-50/50", accent: "bg-indigo-500" },
+    { id: "sequences", label: "Numbering", desc: "Sequence Formats", icon: Hash, color: "text-amber-500", bg: "bg-amber-50/50", accent: "bg-amber-500" },
+    { id: "approvals", label: "Approvals", desc: "Multi-level Sign-offs", icon: ShieldCheck, color: "text-rose-500", bg: "bg-rose-50/50", accent: "bg-rose-500" },
+    { id: "audit", label: "Audit Logs", desc: "System Tracking", icon: History, color: "text-sky-500", bg: "bg-sky-50/50", accent: "bg-sky-500" }
   ]
 
   const toggle = (section: string) => setActiveSection(prev => prev === section ? null : section)
@@ -322,6 +358,171 @@ export function SettingsContent({ users, initialSettings, initialTab }: Settings
           />
         </div>
       )}
+
+      {activeSection === "sequences" && (
+        <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm animate-in fade-in slide-in-from-bottom-4">
+          <h2 className="text-xl font-bold mb-6">Numbering Sequences</h2>
+          <div className="border rounded-xl overflow-hidden">
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow>
+                  <TableHead>Document Type</TableHead>
+                  <TableHead>Prefix</TableHead>
+                  <TableHead>Include Year</TableHead>
+                  <TableHead>Pad Length</TableHead>
+                  <TableHead className="text-right">Current Value</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {sequences.map(s => (
+                  <TableRow key={s.id}>
+                    <TableCell className="font-medium">{s.label}</TableCell>
+                    <TableCell>
+                      <Input 
+                        defaultValue={s.prefix} 
+                        onBlur={async (e) => {
+                          if (e.target.value !== s.prefix) {
+                            try {
+                              await updateSequenceConfig(s.id, { prefix: e.target.value })
+                              toast.success("Prefix updated")
+                            } catch(err:any) { toast.error(err.message) }
+                          }
+                        }}
+                        className="h-8 w-32"
+                      />
+                    </TableCell>
+                    <TableCell>
+                      <Select defaultValue={s.includeYear ? "yes" : "no"} onValueChange={async (val) => {
+                        try {
+                          await updateSequenceConfig(s.id, { includeYear: val === "yes" })
+                          toast.success("Updated year inclusion")
+                        } catch(err:any) { toast.error(err.message) }
+                      }}>
+                        <SelectTrigger className="w-24 h-8"><SelectValue /></SelectTrigger>
+                        <SelectContent><SelectItem value="yes">Yes</SelectItem><SelectItem value="no">No</SelectItem></SelectContent>
+                      </Select>
+                    </TableCell>
+                    <TableCell>
+                      <Input 
+                        type="number" 
+                        defaultValue={s.padLength} 
+                        onBlur={async (e) => {
+                          const val = parseInt(e.target.value)
+                          if (val !== s.padLength && val > 0) {
+                            try {
+                              await updateSequenceConfig(s.id, { padLength: val })
+                              toast.success("Pad length updated")
+                            } catch(err:any) { toast.error(err.message) }
+                          }
+                        }}
+                        className="h-8 w-20"
+                      />
+                    </TableCell>
+                    <TableCell className="text-right">{s.currentValue}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="outline" size="sm" onClick={() => toast.info("To modify currentValue, use database directly to avoid collisions.")}>Info</Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
+      {activeSection === "approvals" && (
+        <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm animate-in fade-in slide-in-from-bottom-4">
+          <div className="flex justify-between items-center mb-6">
+            <h2 className="text-xl font-bold">Approval Workflows</h2>
+            <Button onClick={() => {
+              const rule = prompt("Enter new rule in format: ENTITY_TYPE,THRESHOLD,ROLE (e.g. PURCHASE_ORDER,5000,ADMIN)")
+              if (rule) {
+                const [entityType, amt, requiredRole] = rule.split(",")
+                if (entityType && amt && requiredRole) {
+                  createApprovalRule({ entityType: entityType.trim(), amountThreshold: parseFloat(amt), requiredRole: requiredRole.trim() })
+                    .then(() => toast.success("Rule created"))
+                    .catch(e => toast.error(e.message))
+                } else {
+                  toast.error("Invalid format")
+                }
+              }
+            }} className="bg-[#17686F] hover:bg-[#17686F]/90 text-white"><Plus className="mr-2 h-4 w-4" /> Add Rule</Button>
+          </div>
+          <div className="border rounded-xl overflow-hidden">
+            <Table>
+              <TableHeader className="bg-slate-50">
+                <TableRow>
+                  <TableHead>Entity Type</TableHead>
+                  <TableHead>Threshold Amount</TableHead>
+                  <TableHead>Required Role</TableHead>
+                  <TableHead className="text-right">Actions</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {approvals.map(a => (
+                  <TableRow key={a.id}>
+                    <TableCell className="font-medium">{a.entityType}</TableCell>
+                    <TableCell>${a.amountThreshold.toLocaleString()}</TableCell>
+                    <TableCell>{a.requiredRole}</TableCell>
+                    <TableCell className="text-right">
+                      <Button variant="destructive" size="sm" onClick={async () => {
+                        try {
+                          await deleteApprovalRule(a.id)
+                          toast.success("Rule deleted")
+                        } catch(e:any) { toast.error(e.message) }
+                      }}><Trash2 className="h-4 w-4" /></Button>
+                    </TableCell>
+                  </TableRow>
+                ))}
+                {approvals.length === 0 && (
+                  <TableRow><TableCell colSpan={4} className="text-center text-slate-500 py-8">No approval rules configured.</TableCell></TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
+      {activeSection === "audit" && (
+        <div className="bg-white rounded-[2rem] p-8 border border-slate-100 shadow-sm animate-in fade-in slide-in-from-bottom-4">
+          <h2 className="text-xl font-bold mb-6">Audit Logs (Last 100)</h2>
+          <div className="border rounded-xl overflow-hidden max-h-[600px] overflow-y-auto">
+            <Table>
+              <TableHeader className="bg-slate-50 sticky top-0">
+                <TableRow>
+                  <TableHead>Timestamp</TableHead>
+                  <TableHead>User</TableHead>
+                  <TableHead>Action</TableHead>
+                  <TableHead>Entity</TableHead>
+                  <TableHead>Entity ID</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {auditLogs.map(log => (
+                  <TableRow key={log.id}>
+                    <TableCell className="whitespace-nowrap text-slate-500 text-xs">{new Date(log.createdAt).toLocaleString()}</TableCell>
+                    <TableCell className="font-medium">{log.userName || log.userId || "System"}</TableCell>
+                    <TableCell>
+                      <span className={cn("px-2 py-1 rounded text-xs font-medium", 
+                        log.action.includes("CREATE") ? "bg-emerald-100 text-emerald-700" :
+                        log.action.includes("UPDATE") || log.action.includes("APPROVE") ? "bg-blue-100 text-blue-700" :
+                        log.action.includes("DELETE") ? "bg-rose-100 text-rose-700" : "bg-slate-100 text-slate-700"
+                      )}>{log.action}</span>
+                    </TableCell>
+                    <TableCell>{log.entityType}</TableCell>
+                    <TableCell className="text-xs font-mono">{log.entityId}</TableCell>
+                  </TableRow>
+                ))}
+                {auditLogs.length === 0 && (
+                  <TableRow><TableCell colSpan={5} className="text-center text-slate-500 py-8">No audit logs found.</TableCell></TableRow>
+                )}
+              </TableBody>
+            </Table>
+          </div>
+        </div>
+      )}
+
     </div>
   )
 }

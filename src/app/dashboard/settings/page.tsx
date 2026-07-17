@@ -13,5 +13,16 @@ export default async function SettingsPage({ searchParams }: { searchParams: { [
     return acc
   }, {} as Record<string, string>)
 
-  return <SettingsContent users={users} initialSettings={settings} initialTab={searchParams.tab as string | undefined} />
+  const sequences = await prisma.sequenceConfig.findMany({ orderBy: { key: "asc" } })
+  const approvals = await prisma.approvalRule.findMany({ orderBy: { entityType: "asc" } })
+  const auditLogs = await prisma.auditLog.findMany({ orderBy: { createdAt: "desc" }, take: 100 })
+
+  return <SettingsContent 
+    users={users} 
+    initialSettings={settings} 
+    sequences={sequences}
+    approvals={approvals}
+    auditLogs={auditLogs}
+    initialTab={searchParams.tab as string | undefined} 
+  />
 }
