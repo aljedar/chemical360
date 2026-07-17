@@ -64,6 +64,7 @@ export function GRNProcessDialog({ customTrigger, employees = [] }: { customTrig
   const [selectedPO, setSelectedPO] = React.useState<PurchaseOrder | null>(null)
   const [invoiceNumber, setInvoiceNumber] = React.useState("")
   const [receivedBy, setReceivedBy] = React.useState("")
+  const [remarks, setRemarks] = React.useState("")
   const [grnNumber, setGrnNumber] = React.useState(`JSF/GRN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
   const [items, setItems] = React.useState<any[]>([])
   const [searchQuery, setSearchQuery] = React.useState("")
@@ -120,6 +121,7 @@ export function GRNProcessDialog({ customTrigger, employees = [] }: { customTrig
          poId: selectedPO!.id,
          invoiceNumber,
          receivedBy,
+         notes: remarks,
          items: items
            .filter(i => Number(i.qtyReceived) > 0)
            .map(i => ({
@@ -283,6 +285,15 @@ export function GRNProcessDialog({ customTrigger, employees = [] }: { customTrig
                            ))}
                          </SelectContent>
                        </Select>
+                    </div>
+                    <div className="col-span-4 space-y-2">
+                       <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Remarks</Label>
+                       <Input 
+                         placeholder="Additional info..." 
+                         value={remarks}
+                         onChange={(e) => setRemarks(e.target.value)}
+                         className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs" 
+                       />
                     </div>
                  </div>
 

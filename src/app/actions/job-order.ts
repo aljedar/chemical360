@@ -524,3 +524,20 @@ export async function reviseJobOrder(id: string, data: {
     return { success: true, newJobOrderId: id }
   })
 }
+
+export async function getActiveJobOrders() {
+  const session = await getServerSession(authOptions)
+  if (!session) return []
+
+  return await prisma.jobOrder.findMany({
+    select: {
+      id: true,
+      jobOrderNumber: true
+    },
+    where: {
+      status: {
+        not: "CLOSED"
+      }
+    }
+  })
+}

@@ -30,6 +30,7 @@ import {
 } from "lucide-react"
 import { toast } from "sonner"
 import { processMIN, getInventoryRegistry } from "@/app/actions/inventory"
+import { getActiveJobOrders } from "@/app/actions/job-order"
 import { cn } from "@/lib/utils"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 
@@ -38,6 +39,7 @@ export function MINProcessDialog({ customTrigger, employees = [] }: { customTrig
   const [step, setStep] = React.useState(1)
   const [loading, setLoading] = React.useState(false)
   const [inventory, setInventory] = React.useState<any[]>([])
+  const [jobOrders, setJobOrders] = React.useState<any[]>([])
   
   const [minNumber] = React.useState(`JSF/MIN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
   const [linkType, setLinkType] = React.useState<"JO" | "MRO">("JO")
@@ -50,6 +52,7 @@ export function MINProcessDialog({ customTrigger, employees = [] }: { customTrig
   React.useEffect(() => {
     if (open) {
       getInventoryRegistry().then(setInventory)
+      getActiveJobOrders().then(setJobOrders)
     }
   }, [open])
 
@@ -231,12 +234,27 @@ export function MINProcessDialog({ customTrigger, employees = [] }: { customTrig
                                 <SelectItem value="MRO">MRO</SelectItem>
                              </SelectContent>
                           </Select>
-                          <Input 
-                            placeholder={linkType === "JO" ? "Enter Job Order No..." : "Enter Destination..."}
-                            value={linkId}
-                            onChange={(e) => setLinkId(e.target.value)}
-                            className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs" 
-                          />
+                          {linkType === "JO" ? (
+                            <Select value={linkId} onValueChange={setLinkId}>
+                              <SelectTrigger className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs flex-1">
+                                <SelectValue placeholder="Select Job Order..." />
+                              </SelectTrigger>
+                              <SelectContent>
+                                {jobOrders.map((jo) => (
+                                  <SelectItem key={jo.id} value={jo.jobOrderNumber || jo.id}>
+                                    {jo.jobOrderNumber || jo.id}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          ) : (
+                            <Input 
+                              placeholder="Enter Destination..."
+                              value={linkId}
+                              onChange={(e) => setLinkId(e.target.value)}
+                              className="rounded-xl h-12 bg-white border-slate-200 font-bold text-xs flex-1" 
+                            />
+                          )}
                        </div>
                     </div>
                      <div className="space-y-2">
