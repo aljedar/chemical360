@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
+import { getNextSequenceValue } from "@/lib/sequences"
 import { createJournalEntry } from "./accounting"
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -157,8 +158,7 @@ export async function recordVendorPayment(data: {
                       : bill.status;
 
   // ── Payment number ─────────────────────────────────────────────────────────
-  const count         = await prisma.vendorPayment.count();
-  const paymentNumber = `VPAY-${new Date().getFullYear()}-${String(count + 1).padStart(4, "0")}`;
+  const paymentNumber = await getNextSequenceValue("VENDOR_PAYMENT");
 
   // ── Save VendorPayment ─────────────────────────────────────────────────────
   const payment = await prisma.vendorPayment.create({

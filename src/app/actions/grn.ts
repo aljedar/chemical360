@@ -5,12 +5,18 @@ import { revalidatePath } from "next/cache"
 import crypto from "node:crypto"
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { getNextSequenceValue } from "@/lib/sequences";
 
 export async function getActivePurchaseOrders() {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   // Returns approved POs that are not yet fully delivered
   return await prisma.purchaseOrder.findMany({
+    where: {
+      deliveryStatus: {
+        not: "DELIVERED"
+      }
+    },
     include: {
       supplier: true,
       items: true,
@@ -44,27 +50,7 @@ export async function createManualGRN(data: {
   try {
     const grn = await prisma.$transaction(async (tx) => {
       // 1. Generate GRN Number
-      const latestGRN = await tx.goodsReceiptNotice.findFirst({
-        orderBy: { receivedAt: 'desc' },
-        select: { grnNumber: true }
-      })
-      
-      let nextSeq = 1
-      if (latestGRN && latestGRN.grnNumber && latestGRN.grnNumber.startsWith("JSF/GRN/")) {
-        const parts = latestGRN.grnNumber.split("/")
-        const lastNum = parseInt(parts[parts.length - 1], 10)
-        if (!isNaN(lastNum)) {
-          nextSeq = lastNum + 1
-        }
-      }
-      
-      let grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
-      let existing = await tx.goodsReceiptNotice.findUnique({ where: { grnNumber } })
-      while (existing) {
-        nextSeq++
-        grnNumber = `JSF/GRN/${nextSeq.toString().padStart(2, '0')}`
-        existing = await tx.goodsReceiptNotice.findUnique({ where: { grnNumber } })
-      }
+      const grnNumber = await getNextSequenceValue("GRN")
 
       // 2. Create Goods Receipt Notice
       const newGrn = await tx.goodsReceiptNotice.create({

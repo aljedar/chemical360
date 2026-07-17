@@ -1,7 +1,9 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
-import { revalidatePath } from "next/cache"
+import { revalidatePath as nextRevalidatePath } from "next/cache"
+const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
+import { getNextSequenceValue } from "@/lib/sequences"
 import { safeAction } from "@/lib/utils/error-handler"
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -58,18 +60,7 @@ export async function createManufacturingSheet(data: any) {
   return await safeAction(async () => {
     const { subAssemblies, operations, outsourced, boq, ...header } = data
     
-    // Verify uniqueness of sheetNumber
-    let sheetNumber = header.sheetNumber || "MSHT-001"
-    let existing = await prisma.manufacturingSheet.findUnique({ where: { sheetNumber } })
-    let count = 1
-    while (existing) {
-      const parts = sheetNumber.split("-")
-      const lastNum = parseInt(parts[1], 10) || 0
-      sheetNumber = `MSHT-${(lastNum + count).toString().padStart(3, '0')}`
-      existing = await prisma.manufacturingSheet.findUnique({ where: { sheetNumber } })
-      count++
-    }
-    header.sheetNumber = sheetNumber
+    header.sheetNumber = await getNextSequenceValue("MASTER_SHEET")
 
     // Mark previous version as obsolete if this is a new revision
     if (header.revision > 0) {

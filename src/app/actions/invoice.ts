@@ -4,6 +4,7 @@ import { authOptions } from "@/lib/auth"
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
+import { getNextSequenceValue } from "@/lib/sequences"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
 import { sendEmail, emailTemplates } from "@/lib/mail"
 
@@ -105,8 +106,7 @@ export async function createProformaInvoice(quotationId: string, data: {
   let retries = 5;
   while (retries > 0) {
     try {
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-      const invoiceNumber = `JSF-PRO-${year}-${randomSuffix}`
+      const invoiceNumber = await getNextSequenceValue("PROFORMA_INVOICE")
       invoice = await prisma.invoice.create({
         data: {
           invoiceNumber,
@@ -150,8 +150,7 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
 
-  const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-  const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
+
   const vatAmount = amount * 0.05
   const dueDate = new Date()
   dueDate.setDate(dueDate.getDate() + 15) // Default 15 days for tax invoices
@@ -178,8 +177,7 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
   let retries = 5;
   while (retries > 0) {
     try {
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-      const invoiceNumber = `JSF-TINV-25-${randomSuffix}`
+      const invoiceNumber = await getNextSequenceValue("TAX_INVOICE")
 
       invoice = await prisma.invoice.create({
         data: {
@@ -299,17 +297,7 @@ export async function createManualInvoice(data: {
   let retries = 3;
   while (retries > 0) {
     try {
-      const count = await prisma.invoice.count({
-        where: {
-          type: "TAX",
-          issuedAt: {
-            gte: new Date(new Date().getFullYear(), 0, 1),
-            lt: new Date(new Date().getFullYear() + 1, 0, 1)
-          }
-        }
-      })
-      const sequence = (count + 1).toString().padStart(2, '0')
-      const invoiceNumber = `JSF-TINV-${yearStr}-${sequence}`
+      const invoiceNumber = await getNextSequenceValue("TAX_INVOICE")
 
       invoice = await prisma.invoice.create({
         data: {

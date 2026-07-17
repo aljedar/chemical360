@@ -975,3 +975,29 @@ model SystemSettings {
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
+
+model SequenceConfig {
+  id             String   @id @default(cuid())
+  key            String   @unique // e.g. "TAX_INVOICE", "JOB_ORDER", "PURCHASE_ORDER"
+  label          String   // human-readable, shown in UI e.g. "Tax Invoice"
+  prefix         String   // e.g. "JSF-TINV-"
+  includeYear    Boolean  @default(false)
+  yearFormat     String?  // "YYYY" or "YY", null if includeYear is false
+  padLength      Int      @default(4)
+  currentValue   Int      @default(0)
+  resetPeriod    String   @default("NEVER") // "NEVER" | "YEARLY"
+  lastResetYear  Int?
+  exampleOutput  String?  // computed/cached preview string
+  updatedAt      DateTime @updatedAt
+  updatedBy      String?  // user id/email of last editor
+}
+
+model ApprovalRule {
+  id             String   @id @default(cuid())
+  entityType     String   // e.g. "PURCHASE_ORDER", "QUOTATION"
+  amountThreshold Float
+  requiredRole   String   // e.g. "ADMIN"
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+

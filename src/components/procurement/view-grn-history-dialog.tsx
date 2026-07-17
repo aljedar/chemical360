@@ -9,7 +9,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { Button } from "@/components/ui/button"
-import { ClipboardCheck, Loader2, FileDown, History, Package, Download } from "lucide-react"
+import { ClipboardCheck, Loader2, FileDown, History, Package, Download, Eye } from "lucide-react"
 import { getGRNHistory } from "@/app/actions/grn"
 import { exportGRNPDF } from "@/lib/utils/pdf-export"
 import { Badge } from "@/components/ui/badge"
@@ -103,13 +103,24 @@ export function ViewGRNHistoryDialog({ poId, poNumber }: { poId: string, poNumbe
                        </div>
                     </div>
                     
-                    <Button 
-                      onClick={() => exportGRNPDF(grn)}
-                      size="icon"
-                      className="h-10 w-10 rounded-2xl bg-[#17686F] hover:bg-[#008F72] text-white border-0 shadow-lg shadow-[#17686F]/20 transition-all duration-300"
-                    >
-                       <Download className="h-5 w-5" />
-                    </Button>
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        onClick={() => window.open(`/dashboard/procurement/grn/${grn.id}`, '_blank')}
+                        size="icon"
+                        className="h-10 w-10 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-600 border-0 transition-all duration-300"
+                        title="View Full Page"
+                      >
+                         <Eye className="h-5 w-5" />
+                      </Button>
+                      <Button 
+                        onClick={() => exportGRNPDF(grn)}
+                        size="icon"
+                        className="h-10 w-10 rounded-2xl bg-[#17686F] hover:bg-[#008F72] text-white border-0 shadow-lg shadow-[#17686F]/20 transition-all duration-300"
+                        title="Download PDF"
+                      >
+                         <Download className="h-5 w-5" />
+                      </Button>
+                    </div>
                   </div>
                 ))}
               </div>

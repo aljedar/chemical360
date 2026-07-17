@@ -1,5 +1,6 @@
 "use server"
 import { prisma } from "@/lib/prisma"
+import { getNextSequenceValue } from "@/lib/sequences"
 import { revalidatePath } from "next/cache"
 import { sendEmail, emailTemplates } from "@/lib/mail"
 import { getServerSession } from "next-auth"
@@ -155,28 +156,7 @@ export async function createQuotation(data: {
         }
 
         if (!quotationNumber) {
-          const yearString = new Date().getFullYear().toString().slice(-2)
-          const latestQuote = await tx.quotation.findFirst({
-            where: { quotationNumber: { startsWith: `JSF/QTN/${yearString}/` } },
-            orderBy: { createdAt: 'desc' }
-          })
-          
-          let nextSeq = 100
-          if (latestQuote && latestQuote.quotationNumber) {
-            const parts = latestQuote.quotationNumber.split('/')
-            if (parts.length >= 4) {
-              const lastSeqStr = parts[3].split(' ')[0] // handle REV0
-              const lastSeq = parseInt(lastSeqStr, 10)
-              if (!isNaN(lastSeq)) nextSeq = Math.max(100, lastSeq + 1)
-            }
-          }
-          quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`
-          let qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
-          while (qExisting) {
-              nextSeq++;
-              quotationNumber = `JSF/QTN/${yearString}/${nextSeq} REV0`;
-              qExisting = await tx.quotation.findUnique({ where: { quotationNumber } });
-          }
+          quotationNumber = await getNextSequenceValue("QUOTATION") + " REV0"
         }
 
         const quote = await tx.quotation.create({

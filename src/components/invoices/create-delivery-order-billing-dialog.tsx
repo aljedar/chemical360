@@ -175,7 +175,7 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                               )}
                             >
                               {field.value
-                                ? `${jobOrders.find(jo => jo.id === field.value)?.jobOrderNumber || `JO-${field.value.slice(0, 8).toUpperCase()}`} - ${jobOrders.find(jo => jo.id === field.value)?.quotation?.enquiry?.client?.name || "No Client"}`
+                                ? `${jobOrders.find(jo => jo.id === field.value)?.jobOrderNumber || `JO-${field.value.slice(0, 8).toUpperCase()}`} - ${jobOrders.find(jo => jo.id === field.value)?.client?.name || jobOrders.find(jo => jo.id === field.value)?.quotation?.enquiry?.client?.name || "No Client"}`
                                 : "Search reference job order..."}
                               <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
                             </Button>
@@ -187,7 +187,7 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                             <CommandEmpty className="py-6 text-center text-sm font-medium text-slate-500">No job order found.</CommandEmpty>
                             <CommandGroup className="max-h-[300px] overflow-auto p-2 custom-scrollbar">
                               {jobOrders.map((jo) => {
-                                const labelText = `${jo.jobOrderNumber || `JO-${jo.id.slice(0,8).toUpperCase()}`} - ${jo.quotation?.enquiry?.client?.name || "No Client"}`
+                                const labelText = `${jo.jobOrderNumber || `JO-${jo.id.slice(0,8).toUpperCase()}`} - ${jo.client?.name || jo.quotation?.enquiry?.client?.name || "No Client"}`
                                 return (
                                 <CommandItem
                                   value={`${jo.id} ${labelText}`}

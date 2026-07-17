@@ -4,7 +4,12 @@ import { numberToWords } from "@/lib/utils/number-to-words"
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
-export function TaxInvoiceView({ invoice }: { invoice: any }) {
+interface TaxInvoiceViewProps {
+  invoice: any;
+  settings?: any;
+}
+
+export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
   const client = {
     name: invoice.clientName || invoice.jobOrder?.quotation?.enquiry?.client?.name || invoice.quotation?.enquiry?.client?.name,
     trn: invoice.clientTrn || invoice.jobOrder?.quotation?.enquiry?.client?.trn || invoice.quotation?.enquiry?.client?.trn,
@@ -171,11 +176,11 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
           <div className="mt-4 px-1">
             <h3 className="text-sm font-medium uppercase text-black mb-2 tracking-wide">BENEFICIARY DETAILS</h3>
             <ul className="text-[12px] space-y-1 text-black font-medium pl-1 mb-4 leading-snug">
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> Jedar Steel Factory LLC</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> The National Bank of Ras Al Khaimah (P.S.C.)</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> 0573646683001</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Swift Code:</span> NRAKAEAK</span></li>
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">IBAN N°:</span> AE82 0400 0005 7364 6683 001</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> {settings?.companyName || "Jedar Steel Factory LLC"}</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> {settings?.bankName || "The National Bank of Ras Al Khaimah (P.S.C.)"}</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> {settings?.accountNumber || "0573646683001"}</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Swift Code:</span> {settings?.swiftCode || "NRAKAEAK"}</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">IBAN N°:</span> {settings?.iban || "AE82 0400 0005 7364 6683 001"}</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Remarks:</span></span></li>
             </ul>
             
@@ -186,49 +191,35 @@ export function TaxInvoiceView({ invoice }: { invoice: any }) {
 
           {/* SIGNATURES */}
           <div className="mt-6 mb-4">
-            <div className="grid grid-cols-3 border border-black text-[10px] bg-white">
-              {/* Prepared By */}
+            <div className="grid grid-cols-2 border border-black text-[10px] bg-white">
+              {/* Beneficiary Signature */}
               <div className="border-r border-black flex flex-col">
                 <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-                  Prepared By
+                  Beneficiary's Signature
                 </div>
-                <div className="flex items-center gap-3 p-2 h-14 relative">
-                  {invoice.preparedBySignature ? (
-                    <img src={invoice.preparedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90" />
-                  ) : null}
-                  {invoice.preparedBy ? (
-                    <div className="flex flex-col justify-center leading-none">
-                      <span className="font-bold text-[8.5px]">Digitally signed by {invoice.preparedBy}</span>
-                      <span className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</span>
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-
-              {/* Authorized Signatory */}
-              <div className="border-r border-black flex flex-col">
-                <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-                  Authorized Signatory
-                </div>
-                <div className="flex items-center gap-3 p-2 h-14 relative">
+                <div className="flex items-center gap-3 p-2 h-14 relative justify-center">
+                  <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[3.5rem] w-[3.5rem] object-contain opacity-20 pointer-events-none" />
                   {invoice.authorizedBySignature ? (
-                    <img src={invoice.authorizedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90" />
+                    <img src={invoice.authorizedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90 relative z-10" />
+                  ) : invoice.preparedBySignature ? (
+                    <img src={invoice.preparedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90 relative z-10" />
                   ) : null}
-                  {invoice.authorizedByName ? (
-                    <div className="flex flex-col justify-center leading-none">
-                      <span className="font-bold text-[8.5px]">Digitally signed by {invoice.authorizedByName}</span>
+                  {(invoice.authorizedByName || invoice.preparedBy) ? (
+                    <div className="flex flex-col justify-center leading-none relative z-10">
+                      <span className="font-bold text-[8.5px]">Digitally signed by {invoice.authorizedByName || invoice.preparedBy}</span>
                       <span className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</span>
                     </div>
                   ) : null}
                 </div>
               </div>
 
-              <div className="flex flex-col relative">
-                <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black z-10">
-                  Company Stamp
+              {/* Client's Signature */}
+              <div className="flex flex-col">
+                <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
+                  Client's Signature & Stamp
                 </div>
-                <div className="flex-1 p-2 h-14 flex items-center justify-center relative">
-                  <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[3.5rem] w-[3.5rem] object-contain opacity-90" />
+                <div className="flex items-center gap-3 p-2 h-14 relative">
+                  {/* Empty space for physical signature */}
                 </div>
               </div>
             </div>

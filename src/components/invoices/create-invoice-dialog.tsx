@@ -70,6 +70,8 @@ type FormValues = z.infer<typeof formSchema>
 interface CreateInvoiceDialogProps {
   jobOrders: { 
     id: string; 
+    jobOrderNumber?: string | null;
+    client?: any;
     clientPurchaseOrder?: string | null;
     quotation?: { 
       enquiry: { 
@@ -256,7 +258,7 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                         <SelectContent className="rounded-xl border border-slate-100 bg-white text-[#1D3534] shadow-xl">
                           {jobOrders.map((jo) => (
                             <SelectItem key={jo.id} value={jo.id} className="focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer">
-                               JO-{jo.id.slice(0,8).toUpperCase()} - {jo.quotation?.enquiry?.client?.name || "No Client"}
+                               {jo.jobOrderNumber || `JO-${jo.id.slice(0,8).toUpperCase()}`} - {jo.client?.name || jo.quotation?.enquiry?.client?.name || "No Client"}
                             </SelectItem>
                           ))}
                         </SelectContent>

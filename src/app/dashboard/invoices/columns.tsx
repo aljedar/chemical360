@@ -1,7 +1,7 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { User, Calendar, TrendingUp } from "lucide-react"
+import { User, Calendar, TrendingUp, Eye } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -57,10 +57,18 @@ export const columns: ColumnDef<InvoiceRow>[] = [
             IV
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate">{inv.invoiceNumber}</span>
-            <span className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest mt-1.5 truncate">
-                {inv.jobOrder?.client?.clientCode || inv.jobOrder?.quotation?.enquiry?.client?.clientCode || inv.quotation?.enquiry?.client?.clientCode || "DIRECT"}
-            </span>
+            <div className="flex items-center gap-1.5">
+              <Link href={`/dashboard/invoices/${inv.id}`} className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate hover:text-[#17686F] transition-colors">
+                {inv.invoiceNumber}
+              </Link>
+              <Link href={`/dashboard/invoices/${inv.id}`} title="View">
+                <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
+              </Link>
+            </div>
+            <div className="flex items-center gap-1.5 text-slate-400 font-medium mt-1">
+              <Calendar className="h-2.5 w-2.5 opacity-60" />
+              <span className="text-[9px] whitespace-nowrap uppercase tracking-widest">{format(new Date(inv.issuedAt), 'MMM d, yyyy')}</span>
+            </div>
           </div>
         </div>
       )

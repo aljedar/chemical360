@@ -26,10 +26,11 @@ const PhoneIcon = () => (
   </svg>
 );
 interface QuotationViewProps {
-  quotation: any
+  quotation: any;
+  settings?: any;
 }
 
-export function QuotationView({ quotation }: QuotationViewProps) {
+export function QuotationView({ quotation, settings }: QuotationViewProps) {
   const client = quotation.enquiry?.client
 
   const safeItems = quotation.quotationItems || []
@@ -167,6 +168,18 @@ export function QuotationView({ quotation }: QuotationViewProps) {
               </tr>
             </tbody>
           </table>
+        </div>
+
+        {/* BENEFICIARY DETAILS */}
+        <div className="space-y-2">
+          <h3 className="text-[11px] font-black tracking-wider text-black uppercase text-center">BENEFICIARY DETAILS</h3>
+          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-normal leading-relaxed text-center">
+            <li><span className="font-bold">Company Name: </span>{settings?.companyName || "Jedar Steel Factory LLC"}</li>
+            <li><span className="font-bold">Bank Name: </span>{settings?.bankName || "The National Bank of Ras Al Khaimah (P.S.C.)"}</li>
+            <li><span className="font-bold">Account N°: </span>{settings?.accountNumber || "0573646683001"}</li>
+            <li><span className="font-bold">Swift Code: </span>{settings?.swiftCode || "NRAKAEAK"}</li>
+            <li><span className="font-bold">IBAN N°: </span>{settings?.iban || "AE82 0400 0005 7364 6683 001"}</li>
+          </ul>
         </div>
 
         {/* TERMS AND CONDITIONS */}

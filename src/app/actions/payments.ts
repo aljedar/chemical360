@@ -3,6 +3,7 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
+import { getNextSequenceValue } from "@/lib/sequences"
 import { createJournalEntry } from "./accounting"
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -126,8 +127,7 @@ export async function recordPaymentReceipt(data: {
   }
 
   // ── 3. Generate Receipt Number ────────────────────────────────────────────
-  const count = await prisma.paymentReceipt.count();
-  const receiptNumber = `RCPT-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`;
+  const receiptNumber = await getNextSequenceValue("CUSTOMER_RECEIPT");
 
   // ── 4. Save Payment Receipt ───────────────────────────────────────────────
   const receipt = await prisma.paymentReceipt.create({

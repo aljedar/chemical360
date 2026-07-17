@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache"
 import { sendEmail, emailTemplates } from "@/lib/mail"
 import { getServerSession } from "next-auth/next"
 import { authOptions } from "@/lib/auth"
+import { getNextSequenceValue } from "@/lib/sequences"
 
 export async function updateJobOrderStatus(id: string, status: string) {
   const sessionAuth = await getServerSession(authOptions);
@@ -130,31 +131,9 @@ export async function createJobOrder(data: {
     if (c?.clientCode) clientCode = c.clientCode
   }
 
-  let jobOrderNumber = ""
-  let counter = 1
-  if (resolvedClientId) {
-    counter = (await prisma.jobOrder.count({ where: { OR: [{ clientId: resolvedClientId }, { quotation: { enquiry: { clientId: resolvedClientId } } }] } })) + 1
-    jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
-    
-    // Ensure uniqueness
-    let existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-    while (existing) {
-      counter++
-      jobOrderNumber = `JO/${clientCode}/${counter.toString().padStart(3, '0')}`
-      existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-    }
-  } else {
-    counter = (await prisma.jobOrder.count()) + 1
-    jobOrderNumber = `JO/GEN/${counter.toString().padStart(3, '0')}`
-    
-    // Ensure uniqueness
-    let existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-    while (existing) {
-      counter++
-      jobOrderNumber = `JO/GEN/${counter.toString().padStart(3, '0')}`
-      existing = await prisma.jobOrder.findUnique({ where: { jobOrderNumber } })
-    }
-  }
+  const sequenceVal = await getNextSequenceValue("JOB_ORDER")
+  const seqParts = sequenceVal.split("/")
+  const jobOrderNumber = `${seqParts[0]}/${clientCode || "GEN"}/${seqParts[1]}`
 
   const jobOrder = await prisma.jobOrder.create({
     data: {

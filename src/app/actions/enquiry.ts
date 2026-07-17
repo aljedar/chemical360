@@ -4,40 +4,14 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { generateUniqueShortcode } from "@/lib/shortcode"
+import { getNextSequenceValue } from "@/lib/sequences"
 
 const enquirySchema = z.object({
   clientId: z.string().min(1, "Please select a client"),
   description: z.string().min(10, "Description must be at least 10 characters"),
 })
 
-async function generateEnquiryNumber(clientCode: string) {
-  const yearStr = new Date().getFullYear().toString().substring(2)
-  const startOfYear = new Date(new Date().getFullYear(), 0, 1)
-  
-  const currentYearEnquiries = await prisma.enquiry.findMany({
-    where: {
-      createdAt: { gte: startOfYear }
-    },
-    select: { enquiryNumber: true }
-  })
 
-  let maxNum = 0
-  for (const enq of currentYearEnquiries) {
-    if (enq.enquiryNumber.includes(`/${yearStr}/`)) {
-      const parts = enq.enquiryNumber.split("/")
-      const lastNumStr = parts[parts.length - 1]
-      if (lastNumStr) {
-        const num = parseInt(lastNumStr, 10)
-        if (!isNaN(num) && num > maxNum) {
-          maxNum = num
-        }
-      }
-    }
-  }
-
-  const nextNum = maxNum + 1
-  return `ENQ/${clientCode}/${yearStr}/${nextNum.toString().padStart(3, '0')}`
-}
 
 export async function createEnquiry(formData: FormData) {
     const session = await getServerSession(authOptions);
@@ -65,18 +39,7 @@ export async function createEnquiry(formData: FormData) {
     }
 
     const clientCode = clientShortcodes.get(validatedData.clientId) || "UNK"
-    let enquiryNumber = await generateEnquiryNumber(clientCode)
-    let existing = await prisma.enquiry.findUnique({ where: { enquiryNumber } })
-    let count = 1
-    while (existing) {
-       const parts = enquiryNumber.split("/")
-       const lastNumStr = parts[parts.length - 1]
-       const baseNum = parseInt(lastNumStr, 10) || 0
-       parts[parts.length - 1] = (baseNum + count).toString().padStart(3, '0')
-       enquiryNumber = parts.join("/")
-       existing = await prisma.enquiry.findUnique({ where: { enquiryNumber } })
-       count++
-    }
+    const enquiryNumber = await getNextSequenceValue("ENQUIRY")
 
     await prisma.enquiry.create({
       data: {

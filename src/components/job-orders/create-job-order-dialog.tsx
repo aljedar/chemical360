@@ -498,22 +498,19 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
 
               {/* PREPARED BY SECTION */}
               <div className="pt-6 border-t border-slate-50">
-                <input type="hidden" {...form.register("preparedBySignature")} />
                 <FormField
                   control={form.control}
                   name="preparedBy"
                   render={({ field }) => (
-                    <FormItem className="space-y-0">
-                          <FormControl>
-                              <SignatureSelector 
-                                value={field.value || ""} 
-                                onChange={field.onChange} 
-                                onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
-                                className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
-                                label="Prepared By (Signee Name)"
-                                previewLabel="Digital Signature"
-                              />
-                          </FormControl>
+                    <FormItem className="space-y-2">
+                      <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Prepared By</FormLabel>
+                      <FormControl>
+                        <Input 
+                          placeholder="Enter your name" 
+                          {...field} 
+                          className={inputStyle}
+                        />
+                      </FormControl>
                       <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
                     </FormItem>
                   )}
