@@ -7,5 +7,11 @@ export default async function SettingsPage({ searchParams }: { searchParams: { [
     select: { id: true, name: true, email: true, role: true, image: true }
   })
 
-  return <SettingsContent users={users} initialTab={searchParams.tab as string | undefined} />
+  const settingsRaw = await prisma.systemSettings.findMany()
+  const settings = settingsRaw.reduce((acc, curr) => {
+    acc[curr.key] = curr.value
+    return acc
+  }, {} as Record<string, string>)
+
+  return <SettingsContent users={users} initialSettings={settings} initialTab={searchParams.tab as string | undefined} />
 }
