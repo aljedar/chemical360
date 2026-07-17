@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { generateItemCode, getNextSequentialNumber, ItemFamily } from "@/lib/services/item-id-service"
 import { safeAction } from "@/lib/utils/error-handler"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 interface ItemMasterInput {
   itemCode: string
@@ -32,6 +34,8 @@ interface ItemMasterInput {
 const STANDARD_HOURLY_RATE = 50 // Standard rate in AED per hour
 
 export async function createItemMaster(data: ItemMasterInput) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
     const { boqItems, operations, ...header } = data
     
@@ -72,6 +76,8 @@ export async function createItemMaster(data: ItemMasterInput) {
 }
 
 export async function updateItemMaster(id: string, data: ItemMasterInput) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
     const { boqItems, operations, ...header } = data
     
@@ -105,6 +111,8 @@ export async function updateItemMaster(id: string, data: ItemMasterInput) {
 }
 
 export async function deleteItemMaster(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
     await prisma.itemMaster.delete({
       where: { id }
@@ -114,6 +122,8 @@ export async function deleteItemMaster(id: string) {
 }
 
 export async function getItemMaster(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     return await prisma.itemMaster.findUnique({
       where: { id },
@@ -139,6 +149,8 @@ export async function getPreviewCode(data: {
   thickness?: string
   drawingNo?: string
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     return await generateItemCode(data)
   } catch (error) {
@@ -148,6 +160,8 @@ export async function getPreviewCode(data: {
 }
 
 export async function updateItemCost(id: string, totalCost: number) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
     const result = await prisma.itemMaster.update({
       where: { id },

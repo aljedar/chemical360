@@ -4,8 +4,12 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
 import { createJournalEntry } from "./accounting"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getPaymentReceipts() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.paymentReceipt.findMany({
     include: {
       invoice: {
@@ -38,6 +42,8 @@ export async function recordPaymentReceipt(data: {
   dueDate?: Date;
   notes?: string;
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // ── Fetch invoice with full client chain for CustomerTransaction ──────────
   const invoice = await prisma.invoice.findUnique({
     where: { id: data.invoiceId },

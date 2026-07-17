@@ -21,6 +21,8 @@ export async function createLedgerAccount(data: {
   crmClientId?: string;
   crmSupplierId?: string;
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     let finalAccountNumber = data.accountNumber;
 
@@ -156,6 +158,8 @@ export async function updateLedgerAccount(id: string, data: {
   subType?: string;
   isActive?: boolean;
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const existing = await prisma.ledgerAccount.findUnique({
       where: { accountNumber: data.accountNumber }
@@ -185,6 +189,8 @@ export async function updateLedgerAccount(id: string, data: {
 }
 
 export async function deleteLedgerAccount(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     // Soft deactivate instead of hard delete
     const account = await prisma.ledgerAccount.update({
@@ -199,6 +205,8 @@ export async function deleteLedgerAccount(id: string) {
 }
 
 export async function restoreLedgerAccount(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const account = await prisma.ledgerAccount.update({
       where: { id },
@@ -212,6 +220,8 @@ export async function restoreLedgerAccount(id: string) {
 }
 
 export async function getAccountLedger(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const account = await prisma.ledgerAccount.findUnique({
     where: { id }
   });
@@ -261,6 +271,8 @@ export async function getAccountLedger(id: string) {
 }
 
 export async function seedChartOfAccounts(accounts: any[]) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // Bulk import via CSV
   try {
     const created = await prisma.$transaction(
@@ -290,6 +302,8 @@ export async function seedChartOfAccounts(accounts: any[]) {
 }
 
 export async function generateInvoiceJournalEntry(invoiceId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
     include: {
@@ -471,6 +485,8 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
 }
 
 export async function generateInventoryJournalEntry(minNumber: string, totalCost: number) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // Prevent duplicate journals
   const existing = await prisma.journalEntry.findFirst({
     where: { reference: minNumber }
@@ -766,6 +782,8 @@ export async function deleteJournalEntry(id: string) {
 }
 
 export async function generateVendorBillJournalEntry(billId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const bill = await prisma.vendorBill.findUnique({
     where: { id: billId },
     include: { supplier: true }
@@ -876,6 +894,8 @@ export async function generateVendorBillJournalEntry(billId: string) {
 }
 
 export async function reverseJournalEntry(originalId: string, reversalDate: Date = new Date(), reason: string = "Reversal") {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const original = await prisma.journalEntry.findUnique({
       where: { id: originalId },
@@ -974,6 +994,8 @@ export async function updateJournalEntry(id: string, data: {
     bankName?: string;
   }[];
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const entry = await prisma.journalEntry.findUnique({
       where: { id },
@@ -1179,6 +1201,8 @@ export async function updateJournalEntry(id: string, data: {
 }
 
 export async function generateCreditNoteJournalEntry(invoiceId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const invoice = await prisma.invoice.findUnique({
     where: { id: invoiceId },
     include: {
@@ -1297,6 +1321,8 @@ export async function generateCreditNoteJournalEntry(invoiceId: string) {
 }
 
 export async function getCRMContactQuickView(crmId: string, type: 'CLIENT' | 'SUPPLIER') {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     let profile: any = null
     let outstandingInvoices = 0
@@ -1415,6 +1441,8 @@ export async function getCRMContactQuickView(crmId: string, type: 'CLIENT' | 'SU
 }
 
 export async function getCRMShortcodeMap() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const clients = await prisma.client.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
   const suppliers = await prisma.supplier.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
   

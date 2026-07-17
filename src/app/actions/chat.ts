@@ -6,6 +6,8 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 
 export async function getAllUsers() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const users = await prisma.user.findMany({
       select: {

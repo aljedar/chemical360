@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma"
 import { getUaeStartOfDay, getUaeEndOfDay } from "@/lib/date-utils"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export type VATLine = {
   journalEntryId: string
@@ -34,6 +36,8 @@ export type VATReturnData = {
 }
 
 export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): Promise<VATReturnData> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const startDate = getUaeStartOfDay(startDateRaw);
   const endDate = getUaeEndOfDay(endDateRaw);
 

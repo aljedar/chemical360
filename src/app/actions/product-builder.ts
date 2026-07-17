@@ -3,8 +3,12 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { safeAction } from "@/lib/utils/error-handler"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getManufacturingSheets() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     return await prisma.manufacturingSheet.findMany({
       include: {
@@ -21,6 +25,8 @@ export async function getManufacturingSheets() {
 }
 
 export async function getManufacturingSheet(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     return await prisma.manufacturingSheet.findUnique({
       where: { id },
@@ -47,6 +53,8 @@ export async function getManufacturingSheet(id: string) {
 }
 
 export async function createManufacturingSheet(data: any) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
     const { subAssemblies, operations, outsourced, boq, ...header } = data
     
@@ -136,6 +144,8 @@ export async function createManufacturingSheet(data: any) {
 }
 
 export async function getNextSheetNumber() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const lastSheet = await prisma.manufacturingSheet.findFirst({
     orderBy: { sheetNumber: 'desc' }
   })
@@ -147,6 +157,8 @@ export async function getNextSheetNumber() {
 }
 
 export async function getProducts() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.itemMaster.findMany({
     where: {
       family: 'MAP'
@@ -155,6 +167,8 @@ export async function getProducts() {
 }
 
 export async function getServices() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
     return await prisma.itemMaster.findMany({
       where: {
         family: 'SRV'
@@ -163,6 +177,8 @@ export async function getServices() {
 }
 
 export async function getBOQItems() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
     return await prisma.itemMaster.findMany({
       where: {
         family: {

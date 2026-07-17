@@ -2,8 +2,12 @@
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function registerMaterial(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const name = formData.get("name") as string
   const itemMasterId = formData.get("itemMasterId") as string || "DUMMY_ID"
   if (!name) return { success: false }
@@ -27,6 +31,8 @@ export async function registerMaterial(formData: FormData) {
 }
 
 export async function addStock(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const material = formData.get("material") as string
   const quantity = parseFloat(formData.get("quantity") as string)
   const itemMasterId = formData.get("itemMasterId") as string || "DUMMY_ID"
@@ -52,6 +58,8 @@ export async function addStock(formData: FormData) {
 }
 
 export async function issueMaterial(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const material = formData.get("material") as string
   const quantity = parseFloat(formData.get("quantity") as string)
   const itemMasterId = formData.get("itemMasterId") as string || "DUMMY_ID"

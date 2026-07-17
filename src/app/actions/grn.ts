@@ -3,8 +3,12 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import crypto from "node:crypto"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getActivePurchaseOrders() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // Returns approved POs that are not yet fully delivered
   return await prisma.purchaseOrder.findMany({
     include: {
@@ -35,6 +39,8 @@ export async function createManualGRN(data: {
     qtyReceived: number 
   }[]
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const grn = await prisma.$transaction(async (tx) => {
       // 1. Generate GRN Number
@@ -180,6 +186,8 @@ export async function createManualGRN(data: {
 }
 
 export async function getGRNDetails(grnId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.goodsReceiptNotice.findUnique({
     where: { id: grnId },
     include: {
@@ -199,6 +207,8 @@ export async function getGRNDetails(grnId: string) {
 }
 
 export async function getGRNHistory(poId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.goodsReceiptNotice.findMany({
     where: { poId },
     include: {
@@ -221,6 +231,8 @@ export async function getGRNHistory(poId: string) {
 }
 
 export async function getGRNByPO(poId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.goodsReceiptNotice.findFirst({
     where: { poId },
     include: {

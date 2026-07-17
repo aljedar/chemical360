@@ -1,4 +1,6 @@
 import { prisma } from "@/lib/prisma"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 interface SearchResult {
   id: string
@@ -9,6 +11,8 @@ interface SearchResult {
 }
 
 export async function globalSearch(query: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   if (!query || query.length < 2) return []
 
   const [clients, enquiries, jobOrders, invoices] = await Promise.all([
@@ -51,6 +55,8 @@ export async function globalSearch(query: string) {
 }
 
 export async function getExportData(module: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   let data: any[] = []
   

@@ -4,26 +4,42 @@ import CredentialsProvider from "next-auth/providers/credentials"
 import { PrismaAdapter } from "@auth/prisma-adapter"
 import { prisma } from "@/lib/prisma"
 
+import bcrypt from "bcryptjs"
+
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma as any) as any,
   providers: [
     CredentialsProvider({
       name: "ARC Portal",
       credentials: {
-        username: { label: "Username", type: "text", placeholder: "jsfadmin" },
+        username: { label: "Username", type: "text", placeholder: "e.g. Elizabeth Garcia" },
         password: { label: "Password", type: "password" }
       },
       async authorize(credentials) {
-        if (credentials?.username === "Raphael Constantine" && credentials?.password === "jsf2026") {
-          return { id: "user_raphael", name: "Raphael Constantine", email: "raphael@jsfgroups.com", role: "ADMIN" }
-        } else if (credentials?.username === "Elizabeth Garcia" && credentials?.password === "jsf2026") {
-          return { id: "user_elizabeth", name: "Elizabeth Garcia", email: "elizabeth@jsfgroups.com", role: "ADMIN" }
-        } else if (credentials?.username === "Joel Valenzuela" && credentials?.password === "jsf2026") {
-          return { id: "user_joel", name: "Joel Valenzuela", email: "joel@jsfgroups.com", role: "ADMIN" }
-        } else if (credentials?.username === "Ricky Reyes" && credentials?.password === "jsf2026") {
-          return { id: "user_ricky", name: "Ricky Reyes", email: "ricky@jsfgroups.com", role: "ADMIN" }
+        if (!credentials?.username || !credentials?.password) {
+          return null
         }
-        return null
+
+        const user = await prisma.user.findFirst({
+          where: { name: credentials.username }
+        })
+
+        if (!user || !user.hashedPassword) {
+          return null
+        }
+
+        const isPasswordValid = await bcrypt.compare(credentials.password, user.hashedPassword)
+
+        if (!isPasswordValid) {
+          return null
+        }
+
+        return {
+          id: user.id,
+          name: user.name,
+          email: user.email,
+          role: user.role,
+        }
       }
     })
   ],

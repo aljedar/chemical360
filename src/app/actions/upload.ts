@@ -1,8 +1,12 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function uploadFile(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const file = formData.get("file") as File
   if (!file) {
     throw new Error("No file provided")

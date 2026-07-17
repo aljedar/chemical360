@@ -4,8 +4,12 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
 const revalidatePath = (path: string) => { try { nextRevalidatePath(path) } catch (e) {} }
 import { createJournalEntry } from "./accounting"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getVendorBills() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.vendorBill.findMany({
     include: {
       account: { select: { name: true } },
@@ -40,6 +44,8 @@ export async function createVendorBill(data: {
   notes?: string;
   items: { description: string; quantity: number; unitPrice: number; total: number }[];
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const existing = await prisma.vendorBill.findUnique({ where: { billNumber: data.billNumber } });
   if (existing) throw new Error(`Bill number ${data.billNumber} already exists`);
 
@@ -67,6 +73,8 @@ export async function createVendorBill(data: {
 }
 
 export async function getVendorPayments() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.vendorPayment.findMany({
     include: {
       bill: { select: { id: true, billNumber: true, vendorName: true } },
@@ -95,6 +103,8 @@ export async function recordVendorPayment(data: {
   dueDate?: Date;
   notes?: string;
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const bill = await prisma.vendorBill.findUnique({
     where:   { id: data.billId },
     include: { supplier: true }

@@ -3,8 +3,12 @@
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { createJournalEntry } from "./accounting"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getPDCs() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // Fetch BOTH "PDC" and "CHEQUE" payment modes so all post-dated instruments appear
   const receipts = await prisma.paymentReceipt.findMany({
     where: { paymentMode: { in: ["PDC", "CHEQUE"] } },
@@ -82,6 +86,8 @@ export async function getPDCs() {
 }
 
 export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAccountId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   return await prisma.$transaction(async (tx) => {
     const bankAccount = await tx.ledgerAccount.findUnique({ where: { id: bankAccountId } });
     if (!bankAccount) throw new Error("Bank Account not found");
@@ -136,6 +142,8 @@ export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAcco
 }
 
 export async function bouncePDC(type: "RECEIPT" | "PAYMENT", id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   if (type === "RECEIPT") {
     const receipt = await prisma.paymentReceipt.findUnique({ 
       where: { id }, 

@@ -1,60 +1,40 @@
 import { PrismaClient } from '@prisma/client'
+import bcrypt from 'bcryptjs'
 
 const prisma = new PrismaClient()
 
 async function main() {
-  console.log("Seeding hardcoded users into the database for Chat Directory...")
-
   const users = [
-    {
-      id: "cmp3w55u20000rhccii4vaccounts",
-      name: "Accounts Admin",
-      email: "accounts@jsfgroups.com",
-      role: "ADMIN"
-    },
-    {
-      id: "cmp3w55u20000rhccii4vbemy",
-      name: "JSF Admin",
-      email: "admin@jsfgroups.com",
-      role: "ADMIN"
-    },
-    {
-      id: "cmp53vz950000rhw8y5nahruser",
-      name: "HR User",
-      email: "hr@jsfgroups.com",
-      role: "HR"
-    },
-    {
-      id: "cmp53vz950000rhw8y5nafdus",
-      name: "Sales User",
-      email: "sales@jsfgroups.com",
-      role: "SALES"
-    },
-    {
-      id: "cmq2ricky000001adminjsfg",
-      name: "Ricky",
-      email: "ricky@jsfgroups.com",
-      role: "ADMIN"
+    { name: "Raphael Constantine", email: "raphael@jsfgroups.com" },
+    { name: "Elizabeth Garcia", email: "elizabeth@jsfgroups.com" },
+    { name: "Joel Valenzuela", email: "joel@jsfgroups.com" },
+    { name: "Ricky Reyes", email: "ricky@jsfgroups.com" }
+  ];
+
+  const hashedPassword = await bcrypt.hash("jsf2026", 10);
+
+  for (const u of users) {
+    const existing = await prisma.user.findUnique({ where: { email: u.email } });
+    if (!existing) {
+      await prisma.user.create({
+        data: {
+          name: u.name,
+          email: u.email,
+          hashedPassword: hashedPassword,
+          role: "ADMIN"
+        }
+      });
+      console.log(`Created user ${u.name}`);
+    } else {
+      await prisma.user.update({
+        where: { email: u.email },
+        data: { hashedPassword: hashedPassword, name: u.name, role: "ADMIN" }
+      });
+      console.log(`Updated user ${u.name}`);
     }
-  ]
-
-  for (const user of users) {
-    await prisma.user.upsert({
-      where: { id: user.id },
-      update: { name: user.name, email: user.email, role: user.role },
-      create: user
-    })
-    console.log(`Upserted user: ${user.name}`)
   }
-
-  console.log("All users seeded successfully!")
 }
 
 main()
-  .catch((e) => {
-    console.error(e)
-    process.exit(1)
-  })
-  .finally(async () => {
-    await prisma.$disconnect()
-  })
+  .catch(e => { console.error(e); process.exit(1); })
+  .finally(async () => { await prisma.$disconnect(); });

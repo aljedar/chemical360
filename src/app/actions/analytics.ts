@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma"
 import { startOfMonth, subMonths, endOfMonth, format } from "date-fns"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 interface MonthlyMetric {
   name: string
@@ -27,6 +29,8 @@ interface AnalyticsData {
 }
 
 export async function getAnalyticsData(): Promise<AnalyticsData> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const now = new Date()
   const sixMonthsAgo = startOfMonth(subMonths(now, 5))
   const twelveMonthsAgo = startOfMonth(subMonths(now, 11))
@@ -133,6 +137,8 @@ export async function getAnalyticsData(): Promise<AnalyticsData> {
 }
 
 export async function getVATSummary(startDate: Date, endDate: Date) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const invoices = await prisma.invoice.findMany({
     where: {
       issuedAt: {

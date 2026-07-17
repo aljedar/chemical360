@@ -23,6 +23,8 @@ const clientSchema = z.object({
 })
 
 export async function generateUniqueCode(name: string): Promise<string> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const baseCode = name
     .replace(/[^a-zA-Z]/g, "")
     .substring(0, 3)
@@ -258,6 +260,8 @@ export async function deleteClient(id: string) {
 }
 
 export async function getAllClients() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const clients = await prisma.client.findMany({
       orderBy: { name: 'asc' },

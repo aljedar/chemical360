@@ -2,8 +2,12 @@
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getAccountingPeriods() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const periods = await prisma.accountingPeriod.findMany({
     orderBy: { startDate: 'desc' }
   });
@@ -32,6 +36,8 @@ export async function createAccountingPeriod(data: {
   startDate: Date;
   endDate: Date;
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const period = await prisma.accountingPeriod.create({
     data: {
       name: data.name,
@@ -46,6 +52,8 @@ export async function createAccountingPeriod(data: {
 }
 
 export async function togglePeriodStatus(id: string, currentStatus: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const newStatus = currentStatus === "OPEN" ? "CLOSED" : "OPEN";
   
   await prisma.accountingPeriod.update({
@@ -58,6 +66,8 @@ export async function togglePeriodStatus(id: string, currentStatus: string) {
 }
 
 export async function renamePeriod(id: string, name: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   if (!name.trim()) throw new Error("Period name cannot be empty");
 
   await prisma.accountingPeriod.update({

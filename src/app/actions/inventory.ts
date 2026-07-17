@@ -2,8 +2,12 @@
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function getInventoryRegistry() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const items = await prisma.itemMaster.findMany({
       include: {
@@ -41,6 +45,8 @@ export async function processGRN(data: {
     addToStock: boolean
   }[]
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const grn = await prisma.$transaction(async (tx) => {
       const newGrn = await tx.goodsReceiptNotice.create({
@@ -162,6 +168,8 @@ export async function processMIN(data: {
     quantity: number
   }[]
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const min = await prisma.$transaction(async (tx) => {
       const newMin = await tx.materialIssueNotice.create({
@@ -259,6 +267,8 @@ export async function processAdjustment(data: {
     quantity: number // can be negative
   }[]
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     // Validate quantities to prevent NaN/Infinity
     for (const item of data.items) {
@@ -332,6 +342,8 @@ export async function processAdjustment(data: {
 }
 
 export async function getItemTraceability(itemId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const [item, batches, movements] = await Promise.all([
       prisma.itemMaster.findUnique({ where: { id: itemId } }),
@@ -359,6 +371,8 @@ export async function registerNewItem(data: {
   unit: string
   family: string
 }) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const item = await prisma.itemMaster.create({
       data: {
@@ -377,6 +391,8 @@ export async function registerNewItem(data: {
 }
 
 export async function getMaterialIntelligence(itemId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const item = await prisma.itemMaster.findUnique({
       where: { id: itemId },

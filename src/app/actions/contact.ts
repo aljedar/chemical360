@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
 import { generateUniqueCode } from "./client"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 const contactSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -32,6 +34,8 @@ const contactSchema = z.object({
 })
 
 export async function createContact(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const rawData = {
       name: (formData.get("name") as string) || "",
@@ -101,6 +105,8 @@ export async function createContact(formData: FormData) {
 }
 
 export async function deleteContact(id: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     await prisma.contact.delete({ where: { id } })
     revalidatePath("/dashboard/contacts")
@@ -117,6 +123,8 @@ export async function deleteContact(id: string) {
 
 // ── Fetch all LEAD contacts for the picker dialog ─────────────────────────────
 export async function getLeadContacts() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     const leads = await (prisma as any).contact.findMany({
@@ -132,6 +140,8 @@ export async function getLeadContacts() {
 
 // ── Convert a LEAD contact into a registered Client ──────────────────────────
 export async function convertLeadToClient(contactId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     // 1. Fetch the lead
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -196,6 +206,8 @@ export async function convertLeadToClient(contactId: string) {
 }
 
 export async function updateContact(id: string, formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const rawData = {
       name: (formData.get("name") as string) || "",

@@ -1,6 +1,8 @@
 "use server"
 
 import { prisma } from "@/lib/prisma"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export type AgingBucket = "CURRENT" | "DAYS_1_30" | "DAYS_31_60" | "DAYS_61_90" | "DAYS_90_PLUS";
 
@@ -16,6 +18,8 @@ export type AgingEntry = {
 }
 
 export async function getARAgingReport(): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // All non-DRAFT invoices with outstanding balance — include all chains to resolve client name
   const invoices = await prisma.invoice.findMany({
     where: { status: { notIn: ["DRAFT", "PAID"] } },
@@ -96,6 +100,8 @@ export async function getARAgingReport(): Promise<{ data: AgingEntry[], totals: 
 }
 
 export async function getAPAgingReport(): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   // Get all outstanding Vendor Bills
   const bills = await prisma.vendorBill.findMany({
     where: { status: { in: ["OPEN", "PARTIAL", "OVERDUE"] } }

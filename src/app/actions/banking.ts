@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export type BankAccountSummary = {
   id: string;
@@ -13,6 +15,8 @@ export type BankAccountSummary = {
 }
 
 export async function getBankAccounts(): Promise<BankAccountSummary[]> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const accounts = await prisma.ledgerAccount.findMany({
     where: { subType: { in: ["BANK", "CASH", "CURRENT_ASSET"] } },
     include: {
@@ -42,6 +46,8 @@ export async function getBankAccounts(): Promise<BankAccountSummary[]> {
 }
 
 export async function getUnreconciledLines(accountId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const lines = await prisma.journalLine.findMany({
     where: {
       accountId,
@@ -88,6 +94,8 @@ export async function getUnreconciledLines(accountId: string) {
 }
 
 export async function reconcileLines(lineIds: string[]) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   if (!lineIds.length) return { success: true };
 
   const lines = await prisma.journalLine.findMany({
@@ -117,6 +125,8 @@ export async function reconcileLines(lineIds: string[]) {
 }
 
 export async function getReconciledLines(accountId: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const lines = await prisma.journalLine.findMany({
     where: {
       accountId,

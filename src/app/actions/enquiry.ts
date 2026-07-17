@@ -40,6 +40,8 @@ async function generateEnquiryNumber(clientCode: string) {
 }
 
 export async function createEnquiry(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const rawData = {
       clientId: formData.get("clientId") as string,
@@ -98,8 +100,12 @@ export async function createEnquiry(formData: FormData) {
 }
 
 import { sendEmail, emailTemplates } from "@/lib/mail"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export async function updateEnquiryStatus(enquiryId: string, status: "APPROVED" | "REJECTED" | "UNDER_REVIEW", reviewNotes?: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     const enquiry = await prisma.enquiry.update({
       where: { id: enquiryId },
@@ -129,6 +135,8 @@ export async function updateEnquiryStatus(enquiryId: string, status: "APPROVED" 
 }
 
 export async function handleEnquiryStatusAction(formData: FormData) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const status = formData.get("status") as "APPROVED" | "REJECTED" | "UNDER_REVIEW"
   const notes = formData.get("notes") as string
   const id = formData.get("id") as string
@@ -137,6 +145,8 @@ export async function handleEnquiryStatusAction(formData: FormData) {
 }
 
 export async function closeEnquiry(enquiryId: string, remark: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     await prisma.enquiry.update({
       where: { id: enquiryId },
@@ -154,6 +164,8 @@ export async function closeEnquiry(enquiryId: string, remark: string) {
 }
 
 export async function updateEnquiryDescription(enquiryId: string, description: string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   try {
     await prisma.enquiry.update({
       where: { id: enquiryId },

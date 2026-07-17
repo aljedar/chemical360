@@ -2,6 +2,8 @@
 
 import { prisma } from "@/lib/prisma"
 import { getUaeStartOfDay, getUaeEndOfDay } from "@/lib/date-utils"
+import { getServerSession } from "next-auth";
+import { authOptions } from "@/lib/auth";
 
 export type AccountBalance = {
   id: string;
@@ -16,6 +18,8 @@ export type AccountBalance = {
 };
 
 export async function getTrialBalance(asOfDateRaw?: Date | string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   let asOfDate: Date | undefined;
   if (asOfDateRaw) {
     asOfDate = getUaeEndOfDay(asOfDateRaw);
@@ -83,6 +87,8 @@ export async function getTrialBalance(asOfDateRaw?: Date | string) {
 }
 
 export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?: Date | string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   let startDate: Date | undefined;
   if (startDateRaw) {
     startDate = getUaeStartOfDay(startDateRaw);
@@ -163,6 +169,8 @@ export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?
 }
 
 export async function getBalanceSheet(asOfDate?: Date | string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const trialBalance = await getTrialBalance(asOfDate);
   
   const assets = trialBalance.filter(b => b.type === "ASSET");
@@ -198,6 +206,8 @@ export type SubledgerTransaction = {
 };
 
 export async function getSubledgerTransactions(accountId: string, startDateRaw?: Date | string, endDateRaw?: Date | string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   let startDate: Date | undefined;
   if (startDateRaw) {
     startDate = getUaeStartOfDay(startDateRaw);
@@ -297,6 +307,8 @@ export type SubledgerSummaryItem = {
 };
 
 export async function getSubledgerSummary(startDateRaw?: Date | string, endDateRaw?: Date | string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   let startDate: Date | undefined;
   if (startDateRaw) {
     startDate = getUaeStartOfDay(startDateRaw);
@@ -381,6 +393,8 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
 }
 
 export async function getArAgingReport() {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const today = getUaeEndOfDay(new Date());
   
 
@@ -468,6 +482,8 @@ export async function getArAgingReport() {
 export const getARAgingReport = getArAgingReport;
 
 export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date | string) {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const startDate = getUaeStartOfDay(startDateRaw);
 
   const endDate = getUaeEndOfDay(endDateRaw);
@@ -561,6 +577,8 @@ export async function getLedgerDrillDown(
   fromRaw?: string,
   toRaw?: string
 ): Promise<LedgerDrillDownResult | null> {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
   const account = await prisma.ledgerAccount.findUnique({
     where: { accountNumber: accountCode }
   });
