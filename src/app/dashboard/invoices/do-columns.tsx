@@ -102,13 +102,11 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
   {
     id: "actions",
     header: () => <div className="text-right pr-6"></div>,
-    cell: ({ row }) => {
-      const isDraft = !row.original.status || row.original.status === "DRAFT" || row.original.status === "NOT SIGNED"
+    cell: ({ row, table }) => {
+      const admins = (table.options.meta as any)?.admins || []
       return (
         <div className="flex items-center justify-end pr-6 gap-2">
-          {isDraft && (
-            <EditDeliveryOrderDialog existingDo={row.original} />
-          )}
+          <EditDeliveryOrderDialog existingDo={row.original} admins={admins} />
           <Link href={`/dashboard/delivery-orders/${row.original.id}`}>
             <Button 
               variant="outline"

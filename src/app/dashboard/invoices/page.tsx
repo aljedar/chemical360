@@ -169,19 +169,19 @@ export default async function InvoicesPage() {
 
         <TabsContent value="delivery-orders">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-            <DataTable columns={doColumns} data={deliveryOrders} filterColumn="doNumber" searchPlaceholder="Search delivery orders..." />
+            <DataTable columns={doColumns} data={deliveryOrders} filterColumn="doNumber" searchPlaceholder="Search delivery orders..." meta={{ admins: employees }} />
           </div>
         </TabsContent>
 
         <TabsContent value="tax-invoices">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-            <DataTable columns={columns} data={taxInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search tax invoices..." />
+            <DataTable columns={columns} data={taxInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search tax invoices..." meta={{ admins: employees }} />
           </div>
         </TabsContent>
 
         <TabsContent value="proforma-invoices">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-            <DataTable columns={columns} data={proformaInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search proforma invoices..." />
+            <DataTable columns={columns} data={proformaInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search proforma invoices..." meta={{ admins: employees }} />
           </div>
         </TabsContent>
       </Tabs>

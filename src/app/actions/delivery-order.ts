@@ -178,7 +178,7 @@ export async function signDeliveryOrder(id: string, data: { authorizedByName: st
   }
 }
 
-export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemId: string, qtyDelivered: number }[], updates?: { date?: Date, remarks?: string }) {
+export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemId: string, qtyDelivered: number }[], updates?: { date?: Date, remarks?: string, authorizedByName?: string, authorizedBySignature?: string }) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
 
@@ -213,6 +213,8 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
           data: {
             date: updates?.date ?? doRecord.date,
             remarks: updates?.remarks !== undefined ? updates.remarks : doRecord.remarks,
+            authorizedByName: updates?.authorizedByName !== undefined ? updates.authorizedByName : doRecord.authorizedByName,
+            authorizedBySignature: updates?.authorizedBySignature !== undefined ? updates.authorizedBySignature : doRecord.authorizedBySignature,
             items: {
               create: itemsToCreate
             }
@@ -227,6 +229,8 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
             jobOrderId: doRecord.jobOrderId,
             date: updates?.date ?? doRecord.date,
             remarks: updates?.remarks !== undefined ? updates.remarks : doRecord.remarks,
+            authorizedByName: updates?.authorizedByName !== undefined ? updates.authorizedByName : doRecord.authorizedByName,
+            authorizedBySignature: updates?.authorizedBySignature !== undefined ? updates.authorizedBySignature : doRecord.authorizedBySignature,
             status: "DRAFT", // New revision starts as DRAFT
             items: {
               create: itemsToCreate
