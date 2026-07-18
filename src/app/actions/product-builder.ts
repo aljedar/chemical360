@@ -95,8 +95,11 @@ export async function createManufacturingSheet(data: any) {
 
     // 2. Material Cost (from linked ItemMasters in BOQ)
     const boqItemIds = boq.map((b: any) => b.itemMasterId)
-    const boqItemMasters = await prisma.itemMaster.findMany({ where: { isDeleted: false },
-      where: { id: { in: boqItemIds } }
+    const boqItemMasters = await prisma.itemMaster.findMany({ 
+      where: { 
+        isDeleted: false,
+        id: { in: boqItemIds } 
+      }
     })
     
     const materialCost = boq.reduce((sum: number, b: any) => {
@@ -106,8 +109,11 @@ export async function createManufacturingSheet(data: any) {
 
     // 3. Outsourced Cost
     const outsourcedIds = outsourced.map((o: any) => o.itemMasterId)
-    const outsourcedMasters = await prisma.itemMaster.findMany({ where: { isDeleted: false },
-      where: { id: { in: outsourcedIds } }
+    const outsourcedMasters = await prisma.itemMaster.findMany({ 
+      where: { 
+        isDeleted: false,
+        id: { in: outsourcedIds } 
+      }
     })
     const outsourcedCost = outsourced.reduce((sum: number, o: any) => {
       const item = outsourcedMasters.find(im => im.id === o.itemMasterId)
@@ -150,8 +156,9 @@ export async function getNextSheetNumber() {
 export async function getProducts() {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
-  return await prisma.itemMaster.findMany({ where: { isDeleted: false },
+  return await prisma.itemMaster.findMany({ 
     where: {
+      isDeleted: false,
       family: 'MAP'
     }
   })
@@ -160,8 +167,9 @@ export async function getProducts() {
 export async function getServices() {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
-    return await prisma.itemMaster.findMany({ where: { isDeleted: false },
+    return await prisma.itemMaster.findMany({ 
       where: {
+        isDeleted: false,
         family: 'SRV'
       }
     })
@@ -170,8 +178,9 @@ export async function getServices() {
 export async function getBOQItems() {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
-    return await prisma.itemMaster.findMany({ where: { isDeleted: false },
+    return await prisma.itemMaster.findMany({ 
       where: {
+        isDeleted: false,
         family: {
             in: ['MAT', 'MAP', 'PSI']
         }
