@@ -32,8 +32,7 @@ export default async function JobOrdersPage() {
 
   const approvedQuotations = await prisma.quotation.findMany({
     where: { 
-      status: { in: ["APPROVED", "SENT"] },
-      jobOrders: { none: {} }
+      status: { not: "DRAFT" }
     },
     include: {
       enquiry: {
