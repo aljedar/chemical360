@@ -113,7 +113,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                 <>
                   {!isTax && <ReviseProformaDialog invoice={invoice} admins={admins} />}
                   <SignDocumentDialog 
-                    documentType={isTax ? "Tax Invoice" : "Proforma Invoice"}
+                    documentType="Invoice"
                     admins={admins}
                     documentNumber={invoice.invoiceNumber}
                     currentName={invoice.authorizedByName || undefined}

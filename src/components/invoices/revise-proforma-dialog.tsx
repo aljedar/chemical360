@@ -14,7 +14,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
-import { reviseInvoice } from "@/app/actions/invoice"
+import { reviseProformaInvoice } from "@/app/actions/invoice"
 
 export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { invoice: any, admins?: any[], customTrigger?: React.ReactNode }) {
   const router = useRouter()
@@ -41,7 +41,7 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
   async function onSubmit() {
     try {
       setIsSubmitting(true)
-      const newInvoice = await reviseInvoice(invoice.id, {
+      const result: any = await reviseProformaInvoice(invoice.id, {
         dueDate: date,
         paymentTerms,
         deliveryTerms,
@@ -51,7 +51,7 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
       })
       toast.success("Proforma Invoice revised successfully")
       setOpen(false)
-      router.push(`/dashboard/invoices/${newInvoice.id}`)
+      router.push(`/dashboard/invoices/${result.id}`)
     } catch (e: any) {
       toast.error(e.message || "Failed to revise Proforma Invoice")
     } finally {

@@ -440,7 +440,7 @@ export async function deleteInvoice(id: string) {
   return { success: true };
 }
 
-export async function reviseInvoice(id: string, updates: { 
+export async function reviseProformaInvoice(id: string, updates: { 
   paymentTerms?: string
   deliveryTerms?: string
   dueDate?: Date
