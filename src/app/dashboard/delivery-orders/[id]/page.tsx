@@ -11,7 +11,7 @@ import { createTaxInvoiceFromDO } from "@/app/actions/invoice"
 import { GenerateTaxInvoiceButton } from "@/components/documents/generate-tax-invoice-button"
 import { SignDocumentDialog } from "@/components/documents/sign-document-dialog"
 import { signDeliveryOrder } from "@/app/actions/delivery-order"
-import { ReviseDeliveryOrderDialog } from "@/components/documents/revise-delivery-order-dialog"
+import { EditDeliveryOrderDialog } from "@/components/invoices/edit-delivery-order-dialog"
 
 export default async function DeliveryOrderDetailPage({ params }: { params: { id: string } }) {
   const deliveryOrder = await getDeliveryOrder(params.id)
@@ -60,7 +60,14 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
           {deliveryOrder.status !== "SUPERSEDED" && deliveryOrder.status !== "REVISED" && (
             <>
               {deliveryOrder.status === "ISSUED" ? (
-                <ReviseDeliveryOrderDialog deliveryOrder={deliveryOrder} />
+                <EditDeliveryOrderDialog 
+                  existingDo={{...deliveryOrder, jobOrder: deliveryOrder.jobOrder}} 
+                  customTrigger={
+                    <button className="bg-emerald-50 text-emerald-700 hover:bg-emerald-100 font-black uppercase tracking-widest text-[11px] h-11 px-6 rounded-xl flex items-center gap-2 border border-emerald-200 transition-colors">
+                      Revise DO
+                    </button>
+                  } 
+                />
               ) : (
                 <SignDocumentDialog 
                   documentType="Delivery Order"
