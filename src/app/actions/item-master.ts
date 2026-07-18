@@ -112,7 +112,7 @@ export async function updateItemMaster(id: string, data: ItemMasterInput) {
 
 export async function deleteItemMaster(id: string) {
     const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    if (!session || (session.user as any).role !== "ADMIN") throw new Error("Unauthorized");
   return await safeAction(async () => {
     await prisma.itemMaster.update({
       where: { id },

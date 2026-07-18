@@ -145,7 +145,7 @@ export async function getSuppliers(type: "APPROVED" | "CANDIDATE") {
 
 export async function updateSupplierStatus(id: string, toStatus: string, notes: string) {
   const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  if (!sessionAuth || (sessionAuth.user as any).role !== "ADMIN") throw new Error("Unauthorized");
 
   return await safeAction(async () => {
     const session = await getServerSession(authOptions)
@@ -175,7 +175,7 @@ export async function updateSupplierStatus(id: string, toStatus: string, notes: 
 
 export async function approveSupplier(id: string, auditReferenceNo: string, notes: string) {
   const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  if (!sessionAuth || (sessionAuth.user as any).role !== "ADMIN") throw new Error("Unauthorized");
 
   return await safeAction(async () => {
     const session = await getServerSession(authOptions)
@@ -208,7 +208,7 @@ export async function approveSupplier(id: string, auditReferenceNo: string, note
 
 export async function deleteSupplier(id: string) {
   const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  if (!sessionAuth || (sessionAuth.user as any).role !== "ADMIN") throw new Error("Unauthorized");
 
   return await safeAction(async () => {
     const supplier = await prisma.supplier.update({

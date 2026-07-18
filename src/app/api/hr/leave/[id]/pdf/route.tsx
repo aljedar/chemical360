@@ -5,12 +5,21 @@ import { NextResponse } from "next/server"
 import fs from 'fs'
 import path from 'path'
 import { prisma } from "@/lib/prisma"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
 export async function GET(
   req: Request,
   { params }: { params: { id: string } }
 ) {
   try {
+    const sessionAuth = await getServerSession(authOptions);
+    if (!sessionAuth) {
+      return new NextResponse(JSON.stringify({ error: "Unauthorized" }), { 
+        status: 401,
+        headers: { "Content-Type": "application/json" }
+      })
+    }
     const leaveRequest = await prisma.leaveRequest.findUnique({
       where: { id: params.id },
       include: {

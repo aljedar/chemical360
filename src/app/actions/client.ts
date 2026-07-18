@@ -224,7 +224,7 @@ export async function updateClient(id: string, formData: FormData) {
 
 export async function deleteClient(id: string) {
   const session = await getServerSession(authOptions)
-  if (!session) throw new Error("Unauthorized")
+  if (!session || (session.user as any).role !== "ADMIN") throw new Error("Unauthorized")
 
   try {
     const client = await prisma.client.update({

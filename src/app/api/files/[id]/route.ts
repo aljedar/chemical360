@@ -1,11 +1,17 @@
 import { prisma } from "@/lib/prisma"
 import { NextResponse } from "next/server"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
 export async function GET(
   request: Request,
   { params }: { params: { id: string } }
 ) {
   try {
+    const sessionAuth = await getServerSession(authOptions);
+    if (!sessionAuth) {
+      return new NextResponse("Unauthorized", { status: 401 })
+    }
     const file = await prisma.fileStorage.findUnique({
       where: { id: params.id }
     })
