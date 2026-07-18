@@ -15,6 +15,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
 import { reviseProformaInvoice } from "@/app/actions/invoice"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 
 export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { invoice: any, admins?: any[], customTrigger?: React.ReactNode }) {
   const router = useRouter()
@@ -26,16 +27,8 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
   const [deliveryTerms, setDeliveryTerms] = useState(invoice.deliveryTerms || "")
   const [remarks, setRemarks] = useState(invoice.remarks || "")
   
-  const [authorizedByUserId, setAuthorizedByUserId] = useState(() => {
-    if (invoice.authorizedByName) {
-      const match = admins.find((a: any) => a.name === invoice.authorizedByName)
-      if (match) return match.id
-    }
-    return ""
-  })
-  const selectedAdmin = admins.find((u: any) => u.id === authorizedByUserId)
-  const authorizedName = selectedAdmin?.name || invoice.authorizedByName || ""
-  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId}.png` : (invoice.authorizedBySignature || null)
+  const [authorizedByName, setAuthorizedByName] = useState(invoice.authorizedByName || "")
+  const [authorizedBySignature, setAuthorizedBySignature] = useState<string | null>(invoice.authorizedBySignature || null)
   const inputStyle = "h-12 rounded-xl border-slate-100 font-bold text-sm bg-slate-50/50"
 
   async function onSubmit() {
@@ -46,8 +39,8 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
         paymentTerms,
         deliveryTerms,
         remarks,
-        authorizedByName: authorizedName,
-        authorizedBySignature: signatureImage || undefined
+        authorizedByName,
+        authorizedBySignature: authorizedBySignature || undefined
       })
       toast.success("Proforma Invoice revised successfully")
       setOpen(false)
@@ -139,40 +132,16 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
             />
           </div>
 
-          <div className="col-span-2 grid grid-cols-2 gap-6">
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Authorized Person</Label>
-              <Select value={authorizedByUserId} onValueChange={setAuthorizedByUserId}>
-                <SelectTrigger className="rounded-xl h-12 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
-                  <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
-                </SelectTrigger>
-                <SelectContent>
-                  {admins && admins.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
-                      {admins.map((u: any) => (
-                        <SelectItem key={u.id} value={u.id}>
-                          {u.name || u.email}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Signature Upload</Label>
-              <div className="h-12 w-full bg-slate-50/50 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative transition-colors">
-                 {signatureImage ? (
-                   <img src={signatureImage} alt="Signature" className="h-full w-auto object-contain mix-blend-multiply" />
-                 ) : (
-                   <div className="flex items-center gap-2 text-slate-400 opacity-60">
-                     <Plus className="h-4 w-4 text-[#17686F]" />
-                     <span className="text-[10px] font-black uppercase tracking-widest">Select an approver</span>
-                   </div>
-                 )}
-              </div>
-            </div>
+          <div className="col-span-2">
+            <SignatureSelector 
+              value={authorizedByName} 
+              onChange={setAuthorizedByName} 
+              onSignatureChange={setAuthorizedBySignature}
+              options={admins.map((a: any) => a.name || a.email)}
+              className="bg-white border-slate-100 h-12 text-xs font-bold text-[#1D3534]"
+              label="Authorized Person"
+              previewLabel="Signature Upload"
+            />
           </div>
         </div>
         </div>

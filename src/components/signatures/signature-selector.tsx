@@ -33,6 +33,7 @@ interface SignatureSelectorProps {
   label?: string
   previewLabel?: string
   largePreview?: boolean
+  options?: string[]
 }
 
 export function SignatureSelector({ 
@@ -44,7 +45,8 @@ export function SignatureSelector({
   placeholder = "SELECT SIGNEE...",
   label = "Signatory Name",
   previewLabel = "Signature Preview",
-  largePreview = false
+  largePreview = false,
+  options
 }: SignatureSelectorProps) {
   const [activeTab, setActiveTab] = React.useState("auto")
   const sigCanvas = React.useRef<any>(null)
@@ -111,6 +113,8 @@ export function SignatureSelector({
     }
   }
 
+  const signatoriesList = options || OFFICIAL_SIGNATORIES
+
   return (
     <div className="grid grid-cols-1 md:grid-cols-2 gap-6 w-full">
       {/* LEFT COLUMN: Input Control */}
@@ -122,7 +126,7 @@ export function SignatureSelector({
               <SelectValue placeholder={placeholder} />
             </SelectTrigger>
             <SelectContent className="border-slate-100 rounded-xl shadow-xl">
-              {OFFICIAL_SIGNATORIES.map((name) => (
+              {signatoriesList.map((name: string) => (
                 <SelectItem 
                   key={name} 
                   value={name}

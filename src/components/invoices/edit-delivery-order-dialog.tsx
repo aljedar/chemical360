@@ -15,6 +15,7 @@ import { reviseDeliveryOrder } from "@/app/actions/delivery-order"
 import { useRouter } from "next/navigation"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select"
 import { Label } from "@/components/ui/label"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 
 const itemSchema = z.object({
   jobOrderItemId: z.string(),
@@ -47,16 +48,8 @@ export function EditDeliveryOrderDialog({ existingDo, admins = [], customTrigger
   const [isPending, setIsPending] = React.useState(false)
   const router = useRouter()
 
-  const [authorizedByUserId, setAuthorizedByUserId] = React.useState(() => {
-    if (existingDo.authorizedByName) {
-      const match = admins.find((a: any) => a.name === existingDo.authorizedByName)
-      if (match) return match.id
-    }
-    return ""
-  })
-  const selectedAdmin = admins.find((u: any) => u.id === authorizedByUserId)
-  const authorizedName = selectedAdmin?.name || existingDo.authorizedByName || ""
-  const signatureImage = authorizedByUserId ? `/signatures/${authorizedByUserId}.png` : (existingDo.authorizedBySignature || null)
+  const [authorizedByName, setAuthorizedByName] = React.useState(existingDo.authorizedByName || "")
+  const [authorizedBySignature, setAuthorizedBySignature] = React.useState<string | null>(existingDo.authorizedBySignature || null)
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
@@ -113,8 +106,8 @@ export function EditDeliveryOrderDialog({ existingDo, admins = [], customTrigger
         {
           date: new Date(values.date),
           remarks: values.remarks,
-          authorizedByName: authorizedName,
-          authorizedBySignature: signatureImage || undefined
+          authorizedByName,
+          authorizedBySignature: authorizedBySignature || undefined
         }
       )
       toast.success(existingDo.status === "DRAFT" ? "Draft Updated!" : "Delivery Order Revised!")
@@ -258,40 +251,16 @@ export function EditDeliveryOrderDialog({ existingDo, admins = [], customTrigger
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-6 bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Authorized Person</Label>
-                  <Select value={authorizedByUserId} onValueChange={setAuthorizedByUserId}>
-                    <SelectTrigger className="rounded-xl h-12 bg-slate-50 border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all">
-                      <SelectValue placeholder="SELECT AUTHORIZED PERSON..." />
-                    </SelectTrigger>
-                    <SelectContent>
-                      {admins && admins.length > 0 && (
-                        <SelectGroup>
-                          <SelectLabel className="text-[10px] uppercase font-bold text-slate-400 tracking-widest">Management</SelectLabel>
-                          {admins.map((u: any) => (
-                            <SelectItem key={u.id} value={u.id}>
-                              {u.name || u.email}
-                            </SelectItem>
-                          ))}
-                        </SelectGroup>
-                      )}
-                    </SelectContent>
-                  </Select>
-                </div>
-                <div className="space-y-2">
-                  <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Signature Upload</Label>
-                  <div className="h-12 w-full bg-slate-50/50 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative transition-colors">
-                     {signatureImage ? (
-                       <img src={signatureImage} alt="Signature" className="h-full w-auto object-contain mix-blend-multiply" />
-                     ) : (
-                       <div className="flex items-center gap-2 text-slate-400 opacity-60">
-                         <Plus className="h-4 w-4 text-[#17686F]" />
-                         <span className="text-[10px] font-black uppercase tracking-widest">Select an approver</span>
-                       </div>
-                     )}
-                  </div>
-                </div>
+              <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
+                <SignatureSelector 
+                  value={authorizedByName} 
+                  onChange={setAuthorizedByName} 
+                  onSignatureChange={setAuthorizedBySignature}
+                  options={admins.map((a: any) => a.name || a.email)}
+                  className="bg-slate-50 border-slate-100 h-12 text-xs font-bold text-[#1D3534]"
+                  label="Authorized Person"
+                  previewLabel="Signature Upload"
+                />
               </div>
               
               {Object.keys(form.formState.errors).length > 0 && (
