@@ -47,7 +47,7 @@ export type InvoiceRow = {
 
 import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
 
-export const getColumns = (admins: any[]): ColumnDef<InvoiceRow>[] => [
+export const columns: ColumnDef<InvoiceRow>[] = [
   {
     accessorKey: "invoiceNumber",
     header: "Invoice",
@@ -164,8 +164,7 @@ export const getColumns = (admins: any[]): ColumnDef<InvoiceRow>[] => [
         <div className="flex items-center justify-end pr-6 gap-2">
           {isDraft && (
             <ReviseProformaDialog 
-              invoice={row.original} 
-              admins={admins}
+              invoice={row.original}
               customTrigger={
                 <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]">
                   <Edit3 className="h-4 w-4" />

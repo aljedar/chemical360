@@ -2,7 +2,7 @@ import { prisma } from "@/lib/prisma"
 import { DataTable } from "../enquiries/data-table"
 
 export const dynamic = 'force-dynamic'
-import { getColumns } from "./columns"
+import { columns } from "./columns"
 import { doColumns } from "./do-columns"
 import { CreateInvoiceDialog } from "@/components/invoices/create-invoice-dialog"
 import { CreateDeliveryOrderBillingDialog } from "@/components/invoices/create-delivery-order-billing-dialog"
@@ -175,13 +175,13 @@ export default async function InvoicesPage() {
 
         <TabsContent value="tax-invoices">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-            <DataTable columns={getColumns(employees)} data={taxInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search tax invoices..." />
+            <DataTable columns={columns} data={taxInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search tax invoices..." />
           </div>
         </TabsContent>
 
         <TabsContent value="proforma-invoices">
           <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-            <DataTable columns={getColumns(employees)} data={proformaInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search proforma invoices..." />
+            <DataTable columns={columns} data={proformaInvoices} filterColumn="invoiceNumber" searchPlaceholder="Search proforma invoices..." />
           </div>
         </TabsContent>
       </Tabs>
