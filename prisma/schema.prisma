@@ -34,17 +34,18 @@ model Session {
 }
 
 model User {
-  id               String        @id @default(cuid())
+  id               String         @id @default(cuid())
   name             String?
-  email            String        @unique
+  email            String         @unique
   emailVerified    DateTime?
   hashedPassword   String?
   image            String?
   signatureUrl     String?
-  role             String        @default("ADMIN")
+  role             String         @default("ADMIN")
+  companyId        String         @default("JSF Groups")
   accounts         Account[]
-  receivedMessages ChatMessage[] @relation("ReceivedMessages")
-  sentMessages     ChatMessage[] @relation("SentMessages")
+  receivedMessages ChatMessage[]  @relation("ReceivedMessages")
+  sentMessages     ChatMessage[]  @relation("SentMessages")
   sessions         Session[]
   notifications    Notification[]
 }
@@ -69,20 +70,22 @@ model VerificationToken {
 }
 
 model Client {
-  id         String    @id @default(cuid())
-  name       String
-  email      String?   @unique
-  phone      String?
-  createdAt  DateTime  @default(now())
-  category   String?
-  clientCode String?   @unique
-  country    String?
-  website    String?
-  trn        String?
-  address    String?
-  contacts   Contact[]
-  enquiries  Enquiry[]
-  jobOrders  JobOrder[]
+  id                   String                @id @default(cuid())
+  isDeleted            Boolean               @default(false)
+  companyId            String                @default("JSF Groups")
+  name                 String
+  email                String?               @unique
+  phone                String?
+  createdAt            DateTime              @default(now())
+  category             String?
+  clientCode           String?               @unique
+  country              String?
+  website              String?
+  trn                  String?
+  address              String?
+  contacts             Contact[]
+  enquiries            Enquiry[]
+  jobOrders            JobOrder[]
   customerTransactions CustomerTransaction[]
 }
 
@@ -127,11 +130,11 @@ model QuotationItem {
 }
 
 model Quotation {
-  id                  String          @id @default(cuid())
+  id                  String    @id @default(cuid())
   enquiryId           String
-  quotationNumber     String?         @unique
-  version             Int             @default(1)
-  status              String          @default("DRAFT")
+  quotationNumber     String?   @unique
+  version             Int       @default(1)
+  status              String    @default("DRAFT")
   approvalComments    String?
   submittedBy         String?
   preparedBy          String?
@@ -140,26 +143,26 @@ model Quotation {
   approvedBySignature String?
   sentAt              DateTime?
   expiresAt           DateTime?
-  clientResponse      String?         @default("PENDING")
-  clientPurchaseOrder String?         // Added for PO on approval
-  finalStatus         String          @default("PENDING")
-  createdAt           DateTime        @default(now())
-  updatedAt           DateTime        @default(now()) @updatedAt
+  clientResponse      String?   @default("PENDING")
+  clientPurchaseOrder String? // Added for PO on approval
+  finalStatus         String    @default("PENDING")
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @default(now()) @updatedAt
 
-  paymentTerms        String?
-  deliveryTerms       String?
-  leadTime            String?
-  validity            String?
-  remarks             String?
+  paymentTerms  String?
+  deliveryTerms String?
+  leadTime      String?
+  validity      String?
+  remarks       String?
 
-  jobOrders           JobOrder[]
-  enquiry             Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
-  quotationItems      QuotationItem[]
-  invoices            Invoice[]
+  jobOrders      JobOrder[]
+  enquiry        Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
+  quotationItems QuotationItem[]
+  invoices       Invoice[]
 }
 
 model AuditLog {
-  id            String    @id @default(cuid())
+  id            String   @id @default(cuid())
   entityType    String
   entityId      String
   action        String
@@ -168,21 +171,21 @@ model AuditLog {
   userId        String?
   userName      String?
   comments      String?
-  createdAt     DateTime  @default(now())
+  createdAt     DateTime @default(now())
 }
 
 model ApprovalRequest {
-  id           String   @id @default(cuid())
-  entityType   String   // 'QUOTATION', 'PURCHASE_ORDER', etc.
-  entityId     String
-  requestedBy  String
-  level        Int      @default(1)
-  status       String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  comments     String?
-  signature    String?
-  approvedBy   String?
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
+  id          String   @id @default(cuid())
+  entityType  String // 'QUOTATION', 'PURCHASE_ORDER', etc.
+  entityId    String
+  requestedBy String
+  level       Int      @default(1)
+  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  comments    String?
+  signature   String?
+  approvedBy  String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model JobOrder {
@@ -191,7 +194,7 @@ model JobOrder {
   clientId            String?
   client              Client?         @relation(fields: [clientId], references: [id])
   quotationId         String?
-  clientPurchaseOrder String?         // Added as per doc Image 4
+  clientPurchaseOrder String? // Added as per doc Image 4
   status              String          @default("OPEN")
   revision            Int             @default(0)
   assignedTo          String?
@@ -200,8 +203,8 @@ model JobOrder {
   preparedBy          String?
   preparedBySignature String?
   startDate           DateTime?
-  dueDate             DateTime?       // Added as per doc Image 2
-  deliveredAt         DateTime?       // Added as per doc Image 2
+  dueDate             DateTime? // Added as per doc Image 2
+  deliveredAt         DateTime? // Added as per doc Image 2
   totalCost           Float           @default(0)
   totalPrice          Float           @default(0)
   operations          String?         @default("[]")
@@ -214,31 +217,31 @@ model JobOrder {
 }
 
 model JobOrderItem {
-  id             String              @id @default(cuid())
-  jobOrderId     String
-  itemMasterId   String
-  quantity       Float
-  unitPrice      Float               @default(0)
-  totalPrice     Float               @default(0)
-  itemMaster     ItemMaster          @relation(fields: [itemMasterId], references: [id])
-  jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
-  deliveryItems  DeliveryOrderItem[]
-  invoiceItems   InvoiceItem[]
+  id            String              @id @default(cuid())
+  jobOrderId    String
+  itemMasterId  String
+  quantity      Float
+  unitPrice     Float               @default(0)
+  totalPrice    Float               @default(0)
+  itemMaster    ItemMaster          @relation(fields: [itemMasterId], references: [id])
+  jobOrder      JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Cascade)
+  deliveryItems DeliveryOrderItem[]
+  invoiceItems  InvoiceItem[]
 }
 
 model DeliveryOrder {
-  id             String              @id @default(cuid())
-  doNumber       String              @unique
-  revision       Int                 @default(0)
-  jobOrderId     String
-  date           DateTime            @default(now())
-  status         String              @default("DRAFT")
-  remarks        String?
+  id                    String              @id @default(cuid())
+  doNumber              String              @unique
+  revision              Int                 @default(0)
+  jobOrderId            String
+  date                  DateTime            @default(now())
+  status                String              @default("DRAFT")
+  remarks               String?
   authorizedByName      String?
   authorizedBySignature String?
-  jobOrder       JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
-  items          DeliveryOrderItem[]
-  invoices       Invoice[]
+  jobOrder              JobOrder            @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
+  items                 DeliveryOrderItem[]
+  invoices              Invoice[]
 }
 
 model DeliveryOrderItem {
@@ -262,6 +265,8 @@ model BOQItem {
 
 model Supplier {
   id               String          @id @default(cuid())
+  isDeleted        Boolean         @default(false)
+  companyId        String          @default("JSF Groups")
   name             String
   email            String?         @unique
   leadTimeDays     Int             @default(0)
@@ -299,6 +304,7 @@ model SupplierAudit {
 
 model PurchaseOrder {
   id                    String               @id @default(cuid())
+  companyId             String               @default("JSF Groups")
   poNumber              String               @unique
   revision              Int                  @default(0)
   supplierId            String
@@ -400,14 +406,14 @@ model MINItem {
 }
 
 model StockAdjustment {
-  id        String           @id @default(cuid())
-  adjNumber String           @unique
-  remarks   String?
-  issuedBy  String?
+  id         String           @id @default(cuid())
+  adjNumber  String           @unique
+  remarks    String?
+  issuedBy   String?
   issuedById String?
-  issuer    Employee?        @relation("EmployeeAdjustments", fields: [issuedById], references: [id])
-  date      DateTime         @default(now())
-  items     AdjustmentItem[]
+  issuer     Employee?        @relation("EmployeeAdjustments", fields: [issuedById], references: [id])
+  date       DateTime         @default(now())
+  items      AdjustmentItem[]
 }
 
 model AdjustmentItem {
@@ -443,51 +449,52 @@ enum InvoiceType {
 }
 
 model Invoice {
-  id              String         @id @default(cuid())
-  invoiceNumber   String         @unique
-  type            InvoiceType    @default(TAX)
-  revision        Int            @default(0)
+  id              String      @id @default(cuid())
+  companyId       String      @default("JSF Groups")
+  invoiceNumber   String      @unique
+  type            InvoiceType @default(TAX)
+  revision        Int         @default(0)
   jobOrderId      String?
   quotationId     String?
   deliveryOrderId String?
   parentInvoiceId String?
   amount          Float
-  vatAmount       Float          @default(0.0)
-  amountPaid      Float          @default(0.0)
-  status          String         @default("DRAFT")
-  issuedAt        DateTime       @default(now())
+  vatAmount       Float       @default(0.0)
+  amountPaid      Float       @default(0.0)
+  status          String      @default("DRAFT")
+  issuedAt        DateTime    @default(now())
   dueDate         DateTime?
-  paymentTerms    String?        // Custom terms/installments
+  paymentTerms    String? // Custom terms/installments
   deliveryTerms   String?
-  bankDetails     String?        // Snapshot of bank info used
-  remarks         String?        // Custom remarks for beneficiary details
-  
-  clientName      String?
-  clientTrn       String?
-  clientAddress   String?
-  clientEmail     String?
-  clientPhone     String?
-  lpoNumber       String?
+  bankDetails     String? // Snapshot of bank info used
+  remarks         String? // Custom remarks for beneficiary details
+
+  clientName    String?
+  clientTrn     String?
+  clientAddress String?
+  clientEmail   String?
+  clientPhone   String?
+  lpoNumber     String?
 
   authorizedByName      String?
   authorizedBySignature String?
   preparedBy            String?
   preparedBySignature   String?
 
-  jobOrder        JobOrder?      @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
-  quotation       Quotation?     @relation(fields: [quotationId], references: [id])
-  deliveryOrder   DeliveryOrder? @relation(fields: [deliveryOrderId], references: [id])
-  items           InvoiceItem[]
-  payments        PaymentReceipt[]
-  journalLines    JournalLine[]
+  jobOrder             JobOrder?             @relation(fields: [jobOrderId], references: [id], onDelete: Restrict)
+  quotation            Quotation?            @relation(fields: [quotationId], references: [id])
+  deliveryOrder        DeliveryOrder?        @relation(fields: [deliveryOrderId], references: [id])
+  items                InvoiceItem[]
+  payments             PaymentReceipt[]
+  journalLines         JournalLine[]
   customerTransactions CustomerTransaction[]
 }
 
 model InvoiceItem {
   id             String        @id @default(cuid())
   invoiceId      String
-  jobOrderItemId String?       
-  description    String        
+  jobOrderItemId String?
+  description    String
   unit           String        @default("PCS")
   unitPrice      Float
   quantity       Float
@@ -498,6 +505,7 @@ model InvoiceItem {
 
 model ItemMaster {
   id                  String                         @id @default(cuid())
+  isDeleted           Boolean                        @default(false)
   itemCode            String                         @unique
   family              String?
   category            String?
@@ -637,103 +645,103 @@ model ChatMessage {
 }
 
 model Employee {
-  id                   String                @id @default(cuid())
-  employeeCode         String                @unique // e.g. EMP-0001
-  internalId           String?               @unique // e.g. GS1005 (First initial + Last initial + DD + MM)
-  name                 String
-  lastName             String?               // Last Name / Family Name
-  personalPhone        String
-  personalEmail        String
-  address              String
-  department           String                // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
-  
+  id            String  @id @default(cuid())
+  employeeCode  String  @unique // e.g. EMP-0001
+  internalId    String? @unique // e.g. GS1005 (First initial + Last initial + DD + MM)
+  name          String
+  lastName      String? // Last Name / Family Name
+  personalPhone String
+  personalEmail String
+  address       String
+  department    String // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
+
   // High-Fidelity HR Portal Fields
-  company              String                @default("Al Jedar Tr. LLC")
-  location             String                @default("Dubai Main Office")
-  gender               String                @default("Male")
-  country              String                @default("India")
-  birthDate            DateTime?
-  
+  company   String    @default("Al Jedar Tr. LLC")
+  location  String    @default("Dubai Main Office")
+  gender    String    @default("Male")
+  country   String    @default("India")
+  birthDate DateTime?
+
   // New Matrix Spreadsheet Fields
-  designation          String?
-  religion             String?
-  maritalStatus        String?
-  joiningDate          DateTime?
+  designation             String?
+  religion                String?
+  maritalStatus           String?
+  joiningDate             DateTime?
   emergencyContactDetails String?
-  visaNumber           String?
-  trafficFileNo        String?
-  visaExpiryDate       DateTime?
-  insuranceExpiryDate  DateTime?
-  accessDoorCardNo     String?
+  visaNumber              String?
+  trafficFileNo           String?
+  visaExpiryDate          DateTime?
+  insuranceExpiryDate     DateTime?
+  accessDoorCardNo        String?
   machineOperatingDetails String?
-  
-  photoFileId          String?               // Reference to FileStorage
-  eid                  String                // Emirates ID
-  eidFileId            String?               // Reference to FileStorage
-  eidExpiryDate        DateTime?
-  contractFileId       String?               // Reference to FileStorage
-  contractExpiryDate   DateTime?
-  
-  passportId           String?
-  passportIssueDate    DateTime?
-  passportExpiryDate   DateTime?
-  
+
+  photoFileId        String? // Reference to FileStorage
+  eid                String // Emirates ID
+  eidFileId          String? // Reference to FileStorage
+  eidExpiryDate      DateTime?
+  contractFileId     String? // Reference to FileStorage
+  contractExpiryDate DateTime?
+
+  passportId         String?
+  passportIssueDate  DateTime?
+  passportExpiryDate DateTime?
+
   labourCardId         String?
   labourCardExpiryDate DateTime?
-  
-  reminders            EmployeeReminder[]
-  
-  salary               Float                 // Base Monthly Salary
-  insuranceCost        Float                 @default(0.0)
-  insuranceDetails     String?
-  
-  leaveAllowance       Float                 @default(30.0)
-  leaveBalance         Float                 @default(30.0)
-  
+
+  reminders EmployeeReminder[]
+
+  salary           Float // Base Monthly Salary
+  insuranceCost    Float   @default(0.0)
+  insuranceDetails String?
+
+  leaveAllowance Float @default(30.0)
+  leaveBalance   Float @default(30.0)
+
   // High-Fidelity HR Fields
-  contractNumber       String?               // JSF Contract Reference
-  bankName             String?
-  bankAccountNumber    String?
-  bankIban             String?
-  
-  maxSickLeave         Int                   @default(15)
-  maxAnnualLeave       Int                   @default(30)
-  maxMaternityLeave    Int                   @default(45)
+  contractNumber    String? // JSF Contract Reference
+  bankName          String?
+  bankAccountNumber String?
+  bankIban          String?
+
+  maxSickLeave      Int @default(15)
+  maxAnnualLeave    Int @default(30)
+  maxMaternityLeave Int @default(45)
 
   // Specific Matrix Tracking Fields
   uaeDrivingLicense    String?
   drivingLicenseExpiry DateTime?
   safetyShoesNo        String?
   safetyUniformSize    String?
-  ppeHighVizVest       Boolean               @default(false)
-  idCardIssued         Boolean               @default(false)
-  
-  carPlate             String?
-  mulkiya              String?
-  mulkiyaExpiry        DateTime?
-  carInsurance         String?
-  
-  laptopId             String?
-  techEmail            String?
-  simCardNumber        String?
-  deploymentMonth      String?
+  ppeHighVizVest       Boolean   @default(false)
+  idCardIssued         Boolean   @default(false)
 
-  createdAt            DateTime              @default(now())
-  updatedAt            DateTime              @updatedAt
+  carPlate      String?
+  mulkiya       String?
+  mulkiyaExpiry DateTime?
+  carInsurance  String?
 
-  addons               EmployeeAddon[]
-  assets               EmployeeAsset[]
-  allowances           EmployeeAllowance[]
-  leaveRequests        LeaveRequest[]
-  jobOrders            JobOrder[]            @relation("EmployeeJobOrders")
-  minIssues            MaterialIssueNotice[] @relation("EmployeeMINIssues")
-  stockAdjustments     StockAdjustment[]     @relation("EmployeeAdjustments")
+  laptopId        String?
+  techEmail       String?
+  simCardNumber   String?
+  deploymentMonth String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  addons           EmployeeAddon[]
+  assets           EmployeeAsset[]
+  allowances       EmployeeAllowance[]
+  leaveRequests    LeaveRequest[]
+  jobOrders        JobOrder[]            @relation("EmployeeJobOrders")
+  minIssues        MaterialIssueNotice[] @relation("EmployeeMINIssues")
+  stockAdjustments StockAdjustment[]     @relation("EmployeeAdjustments")
 }
 
 model EmployeeAddon {
   id         String   @id @default(cuid())
   employeeId String
-  type       String   // e.g. Phone Package, Laptop/PC, Car, etc.
+  type       String // e.g. Phone Package, Laptop/PC, Car, etc.
   cost       Float
   details    String?
   employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
@@ -742,8 +750,8 @@ model EmployeeAddon {
 model EmployeeAsset {
   id           String   @id @default(cuid())
   employeeId   String
-  category     String   // Car, Laptop, Phone, Safety
-  details      String   // Make, Model, Serial Number
+  category     String // Car, Laptop, Phone, Safety
+  details      String // Make, Model, Serial Number
   assignedDate DateTime @default(now())
   status       String   @default("ACTIVE") // ACTIVE, RETURNED
   createdAt    DateTime @default(now())
@@ -754,7 +762,7 @@ model EmployeeAsset {
 model EmployeeAllowance {
   id         String   @id @default(cuid())
   employeeId String
-  type       String   // Housing, Transport, Food, Communication
+  type       String // Housing, Transport, Food, Communication
   amount     Float
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -762,28 +770,28 @@ model EmployeeAllowance {
 }
 
 model LeaveRequest {
-  id               String   @id @default(cuid())
-  referenceNumber  String?  @unique
-  employeeId       String
-  type             String   @default("Annual Leave") // Sick Leave, Unpaid Leave, Maternity Leave, Annual Leave
-  startDate   DateTime
-  endDate     DateTime
-  days        Int
-  reason      String
-  status      String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  appliedAt   DateTime @default(now())
-  signature   String?  // Base64 Signature Data URI (paperless signing)
-  createdAt   DateTime @default(now())
-  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  id              String   @id @default(cuid())
+  referenceNumber String?  @unique
+  employeeId      String
+  type            String   @default("Annual Leave") // Sick Leave, Unpaid Leave, Maternity Leave, Annual Leave
+  startDate       DateTime
+  endDate         DateTime
+  days            Int
+  reason          String
+  status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  appliedAt       DateTime @default(now())
+  signature       String? // Base64 Signature Data URI (paperless signing)
+  createdAt       DateTime @default(now())
+  employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
 model EmployeeReminder {
-  id          String   @id @default(cuid())
-  employeeId  String
-  text        String
-  date        DateTime
-  completed   Boolean  @default(false)
-  employee    Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
+  id         String   @id @default(cuid())
+  employeeId String
+  text       String
+  date       DateTime
+  completed  Boolean  @default(false)
+  employee   Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
 // ==========================================
@@ -791,20 +799,20 @@ model EmployeeReminder {
 // ==========================================
 
 model LedgerAccount {
-  id            String         @id @default(cuid())
-  accountNumber String         @unique
+  id            String   @id @default(cuid())
+  accountNumber String   @unique
   name          String
-  type          String         // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
-  subType       String?        // e.g., CURRENT_ASSET, FIXED_ASSET, COST_OF_SALES
-  isActive      Boolean        @default(true)
-  createdAt     DateTime       @default(now())
-  updatedAt     DateTime       @updatedAt
-  
-  isControlAccount Boolean     @default(false)
+  type          String // ASSET, LIABILITY, EQUITY, REVENUE, EXPENSE
+  subType       String? // e.g., CURRENT_ASSET, FIXED_ASSET, COST_OF_SALES
+  isActive      Boolean  @default(true)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  isControlAccount Boolean @default(false)
   parentId         String?
-  
-  parent        LedgerAccount?  @relation("AccountHierarchy", fields: [parentId], references: [id])
-  children      LedgerAccount[] @relation("AccountHierarchy")
+
+  parent   LedgerAccount?  @relation("AccountHierarchy", fields: [parentId], references: [id])
+  children LedgerAccount[] @relation("AccountHierarchy")
 
   journalLines    JournalLine[]
   paymentReceipts PaymentReceipt[]
@@ -813,47 +821,47 @@ model LedgerAccount {
 }
 
 model JournalEntry {
-  id            String        @id @default(cuid())
-  journalNumber Int           @default(autoincrement()) @unique  // Shared sequential counter: JE-0001, JE-0002 …
-  date          DateTime      @default(now())
-  reference     String?       // Invoice #, DO #, PO #, etc.
+  id            String   @id @default(cuid())
+  journalNumber Int      @unique @default(autoincrement()) // Shared sequential counter: JE-0001, JE-0002 …
+  date          DateTime @default(now())
+  reference     String? // Invoice #, DO #, PO #, etc.
   description   String
-  status        String        @default("POSTED") // DRAFT, POSTED, VOIDED
-  sourceType    String        @default("MANUAL") // MANUAL, INVOICE, BILL, PAYMENT
-  sourceId      String?       // The ID of the source document
-  reversalOf    String?       // ID of the original entry this reversal belongs to
-  createdAt     DateTime      @default(now())
-  updatedAt     DateTime      @updatedAt
-  createdBy     String?       // User ID or "SYSTEM"
-  
-  lines           JournalLine[]
-  paymentReceipt  PaymentReceipt?
-  vendorPayment   VendorPayment?
-  vendorBill      VendorBill?
+  status        String   @default("POSTED") // DRAFT, POSTED, VOIDED
+  sourceType    String   @default("MANUAL") // MANUAL, INVOICE, BILL, PAYMENT
+  sourceId      String? // The ID of the source document
+  reversalOf    String? // ID of the original entry this reversal belongs to
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  createdBy     String? // User ID or "SYSTEM"
+
+  lines                JournalLine[]
+  paymentReceipt       PaymentReceipt?
+  vendorPayment        VendorPayment?
+  vendorBill           VendorBill?
   customerTransactions CustomerTransaction[]
 }
 
 model JournalLine {
-  id             String       @id @default(cuid())
+  id             String  @id @default(cuid())
   journalEntryId String
   accountId      String
-  contactId      String?      // Optional link to Client/Supplier for A/R and A/P
+  contactId      String? // Optional link to Client/Supplier for A/R and A/P
   invoiceId      String?
   billId         String?
-  debit          Float        @default(0)
-  credit         Float        @default(0)
+  debit          Float   @default(0)
+  credit         Float   @default(0)
   description    String?
-  isReconciled   Boolean      @default(false)
-  
-  journalEntry   JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
-  account        LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
-  invoice        Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
-  bill           VendorBill?   @relation(fields: [billId], references: [id], onDelete: SetNull)
+  isReconciled   Boolean @default(false)
+
+  journalEntry JournalEntry  @relation(fields: [journalEntryId], references: [id], onDelete: Cascade)
+  account      LedgerAccount @relation(fields: [accountId], references: [id], onDelete: Restrict)
+  invoice      Invoice?      @relation(fields: [invoiceId], references: [id], onDelete: SetNull)
+  bill         VendorBill?   @relation(fields: [billId], references: [id], onDelete: SetNull)
 }
 
 model AccountingPeriod {
   id        String   @id @default(cuid())
-  name      String   // e.g., "Jan 2026", "Q1 2026", "FY 2026"
+  name      String // e.g., "Jan 2026", "Q1 2026", "FY 2026"
   startDate DateTime
   endDate   DateTime
   status    String   @default("OPEN") // OPEN, CLOSED
@@ -862,99 +870,99 @@ model AccountingPeriod {
 }
 
 model PaymentReceipt {
-  id              String         @id @default(cuid())
-  receiptNumber   String         @unique
-  date            DateTime       @default(now())
-  amount          Float
-  reference       String?  
-  paymentMode     String         @default("BANK_TRANSFER")
-  notes           String?
-  dueDate         DateTime?      // For cheques
-  chequeStatus    String?        // PENDING, CLEARED, BOUNCED
-  
-  invoiceId       String?
-  invoice         Invoice?       @relation(fields: [invoiceId], references: [id])
-  
-  accountId       String?        // Bank or Cash account that received funds
-  account         LedgerAccount? @relation(fields: [accountId], references: [id])
+  id            String    @id @default(cuid())
+  receiptNumber String    @unique
+  date          DateTime  @default(now())
+  amount        Float
+  reference     String?
+  paymentMode   String    @default("BANK_TRANSFER")
+  notes         String?
+  dueDate       DateTime? // For cheques
+  chequeStatus  String? // PENDING, CLEARED, BOUNCED
 
-  journalEntryId  String?        @unique
-  journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
+  invoiceId String?
+  invoice   Invoice? @relation(fields: [invoiceId], references: [id])
 
-  createdAt            DateTime               @default(now())
-  updatedAt            DateTime               @updatedAt
+  accountId String? // Bank or Cash account that received funds
+  account   LedgerAccount? @relation(fields: [accountId], references: [id])
+
+  journalEntryId String?       @unique
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  createdAt            DateTime              @default(now())
+  updatedAt            DateTime              @updatedAt
   customerTransactions CustomerTransaction[]
 }
 
 model VendorPayment {
-  id              String         @id @default(cuid())
-  paymentNumber   String         @unique
-  date            DateTime       @default(now())
-  amount          Float
-  reference       String?  
-  paymentMode     String         @default("BANK_TRANSFER")
-  notes           String?
-  dueDate         DateTime?      // For cheques
-  chequeStatus    String?        // PENDING, CLEARED, BOUNCED
+  id            String    @id @default(cuid())
+  paymentNumber String    @unique
+  date          DateTime  @default(now())
+  amount        Float
+  reference     String?
+  paymentMode   String    @default("BANK_TRANSFER")
+  notes         String?
+  dueDate       DateTime? // For cheques
+  chequeStatus  String? // PENDING, CLEARED, BOUNCED
 
-  billId          String?
-  bill            VendorBill?    @relation(fields: [billId], references: [id])
+  billId String?
+  bill   VendorBill? @relation(fields: [billId], references: [id])
 
-  accountId       String?        // Bank or Cash account that sent funds
-  account         LedgerAccount? @relation(fields: [accountId], references: [id])
+  accountId String? // Bank or Cash account that sent funds
+  account   LedgerAccount? @relation(fields: [accountId], references: [id])
 
-  journalEntryId  String?        @unique
-  journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
+  journalEntryId String?       @unique
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
 
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model VendorBill {
-  id              String         @id @default(cuid())
-  billNumber      String         @unique
-  vendorName      String
-  date            DateTime       @default(now())
-  dueDate         DateTime?
-  amount          Float
-  vatAmount       Float          @default(0.0)
-  amountPaid      Float          @default(0.0)
-  status          String         @default("DRAFT") // DRAFT, OPEN, PARTIAL, PAID
-  notes           String?
+  id         String    @id @default(cuid())
+  billNumber String    @unique
+  vendorName String
+  date       DateTime  @default(now())
+  dueDate    DateTime?
+  amount     Float
+  vatAmount  Float     @default(0.0)
+  amountPaid Float     @default(0.0)
+  status     String    @default("DRAFT") // DRAFT, OPEN, PARTIAL, PAID
+  notes      String?
 
-  supplierId      String?        // FK to Supplier — enables contactId on AP journal line
-  supplier        Supplier?      @relation(fields: [supplierId], references: [id], onDelete: SetNull)
+  supplierId String? // FK to Supplier — enables contactId on AP journal line
+  supplier   Supplier? @relation(fields: [supplierId], references: [id], onDelete: SetNull)
 
-  items           VendorBillItem[]
-  payments        VendorPayment[]
+  items    VendorBillItem[]
+  payments VendorPayment[]
 
-  accountId       String?        // Accounts Payable or specific expense account
-  account         LedgerAccount? @relation(fields: [accountId], references: [id])
+  accountId String? // Accounts Payable or specific expense account
+  account   LedgerAccount? @relation(fields: [accountId], references: [id])
 
-  journalEntryId  String?        @unique
-  journalEntry    JournalEntry?  @relation(fields: [journalEntryId], references: [id])
+  journalEntryId String?       @unique
+  journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
 
-  createdAt       DateTime       @default(now())
-  updatedAt       DateTime       @updatedAt
-  journalLines    JournalLine[]
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  journalLines JournalLine[]
 }
 
 model VendorBillItem {
-  id            String      @id @default(cuid())
-  billId        String
-  description   String
-  quantity      Float       @default(1)
-  unitPrice     Float
-  total         Float
-  
-  bill          VendorBill  @relation(fields: [billId], references: [id], onDelete: Cascade)
+  id          String @id @default(cuid())
+  billId      String
+  description String
+  quantity    Float  @default(1)
+  unitPrice   Float
+  total       Float
+
+  bill VendorBill @relation(fields: [billId], references: [id], onDelete: Cascade)
 }
 
 model CustomerTransaction {
-  id             String   @id @default(cuid())
+  id             String          @id @default(cuid())
   clientId       String
-  date           DateTime @default(now())
-  type           String   // INVOICE | PAYMENT | CREDIT_NOTE | JOURNAL
+  date           DateTime        @default(now())
+  type           String // INVOICE | PAYMENT | CREDIT_NOTE | JOURNAL
   reference      String?
   description    String?
   amount         Float
@@ -962,7 +970,7 @@ model CustomerTransaction {
   invoiceId      String?
   paymentId      String?
   journalEntryId String?
-  createdAt      DateTime @default(now())
+  createdAt      DateTime        @default(now())
   client         Client          @relation(fields: [clientId], references: [id], onDelete: Cascade)
   invoice        Invoice?        @relation(fields: [invoiceId], references: [id], onDelete: Cascade)
   payment        PaymentReceipt? @relation(fields: [paymentId], references: [id], onDelete: Cascade)
@@ -978,27 +986,26 @@ model SystemSettings {
 }
 
 model SequenceConfig {
-  id             String   @id @default(cuid())
-  key            String   @unique // e.g. "TAX_INVOICE", "JOB_ORDER", "PURCHASE_ORDER"
-  label          String   // human-readable, shown in UI e.g. "Tax Invoice"
-  prefix         String   // e.g. "JSF-TINV-"
-  includeYear    Boolean  @default(false)
-  yearFormat     String?  // "YYYY" or "YY", null if includeYear is false
-  padLength      Int      @default(4)
-  currentValue   Int      @default(0)
-  resetPeriod    String   @default("NEVER") // "NEVER" | "YEARLY"
-  lastResetYear  Int?
-  exampleOutput  String?  // computed/cached preview string
-  updatedAt      DateTime @updatedAt
-  updatedBy      String?  // user id/email of last editor
+  id            String   @id @default(cuid())
+  key           String   @unique // e.g. "TAX_INVOICE", "JOB_ORDER", "PURCHASE_ORDER"
+  label         String // human-readable, shown in UI e.g. "Tax Invoice"
+  prefix        String // e.g. "JSF-TINV-"
+  includeYear   Boolean  @default(false)
+  yearFormat    String? // "YYYY" or "YY", null if includeYear is false
+  padLength     Int      @default(4)
+  currentValue  Int      @default(0)
+  resetPeriod   String   @default("NEVER") // "NEVER" | "YEARLY"
+  lastResetYear Int?
+  exampleOutput String? // computed/cached preview string
+  updatedAt     DateTime @updatedAt
+  updatedBy     String? // user id/email of last editor
 }
 
 model ApprovalRule {
-  id             String   @id @default(cuid())
-  entityType     String   // e.g. "PURCHASE_ORDER", "QUOTATION"
+  id              String   @id @default(cuid())
+  entityType      String // e.g. "PURCHASE_ORDER", "QUOTATION"
   amountThreshold Float
-  requiredRole   String   // e.g. "ADMIN"
-  createdAt      DateTime @default(now())
-  updatedAt      DateTime @updatedAt
+  requiredRole    String // e.g. "ADMIN"
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
 }
-

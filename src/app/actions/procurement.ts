@@ -36,6 +36,10 @@ export async function createPurchaseOrder(data: {
     return { success: false, message: "Only Administrators can create Purchase Orders" }
   }
   try {
+    if (data.items.some(i => Number(i.qty) <= 0 || Number(i.unitCost) < 0)) {
+      return { success: false, message: "Item quantities and costs must be strictly positive." }
+    }
+
     const subtotal = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
     const totalCost = subtotal * 1.05
     
@@ -118,7 +122,7 @@ export async function createPurchaseOrder(data: {
 
 export async function updatePOStatusRaw(id: string, status: string, reason?: string) {
   const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  if (!sessionAuth || (sessionAuth.user as any).role !== "ADMIN") throw new Error("Unauthorized: Admin privileges required");
 
   // Determine if we are updating controlStatus or deliveryStatus
   const controlStatuses = ["DRAFT", "SENT_FOR_APPROVAL", "APPROVED", "REJECTED", "TO_BE_MODIFIED"]
@@ -239,6 +243,10 @@ export async function updatePurchaseOrder(id: string, data: {
   }
   console.log("Updating PO:", id, "with data:", JSON.stringify(data, null, 2))
   try {
+    if (data.items.some(i => Number(i.qty) <= 0 || Number(i.unitCost) < 0)) {
+      return { success: false, message: "Item quantities and costs must be strictly positive." }
+    }
+
     const subtotal = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
     const totalCost = subtotal * 1.05
 

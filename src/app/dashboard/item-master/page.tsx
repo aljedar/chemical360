@@ -3,6 +3,7 @@ import { ItemMasterRegistry } from "@/components/item-master/item-master-registr
 
 export default async function ItemMasterRegistryPage() {
   const items = await prisma.itemMaster.findMany({
+    where: { isDeleted: false },
     orderBy: { createdAt: 'desc' },
   })
 

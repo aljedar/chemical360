@@ -26,6 +26,7 @@ export default async function ClientsPage() {
             WHERE t."clientId" = c.id AND i.status = 'PAID'
           ), 0) as revenue
       FROM "Client" c
+      WHERE c."isDeleted" = false
       ORDER BY c."createdAt" DESC
     `
 

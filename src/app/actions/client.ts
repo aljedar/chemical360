@@ -227,8 +227,10 @@ export async function deleteClient(id: string) {
   if (!session) throw new Error("Unauthorized")
 
   try {
-    const client = await prisma.client.findUnique({ where: { id } })
-    await prisma.client.delete({ where: { id } })
+    const client = await prisma.client.update({
+      where: { id },
+      data: { isDeleted: true }
+    })
     
     if (client?.clientCode) {
       try {
@@ -264,6 +266,7 @@ export async function getAllClients() {
     if (!session) throw new Error("Unauthorized");
   try {
     const clients = await prisma.client.findMany({
+      where: { isDeleted: false },
       orderBy: { name: 'asc' },
       select: { id: true, name: true }
     })

@@ -114,8 +114,9 @@ export async function deleteItemMaster(id: string) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
-    await prisma.itemMaster.delete({
-      where: { id }
+    await prisma.itemMaster.update({
+      where: { id },
+      data: { isDeleted: true }
     })
     revalidatePath("/dashboard/item-master")
   }, "Failed to delete item master entry")

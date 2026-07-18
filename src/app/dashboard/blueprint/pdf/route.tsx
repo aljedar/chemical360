@@ -2,9 +2,16 @@ export const dynamic = "force-dynamic"
 import { renderToBuffer } from "@react-pdf/renderer"
 import { BlueprintDocument } from "@/components/documents/blueprint-document"
 import { NextResponse } from "next/server"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
-export async function GET() {
+export async function GET(req: Request) {
   try {
+    const sessionAuth = await getServerSession(authOptions);
+    if (!sessionAuth) {
+      return new NextResponse(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    }
+
     const buffer = await renderToBuffer(<BlueprintDocument />)
     
     // eslint-disable-next-line @typescript-eslint/no-explicit-any

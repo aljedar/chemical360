@@ -2,12 +2,19 @@ export const dynamic = "force-dynamic"
 import { NextResponse } from "next/server"
 import puppeteer from "puppeteer-core"
 import chromium from "@sparticuz/chromium-min"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
 export async function GET(
   req: Request,
   { params }: { params: { id: string } }
 ) {
   try {
+    const sessionAuth = await getServerSession(authOptions);
+    if (!sessionAuth) {
+      return new NextResponse(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    }
+
     const { prisma } = await import("@/lib/prisma");
     const po = await prisma.purchaseOrder.findUnique({
       where: { id: params.id },

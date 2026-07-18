@@ -13,22 +13,25 @@ export async function getNextSequenceValue(key: string): Promise<string> {
       throw new Error(`Sequence key '${key}' not found in database. Please run the seed script or add it via System Settings.`);
     }
 
-    let nextValue = config.currentValue + 1;
-    let newLastResetYear = config.lastResetYear;
-
+    let updated;
     if (config.resetPeriod === "YEARLY" && config.lastResetYear !== currentYear) {
-      nextValue = 1;
-      newLastResetYear = currentYear;
+      updated = await tx.sequenceConfig.update({
+        where: { id: config.id },
+        data: {
+          currentValue: 1,
+          lastResetYear: currentYear
+        }
+      });
+    } else {
+      updated = await tx.sequenceConfig.update({
+        where: { id: config.id },
+        data: {
+          currentValue: { increment: 1 }
+        }
+      });
     }
 
-    // Atomically update
-    const updated = await tx.sequenceConfig.update({
-      where: { id: config.id },
-      data: {
-        currentValue: nextValue,
-        lastResetYear: newLastResetYear
-      }
-    });
+    let nextValue = updated.currentValue;
 
     let yearString = "";
     if (updated.includeYear && updated.yearFormat) {

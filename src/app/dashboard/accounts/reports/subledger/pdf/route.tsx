@@ -3,9 +3,16 @@ import { renderToStream } from "@react-pdf/renderer"
 import { NextResponse } from "next/server"
 import { SubledgerDocument } from "@/components/accounts/subledger-document"
 import { getSubledgerSummary } from "@/app/actions/reports"
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 
 export async function GET(request: Request) {
   try {
+    const sessionAuth = await getServerSession(authOptions);
+    if (!sessionAuth) {
+      return new NextResponse(JSON.stringify({ error: "Unauthorized" }), { status: 401, headers: { "Content-Type": "application/json" } });
+    }
+
     const { searchParams } = new URL(request.url)
     
     const startDateParam = searchParams.get('startDate')

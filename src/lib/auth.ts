@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma"
 
 import bcrypt from "bcryptjs"
 
+const loginAttempts = new Map<string, { count: number, lockUntil: number }>();
+
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma as any) as any,
   providers: [
@@ -20,8 +22,15 @@ export const authOptions: AuthOptions = {
           return null
         }
 
+        const username = credentials.username;
+        const attempt = loginAttempts.get(username);
+        
+        if (attempt && attempt.lockUntil > Date.now()) {
+          throw new Error("Account temporarily locked due to too many failed attempts. Try again in 15 minutes.");
+        }
+
         const user = await prisma.user.findFirst({
-          where: { name: credentials.username }
+          where: { name: username }
         })
 
         if (!user || !user.hashedPassword) {
@@ -31,14 +40,24 @@ export const authOptions: AuthOptions = {
         const isPasswordValid = await bcrypt.compare(credentials.password, user.hashedPassword)
 
         if (!isPasswordValid) {
+          const currentCount = attempt ? attempt.count + 1 : 1;
+          if (currentCount >= 5) {
+            loginAttempts.set(username, { count: currentCount, lockUntil: Date.now() + 15 * 60 * 1000 });
+          } else {
+            loginAttempts.set(username, { count: currentCount, lockUntil: 0 });
+          }
           return null
         }
+
+        // Reset on success
+        loginAttempts.delete(username);
 
         return {
           id: user.id,
           name: user.name,
           email: user.email,
           role: user.role,
+          companyId: user.companyId,
         }
       }
     })
@@ -53,6 +72,7 @@ export const authOptions: AuthOptions = {
     async jwt({ token, user }: any) {
       if (user) {
         token.role = user.role
+        token.companyId = user.companyId
       }
       return token
     },
@@ -60,6 +80,7 @@ export const authOptions: AuthOptions = {
       if (token.sub && session.user) {
         session.user.id = token.sub
         session.user.role = token.role
+        session.user.companyId = token.companyId
       }
       return session
     },

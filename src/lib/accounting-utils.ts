@@ -18,6 +18,9 @@ export function validateJournalLines(lines: Array<{ debit: number; credit: numbe
   const emptyLine = lines.find(l => l.debit === 0 && l.credit === 0);
   if (emptyLine) throw new Error("Empty lines not allowed");
 
+  const negativeLine = lines.find(l => l.debit < 0 || l.credit < 0);
+  if (negativeLine) throw new Error("Negative ledger amounts are strictly forbidden");
+
   const totalDebit  = lines.reduce((sum, l) => sum + l.debit,  0);
   const totalCredit = lines.reduce((sum, l) => sum + l.credit, 0);
 

@@ -126,7 +126,8 @@ export async function getSuppliers(type: "APPROVED" | "CANDIDATE") {
 
     return await prisma.supplier.findMany({
       where: {
-        status: { in: statuses }
+        status: { in: statuses },
+        isDeleted: false
       },
       include: {
         auditLogs: {
@@ -210,29 +211,19 @@ export async function deleteSupplier(id: string) {
   if (!sessionAuth) throw new Error("Unauthorized");
 
   return await safeAction(async () => {
-    // Delete associated audit logs first (or prisma will handle if cascade is set)
-    await prisma.supplierAudit.deleteMany({
-      where: { supplierId: id }
-    })
-
-    const supplier = await prisma.supplier.delete({
-      where: { id }
+    const supplier = await prisma.supplier.update({
+      where: { id },
+      data: { isDeleted: true }
     })
 
     if (supplier?.supplierCode) {
       try {
-        await prisma.ledgerAccount.delete({
-          where: { accountNumber: supplier.supplierCode }
+        await prisma.ledgerAccount.update({
+          where: { accountNumber: supplier.supplierCode },
+          data: { isActive: false }
         })
-      } catch (e) {
-        try {
-          await prisma.ledgerAccount.update({
-            where: { accountNumber: supplier.supplierCode },
-            data: { isActive: false }
-          })
-        } catch (updateErr) {
-          console.error("Could not deactivate associated supplier ledger account", updateErr)
-        }
+      } catch (updateErr) {
+        console.error("Could not deactivate associated supplier ledger account", updateErr)
       }
     }
 
@@ -244,7 +235,6 @@ export async function deleteSupplier(id: string) {
 export async function getSupplierAuditHistory(supplierId: string) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
-
   try {
     const logs = await prisma.supplierAudit.findMany({
       where: { supplierId },
