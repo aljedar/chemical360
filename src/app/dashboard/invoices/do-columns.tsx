@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { format } from "date-fns"
+import { EditDeliveryOrderDialog } from "@/components/invoices/edit-delivery-order-dialog"
 
 export type DeliveryOrderRow = {
   id: string
@@ -102,8 +103,12 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
     id: "actions",
     header: () => <div className="text-right pr-6"></div>,
     cell: ({ row }) => {
+      const isDraft = !row.original.status || row.original.status === "DRAFT" || row.original.status === "NOT SIGNED"
       return (
-        <div className="flex items-center justify-end pr-6">
+        <div className="flex items-center justify-end pr-6 gap-2">
+          {isDraft && (
+            <EditDeliveryOrderDialog existingDo={row.original} />
+          )}
           <Link href={`/dashboard/delivery-orders/${row.original.id}`}>
             <Button 
               variant="outline"

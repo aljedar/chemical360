@@ -14,7 +14,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { toast } from "sonner"
-import { reviseProformaInvoice } from "@/app/actions/invoice"
+import { reviseInvoice } from "@/app/actions/invoice"
 
 export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { invoice: any, admins?: any[], customTrigger?: React.ReactNode }) {
   const router = useRouter()
@@ -41,7 +41,7 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
   async function onSubmit() {
     try {
       setIsSubmitting(true)
-      const newInvoice = await reviseProformaInvoice(invoice.id, {
+      const newInvoice = await reviseInvoice(invoice.id, {
         dueDate: date,
         paymentTerms,
         deliveryTerms,
@@ -76,9 +76,11 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
               <FileEdit className="h-6 w-6" />
             </div>
             <div>
-              <DialogTitle className="text-xl font-black uppercase tracking-tight">Revise Proforma Invoice</DialogTitle>
+              <DialogTitle className="text-xl font-black uppercase tracking-tight">
+                {invoice.status === "DRAFT" || invoice.status === "NOT SIGNED" ? `Edit Draft ${invoice.type === 'TAX' ? 'Tax' : 'Proforma'} Invoice` : `Revise ${invoice.type === 'TAX' ? 'Tax' : 'Proforma'} Invoice`}
+              </DialogTitle>
               <p className="text-[10px] text-white/60 font-bold uppercase tracking-widest mt-1">
-                Create a new revision based on {invoice.invoiceNumber} REV{invoice.revision || 0}
+                {invoice.status === "DRAFT" || invoice.status === "NOT SIGNED" ? "Update details in-place" : `Create a new revision based on ${invoice.invoiceNumber}`}
               </p>
             </div>
           </div>
@@ -182,8 +184,8 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
             onClick={onSubmit} 
             disabled={isSubmitting}
           >
-            {isSubmitting ? "Revising..." : (
-              <><Copy className="h-4 w-4 mr-2" /> Create Revision {invoice.revision ? invoice.revision + 1 : 1}</>
+            {isSubmitting ? "Saving..." : (
+              <><Copy className="h-4 w-4 mr-2" /> {(invoice.status === "DRAFT" || invoice.status === "NOT SIGNED") ? "Save Draft Changes" : `Create Revision ${invoice.revision ? invoice.revision + 1 : 1}`}</>
             )}
           </Button>
         </div>

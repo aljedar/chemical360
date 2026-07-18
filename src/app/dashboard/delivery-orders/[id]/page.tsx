@@ -16,6 +16,11 @@ import { ReviseDeliveryOrderDialog } from "@/components/documents/revise-deliver
 export default async function DeliveryOrderDetailPage({ params }: { params: { id: string } }) {
   const deliveryOrder = await getDeliveryOrder(params.id)
 
+  const admins = await prisma.user.findMany({
+    where: { role: "ADMIN" },
+    select: { id: true, name: true, email: true }
+  })
+
   if (!deliveryOrder) {
     notFound()
   }
@@ -59,6 +64,7 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
               ) : (
                 <SignDocumentDialog 
                   documentType="Delivery Order"
+                  admins={admins}
                   documentNumber={deliveryOrder.doNumber}
                   currentName={deliveryOrder.authorizedByName || undefined}
                   currentSignature={deliveryOrder.authorizedBySignature || undefined}

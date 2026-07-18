@@ -178,7 +178,7 @@ export async function signDeliveryOrder(id: string, data: { authorizedByName: st
   }
 }
 
-export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemId: string, qtyDelivered: number }[]) {
+export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemId: string, qtyDelivered: number }[], updates?: { date?: Date, remarks?: string }) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
 
@@ -205,11 +205,14 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
         }))
 
     const newDO = await prisma.$transaction(async (tx) => {
+      let resultDO;
       if (isInPlace) {
         await tx.deliveryOrderItem.deleteMany({ where: { deliveryOrderId: id } })
-        return await tx.deliveryOrder.update({
+        resultDO = await tx.deliveryOrder.update({
           where: { id },
           data: {
+            date: updates?.date ?? doRecord.date,
+            remarks: updates?.remarks !== undefined ? updates.remarks : doRecord.remarks,
             items: {
               create: itemsToCreate
             }
@@ -217,13 +220,13 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
         })
       } else {
         // Create new DO
-        const createdDO = await tx.deliveryOrder.create({
+        resultDO = await tx.deliveryOrder.create({
           data: {
             doNumber: newDoNumber,
             revision: newRevisionNumber,
             jobOrderId: doRecord.jobOrderId,
-            date: doRecord.date,
-            remarks: doRecord.remarks,
+            date: updates?.date ?? doRecord.date,
+            remarks: updates?.remarks !== undefined ? updates.remarks : doRecord.remarks,
             status: "DRAFT", // New revision starts as DRAFT
             items: {
               create: itemsToCreate
@@ -236,13 +239,49 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
           where: { id },
           data: { status: "REVISED" }
         })
-
-        return createdDO
       }
+
+      // Recalculate Job Order Status
+      const jobOrder = await tx.jobOrder.findUnique({
+        where: { id: doRecord.jobOrderId },
+        include: {
+          items: { include: { deliveryItems: true } }
+        }
+      })
+
+      if (jobOrder) {
+        let totalRequired = 0
+        let totalDelivered = 0
+        
+        jobOrder.items.forEach(item => {
+          totalRequired += item.quantity
+          const deliveredForThisItem = item.deliveryItems.reduce((sum, di) => sum + di.qtyDelivered, 0)
+          totalDelivered += deliveredForThisItem
+        })
+
+        let newStatus = jobOrder.status
+        if (totalDelivered >= totalRequired && totalRequired > 0) {
+          newStatus = "DELIVERED"
+        } else if (totalDelivered > 0) {
+          newStatus = "PARTIAL DELIVERY"
+        } else {
+          newStatus = "APPROVED" // if everything was deleted
+        }
+
+        if (newStatus !== jobOrder.status) {
+          await tx.jobOrder.update({
+            where: { id: jobOrder.id },
+            data: { status: newStatus }
+          })
+        }
+      }
+
+      return resultDO
     })
 
     revalidatePath("/dashboard/delivery-orders")
     revalidatePath(`/dashboard/delivery-orders/${id}`)
+    revalidatePath(`/dashboard/job-orders/${doRecord.jobOrderId}`)
     return { success: true, newDeliveryOrderId: newDO.id }
   } catch (error: any) {
     console.error("Failed to revise DO:", error)

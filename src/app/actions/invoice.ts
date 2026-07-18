@@ -440,7 +440,7 @@ export async function deleteInvoice(id: string) {
   return { success: true };
 }
 
-export async function reviseProformaInvoice(id: string, updates: { 
+export async function reviseInvoice(id: string, updates: { 
   paymentTerms?: string
   deliveryTerms?: string
   dueDate?: Date
@@ -457,55 +457,71 @@ export async function reviseProformaInvoice(id: string, updates: {
   })
 
   if (!existing) throw new Error("Invoice not found")
-  if (existing.type !== "PROFORMA") throw new Error("Can only revise Proforma Invoices")
+
+  const isInPlace = existing.status === "DRAFT" || existing.status === "NOT SIGNED"
 
   const baseNumber = existing.invoiceNumber.split('-REV')[0]
-  const newRevisionNumber = existing.revision + 1
-  const newInvoiceNumber = `${baseNumber}-REV${newRevisionNumber}`
+  const newRevisionNumber = isInPlace ? existing.revision : existing.revision + 1
+  const newInvoiceNumber = isInPlace ? existing.invoiceNumber : `${baseNumber}-REV${newRevisionNumber}`
 
   const newInvoice = await prisma.$transaction(async (tx) => {
-    // Mark old as superseded
-    await tx.invoice.update({
-      where: { id },
-      data: { status: "SUPERSEDED" }
-    })
-
-    // Create new revision
-    return await tx.invoice.create({
-      data: {
-        invoiceNumber: newInvoiceNumber,
-        type: "PROFORMA",
-        revision: newRevisionNumber,
-        jobOrderId: existing.jobOrderId,
-        quotationId: existing.quotationId,
-        amount: existing.amount,
-        vatAmount: existing.vatAmount,
-        status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "NOT SIGNED",
-        issuedAt: new Date(),
-        dueDate: updates.dueDate ?? existing.dueDate,
-        paymentTerms: updates.paymentTerms ?? existing.paymentTerms,
-        deliveryTerms: updates.deliveryTerms ?? existing.deliveryTerms,
-        remarks: updates.remarks ?? existing.remarks,
-        clientName: existing.clientName,
-        clientTrn: existing.clientTrn,
-        clientAddress: existing.clientAddress,
-        clientEmail: existing.clientEmail,
-        clientPhone: existing.clientPhone,
-        lpoNumber: existing.lpoNumber,
-        authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
-        authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
-        items: {
-          create: existing.items.map(i => ({
-            jobOrderItemId: i.jobOrderItemId,
-            description: i.description,
-            unit: i.unit,
-            unitPrice: i.unitPrice,
-            quantity: i.quantity,
-            total: i.total
-          }))
+    if (isInPlace) {
+      return await tx.invoice.update({
+        where: { id },
+        data: {
+          dueDate: updates.dueDate ?? existing.dueDate,
+          paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
+          deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
+          remarks: updates.remarks !== undefined ? updates.remarks : existing.remarks,
+          authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
+          authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
+          status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "DRAFT",
         }
-      }
-    })
+      })
+    } else {
+      // Mark old as superseded
+      await tx.invoice.update({
+        where: { id },
+        data: { status: "SUPERSEDED" }
+      })
+
+      // Create new revision
+      return await tx.invoice.create({
+        data: {
+          invoiceNumber: newInvoiceNumber,
+          type: existing.type,
+          revision: newRevisionNumber,
+          jobOrderId: existing.jobOrderId,
+          quotationId: existing.quotationId,
+          amount: existing.amount,
+          vatAmount: existing.vatAmount,
+          status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "NOT SIGNED",
+          issuedAt: new Date(),
+          dueDate: updates.dueDate ?? existing.dueDate,
+          paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
+          deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
+          remarks: updates.remarks !== undefined ? updates.remarks : existing.remarks,
+          clientName: existing.clientName,
+          clientTrn: existing.clientTrn,
+          clientAddress: existing.clientAddress,
+          clientEmail: existing.clientEmail,
+          clientPhone: existing.clientPhone,
+          lpoNumber: existing.lpoNumber,
+          authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
+          authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
+          items: {
+            create: existing.items.map(i => ({
+              jobOrderItemId: i.jobOrderItemId,
+              description: i.description,
+              unit: i.unit,
+              unitPrice: i.unitPrice,
+              quantity: i.quantity,
+              total: i.total
+            }))
+          }
+        }
+      })
+    }
   })
 
   revalidatePath("/dashboard/invoices")

@@ -1,7 +1,7 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { User, Calendar, TrendingUp, Eye } from "lucide-react"
+import { User, Calendar, TrendingUp, Eye, Edit3 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
@@ -45,7 +45,9 @@ export type InvoiceRow = {
   } | null
 }
 
-export const columns: ColumnDef<InvoiceRow>[] = [
+import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
+
+export const getColumns = (admins: any[]): ColumnDef<InvoiceRow>[] => [
   {
     accessorKey: "invoiceNumber",
     header: "Invoice",
@@ -157,8 +159,20 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     id: "actions",
     header: () => <div className="text-right pr-6"></div>,
     cell: ({ row }) => {
+      const isDraft = !row.original.status || row.original.status === "DRAFT" || row.original.status === "NOT SIGNED"
       return (
-        <div className="flex items-center justify-end pr-6">
+        <div className="flex items-center justify-end pr-6 gap-2">
+          {isDraft && (
+            <ReviseProformaDialog 
+              invoice={row.original} 
+              admins={admins}
+              customTrigger={
+                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]">
+                  <Edit3 className="h-4 w-4" />
+                </Button>
+              }
+            />
+          )}
           <Link href={`/dashboard/invoices/${row.original.id}`}>
             <Button 
               variant="outline"
