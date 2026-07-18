@@ -537,7 +537,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
         {/* SIGNATURE CONTAINER */}
         <View style={styles.signatureContainer} wrap={false}>
           <View style={{ flexDirection: "row", width: "100%" }}>
-            <View style={[styles.signatureBoxLeft]}>
+            <View style={{ width: "33.33%", borderRightWidth: 1, borderRightColor: "#000000" }}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared By</Text></View>
               <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
                 {invoice.preparedBySignature ? (
@@ -551,8 +551,8 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 ) : null}
               </View>
             </View>
-            <View style={[styles.signatureBoxLeft, { borderLeftWidth: 0 }]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Authorized Signatory</Text></View>
+            <View style={{ width: "33.33%", borderRightWidth: 1, borderRightColor: "#000000" }}>
+              <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Beneficiary Signatory</Text></View>
               <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
                 {invoice.authorizedBySignature ? (
                   <Image src={invoice.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
@@ -565,25 +565,10 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 ) : null}
               </View>
             </View>
-            <View style={[styles.signatureBoxRight]}>
-              <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Company Stamp</Text></View>
+            <View style={{ width: "33.34%" }}>
+              <View style={[styles.signatureHeaderCell, { width: "100%" }]}><Text>Client Signatory</Text></View>
               <View style={{ height: 50 }} />
             </View>
-            {/* STAMP OVERLAY */}
-            {sealUrl ? (
-              <Image 
-                src={sealUrl} 
-                style={{ 
-                  position: "absolute", 
-                  bottom: -36, 
-                  left: "40%", 
-                  width: 72, 
-                  height: 72, 
-                  marginLeft: -36,
-                  opacity: 0.9,
-                }} 
-              />
-            ) : null}
           </View>
         </View>
 

@@ -24,7 +24,7 @@ export async function createEnquiry(formData: FormData) {
     
     const validatedData = enquirySchema.parse(rawData)
     
-    const allClients = await prisma.client.findMany({
+    const allClients = await prisma.client.findMany({ where: { isDeleted: false },
       orderBy: { createdAt: 'asc' },
       select: { id: true, name: true }
     })

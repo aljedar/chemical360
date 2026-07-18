@@ -5,7 +5,14 @@ import * as React from "react"
 import { useForm } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { SignatureSelector } from "@/components/signatures/signature-selector"
+import {
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+} from "@/components/ui/command"
+import { ChevronsUpDown } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import {
   Dialog,
@@ -234,36 +241,64 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                           <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1 flex items-center gap-2">
                             <Info className="h-3 w-3 text-[#17686F]" /> Reference Quote (Optional)
                           </FormLabel>
-                          <Select onValueChange={(val) => { 
-                              field.onChange(val); 
-                              if(val && val !== "none") {
-                                form.setValue('clientId', '');
-                                const selectedQuote = quotations.find(q => q.id === val);
-                                if (selectedQuote && selectedQuote.clientPurchaseOrder) {
-                                  form.setValue('clientPurchaseOrder', selectedQuote.clientPurchaseOrder);
-                                } else {
-                                  form.setValue('clientPurchaseOrder', '');
-                                }
-                              } else {
-                                form.setValue('clientPurchaseOrder', '');
-                              }
-                            }} value={field.value}>
-                            <FormControl>
-                              <SelectTrigger className={inputStyle}>
-                                <SelectValue placeholder="DIRECT ORDER (NO QUOTE)" />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="bg-white border-slate-100 rounded-xl text-slate-600 font-bold text-xs shadow-xl min-w-[300px]">
-                              <SelectItem value="none" className="p-3 text-[#17686F] font-bold hover:bg-[#17686F]/5">
-                                -- DIRECT ORDER (NO QUOTE) --
-                              </SelectItem>
-                              {quotations.map((q) => (
-                                <SelectItem key={q.id} value={q.id} className="p-3 border-b border-slate-50 last:border-0 hover:bg-[#17686F]/5 focus:bg-[#17686F]/5 transition-colors">
-                                  {q.quotationNumber || q.enquiry.enquiryNumber} — {q.enquiry.client.name} {q.clientPurchaseOrder ? `[PO: ${q.clientPurchaseOrder}]` : '[NO PO IN DB]'}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
+                          <Popover>
+                            <PopoverTrigger asChild>
+                              <FormControl>
+                                <Button
+                                  variant="outline"
+                                  role="combobox"
+                                  className={cn(
+                                    inputStyle,
+                                    "w-full justify-between hover:bg-slate-50",
+                                    !field.value && "text-slate-500 font-normal"
+                                  )}
+                                >
+                                  {field.value && field.value !== "none"
+                                    ? quotations.find(q => q.id === field.value)?.quotationNumber || "Selected"
+                                    : "-- DIRECT ORDER (NO QUOTE) --"}
+                                  <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+                                </Button>
+                              </FormControl>
+                            </PopoverTrigger>
+                            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border border-slate-100 bg-white shadow-2xl z-[9999]" align="start">
+                              <Command className="bg-white rounded-2xl">
+                                <CommandInput placeholder="Search quotes..." className="h-12 border-none ring-0 focus:ring-0" />
+                                <CommandEmpty className="py-6 text-center text-sm font-medium text-slate-500">No quotation found.</CommandEmpty>
+                                <CommandGroup className="max-h-[300px] overflow-auto p-2 custom-scrollbar">
+                                  <CommandItem
+                                    value="none"
+                                    onSelect={() => {
+                                      field.onChange("");
+                                      form.setValue('clientId', '');
+                                      form.setValue('clientPurchaseOrder', '');
+                                    }}
+                                    className="rounded-xl px-4 py-3 cursor-pointer mb-1 hover:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5 aria-selected:text-[#17686F]"
+                                  >
+                                    <Check className={cn("mr-3 h-4 w-4", !field.value ? "opacity-100 text-[#17686F]" : "opacity-0")} />
+                                    <span className="font-bold text-xs">-- DIRECT ORDER (NO QUOTE) --</span>
+                                  </CommandItem>
+                                  {quotations.map((q) => {
+                                    const label = `${q.quotationNumber} - ${q.enquiry?.client?.name || "No Client"}`;
+                                    return (
+                                      <CommandItem
+                                        key={q.id}
+                                        value={`${q.id} ${label}`}
+                                        onSelect={() => {
+                                          field.onChange(q.id);
+                                          form.setValue('clientId', '');
+                                          form.setValue('clientPurchaseOrder', q.clientPurchaseOrder || '');
+                                        }}
+                                        className="rounded-xl px-4 py-3 cursor-pointer mb-1 hover:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5 aria-selected:text-[#17686F]"
+                                      >
+                                        <Check className={cn("mr-3 h-4 w-4", field.value === q.id ? "opacity-100 text-[#17686F]" : "opacity-0")} />
+                                        <span className="font-bold text-xs">{label}</span>
+                                      </CommandItem>
+                                    )
+                                  })}
+                                </CommandGroup>
+                              </Command>
+                            </PopoverContent>
+                          </Popover>
                           <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
                         </FormItem>
                       )}

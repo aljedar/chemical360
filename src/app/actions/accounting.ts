@@ -1379,8 +1379,8 @@ export async function getCRMContactQuickView(crmId: string, type: 'CLIENT' | 'SU
     })
 
     // Load all clients and suppliers sorted by createdAt to build consistent unique shortcode map
-    const clients = await prisma.client.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
-    const suppliers = await prisma.supplier.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+    const clients = await prisma.client.findMany({ where: { isDeleted: false }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+    const suppliers = await prisma.supplier.findMany({ where: { isDeleted: false }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
     
     const takenCodes = new Set<string>()
     const clientShortcodes = new Map<string, string>()
@@ -1443,8 +1443,8 @@ export async function getCRMContactQuickView(crmId: string, type: 'CLIENT' | 'SU
 export async function getCRMShortcodeMap() {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
-  const clients = await prisma.client.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
-  const suppliers = await prisma.supplier.findMany({ orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+  const clients = await prisma.client.findMany({ where: { isDeleted: false }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
+  const suppliers = await prisma.supplier.findMany({ where: { isDeleted: false }, orderBy: { createdAt: 'asc' }, select: { id: true, name: true } })
   
   const takenCodes = new Set<string>()
   const mapping: Record<string, string> = {}

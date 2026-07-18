@@ -131,9 +131,8 @@ export async function createJobOrder(data: {
     if (c?.clientCode) clientCode = c.clientCode
   }
 
-  const sequenceVal = await getNextSequenceValue("JOB_ORDER")
-  const seqParts = sequenceVal.split("/")
-  const jobOrderNumber = `${seqParts[0]}/${clientCode || "GEN"}/${seqParts[1]}`
+  const count = await prisma.jobOrder.count({ where: { clientId: resolvedClientId } })
+  const jobOrderNumber = `JO/${clientCode || "GEN"}/${(count + 1).toString().padStart(3, '0')}`
 
   const jobOrder = await prisma.jobOrder.create({
     data: {

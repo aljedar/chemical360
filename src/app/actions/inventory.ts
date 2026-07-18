@@ -10,6 +10,7 @@ export async function getInventoryRegistry() {
     if (!session) throw new Error("Unauthorized");
   try {
     const items = await prisma.itemMaster.findMany({
+      where: { isDeleted: false },
       include: {
         stockBatches: true
       },

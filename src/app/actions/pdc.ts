@@ -41,8 +41,8 @@ export async function getPDCs() {
     orderBy: { dueDate: "asc" }
   });
 
-  const clients   = await prisma.client.findMany({ select: { id: true, name: true } });
-  const suppliers = await prisma.supplier.findMany({ select: { id: true, name: true } });
+  const clients   = await prisma.client.findMany({ where: { isDeleted: false }, select: { id: true, name: true } });
+  const suppliers = await prisma.supplier.findMany({ where: { isDeleted: false }, select: { id: true, name: true } });
 
   const resolvedReceipts = receipts.map(r => {
     // Try every chain to find the client name

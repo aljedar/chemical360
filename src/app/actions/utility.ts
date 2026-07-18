@@ -17,7 +17,7 @@ export async function globalSearch(query: string) {
 
   const [clients, enquiries, jobOrders, invoices] = await Promise.all([
     prisma.client.findMany({
-      where: { name: { contains: query } },
+      where: { name: { contains: query }, isDeleted: false },
       take: 5
     }),
     prisma.enquiry.findMany({
@@ -62,7 +62,7 @@ export async function getExportData(module: string) {
   
   switch (module) {
     case 'clients':
-      data = await prisma.client.findMany()
+      data = await prisma.client.findMany({ where: { isDeleted: false } })
       break
     case 'enquiries':
       data = await prisma.enquiry.findMany({ 

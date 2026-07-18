@@ -28,7 +28,7 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
             jobOrderId,
             date: data.date,
             remarks: data.remarks,
-            status: "ISSUED",
+            status: "DRAFT",
             items: {
               create: data.items.map(item => ({
                 jobOrderItemId: item.jobOrderItemId,
@@ -110,7 +110,7 @@ export async function getNextDONumber() {
 
   let maxSeq = 0
   existingDOs.forEach(doRecord => {
-    // JSF-DO-25-05 REVO -> 05
+    // JSF-DO-25-05 REV0 -> 05
     const parts = doRecord.doNumber.split('-')
     if (parts.length >= 4) {
       const numPart = parts[3].split(' ')[0]
@@ -120,7 +120,7 @@ export async function getNextDONumber() {
   })
 
   const nextNum = maxSeq + 1
-  return `JSF-DO-${yearStr}-${nextNum.toString().padStart(2, '0')} REVO`
+  return `JSF-DO-${yearStr}-${nextNum.toString().padStart(2, '0')} REV0`
 }
 
 export async function getDeliveryOrder(id: string) {

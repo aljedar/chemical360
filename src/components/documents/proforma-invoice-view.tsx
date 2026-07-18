@@ -180,7 +180,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
           {/* Beneficiary Signature */}
           <div className="border-r border-black flex flex-col">
             <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-              Beneficiary's Signature
+              Beneficiary Signatory
             </div>
             <div className="flex items-center gap-3 p-2 h-14 relative justify-center">
               <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[3.5rem] w-[3.5rem] object-contain opacity-20 pointer-events-none" />

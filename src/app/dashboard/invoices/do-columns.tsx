@@ -11,6 +11,7 @@ import { format } from "date-fns"
 export type DeliveryOrderRow = {
   id: string
   doNumber: string
+  status?: string | null
   date: Date
   jobOrder: {
     id: string
@@ -78,6 +79,24 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
         </div>
       )
     },
+  },
+  {
+    accessorKey: "status",
+    header: "Status",
+    cell: ({ row }) => {
+      const status = row.original.status || "DRAFT"
+      return (
+        <Badge 
+          className="text-[9px] uppercase tracking-widest font-black"
+          variant={
+            status === "ISSUED" ? "default" :
+            status === "DRAFT" ? "outline" : "secondary"
+          }
+        >
+          {status}
+        </Badge>
+      )
+    }
   },
   {
     id: "actions",

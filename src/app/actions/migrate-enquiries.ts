@@ -8,6 +8,7 @@ export async function migrateEnquiryNumbers() {
     if (!session) throw new Error("Unauthorized");
   try {
     const clients = await prisma.client.findMany({
+      where: { isDeleted: false },
       orderBy: { createdAt: 'asc' }
     })
 

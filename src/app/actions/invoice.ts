@@ -188,7 +188,7 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
           amount: amount + vatAmount,
           vatAmount,
           dueDate,
-          status: "ISSUED",  // Mark as ISSUED immediately — not DRAFT
+          status: "DRAFT",
           issuedAt: new Date(),
           remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
           // Snapshot client details for the invoice

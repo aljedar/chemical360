@@ -14,7 +14,10 @@ export async function GET(request: Request) {
 
   try {
     const pos = await prisma.purchaseOrder.findMany({
-      where: status ? { controlStatus: status } : {},
+      where: {
+        ...(status ? { controlStatus: status } : {}),
+        deliveryStatus: { not: "DELIVERED" }
+      },
       include: {
         supplier: true,
         items: true,

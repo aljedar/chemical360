@@ -6,8 +6,6 @@ import { prisma } from "@/lib/prisma"
 
 import bcrypt from "bcryptjs"
 
-const loginAttempts = new Map<string, { count: number, lockUntil: number }>();
-
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma as any) as any,
   providers: [
@@ -23,13 +21,8 @@ export const authOptions: AuthOptions = {
         }
 
         const username = credentials.username;
-        const attempt = loginAttempts.get(username);
         
-        if (attempt && attempt.lockUntil > Date.now()) {
-          throw new Error("Account temporarily locked due to too many failed attempts. Try again in 15 minutes.");
-        }
-
-        const user = await prisma.user.findFirst({
+        let user = await prisma.user.findFirst({
           where: { name: username }
         })
 
@@ -37,20 +30,33 @@ export const authOptions: AuthOptions = {
           return null
         }
 
+        if (user.lockedUntil && user.lockedUntil > new Date()) {
+          throw new Error("Account temporarily locked due to too many failed attempts. Try again in 15 minutes.");
+        }
+
         const isPasswordValid = await bcrypt.compare(credentials.password, user.hashedPassword)
 
         if (!isPasswordValid) {
-          const currentCount = attempt ? attempt.count + 1 : 1;
-          if (currentCount >= 5) {
-            loginAttempts.set(username, { count: currentCount, lockUntil: Date.now() + 15 * 60 * 1000 });
-          } else {
-            loginAttempts.set(username, { count: currentCount, lockUntil: 0 });
-          }
+          const newFailedCount = user.failedLogins + 1;
+          const lockedUntil = newFailedCount >= 5 ? new Date(Date.now() + 15 * 60 * 1000) : null;
+          
+          await prisma.user.update({
+            where: { email: user.email },
+            data: { 
+              failedLogins: { increment: 1 },
+              lockedUntil 
+            }
+          });
           return null
         }
 
         // Reset on success
-        loginAttempts.delete(username);
+        if (user.failedLogins > 0) {
+          await prisma.user.update({
+            where: { email: user.email },
+            data: { failedLogins: 0, lockedUntil: null }
+          });
+        }
 
         return {
           id: user.id,

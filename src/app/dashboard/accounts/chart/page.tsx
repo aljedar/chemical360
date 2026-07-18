@@ -129,12 +129,12 @@ export default async function ChartOfAccountsPage({
     .filter(a => a.parentId === null)
     .sort((a, b) => a.accountNumber.localeCompare(b.accountNumber, undefined, { numeric: true }));
 
-  const clients = await prisma.client.findMany({
+  const clients = await prisma.client.findMany({ where: { isDeleted: false },
     orderBy: { createdAt: 'asc' },
     select: { id: true, name: true, email: true, phone: true, address: true, clientCode: true }
   });
 
-  const suppliers = await prisma.supplier.findMany({
+  const suppliers = await prisma.supplier.findMany({ where: { isDeleted: false },
     orderBy: { createdAt: 'asc' },
     select: { id: true, name: true, email: true, phone: true, address: true, supplierCode: true }
   });

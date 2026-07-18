@@ -140,7 +140,14 @@ export default async function StockDashboardPage() {
                           <FileText className="w-6 h-6" />
                        </div>
                        <div>
-                          <h3 className="text-xl font-black text-[#1D3534] tracking-tight leading-none">Traceability Ledger</h3>
+                          <div className="flex items-center gap-3">
+                            <h3 className="text-xl font-black text-[#1D3534] tracking-tight leading-none">Traceability Ledger</h3>
+                            <Link href="/dashboard/stock/traceability">
+                              <Badge variant="outline" className="bg-white hover:bg-slate-50 cursor-pointer text-[#17686F] border-slate-200">
+                                View Full Page <ChevronRight className="w-3 h-3 ml-1" />
+                              </Badge>
+                            </Link>
+                          </div>
                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Historical Records</p>
                        </div>
                     </div>

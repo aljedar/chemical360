@@ -72,8 +72,8 @@ export async function getUnreconciledLines(accountId: string) {
     }
   });
 
-  const clients = await prisma.client.findMany({ select: { id: true, name: true } });
-  const suppliers = await prisma.supplier.findMany({ select: { id: true, name: true } });
+  const clients = await prisma.client.findMany({ where: { isDeleted: false }, select: { id: true, name: true } });
+  const suppliers = await prisma.supplier.findMany({ where: { isDeleted: false }, select: { id: true, name: true } });
 
   return lines.map(line => {
     // Find the opposing line that might have the contactId
@@ -152,8 +152,8 @@ export async function getReconciledLines(accountId: string) {
     take: 50 // Limit to recent 50 for performance
   });
 
-  const clients = await prisma.client.findMany({ select: { id: true, name: true } });
-  const suppliers = await prisma.supplier.findMany({ select: { id: true, name: true } });
+  const clients = await prisma.client.findMany({ where: { isDeleted: false }, select: { id: true, name: true } });
+  const suppliers = await prisma.supplier.findMany({ where: { isDeleted: false }, select: { id: true, name: true } });
 
   return lines.map(line => {
     const opposingLine = line.journalEntry.lines.find(l => l.id !== line.id && l.contactId);

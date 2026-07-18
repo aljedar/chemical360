@@ -53,7 +53,11 @@ export default async function InvoicesPage() {
       orderBy: { id: 'desc' },
       select: {
         id: true,
+        jobOrderNumber: true,
         clientPurchaseOrder: true,
+        client: {
+          select: { name: true }
+        },
         quotation: {
           select: {
             enquiry: {
@@ -94,6 +98,7 @@ export default async function InvoicesPage() {
       select: {
         id: true,
         doNumber: true,
+        status: true,
         date: true,
         jobOrder: {
           select: {
