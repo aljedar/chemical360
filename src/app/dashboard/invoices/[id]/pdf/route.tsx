@@ -1,3 +1,6 @@
+export const dynamic = "force-dynamic"
+export const maxDuration = 60; // Allow 60s for Puppeteer in Vercel Hobby
+
 import { NextResponse } from "next/server"
 import puppeteer from "puppeteer-core"
 import chromium from "@sparticuz/chromium-min"
@@ -36,21 +39,24 @@ export async function GET(
       ? {
           args: [],
           executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-          headless: true,
+          headless: true as const,
         }
       : {
           args: chromium.args,
           executablePath: await chromium.executablePath(
             "https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar"
           ),
-          headless: true,
+          headless: chromium.headless,
         };
 
     const browser = await puppeteer.launch(options);
     const page = await browser.newPage();
     
     // Visit the isolated HTML print view
-    const origin = new URL(req.url).origin;
+    const protocol = req.headers.get("x-forwarded-proto") || "http";
+    const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
+    const origin = `${protocol}://${host}`;
+
     await page.goto(`${origin}/print/invoices/${params.id}`, {
       waitUntil: "networkidle0",
     });
