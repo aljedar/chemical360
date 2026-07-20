@@ -46,7 +46,7 @@ export async function GET(
           executablePath: await chromium.executablePath(
             "https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar"
           ),
-          headless: chromium.headless,
+          headless: true,
         };
 
     const browser = await puppeteer.launch(options);
