@@ -50,6 +50,12 @@ export async function GET(
     const browser = await puppeteer.launch(options);
     const page = await browser.newPage();
     
+    // Pass cookies to Puppeteer so it can authenticate the request
+    const cookieHeader = req.headers.get("cookie") || "";
+    if (cookieHeader) {
+      await page.setExtraHTTPHeaders({ cookie: cookieHeader });
+    }
+
     // Visit the isolated HTML print view
     const protocol = req.headers.get("x-forwarded-proto") || "http";
     const host = req.headers.get("x-forwarded-host") || req.headers.get("host");
