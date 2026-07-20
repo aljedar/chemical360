@@ -42,7 +42,7 @@ export function ClientResponseBadge({ quotationId, currentResponse, isEditable }
 
   if (!isEditable) {
     return (
-      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest ${activeResponse.color}`}>
+      <div className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest text-slate-400 border-slate-200 bg-slate-50 opacity-60 grayscale`}>
         <Icon className="h-3 w-3" />
         {activeResponse.label}
       </div>
