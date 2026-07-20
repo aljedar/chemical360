@@ -137,7 +137,6 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
               value={authorizedByName} 
               onChange={setAuthorizedByName} 
               onSignatureChange={setAuthorizedBySignature}
-              options={admins.map((a: any) => a.name || a.email)}
               className="bg-white border-slate-100 h-12 text-xs font-bold text-[#1D3534]"
               label="Authorized Person"
               previewLabel="Signature Upload"

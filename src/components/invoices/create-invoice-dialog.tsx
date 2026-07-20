@@ -506,7 +506,6 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                                     value={field.value || ""} 
                                     onChange={field.onChange} 
                                     onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
-                                    options={employees?.map((a: any) => a.name || a.email) || []}
                                     className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
                                     label="Prepared By (Signee Name)"
                                     previewLabel="Digital Signature"
@@ -529,7 +528,6 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                                     value={field.value || ""} 
                                     onChange={field.onChange} 
                                     onSignatureChange={(val) => form.setValue("authorizedBySignature", val || "")}
-                                    options={employees?.map((a: any) => a.name || a.email) || []}
                                     className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
                                     label="Authorized Person"
                                     previewLabel="Signature Upload"
