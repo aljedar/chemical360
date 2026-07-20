@@ -568,8 +568,8 @@ export function PurchaseOrderForm({
                            }} 
                            onSignatureChange={(val) => form.setValue("authorizedBySignature", val || "")}
                            className="h-14 rounded-xl border border-slate-200 bg-white shadow-sm"
-                           label="Authorized By (Manager)"
-                           previewLabel="Authorized Signature"
+                           label="Prepared By (Signee Name)"
+                           previewLabel="Digital Signature"
                            largePreview={true}
                          />
                 </div>
