@@ -163,7 +163,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
           <ClientResponseBadge 
             quotationId={q.id} 
             currentResponse={q.clientResponse} 
-            isEditable={q.finalStatus === 'SENT'}
+            isEditable={q.finalStatus === 'SENT' || q.finalStatus === 'WON'}
           />
         </div>
       )

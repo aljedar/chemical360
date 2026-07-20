@@ -2,11 +2,12 @@
 import * as Popover from "@radix-ui/react-popover"
 import { useState, useTransition } from "react"
 import { updateQuotationFinalStatus } from "@/app/actions/quotation"
-import { Clock, Send, ChevronDown } from "lucide-react"
+import { Clock, Send, ChevronDown, CheckCircle2 } from "lucide-react"
 
 const FINAL_STATUSES = [
   { value: "PENDING", label: "Pending", icon: Clock, color: "text-rose-600 border-rose-200 bg-rose-50" },
   { value: "SENT", label: "Sent to Client", icon: Send, color: "text-emerald-600 border-emerald-200 bg-emerald-50" },
+  { value: "WON", label: "Won", icon: CheckCircle2, color: "text-indigo-600 border-indigo-200 bg-indigo-50" },
 ]
 
 export function FinalStatusBadge({ quotationId, currentStatus, isEditable }: { quotationId: string; currentStatus: string; isEditable: boolean }) {
@@ -52,7 +53,7 @@ export function FinalStatusBadge({ quotationId, currentStatus, isEditable }: { q
           align="start" 
           className="z-50 bg-white rounded-2xl border border-slate-100 shadow-2xl min-w-[140px] p-1 animate-in fade-in zoom-in duration-150"
         >
-          {FINAL_STATUSES.map(({ value, label, icon: StatusIcon }) => (
+          {FINAL_STATUSES.filter(s => s.value !== "WON").map(({ value, label, icon: StatusIcon }) => (
             <button
               key={value}
               onClick={() => handleChange(value)}
