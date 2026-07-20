@@ -1,11 +1,8 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-    serverExternalPackages: ["puppeteer-core", "@sparticuz/chromium-min"],
-    eslint: {
-        ignoreDuringBuilds: true,
-    },
     // Basic config to isolate the crash
     experimental: {
+        serverComponentsExternalPackages: ["puppeteer-core", "@sparticuz/chromium-min"],
         optimizePackageImports: ["lucide-react", "recharts", "@radix-ui/react-icons", "date-fns"]
     },
     env: {
