@@ -176,14 +176,16 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
         </div>
 
         {/* SIGNatures */}
-        <div className="grid grid-cols-2 border border-black text-[10px] bg-white mb-6">
+        <div className="grid grid-cols-2 border border-black text-[10px] bg-white mb-6 relative">
+          {/* Center Seal */}
+          <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[4.5rem] w-[4.5rem] object-contain pointer-events-none z-20" />
+          
           {/* Beneficiary Signature */}
           <div className="border-r border-black flex flex-col">
             <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-              Beneficiary Signatory
+              Beneficiary Signature
             </div>
-            <div className="flex items-center gap-3 p-2 h-14 relative justify-center">
-              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[3.5rem] w-[3.5rem] object-contain opacity-20 pointer-events-none" />
+            <div className="flex items-center gap-3 p-2 h-14 justify-center">
               {invoice.authorizedBySignature ? (
                 <img src={invoice.authorizedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90 relative z-10" />
               ) : invoice.preparedBySignature ? (
@@ -201,9 +203,9 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
           {/* Client's Signature */}
           <div className="flex flex-col">
             <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-              Client's Signature & Stamp
+              Client's Signature
             </div>
-            <div className="flex items-center gap-3 p-2 h-14 relative">
+            <div className="flex items-center gap-3 p-2 h-14">
               {/* Empty space for physical signature */}
             </div>
           </div>
