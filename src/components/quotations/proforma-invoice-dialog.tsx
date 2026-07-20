@@ -16,6 +16,7 @@ import {
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue, SelectGroup, SelectLabel } from "@/components/ui/select"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
@@ -205,44 +206,16 @@ export function ProformaInvoiceDialog({ quotation, admins = [], customTrigger }:
                 )}
               />
 
-              <div className="grid grid-cols-2 gap-6">
-                <div className="space-y-2">
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Authorized Person</FormLabel>
-                  <Input 
-                    value={authorizedName} 
-                    onChange={(e) => setAuthorizedName(e.target.value)} 
-                    className={inputStyle} 
-                    placeholder="Enter full name" 
-                  />
-                </div>
-                <div className="space-y-2">
-                  <FormLabel className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Signature Upload</FormLabel>
-                  <div className="h-12 w-full bg-slate-50/50 rounded-xl border border-dashed border-slate-300 flex items-center justify-center overflow-hidden relative cursor-pointer hover:bg-slate-100 transition-colors">
-                     <input 
-                       type="file" 
-                       className="absolute inset-0 opacity-0 cursor-pointer" 
-                       accept="image/*"
-                       onChange={(e) => {
-                         const file = e.target.files?.[0];
-                         if (file) {
-                           const reader = new FileReader();
-                           reader.onloadend = () => {
-                             setSignatureImage(reader.result as string);
-                           };
-                           reader.readAsDataURL(file);
-                         }
-                       }}
-                     />
-                     {signatureImage ? (
-                       <img src={signatureImage} alt="Signature" className="h-full w-auto object-contain mix-blend-multiply" />
-                     ) : (
-                       <div className="flex items-center gap-2 text-slate-400 opacity-60">
-                         <Plus className="h-4 w-4 text-[#17686F]" />
-                         <span className="text-[10px] font-black uppercase tracking-widest">Upload Signature</span>
-                       </div>
-                     )}
-                  </div>
-                </div>
+              <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
+                <SignatureSelector 
+                  value={authorizedName} 
+                  onChange={setAuthorizedName} 
+                  onSignatureChange={setSignatureImage}
+                  options={admins.map((a: any) => a.name || a.email)}
+                  className="bg-slate-50 border-slate-100 h-12 text-xs font-bold text-[#1D3534]"
+                  label="Authorized Person"
+                  previewLabel="Signature Upload"
+                />
               </div>
 
               <div className="flex items-start gap-4 p-4 bg-amber-50 rounded-2xl border border-amber-100">

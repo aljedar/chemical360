@@ -7,6 +7,7 @@ import * as z from "zod"
 import { Plus, Trash2, Truck, Calendar, Hash, FileText, AlertCircle, CheckCircle2, Loader2, User } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { Textarea } from "@/components/ui/textarea"
 import { Dialog, DialogContent, DialogTitle, DialogTrigger } from "@/components/ui/dialog"
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
@@ -49,6 +50,8 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
   const [open, setOpen] = React.useState(false)
   const [comboboxOpen, setComboboxOpen] = React.useState(false)
   const [isPending, setIsPending] = React.useState(false)
+  const [authorizedByName, setAuthorizedByName] = React.useState("")
+  const [authorizedBySignature, setAuthorizedBySignature] = React.useState<string | null>(null)
   const router = useRouter()
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -109,6 +112,8 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
         doNumber: values.doNumber,
         date: new Date(values.date),
         remarks: values.remarks,
+        authorizedByName,
+        authorizedBySignature: authorizedBySignature || undefined,
         items: finalItems.map(i => ({
             jobOrderItemId: i.jobOrderItemId,
             qtyDelivered: i.qtyDelivered
@@ -319,6 +324,17 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                           <FormMessage />
                         </FormItem>
                       )}
+                    />
+                  </div>
+
+                  <div className="bg-white p-6 rounded-[2rem] shadow-sm border border-slate-100">
+                    <SignatureSelector 
+                      value={authorizedByName} 
+                      onChange={setAuthorizedByName} 
+                      onSignatureChange={setAuthorizedBySignature}
+                      className="bg-slate-50 border-slate-100 h-12 text-xs font-bold text-[#1D3534]"
+                      label="Authorized Person"
+                      previewLabel="Signature Upload"
                     />
                   </div>
                   

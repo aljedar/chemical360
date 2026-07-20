@@ -279,6 +279,8 @@ export async function createManualInvoice(data: {
   lpoNumber?: string
   preparedBy?: string
   preparedBySignature?: string
+  authorizedByName?: string
+  authorizedBySignature?: string
   items: {
     jobOrderItemId?: string
     description: string
@@ -317,6 +319,8 @@ export async function createManualInvoice(data: {
           lpoNumber: data.lpoNumber,
           preparedBy: data.preparedBy,
           preparedBySignature: data.preparedBySignature,
+          authorizedByName: data.authorizedByName,
+          authorizedBySignature: data.authorizedBySignature,
           items: {
             create: data.items.map(i => ({
               jobOrderItemId: i.jobOrderItemId,

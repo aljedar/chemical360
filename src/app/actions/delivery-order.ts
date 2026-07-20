@@ -9,6 +9,8 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
   doNumber: string,
   date: Date,
   remarks?: string,
+  authorizedByName?: string,
+  authorizedBySignature?: string,
   items: { jobOrderItemId: string, qtyDelivered: number }[]
 }) {
   const sessionAuth = await getServerSession(authOptions);
@@ -28,6 +30,8 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
             jobOrderId,
             date: data.date,
             remarks: data.remarks,
+            authorizedByName: data.authorizedByName,
+            authorizedBySignature: data.authorizedBySignature,
             status: "DRAFT",
             items: {
               create: data.items.map(item => ({

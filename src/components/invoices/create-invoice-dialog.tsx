@@ -62,6 +62,8 @@ const formSchema = z.object({
   lpoNumber: z.string().optional(),
   preparedBy: z.string().min(1, "Prepared by is required"),
   preparedBySignature: z.string().optional(),
+  authorizedByName: z.string().optional(),
+  authorizedBySignature: z.string().optional(),
   items: z.array(itemSchema)
 })
 
@@ -108,6 +110,8 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
       lpoNumber: "",
       preparedBy: "",
       preparedBySignature: "",
+      authorizedByName: "",
+      authorizedBySignature: "",
       items: []
     },
   })
@@ -194,6 +198,8 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
         lpoNumber: values.lpoNumber,
         preparedBy: values.preparedBy,
         preparedBySignature: values.preparedBySignature,
+        authorizedByName: values.authorizedByName,
+        authorizedBySignature: values.authorizedBySignature,
         items: finalItems
       })
 
@@ -487,26 +493,54 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
 
                   {/* PREPARED BY SECTION */}
                   <div className="pt-6 pb-2 border-t border-slate-50">
-                    <input type="hidden" {...form.register("preparedBySignature")} />
-                    <FormField
-                      control={form.control}
-                      name="preparedBy"
-                      render={({ field }) => (
-                        <FormItem className="space-y-0">
-                          <FormControl>
-                              <SignatureSelector 
-                                value={field.value || ""} 
-                                onChange={field.onChange} 
-                                onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
-                                className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
-                                label="Prepared By (Signee Name)"
-                                previewLabel="Digital Signature"
-                              />
-                          </FormControl>
-                          <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
-                        </FormItem>
-                      )}
-                    />
+                    <div className="grid grid-cols-2 gap-6">
+                      <div className="space-y-0">
+                        <input type="hidden" {...form.register("preparedBySignature")} />
+                        <FormField
+                          control={form.control}
+                          name="preparedBy"
+                          render={({ field }) => (
+                            <FormItem className="space-y-0">
+                              <FormControl>
+                                  <SignatureSelector 
+                                    value={field.value || ""} 
+                                    onChange={field.onChange} 
+                                    onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
+                                    options={employees?.map((a: any) => a.name || a.email) || []}
+                                    className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
+                                    label="Prepared By (Signee Name)"
+                                    previewLabel="Digital Signature"
+                                  />
+                              </FormControl>
+                              <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                      <div className="space-y-0">
+                        <input type="hidden" {...form.register("authorizedBySignature")} />
+                        <FormField
+                          control={form.control}
+                          name="authorizedByName"
+                          render={({ field }) => (
+                            <FormItem className="space-y-0">
+                              <FormControl>
+                                  <SignatureSelector 
+                                    value={field.value || ""} 
+                                    onChange={field.onChange} 
+                                    onSignatureChange={(val) => form.setValue("authorizedBySignature", val || "")}
+                                    options={employees?.map((a: any) => a.name || a.email) || []}
+                                    className="bg-slate-50 border-slate-100 h-10 text-xs font-bold text-[#17686F]"
+                                    label="Authorized Person"
+                                    previewLabel="Signature Upload"
+                                  />
+                              </FormControl>
+                              <FormMessage className="text-[9px] uppercase font-bold text-rose-500" />
+                            </FormItem>
+                          )}
+                        />
+                      </div>
+                    </div>
                   </div>
 
                   {/* Summary Footer */}
