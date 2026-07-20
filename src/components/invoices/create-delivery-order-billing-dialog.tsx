@@ -4,7 +4,7 @@ import * as React from "react"
 import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { Plus, Trash2, Truck, Calendar, Hash, FileText, AlertCircle, CheckCircle2, Loader2, User } from "lucide-react"
+import { Plus, Trash2, Truck, Calendar, Hash, FileText, AlertCircle, CheckCircle2, Loader2, User, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { SignatureSelector } from "@/components/signatures/signature-selector"
@@ -360,8 +360,17 @@ export function CreateDeliveryOrderBillingDialog({ jobOrders, customTrigger }: {
                    disabled={isPending || fields.length === 0}
                    className="h-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3 px-8"
                 >
-                   {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <FileText className="h-4 w-4" />}
-                   Issue Delivery Order & Invoice
+                  {isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin opacity-70" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      {authorizedBySignature ? "Authorize & Submit" : "Save as Draft"}
+                      <ArrowRight className="w-4 h-4 opacity-70" />
+                    </>
+                  )}
                 </Button>
               </div>
 

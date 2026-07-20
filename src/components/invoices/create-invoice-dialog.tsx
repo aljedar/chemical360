@@ -13,7 +13,7 @@ import {
   DialogTrigger,
 } from "@/components/ui/dialog"
 import { format } from "date-fns"
-import { CalendarIcon, Plus, Receipt, User, CreditCard, DollarSign, Calendar as CalendarLucide, Check, Building2, Mail, Phone, MapPin } from "lucide-react"
+import { CalendarIcon, Plus, Receipt, User, CreditCard, DollarSign, Calendar as CalendarLucide, Check, Building2, Mail, Phone, MapPin, ArrowRight, Loader2 } from "lucide-react"
 import {
   Form,
   FormControl,
@@ -570,9 +570,20 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                 </Button>
                 <Button 
                    type="submit" 
+                   disabled={form.formState.isSubmitting}
                    className="h-12 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3 px-8"
                 >
-                   <Check className="h-4 w-4" /> Finalize Invoice
+                  {form.formState.isSubmitting ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin opacity-70" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      {form.watch("authorizedBySignature") ? "Authorize & Submit" : "Save as Draft"}
+                      <ArrowRight className="w-4 h-4 opacity-70" />
+                    </>
+                  )}
                 </Button>
               </div>
 

@@ -4,7 +4,7 @@ import * as React from "react"
 import { useForm, useFieldArray } from "react-hook-form"
 import { zodResolver } from "@hookform/resolvers/zod"
 import * as z from "zod"
-import { Truck, Calendar, Hash, CheckCircle2, Loader2, Edit3, Plus } from "lucide-react"
+import { Truck, Calendar, Hash, CheckCircle2, Loader2, Edit3, Plus, ArrowRight } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Textarea } from "@/components/ui/textarea"
@@ -282,8 +282,17 @@ export function EditDeliveryOrderDialog({ existingDo, admins = [], customTrigger
                    disabled={isPending}
                    className="h-12 rounded-2xl bg-[#17686F] hover:bg-[#17686F]/90 text-white font-bold uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0 gap-3 px-8"
                 >
-                   {isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Edit3 className="h-4 w-4" />}
-                   {existingDo.status === "DRAFT" ? "Save Draft Changes" : "Create Revision"}
+                  {isPending ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin opacity-70" />
+                      Processing...
+                    </>
+                  ) : (
+                    <>
+                      {authorizedBySignature ? "Authorize & Submit" : "Save as Draft"}
+                      <ArrowRight className="w-4 h-4 opacity-70" />
+                    </>
+                  )}
                 </Button>
               </div>
 

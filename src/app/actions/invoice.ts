@@ -307,7 +307,7 @@ export async function createManualInvoice(data: {
           jobOrderId: data.jobOrderId,
           amount: data.amount,
           vatAmount: data.vatAmount,
-          status: data.status,
+          status: data.authorizedBySignature ? "ISSUED" : "DRAFT",
           dueDate: data.dueDate,
           issuedAt: new Date(),
           remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
@@ -477,9 +477,9 @@ export async function reviseProformaInvoice(id: string, updates: {
           paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
           deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
           remarks: updates.remarks !== undefined ? updates.remarks : existing.remarks,
-          authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
-          authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
-          status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "DRAFT",
+          authorizedByName: updates.authorizedByName,
+          authorizedBySignature: updates.authorizedBySignature,
+          status: updates.authorizedBySignature ? "PENDING" : "DRAFT",
         }
       })
     } else {
@@ -499,7 +499,7 @@ export async function reviseProformaInvoice(id: string, updates: {
           quotationId: existing.quotationId,
           amount: existing.amount,
           vatAmount: existing.vatAmount,
-          status: (updates.authorizedBySignature ?? existing.authorizedBySignature) ? "PENDING" : "NOT SIGNED",
+          status: "DRAFT", // New revision starts as DRAFT with cleared signature
           issuedAt: new Date(),
           dueDate: updates.dueDate ?? existing.dueDate,
           paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
@@ -511,8 +511,8 @@ export async function reviseProformaInvoice(id: string, updates: {
           clientEmail: existing.clientEmail,
           clientPhone: existing.clientPhone,
           lpoNumber: existing.lpoNumber,
-          authorizedByName: updates.authorizedByName ?? existing.authorizedByName,
-          authorizedBySignature: updates.authorizedBySignature ?? existing.authorizedBySignature,
+          authorizedByName: null,
+          authorizedBySignature: null,
           items: {
             create: existing.items.map(i => ({
               jobOrderItemId: i.jobOrderItemId,

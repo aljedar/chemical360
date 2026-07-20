@@ -32,7 +32,7 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
             remarks: data.remarks,
             authorizedByName: data.authorizedByName,
             authorizedBySignature: data.authorizedBySignature,
-            status: "DRAFT",
+            status: data.authorizedBySignature ? "ISSUED" : "DRAFT",
             items: {
               create: data.items.map(item => ({
                 jobOrderItemId: item.jobOrderItemId,
@@ -232,21 +232,29 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
     const newDO = await prisma.$transaction(async (tx) => {
       let resultDO;
       if (isInPlace) {
-        await tx.deliveryOrderItem.deleteMany({ where: { deliveryOrderId: id } })
         resultDO = await tx.deliveryOrder.update({
           where: { id },
           data: {
-            date: updates?.date ?? doRecord.date,
-            remarks: updates?.remarks !== undefined ? updates.remarks : doRecord.remarks,
-            authorizedByName: updates?.authorizedByName !== undefined ? updates.authorizedByName : doRecord.authorizedByName,
-            authorizedBySignature: updates?.authorizedBySignature !== undefined ? updates.authorizedBySignature : doRecord.authorizedBySignature,
-            items: {
-              create: itemsToCreate
-            }
+            date: updates?.date,
+            remarks: updates?.remarks,
+            authorizedByName: updates?.authorizedByName,
+            authorizedBySignature: updates?.authorizedBySignature,
+            status: updates?.authorizedBySignature ? "ISSUED" : "DRAFT"
           }
         })
+        // Replace items
+        await tx.deliveryOrderItem.deleteMany({ where: { deliveryOrderId: id } })
+        if (itemsToCreate.length > 0) {
+          await tx.deliveryOrderItem.createMany({
+            data: itemsToCreate.map(i => ({
+              deliveryOrderId: id,
+              jobOrderItemId: i.jobOrderItemId,
+              qtyDelivered: i.qtyDelivered
+            }))
+          })
+        }
       } else {
-        // Create new DO
+        // Create new revision
         resultDO = await tx.deliveryOrder.create({
           data: {
             doNumber: newDoNumber,
@@ -254,9 +262,9 @@ export async function reviseDeliveryOrder(id: string, newItems?: { jobOrderItemI
             jobOrderId: doRecord.jobOrderId,
             date: updates?.date ?? doRecord.date,
             remarks: updates?.remarks !== undefined ? updates.remarks : doRecord.remarks,
-            authorizedByName: updates?.authorizedByName !== undefined ? updates.authorizedByName : doRecord.authorizedByName,
-            authorizedBySignature: updates?.authorizedBySignature !== undefined ? updates.authorizedBySignature : doRecord.authorizedBySignature,
-            status: "DRAFT", // New revision starts as DRAFT
+            authorizedByName: null,
+            authorizedBySignature: null,
+            status: "DRAFT", // New revision starts as DRAFT with cleared signature
             items: {
               create: itemsToCreate
             }

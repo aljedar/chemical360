@@ -153,7 +153,7 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
             disabled={isSubmitting}
           >
             {isSubmitting ? "Saving..." : (
-              <><Copy className="h-4 w-4 mr-2" /> {(invoice.status === "DRAFT" || invoice.status === "NOT SIGNED") ? "Save Draft Changes" : `Create Revision ${invoice.revision ? invoice.revision + 1 : 1}`}</>
+              <><Copy className="h-4 w-4 mr-2" /> {authorizedBySignature ? "Authorize & Submit" : "Save as Draft"}</>
             )}
           </Button>
         </div>
