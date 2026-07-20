@@ -57,7 +57,7 @@ export async function createPurchaseOrder(data: {
           supplierId: data.supplierId,
           jobOrderId: data.jobOrderId || null,
           type: data.type || "JOB_ORDER",
-          controlStatus: 'SENT_FOR_APPROVAL',
+          controlStatus: data.authorizedBySignature ? 'APPROVED' : 'DRAFT',
           deliveryStatus: 'PENDING',
           totalCost,
           paymentTerms: data.paymentTerms || null,
@@ -256,7 +256,20 @@ export async function updatePurchaseOrder(id: string, data: {
 
     return await prisma.$transaction(async (tx) => {
       const existingPO = await tx.purchaseOrder.findUnique({ where: { id } });
-      const isSigned = !!existingPO?.authorizedBySignature;
+      const wasApproved = existingPO?.controlStatus === 'APPROVED' || existingPO?.controlStatus === 'SENT_FOR_APPROVAL';
+      
+      let newRevision = existingPO?.revision || 0;
+      let newControlStatus = data.authorizedBySignature ? 'APPROVED' : 'DRAFT';
+      let authBy = data.authorizedBy || null;
+      let authSig = data.authorizedBySignature || null;
+
+      // If it was already approved, we force a revision bump, drop to DRAFT, and clear the signature.
+      if (wasApproved) {
+        newRevision += 1;
+        newControlStatus = 'DRAFT';
+        authBy = null;
+        authSig = null;
+      }
 
       // 1. Update PO core data
       await tx.purchaseOrder.update({
@@ -266,14 +279,14 @@ export async function updatePurchaseOrder(id: string, data: {
           jobOrderId: data.jobOrderId || null,
           type: data.type || "JOB_ORDER",
           totalCost,
-          controlStatus: (!isSigned && existingPO?.controlStatus === 'DRAFT') ? 'DRAFT' : 'SENT_FOR_APPROVAL',
+          controlStatus: newControlStatus as any,
           deliveryStatus: 'PENDING',
           paymentTerms: data.paymentTerms || null,
           leadTime: data.leadTime || null,
           generalRemarks: data.generalRemarks || null,
-          authorizedBy: data.authorizedBy || null,
-          authorizedBySignature: data.authorizedBySignature || null,
-          revision: isSigned ? { increment: 1 } : undefined,
+          authorizedBy: authBy,
+          authorizedBySignature: authSig,
+          revision: newRevision,
           updatedAt: new Date()
         }
       })

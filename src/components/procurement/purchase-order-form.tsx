@@ -589,10 +589,10 @@ export function PurchaseOrderForm({
                 </Button>
                 <Button 
                   type="submit" 
-                  disabled={form.formState.isSubmitting || !form.watch("authorizedBy") || !form.watch("authorizedBySignature")}
+                  disabled={form.formState.isSubmitting}
                   className="rounded-2xl h-16 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/40 hover:scale-[1.02] transition-all border-0 gap-4 px-12 disabled:opacity-50"
                 >
-                  {form.formState.isSubmitting ? "Generating..." : "Authorize & Send for Approval"} <ArrowRight className="h-5 w-5" />
+                  {form.formState.isSubmitting ? "Processing..." : (form.watch("authorizedBySignature") ? "Authorize & Submit" : "Save as Draft")} <ArrowRight className="h-5 w-5" />
                 </Button>
              </div>
           </div>
