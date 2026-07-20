@@ -1,13 +1,14 @@
 "use client"
 
 import { ColumnDef } from "@tanstack/react-table"
-import { User, Calendar, TrendingUp, Eye, Edit3 } from "lucide-react"
+import { Calendar, Eye, Edit3, CheckCircle2, Clock, Wallet } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import Link from "next/link"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { format } from "date-fns"
 import { InvoiceStatusDropdown } from "@/components/invoices/invoice-status-dropdown"
+import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
 
 export type InvoiceRow = {
   id: string
@@ -16,15 +17,13 @@ export type InvoiceRow = {
   revision: number
   authorizedBySignature: string | null
   amount: number
+  vatAmount: number
+  amountPaid: number
   status: string
   issuedAt: Date
   dueDate: Date | null
   jobOrder?: {
     id: string
-    client?: {
-      name: string
-      clientCode?: string | null
-    } | null
     quotation?: {
       enquiry: {
         client: {
@@ -45,67 +44,117 @@ export type InvoiceRow = {
   } | null
 }
 
-import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
-
 export const columns: ColumnDef<InvoiceRow>[] = [
   {
     accessorKey: "invoiceNumber",
     header: "Invoice",
     cell: ({ row }) => {
       const inv = row.original
+      const displayInvoiceNumber = inv.invoiceNumber
       return (
-        <div className="flex items-center gap-4 py-1 min-w-[200px]">
-          <div className="h-10 w-10 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-[10px] shadow-md shadow-[#17686F]/20 group-hover:scale-110 transition-transform flex-shrink-0">
+        <div className="flex items-center gap-2 py-1 pr-2 min-w-[150px] whitespace-nowrap">
+          <div className="h-9 w-9 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-[9px] shadow-md shadow-[#17686F]/20 flex-shrink-0">
             IV
           </div>
-          <div className="flex flex-col min-w-0">
+          <div className="flex flex-col">
             <div className="flex items-center gap-1.5">
-              <Link href={`/dashboard/invoices/${inv.id}`} className="text-[14px] font-bold text-[#1D3534] tracking-tight leading-none uppercase truncate hover:text-[#17686F] transition-colors">
-                {inv.invoiceNumber}
+              <Link
+                href={`/dashboard/invoices/${inv.id}`}
+                className="text-[12px] font-bold text-[#1D3534] tracking-tight leading-none hover:text-[#17686F] transition-colors"
+              >
+                {displayInvoiceNumber}
               </Link>
               <Link href={`/dashboard/invoices/${inv.id}`} title="View">
                 <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
               </Link>
             </div>
-            <div className="flex items-center gap-1.5 text-slate-400 font-medium mt-1">
-              <Calendar className="h-2.5 w-2.5 opacity-60" />
-              <span className="text-[9px] whitespace-nowrap uppercase tracking-widest">{format(new Date(inv.issuedAt), 'MMM d, yyyy')}</span>
+            <div className="flex flex-col mt-1">
+              <span className="text-[9px] font-bold text-[#17686F] uppercase tracking-wide hover:underline">
+                {inv.type === "TAX" ? "TAX INVOICE" : "PROFORMA INVOICE"}
+              </span>
+              <div className="flex items-center gap-1.5 text-slate-400 font-medium mt-0.5">
+                <Calendar className="h-2.5 w-2.5 opacity-60" />
+                <span className="text-[9px] whitespace-nowrap">{format(new Date(inv.issuedAt), 'MMM d, yyyy')}</span>
+              </div>
             </div>
           </div>
+        </div>
+      )
+    },
+  },
+  {
+    accessorKey: "amount",
+    header: "Value",
+    cell: ({ row }) => {
+      const inv = row.original
+      const grandTotal = inv.amount + (inv.vatAmount || 0)
+      
+      return (
+        <div className="flex flex-col py-1 whitespace-nowrap">
+          <span className="text-[9px] font-black text-[#17686F] opacity-60">AED</span>
+          <span className="text-[11px] font-black text-[#17686F]">
+            {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          </span>
         </div>
       )
     },
   },
   {
     id: "client",
-    accessorFn: (row) => row.jobOrder?.quotation?.enquiry?.client?.name || row.quotation?.enquiry?.client?.name || "DIRECT CLIENT",
     header: "Client",
     cell: ({ row }) => {
-      const name = row.original.jobOrder?.quotation?.enquiry?.client?.name || row.original.quotation?.enquiry?.client?.name || "Client Undefined"
+      const name = row.original.jobOrder?.quotation?.enquiry?.client?.name || row.original.quotation?.enquiry?.client?.name || "DIRECT CLIENT"
+      const clientCode = row.original.jobOrder?.quotation?.enquiry?.client?.clientCode || row.original.quotation?.enquiry?.client?.clientCode || "—"
       return (
-        <div className="flex items-center gap-3 py-1 min-w-[180px]">
-          <div className="h-8 w-8 rounded-lg bg-slate-50 flex items-center justify-center text-[#17686F] border border-slate-100 shrink-0">
-            <User className="h-4 w-4" />
-          </div>
-          <span className="font-bold text-[13px] text-[#2D3436] leading-tight truncate">{name}</span>
+        <div className="flex flex-col py-1 min-w-0">
+          <span className="font-bold text-[10px] text-[#2D3436] leading-tight truncate max-w-[110px]">{name}</span>
+          <span className="text-[8px] font-medium text-slate-400 truncate max-w-[110px]">{clientCode}</span>
         </div>
       )
     },
   },
   {
     id: "revision",
-    header: () => <div className="text-left text-[#636E72] font-bold text-[10px] uppercase tracking-widest pl-2">Revision / Issue</div>,
+    header: "Revision",
     cell: ({ row }) => {
       const inv = row.original
-      if (inv.type !== "PROFORMA") return <div className="pl-2">-</div>
+      const revNumber = inv.revision || 0
       
-      const isSigned = !!inv.authorizedBySignature
+      if (inv.type !== "PROFORMA") {
+        return <span className="text-[10px] font-black text-slate-400">—</span>
+      }
+      
       return (
-        <div className="flex flex-col py-1 pl-2">
-          <span className="text-[11px] font-bold text-[#1D3534]">REV {inv.revision} - <span className={isSigned ? "text-emerald-600" : "text-amber-600"}>{isSigned ? "Issued" : "NOT SIGNED"}</span></span>
+        <span className="text-[10px] font-black text-slate-500 bg-slate-100 px-2 py-1 rounded-md tracking-widest">
+          REV{revNumber}
+        </span>
+      )
+    },
+  },
+  {
+    header: "Internal Status",
+    cell: ({ row }) => {
+      const inv = row.original
+      const isSigned = !!inv.authorizedBySignature
+      if (isSigned) {
+        return (
+          <div className="scale-[0.82] origin-left pr-2">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest text-emerald-600 border-emerald-200 bg-emerald-50">
+              <CheckCircle2 className="h-3 w-3" />
+              Authorized
+            </div>
+          </div>
+        )
+      }
+      return (
+        <div className="scale-[0.82] origin-left pr-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest text-amber-600 border-amber-200 bg-amber-50">
+            <Clock className="h-3 w-3" />
+            Awaiting Signature
+          </div>
         </div>
       )
-    }
+    },
   },
   {
     accessorKey: "status",
@@ -116,66 +165,84 @@ export const columns: ColumnDef<InvoiceRow>[] = [
       const isOverdue = inv.status === "SENT" && overdueDate && overdueDate < new Date()
       
       return (
-        <div className="flex items-center gap-2 py-1">
-          <InvoiceStatusDropdown invoiceId={inv.id} currentStatus={inv.status} type={inv.type} />
-          {isOverdue && (
-            <Badge className="rounded-xl bg-orange-50 text-orange-600 border border-orange-200 font-black uppercase text-[8px] tracking-[0.2em] px-2.5 py-1 animate-pulse">
-              Overdue
-            </Badge>
-          )}
+        <div className="scale-[0.82] origin-left pr-2 flex items-center gap-2">
+           <InvoiceStatusDropdown invoiceId={inv.id} currentStatus={inv.status} type={inv.type} />
+           {isOverdue && (
+             <Badge className="rounded-xl bg-rose-50 text-rose-600 border border-rose-200 font-black uppercase text-[8px] tracking-[0.2em] px-2.5 py-1 animate-pulse">
+               Overdue
+             </Badge>
+           )}
         </div>
       )
-    },
+    }
   },
   {
-    accessorKey: "amount",
-    header: "Amount",
+    header: "Payment Status",
     cell: ({ row }) => {
-      const amount = row.original.amount
+      const inv = row.original
+      const grandTotal = inv.amount + (inv.vatAmount || 0)
+      const paid = inv.amountPaid || 0
+      
+      let status = "UNPAID"
+      if (paid >= grandTotal && grandTotal > 0) {
+        status = "PAID"
+      } else if (paid > 0) {
+        status = "PARTIAL"
+      }
+
+      if (status === "PAID") {
+        return (
+          <div className="scale-[0.82] origin-left pr-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest text-emerald-600 border-emerald-200 bg-emerald-50">
+              <Wallet className="h-3 w-3" />
+              Paid
+            </div>
+          </div>
+        )
+      } else if (status === "PARTIAL") {
+        return (
+          <div className="scale-[0.82] origin-left pr-3">
+            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest text-amber-600 border-amber-200 bg-amber-50">
+              <Wallet className="h-3 w-3" />
+              Partial
+            </div>
+          </div>
+        )
+      }
+
       return (
-        <div className="flex items-center gap-2 text-[#17686F] font-black tracking-tight py-1">
-          <TrendingUp className="h-4 w-4" />
-          <span className="text-[13px] uppercase">
-            AED {amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-          </span>
-        </div>
-      )
-    },
-  },
-  {
-    accessorKey: "dueDate",
-    header: "Due",
-    cell: ({ row }) => {
-      const date = row.original.dueDate
-      return (
-        <div className="flex items-center gap-2 text-[#636E72] font-medium py-1">
-          <Calendar className="h-3.5 w-3.5 opacity-40 shrink-0" />
-          <span className="text-[12px]">{date ? format(new Date(date), 'MMM d, yyyy') : "—"}</span>
+        <div className="scale-[0.82] origin-left pr-3">
+          <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border text-[9px] font-black uppercase tracking-widest text-slate-400 border-slate-200 bg-slate-50 opacity-80 grayscale">
+            <Wallet className="h-3 w-3" />
+            Unpaid
+          </div>
         </div>
       )
     },
   },
   {
     id: "actions",
-    header: () => <div className="text-right pr-6"></div>,
+    header: () => <div className="text-right pr-6">Action</div>,
     cell: ({ row, table }) => {
       const admins = (table.options.meta as any)?.admins || []
       return (
         <div className="flex items-center justify-end pr-6 gap-2">
-          <ReviseProformaDialog 
-            invoice={row.original}
-            admins={admins}
-            customTrigger={
-              <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Revise Invoice">
-                <Edit3 className="h-4 w-4" />
-              </Button>
-            }
-          />
+          {row.original.type === "PROFORMA" && (
+            <ReviseProformaDialog 
+              invoice={row.original}
+              admins={admins}
+              customTrigger={
+                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Revise Invoice">
+                  <Edit3 className="h-4 w-4" />
+                </Button>
+              }
+            />
+          )}
           <Link href={`/dashboard/invoices/${row.original.id}`}>
             <Button 
               variant="outline"
               size="sm" 
-              className="h-10 px-4 rounded-xl border-slate-200 text-[#636E72] font-bold hover:border-[#17686F] hover:text-[#17686F] transition-all text-[10px] uppercase tracking-widest shadow-none"
+              className="h-8 px-4 rounded-xl border-slate-200 text-[#636E72] font-bold hover:border-[#17686F] hover:text-[#17686F] transition-all text-[9px] uppercase tracking-widest shadow-none"
             >
                View
             </Button>

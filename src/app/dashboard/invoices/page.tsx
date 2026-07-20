@@ -23,6 +23,8 @@ export default async function InvoicesPage() {
         revision: true,
         authorizedBySignature: true,
         amount: true,
+        vatAmount: true,
+        amountPaid: true,
         status: true,
         issuedAt: true,
         dueDate: true,
@@ -32,7 +34,7 @@ export default async function InvoicesPage() {
             quotation: {
               select: {
                 enquiry: {
-                  select: { client: { select: { name: true } } }
+                  select: { client: { select: { name: true, clientCode: true } } }
                 }
               }
             }
@@ -42,7 +44,7 @@ export default async function InvoicesPage() {
           select: {
             id: true,
             enquiry: {
-              select: { client: { select: { name: true } } }
+              select: { client: { select: { name: true, clientCode: true } } }
             }
           }
         }
