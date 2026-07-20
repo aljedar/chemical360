@@ -611,6 +611,16 @@ export async function updateQuotationClientResponse(quotationId: string, clientR
     dataToUpdate.clientPurchaseOrder = poNumber.trim()
   }
 
+  if (clientResponse !== "APPROVED") {
+    const quotation = await prisma.quotation.findUnique({
+      where: { id: quotationId },
+      select: { finalStatus: true }
+    })
+    if (quotation?.finalStatus === "WON") {
+      dataToUpdate.finalStatus = "SENT"
+    }
+  }
+
   await prisma.quotation.update({
     where: { id: quotationId },
     data: dataToUpdate
