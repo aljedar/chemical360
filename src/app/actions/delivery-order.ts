@@ -83,7 +83,17 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
           }
         }
 
-        return doHeader
+        let invoiceAmount = 0;
+        if (jobOrder) {
+          data.items.forEach(reqItem => {
+            const joItem = jobOrder.items.find(i => i.id === reqItem.jobOrderItemId)
+            if (joItem && joItem.unitPrice) {
+               invoiceAmount += joItem.unitPrice * reqItem.qtyDelivered
+            }
+          })
+        }
+
+        return { doHeader, invoiceAmount }
       })
       break; // Success, exit retry loop
     } catch (error: any) {
@@ -97,9 +107,20 @@ export async function createDeliveryOrder(jobOrderId: string, data: {
     }
   }
 
+  if (result?.invoiceAmount && result.invoiceAmount > 0) {
+    try {
+      const { createTaxInvoiceFromDO } = await import("@/app/actions/invoice")
+      await createTaxInvoiceFromDO(result.doHeader.id, jobOrderId, result.invoiceAmount, "Auto-generated from Delivery Order.")
+    } catch (e) {
+      console.error("Failed to auto-generate invoice:", e)
+      // We don't fail the DO creation if the invoice fails, but it'll be logged.
+    }
+  }
+
   revalidatePath(`/dashboard/job-orders/${jobOrderId}`)
   revalidatePath("/dashboard/delivery-orders")
-  return result
+  revalidatePath("/dashboard/invoices")
+  return result?.doHeader
 }
 
 export async function getNextDONumber() {
