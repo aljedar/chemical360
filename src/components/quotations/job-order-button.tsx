@@ -43,16 +43,6 @@ export function JobOrderButton({
     })
   }
 
-  if (jobOrder) {
-    const joNumber = jobOrder.jobOrderNumber || `JO-${jobOrder.id.slice(0, 8).toUpperCase()}`
-    return (
-      <Link href={`/dashboard/job-orders/${jobOrder.id}`} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-[9px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-colors cursor-pointer">
-        <CheckCircle2 className="h-3 w-3" />
-        {joNumber}
-      </Link>
-    )
-  }
-
   if (!isClientApproved) {
     return (
       <div className="group relative inline-block text-center">
@@ -70,6 +60,16 @@ export function JobOrderButton({
           Awaiting client approval before production can begin
         </div>
       </div>
+    )
+  }
+
+  if (jobOrder) {
+    const joNumber = jobOrder.jobOrderNumber || `JO-${jobOrder.id.slice(0, 8).toUpperCase()}`
+    return (
+      <Link href={`/dashboard/job-orders/${jobOrder.id}`} className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-50 border border-emerald-100 text-emerald-600 text-[9px] font-black uppercase tracking-widest hover:bg-emerald-100 transition-colors cursor-pointer">
+        <CheckCircle2 className="h-3 w-3" />
+        {joNumber}
+      </Link>
     )
   }
 
