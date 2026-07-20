@@ -178,7 +178,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
         {/* SIGNatures */}
         <div className="grid grid-cols-2 border border-black text-[10px] bg-white mb-6 relative">
           {/* Center Seal */}
-          <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[4.5rem] w-[4.5rem] object-contain pointer-events-none z-20" />
+          <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none z-20" />
           
           {/* Beneficiary Signature */}
           <div className="border-r border-black flex flex-col">
