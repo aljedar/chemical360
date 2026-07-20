@@ -55,11 +55,15 @@ export function SignatureSelector({
   const [drawnSignature, setDrawnSignature] = React.useState<string | null>(null)
   const [uploadedSignature, setUploadedSignature] = React.useState<string | null>(null)
   const [imageError, setImageError] = React.useState(false)
+  const [imageLoaded, setImageLoaded] = React.useState(false)
 
   // Current auto signature
   const currentAutoSignature = value ? `/signatures/${value.replace(/ /g, '_')}.png` : null
 
-  React.useEffect(() => { setImageError(false) }, [value])
+  React.useEffect(() => { 
+    setImageError(false)
+    setImageLoaded(false)
+  }, [value])
 
   // Use a ref to store the latest callback to avoid infinite loops
   const onSignatureChangeRef = React.useRef(onSignatureChange)
@@ -73,13 +77,13 @@ export function SignatureSelector({
     if (!changeFn) return
     
     if (activeTab === "auto") {
-      changeFn(currentAutoSignature)
+      changeFn(imageLoaded && !imageError ? currentAutoSignature : null)
     } else if (activeTab === "draw") {
       changeFn(drawnSignature)
     } else if (activeTab === "upload") {
       changeFn(uploadedSignature)
     }
-  }, [activeTab, currentAutoSignature, drawnSignature, uploadedSignature])
+  }, [activeTab, currentAutoSignature, drawnSignature, uploadedSignature, imageLoaded, imageError])
 
   const clearCanvas = () => {
     sigCanvas.current?.clear()
@@ -248,6 +252,7 @@ export function SignatureSelector({
                   src={currentAutoSignature} 
                   alt="Signature" 
                   className="h-full w-full object-contain p-4 mix-blend-multiply" 
+                  onLoad={() => setImageLoaded(true)}
                   onError={() => setImageError(true)}
                 />
               ) : (
