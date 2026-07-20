@@ -87,7 +87,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     header: "Value",
     cell: ({ row }) => {
       const inv = row.original
-      const grandTotal = inv.amount + (inv.vatAmount || 0)
+      const grandTotal = inv.amount
       
       return (
         <div className="flex flex-col py-1 whitespace-nowrap">
@@ -180,7 +180,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     header: "Payment Status",
     cell: ({ row }) => {
       const inv = row.original
-      const grandTotal = inv.amount + (inv.vatAmount || 0)
+      const grandTotal = inv.amount
       const paid = inv.amountPaid || 0
       
       let status = "UNPAID"

@@ -12,6 +12,7 @@ import { ArrowLeft, CheckCircle, Package, Truck, ArrowRight, Info, Activity, Cal
 import Link from "next/link"
 import { format } from "date-fns"
 import { POApprovalActions } from "@/components/procurement/po-approval-actions"
+import { POSendApprovalAction } from "@/components/procurement/po-send-approval-action"
 import { PODownloadButton } from "@/components/procurement/po-download-button"
 import { POPDFViewButton } from "@/components/procurement/po-pdf-view-button"
 import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
@@ -327,11 +328,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                     )}
 
                     {po.controlStatus === "DRAFT" && (
-                       <form action={handlePOUpdateAction.bind(null, po.id, "SENT_FOR_APPROVAL") as any}>
-                          <Button type="submit" className="w-full rounded-2xl h-16 bg-[#17686F] text-white font-black uppercase text-[10px] tracking-[0.3em] shadow-xl shadow-[#17686F]/20 border-0 hover:scale-[1.02] active:scale-[0.98] transition-all flex items-center gap-4">
-                             <ArrowRight className="h-5 w-5" /> Send for Approval
-                          </Button>
-                       </form>
+                       <POSendApprovalAction poId={po.id} users={users} />
                     )}
                  </div>
                )}

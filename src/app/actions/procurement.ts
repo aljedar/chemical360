@@ -493,3 +493,42 @@ export async function getFullPurchaseOrder(id: string) {
     return null
   }
 }
+
+export async function sendPOForApproval(id: string, name: string, signature: string) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
+  try {
+    await prisma.purchaseOrder.update({
+      where: { id },
+      data: {
+        controlStatus: "SENT_FOR_APPROVAL",
+        authorizedBy: name,
+        authorizedBySignature: signature,
+        updatedAt: new Date()
+      }
+    })
+    
+    const session: any = await getServerSession(authOptions)
+    
+    // Find supplierId
+    const po = await prisma.purchaseOrder.findUnique({ where: { id }, select: { supplierId: true } })
+    
+    await prisma.supplierAudit.create({
+      data: {
+        supplierId: po?.supplierId || "",
+        action: "PO_SENT_FOR_APPROVAL",
+        notes: "PO Sent for Approval by ",
+        userId: session?.user?.id || "SYSTEM",
+        userName: session?.user?.name || "System"
+      }
+    })
+
+    revalidatePath("/dashboard/procurement/")
+    revalidatePath("/dashboard/procurement")
+    return { success: true }
+  } catch (error) {
+    console.error("Failed to send PO for approval:", error)
+    return { success: false, message: "Failed to send for approval" }
+  }
+}
