@@ -100,6 +100,9 @@ export default async function InvoicesPage() {
         doNumber: true,
         status: true,
         date: true,
+        revision: true,
+        authorizedBySignature: true,
+        invoices: { select: { id: true } },
         jobOrder: {
           select: {
             id: true,
@@ -116,6 +119,7 @@ export default async function InvoicesPage() {
               select: {
                 id: true,
                 quantity: true,
+                unitPrice: true,
                 itemMaster: { select: { description: true } },
                 deliveryItems: {
                   select: { deliveryOrderId: true, qtyDelivered: true }
@@ -124,7 +128,14 @@ export default async function InvoicesPage() {
             }
           }
         },
-        items: true
+        items: {
+          select: {
+            qtyDelivered: true,
+            jobOrderItem: {
+              select: { unitPrice: true }
+            }
+          }
+        }
       }
     }),
     prisma.employee.findMany({
