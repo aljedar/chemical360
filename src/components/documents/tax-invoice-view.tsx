@@ -193,7 +193,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
           <div className="mt-6 mb-4">
             <div className="grid grid-cols-2 border border-black text-[10px] bg-white relative">
               {/* Center Seal */}
-              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none z-20" />
+              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none z-20" />
               
               {/* Beneficiary Signature */}
               <div className="border-r border-black flex flex-col">
