@@ -227,26 +227,31 @@ export const columns: ColumnDef<InvoiceRow>[] = [
       const admins = (table.options.meta as any)?.admins || []
       return (
         <div className="flex items-center justify-end pr-6 gap-2">
-          {row.original.type === "PROFORMA" && (
+          {/* View Icon Button */}
+          <Link href={`/dashboard/invoices/${row.original.id}`} title="View">
+            <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]">
+              <Eye className="h-4 w-4" />
+            </Button>
+          </Link>
+
+          {/* Edit / Revise Icon Button */}
+          {row.original.type === "PROFORMA" ? (
             <ReviseProformaDialog 
               invoice={row.original}
               admins={admins}
               customTrigger={
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Revise Invoice">
+                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Revise Proforma">
                   <Edit3 className="h-4 w-4" />
                 </Button>
               }
             />
+          ) : (
+            <Link href={`/dashboard/invoices/${row.original.id}`} title="Edit Tax Invoice">
+              <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]">
+                <Edit3 className="h-4 w-4" />
+              </Button>
+            </Link>
           )}
-          <Link href={`/dashboard/invoices/${row.original.id}`}>
-            <Button 
-              variant="outline"
-              size="sm" 
-              className="h-8 px-4 rounded-xl border-slate-200 text-[#636E72] font-bold hover:border-[#17686F] hover:text-[#17686F] transition-all text-[9px] uppercase tracking-widest shadow-none"
-            >
-               View
-            </Button>
-          </Link>
         </div>
       )
     },

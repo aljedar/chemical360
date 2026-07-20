@@ -1,17 +1,23 @@
 "use client"
 import * as React from "react"
 import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select"
+  Command,
+  CommandEmpty,
+  CommandGroup,
+  CommandInput,
+  CommandItem,
+  CommandList,
+} from "@/components/ui/command"
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from "@/components/ui/popover"
 import { cn } from "@/lib/utils"
 import { Label } from "@/components/ui/label"
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Button } from "@/components/ui/button"
-import { Upload, PenTool, Image as ImageIcon, Eraser, Check } from "lucide-react"
+import { Upload, PenTool, Image as ImageIcon, Eraser, Check, ChevronsUpDown } from "lucide-react"
 import dynamic from 'next/dynamic'
 
 const SignatureCanvas = dynamic(() => import('./signature-wrapper'), { ssr: false })
@@ -117,6 +123,8 @@ export function SignatureSelector({
     }
   }
 
+  const [comboboxOpen, setComboboxOpen] = React.useState(false)
+
   const signatoriesList = options || OFFICIAL_SIGNATORIES
 
   return (
@@ -125,22 +133,53 @@ export function SignatureSelector({
       <div className="space-y-5">
         <div className="space-y-2">
           {label && <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">{label}</Label>}
-          <Select value={value} onValueChange={onChange} disabled={disabled}>
-            <SelectTrigger className={cn("w-full transition-all focus:ring-[#17686F]/20", className)}>
-              <SelectValue placeholder={placeholder} />
-            </SelectTrigger>
-            <SelectContent className="border-slate-100 rounded-xl shadow-xl">
-              {signatoriesList.map((name: string) => (
-                <SelectItem 
-                  key={name} 
-                  value={name}
-                  className="text-xs font-bold text-slate-600 focus:bg-[#17686F]/5 focus:text-[#17686F] cursor-pointer"
-                >
-                  {name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <Popover open={comboboxOpen} onOpenChange={setComboboxOpen}>
+            <PopoverTrigger asChild>
+              <Button
+                variant="outline"
+                role="combobox"
+                aria-expanded={comboboxOpen}
+                disabled={disabled}
+                className={cn(
+                  "w-full justify-between transition-all focus:ring-[#17686F]/20 h-12 text-sm font-bold text-[#1D3534] border-slate-200 bg-white",
+                  !value && "text-slate-500",
+                  className
+                )}
+              >
+                {value ? value : placeholder}
+                <ChevronsUpDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
+              </Button>
+            </PopoverTrigger>
+            <PopoverContent className="w-[var(--radix-popover-trigger-width)] p-0 rounded-2xl border border-slate-100 bg-white shadow-2xl z-[99999]" align="start">
+              <Command className="bg-white rounded-2xl">
+                <CommandInput placeholder="Search signee..." className="h-12 border-none ring-0 focus:ring-0" />
+                <CommandList>
+                  <CommandEmpty className="py-6 text-center text-sm font-medium text-slate-500">No signee found.</CommandEmpty>
+                  <CommandGroup className="max-h-[300px] overflow-auto p-2 custom-scrollbar">
+                    {signatoriesList.map((name: string) => (
+                      <CommandItem
+                        key={name}
+                        value={name}
+                        onSelect={() => {
+                          onChange(name)
+                          setComboboxOpen(false)
+                        }}
+                        className="rounded-xl px-4 py-3 cursor-pointer mb-1 hover:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5 aria-selected:text-[#17686F]"
+                      >
+                        <Check
+                          className={cn(
+                            "mr-3 h-4 w-4",
+                            value === name ? "opacity-100 text-[#17686F]" : "opacity-0"
+                          )}
+                        />
+                        <span className="font-bold text-xs">{name}</span>
+                      </CommandItem>
+                    ))}
+                  </CommandGroup>
+                </CommandList>
+              </Command>
+            </PopoverContent>
+          </Popover>
         </div>
 
         <div className="space-y-2">

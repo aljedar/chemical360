@@ -62,12 +62,6 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
               >
                 {displayDoNumber}
               </Link>
-              <Link href={`/dashboard/delivery-orders/${dOrder.id}`} title="View">
-                <Eye className="h-3.5 w-3.5 text-slate-400 hover:text-amber-600 transition-colors cursor-pointer" />
-              </Link>
-              <EditDeliveryOrderDialog existingDo={dOrder} admins={admins} customTrigger={
-                <Edit3 className="h-3.5 w-3.5 text-slate-400 hover:text-amber-600 transition-colors cursor-pointer" />
-              } />
             </div>
             <div className="flex flex-col mt-1">
               <Link
@@ -189,18 +183,27 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
   {
     id: "actions",
     header: () => <div className="text-right pr-6">Action</div>,
-    cell: ({ row }) => {
+    cell: ({ row, table }) => {
+      const admins = (table.options.meta as any)?.admins || []
       return (
         <div className="flex items-center justify-end pr-6 gap-2">
-          <Link href={`/dashboard/delivery-orders/${row.original.id}`}>
-            <Button 
-              variant="outline"
-              size="sm" 
-              className="h-8 px-4 rounded-xl border-slate-200 text-[#636E72] font-bold hover:border-amber-500 hover:text-amber-600 transition-all text-[9px] uppercase tracking-widest shadow-none"
-            >
-               View DO
+          {/* View Icon Button */}
+          <Link href={`/dashboard/delivery-orders/${row.original.id}`} title="View DO">
+            <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-amber-600 text-[#636E72]">
+              <Eye className="h-4 w-4" />
             </Button>
           </Link>
+
+          {/* Edit Icon Button */}
+          <EditDeliveryOrderDialog 
+            existingDo={row.original} 
+            admins={admins} 
+            customTrigger={
+              <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-amber-600 text-[#636E72]" title="Edit DO">
+                <Edit3 className="h-4 w-4" />
+              </Button>
+            } 
+          />
         </div>
       )
     },
