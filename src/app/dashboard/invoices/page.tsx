@@ -31,6 +31,7 @@ export default async function InvoicesPage() {
         jobOrder: {
           select: {
             id: true,
+            jobOrderNumber: true,
             quotation: {
               select: {
                 enquiry: {
@@ -38,6 +39,12 @@ export default async function InvoicesPage() {
                 }
               }
             }
+          }
+        },
+        deliveryOrder: {
+          select: {
+            doNumber: true,
+            id: true
           }
         },
         quotation: {

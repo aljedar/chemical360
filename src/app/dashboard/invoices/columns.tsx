@@ -9,6 +9,7 @@ import Link from "next/link"
 import { format } from "date-fns"
 import { InvoiceStatusDropdown } from "@/components/invoices/invoice-status-dropdown"
 import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
+import { EditTaxInvoiceDialog } from "@/components/invoices/edit-tax-invoice-dialog"
 
 export type InvoiceRow = {
   id: string
@@ -24,6 +25,7 @@ export type InvoiceRow = {
   dueDate: Date | null
   jobOrder?: {
     id: string
+    jobOrderNumber?: string | null
     quotation?: {
       enquiry: {
         client: {
@@ -32,6 +34,10 @@ export type InvoiceRow = {
         }
       }
     } | null
+  } | null
+  deliveryOrder?: {
+    id: string
+    doNumber: string
   } | null
   quotation?: {
     id: string
@@ -109,6 +115,36 @@ export const columns: ColumnDef<InvoiceRow>[] = [
         <div className="flex flex-col py-1 min-w-0">
           <span className="font-bold text-[10px] text-[#2D3436] leading-tight truncate max-w-[110px]">{name}</span>
           <span className="text-[8px] font-medium text-slate-400 truncate max-w-[110px]">{clientCode}</span>
+        </div>
+      )
+    },
+  },
+  {
+    id: "references",
+    header: "Linked Refs",
+    cell: ({ row }) => {
+      const inv = row.original
+      const doNum = inv.deliveryOrder?.doNumber
+      const joNum = inv.jobOrder?.jobOrderNumber
+
+      if (!doNum && !joNum) {
+        return <span className="text-[10px] font-black text-slate-400">—</span>
+      }
+
+      return (
+        <div className="flex flex-col gap-1 py-1 min-w-[120px]">
+          {joNum && (
+            <div className="flex items-center gap-1.5">
+              <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-100 px-1 py-0.5 rounded">JO</span>
+              <span className="text-[9px] font-bold text-slate-700 truncate">{joNum}</span>
+            </div>
+          )}
+          {doNum && (
+            <div className="flex items-center gap-1.5">
+              <span className="text-[8px] font-black uppercase text-amber-500 bg-amber-50 px-1 py-0.5 rounded border border-amber-100">DO</span>
+              <span className="text-[9px] font-bold text-slate-700 truncate">{doNum.split(' REV')[0]}</span>
+            </div>
+          )}
         </div>
       )
     },
@@ -246,11 +282,15 @@ export const columns: ColumnDef<InvoiceRow>[] = [
               }
             />
           ) : (
-            <Link href={`/dashboard/invoices/${row.original.id}`} title="Edit Tax Invoice">
-              <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]">
-                <Edit3 className="h-4 w-4" />
-              </Button>
-            </Link>
+            <EditTaxInvoiceDialog 
+              invoice={row.original}
+              admins={admins}
+              customTrigger={
+                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Edit Tax Invoice">
+                  <Edit3 className="h-4 w-4" />
+                </Button>
+              }
+            />
           )}
         </div>
       )

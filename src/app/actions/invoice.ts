@@ -534,6 +534,43 @@ export async function reviseProformaInvoice(id: string, updates: {
   return newInvoice
 }
 
+export async function reviseTaxInvoice(id: string, updates: { 
+  paymentTerms?: string
+  deliveryTerms?: string
+  dueDate?: Date
+  remarks?: string
+  authorizedByName?: string
+  authorizedBySignature?: string
+}) {
+  const sessionAuth = await getServerSession(authOptions);
+  if (!sessionAuth) throw new Error("Unauthorized");
+
+  const existing = await prisma.invoice.findUnique({
+    where: { id }
+  })
+
+  if (!existing) throw new Error("Invoice not found")
+
+  // For Tax Invoices, we update in-place for metadata.
+  const updatedInvoice = await prisma.invoice.update({
+    where: { id },
+    data: {
+      dueDate: updates.dueDate ?? existing.dueDate,
+      paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
+      deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
+      remarks: updates.remarks !== undefined ? updates.remarks : existing.remarks,
+      authorizedByName: updates.authorizedByName,
+      authorizedBySignature: updates.authorizedBySignature,
+      ...(updates.authorizedBySignature && existing.status === "DRAFT" ? { status: "PENDING" } : {})
+    }
+  })
+
+  revalidatePath("/dashboard/invoices")
+  revalidatePath(`/dashboard/invoices/${existing.id}`)
+  
+  return updatedInvoice
+}
+
 export async function handleInvoiceUpdateAction(invoiceId: string, status: string) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
