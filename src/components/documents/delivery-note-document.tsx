@@ -258,7 +258,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { 
             <View style={styles.metaTableRight}>
               <View style={styles.metaRow}>
                 <Text style={[styles.metaLabel, { width: "35%" }]}>Delivery Order N°</Text>
-                <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber.split(" REV")[0]}</Text>
+                <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber.split(" REV")[0].replace(/-/g, "/")}</Text>
                 <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV {deliveryOrder.revision || 0}</Text>
               </View>
               <View style={styles.metaRow}>

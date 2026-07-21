@@ -158,6 +158,7 @@ export async function getDeliveryOrder(id: string) {
       invoices: true,
       jobOrder: {
         include: {
+          client: true,
           quotation: {
             include: {
               enquiry: {

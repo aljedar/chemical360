@@ -58,7 +58,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
             <tbody className="text-[11px]">
               <tr className="bg-[#093638] text-white">
                 <td className="p-2 border border-black font-bold w-[40%] text-center">Delivery Order N°</td>
-                <td className="p-2 border border-black font-black text-center w-[40%]">{deliveryOrder.doNumber.split(" REV")[0]}</td>
+                <td className="p-2 border border-black font-black text-center w-[40%]">{deliveryOrder.doNumber.split(" REV")[0].replace(/-/g, "/")}</td>
                 <td className="p-2 border border-black font-bold text-center w-[20%]">REV{deliveryOrder.revision || 0}</td>
               </tr>
               <tr>
