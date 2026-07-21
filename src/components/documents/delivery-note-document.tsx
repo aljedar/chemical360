@@ -1,8 +1,8 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
-import { formatSignatureDate } from "@/lib/utils/format-signature-date";
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 import { format } from "date-fns"
+import { formatSignatureDate } from "@/lib/utils/format-signature-date"
 
 const THEME = {
   primary: "#17686F", // Dark teal
@@ -344,9 +344,9 @@ export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { 
                   <Image src={deliveryOrder.authorizedBySignature} style={{ height: 40, width: 80, objectFit: 'contain' }} />
                 )}
                 {deliveryOrder.authorizedByName && (
-                  <View style={{ marginLeft: 8, justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 7, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
-                    <Text style={{ fontSize: 6, color: '#94a3b8', marginTop: 2 }}>Date: {new Date(deliveryOrder.date).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</Text>
+                  <View style={{ marginLeft: 6, justifyContent: 'center' }}>
+                    <Text style={{ fontSize: 6.5, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
+                    <Text style={{ fontSize: 6, color: '#475569', marginTop: 2 }}>Date: {formatSignatureDate(deliveryOrder.date)}</Text>
                   </View>
                 )}
               </View>
