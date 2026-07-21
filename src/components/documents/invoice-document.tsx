@@ -540,10 +540,10 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
             <View style={{ width: "33.33%", borderRightWidth: 1, borderRightColor: "#000000" }}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Prepared By</Text></View>
               <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
-                {invoice.preparedBySignature ? (
+                {invoice.status !== "DRAFT" && invoice.preparedBySignature ? (
                   <Image src={invoice.preparedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                 ) : null}
-                {invoice.preparedBy ? (
+                {invoice.status !== "DRAFT" && invoice.preparedBy ? (
                   <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                     <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.preparedBy}</Text>
                     <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.issuedAt)}</Text>
@@ -554,10 +554,10 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
             <View style={{ width: "33.33%", borderRightWidth: 1, borderRightColor: "#000000" }}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Beneficiary Signatory</Text></View>
               <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50, borderRightWidth: 1, borderRightColor: "#000000" }}>
-                {invoice.authorizedBySignature ? (
+                {invoice.status !== "DRAFT" && invoice.authorizedBySignature ? (
                   <Image src={invoice.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                 ) : null}
-                {invoice.authorizedByName ? (
+                {invoice.status !== "DRAFT" && invoice.authorizedByName ? (
                   <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                     <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.authorizedByName}</Text>
                     <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.issuedAt)}</Text>

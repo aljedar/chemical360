@@ -201,12 +201,12 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                   Beneficiary Signature
                 </div>
                 <div className="flex items-center gap-3 p-2 h-14 justify-center">
-                  {invoice.authorizedBySignature ? (
+                  {invoice.status !== "DRAFT" && invoice.authorizedBySignature ? (
                     <img src={invoice.authorizedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90 relative z-10" />
-                  ) : invoice.preparedBySignature ? (
+                  ) : invoice.status !== "DRAFT" && invoice.preparedBySignature ? (
                     <img src={invoice.preparedBySignature} alt="Signature" className="h-10 w-16 object-contain mix-blend-multiply opacity-90 relative z-10" />
                   ) : null}
-                  {(invoice.authorizedByName || invoice.preparedBy) ? (
+                  {invoice.status !== "DRAFT" && (invoice.authorizedByName || invoice.preparedBy) ? (
                     <div className="flex flex-col justify-center leading-none relative z-10">
                       <span className="font-bold text-[8.5px]">Digitally signed by {invoice.authorizedByName || invoice.preparedBy}</span>
                       <span className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</span>
