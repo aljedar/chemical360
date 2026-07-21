@@ -211,10 +211,10 @@ export function QuotationView({ quotation, settings }: QuotationViewProps) {
               Prepared By
             </div>
             <div className="flex items-center gap-3 p-2 h-14">
-              {quotation.preparedBySignature ? (
+              {quotation.status !== "DRAFT" && quotation.preparedBySignature ? (
                 <img src={quotation.preparedBySignature} alt="Prepared Signature" className="h-10 w-16 object-contain" />
               ) : null}
-              {quotation.preparedBy ? (
+              {quotation.status !== "DRAFT" && quotation.preparedBy ? (
                 <div className="flex flex-col justify-center leading-none">
                   <span className="font-bold text-[8.5px]">Digitally signed by {quotation.preparedBy}</span>
                   <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(quotation.createdAt)}</span>

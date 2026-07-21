@@ -554,10 +554,10 @@ export const QuotationDocument = ({
               <Text style={styles.sigHeaderText}>Prepared By</Text>
             </View>
             <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 4, height: 50 }}>
-              {quotation?.preparedBySignature ? (
+              {quotation?.status !== "DRAFT" && quotation?.preparedBySignature ? (
                 <Image src={quotation.preparedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
               ) : null}
-              {quotation?.preparedBy ? (
+              {quotation?.status !== "DRAFT" && quotation?.preparedBy ? (
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                   <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {quotation.preparedBy}</Text>
                   <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(quotation.createdAt)}</Text>
