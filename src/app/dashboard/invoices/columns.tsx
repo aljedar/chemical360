@@ -133,17 +133,17 @@ export const columns: ColumnDef<InvoiceRow>[] = [
 
       return (
         <div className="flex flex-col gap-1 py-1 min-w-[120px]">
-          {joNum && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-100 px-1 py-0.5 rounded">JO</span>
-              <span className="text-[9px] font-bold text-slate-700 truncate">{joNum}</span>
-            </div>
+          {joNum && inv.jobOrder?.id && (
+            <Link href={`/dashboard/job-orders/${inv.jobOrder.id}`} className="flex items-center gap-1.5 group">
+              <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-100 px-1 py-0.5 rounded group-hover:bg-[#17686F]/10 group-hover:text-[#17686F] transition-colors">JO</span>
+              <span className="text-[9px] font-bold text-slate-700 truncate group-hover:text-[#17686F] group-hover:underline transition-colors">{joNum}</span>
+            </Link>
           )}
-          {doNum && (
-            <div className="flex items-center gap-1.5">
-              <span className="text-[8px] font-black uppercase text-amber-500 bg-amber-50 px-1 py-0.5 rounded border border-amber-100">DO</span>
-              <span className="text-[9px] font-bold text-slate-700 truncate">{doNum.split(' REV')[0]}</span>
-            </div>
+          {doNum && inv.deliveryOrder?.id && (
+            <Link href={`/dashboard/delivery-orders/${inv.deliveryOrder.id}`} className="flex items-center gap-1.5 group">
+              <span className="text-[8px] font-black uppercase text-amber-500 bg-amber-50 px-1 py-0.5 rounded border border-amber-100 group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors">DO</span>
+              <span className="text-[9px] font-bold text-slate-700 truncate group-hover:text-amber-700 group-hover:underline transition-colors">{doNum.split(' REV')[0]}</span>
+            </Link>
           )}
         </div>
       )
