@@ -3,6 +3,7 @@
 import { numberToWords } from "@/lib/utils/number-to-words"
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
+import { formatSignatureDate } from "@/lib/utils/format-signature-date"
 
 interface TaxInvoiceViewProps {
   invoice: any;
@@ -209,7 +210,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                   {invoice.status !== "DRAFT" && (invoice.authorizedByName || invoice.preparedBy) ? (
                     <div className="flex flex-col justify-center leading-none relative z-10">
                       <span className="font-bold text-[8.5px]">Digitally signed by {invoice.authorizedByName || invoice.preparedBy}</span>
-                      <span className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(invoice.issuedAt).toLocaleDateString()}</span>
+                      <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(invoice.issuedAt)}</span>
                     </div>
                   ) : null}
                 </div>
