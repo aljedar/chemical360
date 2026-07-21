@@ -4,7 +4,7 @@ import { Printer, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
 export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
-  const client = deliveryOrder.jobOrder?.quotation?.enquiry?.client
+  const client = deliveryOrder.jobOrder?.client || deliveryOrder.jobOrder?.quotation?.enquiry?.client
   
   const items = (deliveryOrder.items || []).map((i: any) => {
     // Total previously delivered for this JobOrderItem across all DOs
@@ -40,7 +40,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">Address</td>
-                <td className="p-2 border border-black text-center text-[9px]">{client?.address || "N/A"}</td>
+                <td className="p-2 border border-black text-center text-[9px]">{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</td>
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">E-mail</td>
@@ -57,13 +57,15 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
           <table className="w-1/2 border-collapse border border-black">
             <tbody className="text-[11px]">
               <tr className="bg-[#093638] text-white">
-                <td className="p-2 border border-black font-bold w-[40%] text-center">Deliver Order N°</td>
-                <td className="p-2 border border-black font-black text-center w-[40%]">{deliveryOrder.doNumber}</td>
+                <td className="p-2 border border-black font-bold w-[40%] text-center">Delivery Order N°</td>
+                <td className="p-2 border border-black font-black text-center w-[40%]">{deliveryOrder.doNumber.split(" REV")[0]}</td>
                 <td className="p-2 border border-black font-bold text-center w-[20%]">REV{deliveryOrder.revision || 0}</td>
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">Date of Issue</td>
-                <td colSpan={2} className="p-2 border border-black text-center">{new Date(deliveryOrder.date).toLocaleDateString()}</td>
+                <td colSpan={2} className="p-2 border border-black text-center">
+                  {new Date(deliveryOrder.date).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}
+                </td>
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">LPO N°</td>
@@ -71,11 +73,11 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">Job Order N°</td>
-                <td colSpan={2} className="p-2 border border-black text-center">JO-{deliveryOrder.jobOrderId.slice(0, 6).toUpperCase()}</td>
+                <td colSpan={2} className="p-2 border border-black text-center">{deliveryOrder.jobOrder?.jobOrderNumber || "N/A"}</td>
               </tr>
               <tr>
                 <td className="p-2 border border-black font-bold text-center">Place of Delivery</td>
-                <td colSpan={2} className="p-2 border border-black text-center text-[9px]">{client?.address || "N/A"}</td>
+                <td colSpan={2} className="p-2 border border-black text-center text-[9px]">{[client?.address, client?.country].filter(Boolean).join(", ") || "N/A"}</td>
               </tr>
             </tbody>
           </table>
@@ -83,10 +85,10 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
 
         {/* ITEMS TABLE */}
         <table className="w-full border-collapse border border-black mb-8">
-          <thead className="bg-[#093638] text-white text-[10px] font-black uppercase tracking-widest">
+          <thead className="bg-[#093638] text-white text-[10px] font-bold">
             <tr>
               <th className="p-3 border border-black text-center w-16">Item N°</th>
-              <th className="p-3 border border-black text-left">Item Description</th>
+              <th className="p-3 border border-black text-center">Item Description</th>
               <th className="p-3 border border-black text-center w-20">Unit</th>
               <th className="p-3 border border-black text-center w-32">Purchased Quantity</th>
               <th className="p-3 border border-black text-center w-32">Quantity Delivered</th>
@@ -95,9 +97,9 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
           </thead>
           <tbody className="text-[11px] text-slate-800">
             {items.map((item: any, idx: number) => (
-              <tr key={idx} className="h-10">
+              <tr key={idx} className="h-10 text-center">
                 <td className="p-3 border border-black text-center">{idx + 1}</td>
-                <td className="p-3 border border-black">{item.description}</td>
+                <td className="p-3 border border-black text-center">{item.description}</td>
                 <td className="p-3 border border-black text-center">{item.unit}</td>
                 <td className="p-3 border border-black text-center">{item.purchasedQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 <td className="p-3 border border-black text-center">{item.deliveredQty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>

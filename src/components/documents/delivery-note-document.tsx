@@ -118,7 +118,7 @@ const styles = StyleSheet.create({
     borderBottomColor: THEME.border,
     alignItems: "stretch",
   },
-  tableHeaderCol: { color: "#ffffff", fontSize: 7.5, fontWeight: 600 },
+  tableHeaderCol: { color: "#ffffff", fontSize: 7.5, fontWeight: 600, textAlign: "center" },
   tableRow: {
     flexDirection: "row",
     borderBottomWidth: 1,
@@ -205,7 +205,7 @@ const styles = StyleSheet.create({
 });
 
 export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { deliveryOrder: any, headerUrl?: string, footerUrl?: string }) => {
-  const client = deliveryOrder.jobOrder?.quotation?.enquiry?.client
+  const client = deliveryOrder.jobOrder?.client || deliveryOrder.jobOrder?.quotation?.enquiry?.client
   
   const items = deliveryOrder.items.map((i: any) => {
     const totalDelivered = (i.jobOrderItem.deliveryItems || []).reduce((sum: number, di: any) => sum + di.qtyDelivered, 0)
@@ -258,7 +258,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { 
             <View style={styles.metaTableRight}>
               <View style={styles.metaRow}>
                 <Text style={[styles.metaLabel, { width: "35%" }]}>Delivery Order N°</Text>
-                <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber}</Text>
+                <Text style={[styles.metaValue, styles.metaValueDark, { width: "45%" }]}>{deliveryOrder.doNumber.split(" REV")[0]}</Text>
                 <Text style={[styles.metaValue, styles.metaValueDark, { width: "20%", borderLeftWidth: 1, borderLeftColor: THEME.border }]}>REV {deliveryOrder.revision || 0}</Text>
               </View>
               <View style={styles.metaRow}>
@@ -271,7 +271,7 @@ export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { 
               </View>
               <View style={styles.metaRow}>
                 <Text style={styles.metaLabel}>Job Order N°</Text>
-                <Text style={styles.metaValue}>JO-{deliveryOrder.jobOrderId.slice(0, 6).toUpperCase()}</Text>
+                <Text style={styles.metaValue}>{deliveryOrder.jobOrder?.jobOrderNumber || "N/A"}</Text>
               </View>
               <View style={[styles.metaRow, styles.metaRowLast]}>
                 <Text style={styles.metaLabel}>Place of Delivery</Text>
