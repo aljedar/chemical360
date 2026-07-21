@@ -335,25 +335,33 @@ export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { 
             </View>
           </View>
 
-          {/* Signatures */}
-          <View style={styles.signatureSection}>
-            <View style={styles.signatureBox}>
-              <Text style={styles.signatureHeader}>Authorized Signatory</Text>
-              <View style={[styles.signatureBody, { flexDirection: 'row', alignItems: 'center', padding: 4 }]}>
-                {deliveryOrder.authorizedBySignature && (
-                  <Image src={deliveryOrder.authorizedBySignature} style={{ height: 40, width: 80, objectFit: 'contain' }} />
-                )}
-                {deliveryOrder.authorizedByName && (
-                  <View style={{ marginLeft: 6, justifyContent: 'center' }}>
-                    <Text style={{ fontSize: 6.5, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
-                    <Text style={{ fontSize: 6, color: '#475569', marginTop: 2 }}>Date: {formatSignatureDate(deliveryOrder.date)}</Text>
-                  </View>
-                )}
+          {/* FOOTER SIGNATURES */}
+          <View style={{ flexDirection: 'row', marginTop: 30 }}>
+            <View style={{ width: '50%', paddingRight: 15 }}>
+              <View style={{ border: '1pt solid #000000', minHeight: 96 }}>
+                <View style={{ backgroundColor: '#093638', borderBottom: '1pt solid #000000', padding: 4 }}>
+                  <Text style={{ color: '#ffffff', fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}>Authorized Signatory</Text>
+                </View>
+                <View style={{ flexDirection: 'row', padding: 4, alignItems: 'center', flex: 1, backgroundColor: '#ffffff' }}>
+                  {deliveryOrder.authorizedBySignature && (
+                    <Image src={deliveryOrder.authorizedBySignature} style={{ height: 40, width: 80, objectFit: 'contain' }} />
+                  )}
+                  {deliveryOrder.authorizedByName && (
+                    <View style={{ marginLeft: 6, justifyContent: 'center' }}>
+                      <Text style={{ fontSize: 6.5, fontWeight: 'bold', color: '#1e293b' }}>Digitally signed by {deliveryOrder.authorizedByName}</Text>
+                      <Text style={{ fontSize: 6, color: '#475569', marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
+                    </View>
+                  )}
+                </View>
               </View>
             </View>
-            <View style={styles.signatureBox}>
-              <Text style={styles.signatureHeader}>Client's Full Name, Date & Signature / Stamp</Text>
-              <View style={styles.signatureBody}></View>
+            <View style={{ width: '50%', paddingLeft: 15 }}>
+              <View style={{ border: '1pt solid #000000', minHeight: 96 }}>
+                <View style={{ backgroundColor: '#093638', borderBottom: '1pt solid #000000', padding: 4 }}>
+                  <Text style={{ color: '#ffffff', fontSize: 10, fontWeight: 'bold', textAlign: 'center' }}>Client's Full Name, Date & Signature / Stamp</Text>
+                </View>
+                <View style={{ height: 75 }} />
+              </View>
             </View>
           </View>
         </View>

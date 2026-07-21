@@ -194,7 +194,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
               {invoice.status !== "DRAFT" && (invoice.authorizedByName || invoice.preparedBy) ? (
                 <div className="flex flex-col justify-center leading-none relative z-10">
                   <span className="font-bold text-[8.5px]">Digitally signed by {invoice.authorizedByName || invoice.preparedBy}</span>
-                  <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(invoice.issuedAt)}</span>
+                  <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(new Date())}</span>
                 </div>
               ) : null}
             </div>

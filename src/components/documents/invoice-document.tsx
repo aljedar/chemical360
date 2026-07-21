@@ -546,7 +546,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 {invoice.status !== "DRAFT" && invoice.preparedBy ? (
                   <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                     <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.preparedBy}</Text>
-                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.issuedAt)}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
                   </View>
                 ) : null}
               </View>
@@ -560,7 +560,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
                 {invoice.status !== "DRAFT" && invoice.authorizedByName ? (
                   <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                     <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {invoice.authorizedByName}</Text>
-                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(invoice.issuedAt)}</Text>
+                    <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
                   </View>
                 ) : null}
               </View>

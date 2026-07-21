@@ -128,7 +128,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
 
         {/* FOOTER / SIGNATURES */}
         <div className="grid grid-cols-2 gap-8 mb-24">
-          <div className="border border-black flex flex-col h-24 relative">
+          <div className="border border-black flex flex-col min-h-[7rem] relative">
             <div className="bg-[#093638] text-white text-[10px] font-bold text-center py-1 border-b border-black">
               Authorized Signatory
             </div>
@@ -139,12 +139,12 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               {deliveryOrder.authorizedByName && (
                  <div className="flex-1 ml-2 flex flex-col justify-center">
                    <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {deliveryOrder.authorizedByName}</div>
-                   <div className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(deliveryOrder.date)}</div>
+                   <div className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(new Date())}</div>
                  </div>
               )}
             </div>
           </div>
-          <div className="border border-black flex flex-col h-24 relative">
+          <div className="border border-black flex flex-col min-h-[7rem] relative">
             <div className="bg-[#093638] text-white text-[10px] font-bold text-center py-1 border-b border-black">
               Client's Full Name, Date & Signature / Stamp
             </div>
