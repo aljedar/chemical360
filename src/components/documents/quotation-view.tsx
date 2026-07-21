@@ -172,8 +172,8 @@ export function QuotationView({ quotation, settings }: QuotationViewProps) {
 
         {/* BENEFICIARY DETAILS */}
         <div className="space-y-2">
-          <h3 className="text-[11px] font-black tracking-wider text-black uppercase text-center">BENEFICIARY DETAILS</h3>
-          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-normal leading-relaxed text-center">
+          <h3 className="text-[11px] font-black tracking-wider text-black uppercase">BENEFICIARY DETAILS</h3>
+          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-normal leading-relaxed">
             <li><span className="font-bold">Company Name: </span>{settings?.companyName || "Jedar Steel Factory LLC"}</li>
             <li><span className="font-bold">Bank Name: </span>{settings?.bankName || "The National Bank of Ras Al Khaimah (P.S.C.)"}</li>
             <li><span className="font-bold">Account N°: </span>{settings?.accountNumber || "0573646683001"}</li>
