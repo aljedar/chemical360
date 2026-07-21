@@ -10,6 +10,16 @@ interface TaxInvoiceViewProps {
   settings?: any;
 }
 
+function formatDateEU(d: any) {
+  if (!d) return "-";
+  const date = new Date(d);
+  if (isNaN(date.getTime())) return "-";
+  const day = String(date.getDate()).padStart(2, '0');
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const year = date.getFullYear();
+  return `${day}/${month}/${year}`;
+}
+
 export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
   const client = {
     name: invoice.clientName || invoice.jobOrder?.quotation?.enquiry?.client?.name || invoice.quotation?.enquiry?.client?.name,
@@ -80,11 +90,11 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                     <td className="bg-white text-black text-center p-1 border border-black leading-tight">{client?.address || "N/A"}</td>
                   </tr>
                   <tr>
-                    <td className="bg-white text-black font-bold text-center p-1 border border-black">E-mail</td>
+                    <td className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">E-mail</td>
                     <td className="bg-white text-black text-center p-1 border border-black">{client?.email || "N/A"}</td>
                   </tr>
                   <tr>
-                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Phone Number</td>
+                    <td className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Phone Number</td>
                     <td className="bg-white text-black text-center p-1 border border-black">{client?.phone || "N/A"}</td>
                   </tr>
                 </tbody>
@@ -102,7 +112,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                   </tr>
                   <tr>
                     <td className="bg-white text-black font-bold text-center p-1 border border-black">Date of Issue</td>
-                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{new Date(invoice.issuedAt).toLocaleDateString()}</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{formatDateEU(invoice.issuedAt)}</td>
                   </tr>
                   <tr>
                     <td className="bg-white text-black font-bold text-center p-1 border border-black">LPO N°</td>
@@ -114,7 +124,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                   </tr>
                   <tr>
                     <td className="bg-white text-black font-bold text-center p-1 border border-black">Due Date</td>
-                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
+                    <td colSpan={2} className="bg-white text-black text-center p-1 border border-black">{formatDateEU(invoice.dueDate)}</td>
                   </tr>
                   <tr>
                     <td className="bg-white text-black font-bold text-center p-1 border border-black">Place of Delivery</td>
@@ -142,7 +152,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                 {items.map((item: any, idx: number) => (
                 <tr key={idx} className="bg-white text-black text-center font-normal">
                   <td className="p-1 border border-black">{idx + 1}</td>
-                  <td className="p-1 border border-black text-left">{item.description}</td>
+                  <td className="p-1 border border-black text-center">{item.description}</td>
                   <td className="p-1 border border-black">{item.unit}</td>
                   <td className="p-1 border border-black">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
                   <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
@@ -165,7 +175,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                   <td colSpan={6} className="p-0 border border-black bg-[#07292A] text-white">
                     <div className="flex w-full">
                       <div style={{ width: "30%" }} className="border-r border-white p-1.5 flex items-center justify-center font-bold">Total in Words</div>
-                      <div style={{ width: "70%" }} className="p-1.5 flex items-center justify-center text-center italic">{totalInWords}</div>
+                      <div style={{ width: "70%" }} className="p-1.5 flex items-center justify-center text-center font-bold text-xs">{totalInWords}</div>
                     </div>
                   </td>
                 </tr>
@@ -194,7 +204,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
           <div className="mt-6 mb-4">
             <div className="grid grid-cols-2 border border-black text-[10px] bg-white relative">
               {/* Center Seal */}
-              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-[60%] left-1/2 -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none z-20" />
+              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-[60%] left-[26%] -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none z-20" />
               
               {/* Beneficiary Signature */}
               <div className="border-r border-black flex flex-col">

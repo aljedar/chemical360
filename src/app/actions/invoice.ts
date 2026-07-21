@@ -41,8 +41,9 @@ export async function createInvoice(jobOrderId: string, remarks?: string) {
   let retries = 5;
   while (retries > 0) {
     try {
-      const randomSuffix = Math.floor(1000 + Math.random() * 9000)
-      const invoiceNumber = `JSF-TINV-${year}-${randomSuffix}`
+      const yearStr = new Date().getFullYear().toString().slice(-2)
+      const randomSuffix = Math.floor(100 + Math.random() * 900).toString().padStart(3, '0')
+      const invoiceNumber = `JSF/TINV/${yearStr}/${randomSuffix}`
 
       invoice = await prisma.invoice.create({
         data: {
@@ -551,10 +552,13 @@ export async function reviseTaxInvoice(id: string, updates: {
 
   if (!existing) throw new Error("Invoice not found")
 
-  // For Tax Invoices, we update in-place for metadata.
+  const isIssued = ["ISSUED", "SENT", "APPROVED", "PAID"].includes(existing.status)
+  const newRevision = isIssued ? existing.revision + 1 : existing.revision
+
   const updatedInvoice = await prisma.invoice.update({
     where: { id },
     data: {
+      revision: newRevision,
       dueDate: updates.dueDate ?? existing.dueDate,
       paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
       deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,

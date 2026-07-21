@@ -156,10 +156,6 @@ export const columns: ColumnDef<InvoiceRow>[] = [
       const inv = row.original
       const revNumber = inv.revision || 0
       
-      if (inv.type !== "PROFORMA") {
-        return <span className="text-[10px] font-black text-slate-400">—</span>
-      }
-      
       return (
         <span className="text-[10px] font-black text-slate-500 bg-slate-100 px-2 py-1 rounded-md tracking-widest">
           REV{revNumber}
