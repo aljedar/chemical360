@@ -129,14 +129,14 @@ export async function getNextDONumber() {
 
   const yearStr = new Date().getFullYear().toString().slice(-2)
   const existingDOs = await prisma.deliveryOrder.findMany({
-    where: { doNumber: { startsWith: `JSF-DO-${yearStr}-` } },
+    where: { doNumber: { startsWith: `JSF/DO/${yearStr}/` } },
     select: { doNumber: true }
   })
 
   let maxSeq = 0
   existingDOs.forEach(doRecord => {
-    // JSF-DO-25-05 REV0 -> 05
-    const parts = doRecord.doNumber.split('-')
+    // JSF/DO/25/05 REV0 -> 05
+    const parts = doRecord.doNumber.split('/')
     if (parts.length >= 4) {
       const numPart = parts[3].split(' ')[0]
       const num = parseInt(numPart, 10)
@@ -145,7 +145,7 @@ export async function getNextDONumber() {
   })
 
   const nextNum = maxSeq + 1
-  return `JSF-DO-${yearStr}-${nextNum.toString().padStart(2, '0')}`
+  return `JSF/DO/${yearStr}/${nextNum.toString().padStart(2, '0')}`
 }
 
 export async function getDeliveryOrder(id: string) {
