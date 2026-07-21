@@ -138,6 +138,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               {deliveryOrder.authorizedByName && (
                  <div className="flex-1 ml-2 flex flex-col justify-center">
                    <div className="text-[9px] font-bold text-slate-800 tracking-tight">Digitally signed by {deliveryOrder.authorizedByName}</div>
+                   <div className="text-[7.5px] text-slate-400 mt-1">Date: {new Date(deliveryOrder.date).toLocaleString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
                  </div>
               )}
             </div>
