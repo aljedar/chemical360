@@ -7,6 +7,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { format } from "date-fns"
+import { formatDate } from "@/lib/utils"
 import { InvoiceStatusDropdown } from "@/components/invoices/invoice-status-dropdown"
 import { ReviseProformaDialog } from "@/components/invoices/revise-proforma-dialog"
 import { EditTaxInvoiceDialog } from "@/components/invoices/edit-tax-invoice-dialog"
@@ -80,7 +81,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
               </span>
               <div className="flex items-center gap-1.5 text-slate-400 font-medium mt-0.5">
                 <Calendar className="h-2.5 w-2.5 opacity-60" />
-                <span className="text-[9px] whitespace-nowrap">{format(new Date(inv.issuedAt), 'MMM d, yyyy')}</span>
+                <span className="text-[9px] whitespace-nowrap">{formatDate(inv.issuedAt)}</span>
               </div>
             </div>
           </div>

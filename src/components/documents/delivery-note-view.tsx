@@ -3,6 +3,7 @@
 import { Printer, CheckCircle2 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { formatSignatureDate } from "@/lib/utils/format-signature-date"
+import { formatDate } from "@/lib/utils"
 
 export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
   const client = deliveryOrder.jobOrder?.client || deliveryOrder.jobOrder?.quotation?.enquiry?.client
@@ -65,7 +66,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
               <tr>
                 <td className="p-2 border border-black font-bold text-center">Date of Issue</td>
                 <td colSpan={2} className="p-2 border border-black text-center">
-                  {new Date(deliveryOrder.date).toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })}
+                  {formatDate(deliveryOrder.date)}
                 </td>
               </tr>
               <tr>

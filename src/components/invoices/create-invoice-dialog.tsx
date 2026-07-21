@@ -445,7 +445,7 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                               >
                                 <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
                                 {field.value instanceof Date && !isNaN(field.value.getTime()) ? (
-                                  format(field.value, "PPP")
+                                  format(field.value, "dd/MM/yyyy")
                                 ) : (
                                   <span className="uppercase tracking-widest text-[10px]">Set maturity date</span>
                                 )}

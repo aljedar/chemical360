@@ -3,6 +3,7 @@ import { formatSignatureDate } from "@/lib/utils/format-signature-date";
 import React from "react"
 import { Document, Page, Text, View, StyleSheet, Image, Svg, Path } from "@react-pdf/renderer"
 import { numberToWords } from "@/lib/utils/number-to-words"
+import { formatDate } from "@/lib/utils"
 
 
 
@@ -416,7 +417,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Date of Issue</Text></View>
-              <View style={styles.metaValueCell}><Text>{new Date(invoice.issuedAt).toLocaleDateString()}</Text></View>
+              <View style={styles.metaValueCell}><Text>{formatDate(invoice.issuedAt)}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>LPO N°</Text></View>
@@ -428,7 +429,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Due Date</Text></View>
-              <View style={styles.metaValueCell}><Text>{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</Text></View>
+              <View style={styles.metaValueCell}><Text>{formatDate(invoice.dueDate)}</Text></View>
             </View>
             <View style={styles.metaRowLast}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" && invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</Text></View>

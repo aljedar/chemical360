@@ -467,7 +467,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "dd/MM/yyyy")
                             ) : (
                               <span>START DATE...</span>
                             )}
@@ -508,7 +508,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                             )}
                           >
                             {field.value ? (
-                              format(field.value, "PPP")
+                              format(field.value, "dd/MM/yyyy")
                             ) : (
                               <span>DEADLINE...</span>
                             )}

@@ -26,7 +26,7 @@ import { Calendar } from "@/components/ui/calendar"
 import { toast } from "sonner"
 import { createProformaInvoice } from "@/app/actions/invoice"
 import { useRouter } from "next/navigation"
-import { cn } from "@/lib/utils"
+import { cn, formatDate } from "@/lib/utils"
 
 const formSchema = z.object({
   paymentTerms: z.string().optional(),
@@ -138,7 +138,7 @@ export function ProformaInvoiceDialog({ quotation, admins = [], customTrigger }:
                       <Popover open={isCalendarOpen} onOpenChange={setIsCalendarOpen} modal={true}>
                         <PopoverTrigger className={cn(inputStyle, "w-full flex items-center justify-start font-bold text-left px-4 h-12", !field.value && "text-slate-400")}>
                           <CalendarIcon className="mr-3 h-4 w-4 opacity-50" />
-                          {field.value ? new Date(field.value).toLocaleDateString() : "Set maturity date"}
+                          {field.value ? formatDate(field.value) : "Set maturity date"}
                         </PopoverTrigger>
                         <PopoverContent className="w-auto p-0 rounded-2xl border border-slate-50 bg-white shadow-2xl z-[99999]" align="start">
                           <Calendar

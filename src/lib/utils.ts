@@ -29,3 +29,13 @@ export function getSupplierClassColor(className?: string | null) {
     default: return "bg-slate-50 text-slate-700 border-slate-200"
   }
 }
+
+export function formatDate(date: any, fallback: string = "—"): string {
+  if (!date) return fallback;
+  const d = new Date(date);
+  if (isNaN(d.getTime())) return fallback;
+  const day = String(d.getDate()).padStart(2, '0');
+  const month = String(d.getMonth() + 1).padStart(2, '0');
+  const year = d.getFullYear();
+  return `${day}/${month}/${year}`;
+}

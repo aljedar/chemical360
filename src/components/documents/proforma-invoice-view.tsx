@@ -2,6 +2,7 @@
 
 import { numberToWords } from "@/lib/utils/number-to-words"
 import { formatSignatureDate } from "@/lib/utils/format-signature-date"
+import { formatDate } from "@/lib/utils"
 import { Printer } from "lucide-react"
 import { Button } from "@/components/ui/button"
 
@@ -83,7 +84,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">Date of Issue</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{new Date(invoice.issuedAt).toLocaleDateString()}</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{formatDate(invoice.issuedAt)}</td>
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">LPO N°</td>
@@ -95,7 +96,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">Due Date</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.dueDate ? new Date(invoice.dueDate).toLocaleDateString() : "-"}</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{formatDate(invoice.dueDate)}</td>
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">{invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</td>

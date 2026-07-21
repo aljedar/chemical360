@@ -4,6 +4,7 @@ import { ColumnDef } from "@tanstack/react-table"
 import { Calendar, Eye, User } from "lucide-react"
 import Link from "next/link"
 import { format } from "date-fns"
+import { formatDate } from "@/lib/utils"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 
@@ -32,7 +33,7 @@ export const columns: ColumnDef<any>[] = [
             </div>
             <div className="flex items-center gap-1.5 text-slate-400 font-medium mt-1">
               <Calendar className="h-2.5 w-2.5 opacity-60" />
-              <span className="text-[9px] whitespace-nowrap uppercase tracking-widest">{format(new Date(order.date), 'MMM d, yyyy')}</span>
+              <span className="text-[9px] whitespace-nowrap uppercase tracking-widest">{formatDate(order.date)}</span>
             </div>
           </div>
         </div>
