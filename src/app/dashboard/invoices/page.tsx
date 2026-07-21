@@ -96,7 +96,10 @@ export default async function InvoicesPage() {
     }),
     prisma.deliveryOrder.findMany({
       take: 50,
-      orderBy: { date: 'desc' },
+      orderBy: [
+        { date: 'desc' },
+        { doNumber: 'desc' }
+      ],
       select: {
         id: true,
         doNumber: true,

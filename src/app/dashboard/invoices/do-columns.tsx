@@ -46,7 +46,7 @@ export const doColumns: ColumnDef<DeliveryOrderRow>[] = [
     header: "Delivery Order",
     cell: ({ row, table }) => {
       const dOrder = row.original
-      const displayDoNumber = dOrder.doNumber
+      const displayDoNumber = dOrder.doNumber.split(' REV')[0]
       const admins = (table.options.meta as any)?.admins || []
       
       return (

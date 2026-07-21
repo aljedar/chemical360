@@ -12,7 +12,8 @@ export const columns: ColumnDef<any>[] = [
     accessorKey: "doNumber",
     header: "Delivery Order",
     cell: ({ row }) => {
-      const doNumber = row.getValue("doNumber") as string
+      const doNumberRaw = row.getValue("doNumber") as string
+      const doNumber = doNumberRaw.split(' REV')[0]
       const order = row.original
       
       return (
@@ -60,7 +61,9 @@ export const columns: ColumnDef<any>[] = [
       const isSigned = !!row.original.authorizedBySignature
       return (
         <div className="flex flex-col py-1 pl-2">
-          <span className="text-[11px] font-bold text-[#1D3534]"><span className={isSigned ? "text-emerald-600" : "text-amber-600"}>{isSigned ? "Issued" : "NOT SIGNED"}</span></span>
+          <span className="text-[11px] font-bold text-[#1D3534]">
+            Rev {row.original.revision} <span className="text-slate-400 font-normal mx-1">•</span> <span className={isSigned ? "text-emerald-600" : "text-amber-600"}>{isSigned ? "Issued" : "NOT SIGNED"}</span>
+          </span>
         </div>
       )
     }

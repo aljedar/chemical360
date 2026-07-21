@@ -54,7 +54,7 @@ export function EditDeliveryOrderDialog({ existingDo, admins = [], customTrigger
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),
     defaultValues: {
-      doNumber: existingDo.doNumber,
+      doNumber: existingDo.doNumber.split(' REV')[0],
       date: new Date(existingDo.date).toISOString().split('T')[0],
       remarks: existingDo.remarks || "",
       items: []

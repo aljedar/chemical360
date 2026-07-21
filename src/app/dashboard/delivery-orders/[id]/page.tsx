@@ -72,7 +72,7 @@ export default async function DeliveryOrderDetailPage({ params }: { params: { id
                 <SignDocumentDialog 
                   documentType="Delivery Order"
                   admins={admins}
-                  documentNumber={deliveryOrder.doNumber}
+                  documentNumber={deliveryOrder.doNumber.split(' REV')[0]}
                   currentName={deliveryOrder.authorizedByName || undefined}
                   currentSignature={deliveryOrder.authorizedBySignature || undefined}
                   status={deliveryOrder.status}

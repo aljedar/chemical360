@@ -151,7 +151,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                            <div className="p-6 bg-slate-50 border border-slate-100 hover:border-[#17686F]/30 hover:bg-white transition-all group rounded-2xl flex items-center justify-between">
                                <div className="flex flex-col">
                                    <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{new Date(doNode.date).toLocaleDateString()}</span>
-                                   <span className="text-xs font-black text-slate-900 mt-1 tracking-widest group-hover:text-[#17686F]">{doNode.doNumber}</span>
+                                   <span className="text-xs font-black text-slate-900 mt-1 tracking-widest group-hover:text-[#17686F]">{doNode.doNumber.split(' REV')[0]}</span>
                                </div>
                                <ArrowRight className="h-4 w-4 text-slate-300 group-hover:text-[#17686F] group-hover:translate-x-1 transition-all" />
                            </div>

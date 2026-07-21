@@ -9,7 +9,10 @@ import { Truck } from "lucide-react"
 export default async function DeliveryOrdersPage() {
   const deliveryOrders = await prisma.deliveryOrder.findMany({
     take: 50,
-    orderBy: { date: 'desc' },
+    orderBy: [
+      { date: 'desc' },
+      { doNumber: 'desc' }
+    ],
     include: {
       jobOrder: {
         include: {
