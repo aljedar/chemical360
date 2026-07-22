@@ -145,7 +145,7 @@ export async function getNextDONumber() {
   })
 
   const nextNum = maxSeq + 1
-  return `JSF/DO/${yearStr}/${nextNum.toString().padStart(2, '0')}`
+  return `JSF/DO/${yearStr}/${nextNum.toString().padStart(3, '0')}`
 }
 
 export async function getDeliveryOrder(id: string) {
