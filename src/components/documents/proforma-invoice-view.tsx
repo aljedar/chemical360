@@ -79,7 +79,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
               <tbody>
                 <tr>
                   <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-black">Proforma Invoice N°</td>
-                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-black">{invoice.invoiceNumber}</td>
+                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-black">{(invoice.invoiceNumber || "").split(' REV')[0].split(' rev')[0]}</td>
                   <td className="w-[20%] bg-[#17686F] text-white p-1.5 border border-black">REV{invoice.revision || 0}</td>
                 </tr>
                 <tr>
@@ -88,19 +88,19 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">LPO N°</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.lpoNumber || "N/A"}</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.jobOrder?.clientPurchaseOrder || invoice.lpoNumber || "N/A"}</td>
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">Quotation N°</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.quotation?.enquiry?.enquiryNumber || "N/A"}</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.quotation?.quotationNumber || invoice.quotation?.enquiry?.enquiryNumber || "N/A"}</td>
                 </tr>
                 <tr>
                   <td className="bg-white text-black p-1.5 border border-black">Due Date</td>
                   <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{formatDate(invoice.dueDate)}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">{invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</td>
-                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black leading-tight">{invoice.deliveryTerms ? invoice.deliveryTerms : (client?.address || "N/A")}</td>
+                  <td className="bg-white text-black p-1.5 border border-black">Place of Delivery</td>
+                  <td colSpan={2} className="bg-white text-black p-1.5 border border-black leading-tight">{client?.address || "N/A"}</td>
                 </tr>
               </tbody>
             </table>
