@@ -483,16 +483,6 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           </View>
         </View>
 
-        {/* PAYMENT TERMS (Custom Installments / Rules) */}
-        {invoice.paymentTerms && (
-          <View style={styles.customPaymentTermsBox} wrap={false}>
-            <Text style={{ fontSize: 7.5, color: "#000000", marginBottom: 3 }}>Payment terms:</Text>
-            {invoice.paymentTerms.split('\n').map((line: string, i: number) => (
-              <Text key={i} style={{ fontSize: 7.5, color: "#000000", marginBottom: 1 }}>{line}</Text>
-            ))}
-          </View>
-        )}
-
         {/* BENEFICIARY DETAILS */}
         <View style={styles.beneficiarySection} wrap={false}>
           <Text style={styles.beneficiaryTitle}>Beneficiary Details</Text>

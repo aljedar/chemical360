@@ -102,35 +102,13 @@ export function EditTaxInvoiceDialog({ invoice, admins = [], customTrigger }: { 
           </div>
 
           <div className="col-span-2 space-y-2">
-            <Label className="text-xs font-bold uppercase text-slate-500">Payment Terms</Label>
-            <Textarea 
-              className="bg-slate-50 font-medium text-sm border-slate-200" 
-              rows={3}
-              value={paymentTerms}
-              onChange={(e) => setPaymentTerms(e.target.value)}
-              placeholder="e.g. 50% advance, 50% on delivery"
-            />
-          </div>
-
-          <div className="col-span-2 space-y-2">
-            <Label className="text-xs font-bold uppercase text-slate-500">Delivery Terms</Label>
-            <Textarea 
-              className="bg-slate-50 font-medium text-sm border-slate-200" 
-              rows={2}
-              value={deliveryTerms}
-              onChange={(e) => setDeliveryTerms(e.target.value)}
-              placeholder="e.g. EXW Jedar Factory"
-            />
-          </div>
-
-          <div className="col-span-2 space-y-2">
             <Label className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Remarks</Label>
             <Textarea 
               className="bg-slate-50 font-bold text-sm border-slate-100 rounded-xl p-4" 
-              rows={3}
+              rows={4}
               value={remarks}
               onChange={(e) => setRemarks(e.target.value)}
-              placeholder="Any additional remarks..."
+              placeholder="Enter remarks to fill the box on PDF..."
             />
           </div>
 

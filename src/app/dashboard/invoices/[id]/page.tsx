@@ -4,7 +4,8 @@ export const dynamic = "force-dynamic"
 import { notFound } from "next/navigation"
 import { Badge } from "@/components/ui/badge"
 import { getInvoice } from "@/app/actions/invoice"
-import { ArrowLeft, CreditCard, BookOpen, CheckCircle, Clock, AlertCircle } from "lucide-react"
+import { ArrowLeft, CreditCard, BookOpen, CheckCircle, Clock, AlertCircle, RotateCcw } from "lucide-react"
+import { Button } from "@/components/ui/button"
 import Link from "next/link"
 import { TaxInvoiceView } from "@/components/documents/tax-invoice-view"
 import { ProformaInvoiceView } from "@/components/documents/proforma-invoice-view"
@@ -17,6 +18,7 @@ import { format } from "date-fns"
 import { SignDocumentDialog } from "@/components/documents/sign-document-dialog"
 import { signInvoice } from "@/app/actions/invoice"
 import { ReviseInvoiceDialog } from "@/components/documents/revise-invoice-dialog"
+import { EditTaxInvoiceDialog } from "@/components/invoices/edit-tax-invoice-dialog"
 import { IssueCreditNoteDialog } from "@/components/documents/issue-credit-note-dialog"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
@@ -108,7 +110,17 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
               {invoice.amountPaid > 0 && isTax ? (
                 <IssueCreditNoteDialog invoice={invoice} />
               ) : invoice.status === "ISSUED" || invoice.status === "APPROVED" || invoice.status === "SENT" ? (
-                isTax ? <ReviseInvoiceDialog invoice={invoice} /> : <ReviseProformaDialog invoice={invoice} admins={admins} />
+                isTax ? (
+                  <EditTaxInvoiceDialog 
+                    invoice={invoice} 
+                    admins={admins}
+                    customTrigger={
+                      <Button variant="outline" className="gap-2 border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 font-bold uppercase tracking-widest text-[11px] h-11 px-6 rounded-xl transition-colors">
+                        <RotateCcw className="h-4 w-4" /> Revise
+                      </Button>
+                    }
+                  />
+                ) : <ReviseProformaDialog invoice={invoice} admins={admins} />
               ) : (
                 <>
                   {!isTax && <ReviseProformaDialog invoice={invoice} admins={admins} />}
