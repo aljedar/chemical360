@@ -57,7 +57,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     header: "Invoice",
     cell: ({ row }) => {
       const inv = row.original
-      const displayInvoiceNumber = inv.invoiceNumber
+      const displayInvoiceNumber = inv.invoiceNumber.split(' REV')[0].split(' rev')[0]
       return (
         <div className="flex items-center gap-2 py-1 pr-2 min-w-[150px] whitespace-nowrap">
           <div className="h-9 w-9 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-[9px] shadow-md shadow-[#17686F]/20 flex-shrink-0">
