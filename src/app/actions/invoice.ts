@@ -542,12 +542,14 @@ export async function reviseTaxInvoice(id: string, updates: {
   remarks?: string
   authorizedByName?: string
   authorizedBySignature?: string
+  items?: any[]
 }) {
   const sessionAuth = await getServerSession(authOptions);
   if (!sessionAuth) throw new Error("Unauthorized");
 
   const existing = await prisma.invoice.findUnique({
-    where: { id }
+    where: { id },
+    include: { items: true }
   })
 
   if (!existing) throw new Error("Invoice not found")
@@ -555,10 +557,49 @@ export async function reviseTaxInvoice(id: string, updates: {
   const isIssued = ["ISSUED", "SENT", "APPROVED", "PAID"].includes(existing.status)
   const newRevision = isIssued ? existing.revision + 1 : existing.revision
 
+  let newAmount = existing.amount
+  let newVatAmount = existing.vatAmount
+
+  if (updates.items && Array.isArray(updates.items) && updates.items.length > 0) {
+    const sanitizedItems = updates.items.map(i => {
+      const qty = Number(i.quantity) || 0
+      const price = Number(i.unitPrice) || 0
+      const itemTotal = qty * price
+      return {
+        jobOrderItemId: i.jobOrderItemId || null,
+        description: i.description || "Item",
+        unit: i.unit || "PCS",
+        unitPrice: price,
+        quantity: qty,
+        total: itemTotal
+      }
+    })
+
+    newAmount = sanitizedItems.reduce((sum, i) => sum + i.total, 0)
+    newVatAmount = sanitizedItems.reduce((sum, i) => sum + (i.total * 0.05), 0)
+
+    await prisma.$transaction([
+      prisma.invoiceItem.deleteMany({ where: { invoiceId: id } }),
+      prisma.invoiceItem.createMany({
+        data: sanitizedItems.map(i => ({
+          invoiceId: id,
+          jobOrderItemId: i.jobOrderItemId,
+          description: i.description,
+          unit: i.unit,
+          unitPrice: i.unitPrice,
+          quantity: i.quantity,
+          total: i.total
+        }))
+      })
+    ])
+  }
+
   const updatedInvoice = await prisma.invoice.update({
     where: { id },
     data: {
       revision: newRevision,
+      amount: newAmount,
+      vatAmount: newVatAmount,
       dueDate: updates.dueDate ?? existing.dueDate,
       paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
       deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
