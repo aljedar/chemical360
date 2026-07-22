@@ -410,7 +410,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           <View style={styles.metaTableRight}>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelDark, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" ? "Proforma Invoice N°" : "Tax Invoice N°"}</Text></View>
-              <View style={styles.metaValueDark}><Text>{invoice.invoiceNumber}</Text></View>
+              <View style={styles.metaValueDark}><Text>{(invoice.invoiceNumber || "").split(' REV')[0].split(' rev')[0]}</Text></View>
               {type === "PROFORMA" && (
                 <View style={[styles.metaRevDark, { width: 45, backgroundColor: "#17686F", color: "#ffffff", padding: 4, fontWeight: "bold", fontSize: 8, textAlign: "center", borderLeftWidth: 1, borderLeftColor: "#000000" }]}><Text>REV{invoice.revision || 0}</Text></View>
               )}
@@ -421,7 +421,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>LPO N°</Text></View>
-              <View style={styles.metaValueCell}><Text>{invoice.jobOrder?.clientPurchaseOrder || "N/A"}</Text></View>
+              <View style={styles.metaValueCell}><Text>{invoice.jobOrder?.clientPurchaseOrder || invoice.lpoNumber || "N/A"}</Text></View>
             </View>
             <View style={styles.metaRow}>
               <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" ? "Quotation N°" : "Delivery Order N°"}</Text></View>
@@ -432,8 +432,8 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
               <View style={styles.metaValueCell}><Text>{formatDate(invoice.dueDate)}</Text></View>
             </View>
             <View style={styles.metaRowLast}>
-              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>{type === "PROFORMA" && invoice.deliveryTerms ? "Delivery Terms" : "Place of Delivery"}</Text></View>
-              <View style={styles.metaValueCell}><Text>{(type === "PROFORMA" && invoice.deliveryTerms) ? invoice.deliveryTerms : (client?.address || "Umm Dera - Emirate of Umm Al Quwain, PO BOX: 4398")}</Text></View>
+              <View style={[styles.metaLabelCell, { width: 90, borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Place of Delivery</Text></View>
+              <View style={styles.metaValueCell}><Text>{client?.address || [client?.city, client?.state, client?.country].filter(Boolean).join(", ") || "Umm Dera, PO BOX 4398, Umm Al Quwain, United Arab Emirates"}</Text></View>
             </View>
           </View>
         </View>
