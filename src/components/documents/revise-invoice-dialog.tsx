@@ -29,7 +29,11 @@ export function ReviseInvoiceDialog({ invoice }: { invoice: any }) {
   async function handleRevise() {
     setIsPending(true)
     try {
-      const res: any = await reviseInvoice(invoice.id, items)
+      const payload = items.map((i: any) => ({
+        ...i,
+        total: Number(i.quantity || 0) * Number(i.unitPrice || 0)
+      }))
+      const res: any = await reviseInvoice(invoice.id, payload)
       if (res.success) {
         toast.success("Invoice revised successfully")
         setOpen(false)

@@ -637,9 +637,21 @@ export async function reviseInvoice(id: string, newItems?: any[]) {
       }
     }
 
-    const newAmount = newItems?.reduce((sum, item) => sum + item.total, 0) || 0
-    const newVatAmount = newItems?.reduce((sum, item) => sum + (item.total * 0.05), 0) || 0 // Assuming 5% VAT
-    const itemsToCreate = newItems?.map(i => ({
+    const sanitizedItems = newItems?.map(i => {
+      const qty = Number(i.quantity) || 0
+      const price = Number(i.unitPrice) || 0
+      const itemTotal = i.total !== undefined && !isNaN(Number(i.total)) ? Number(i.total) : (qty * price)
+      return {
+        ...i,
+        quantity: qty,
+        unitPrice: price,
+        total: itemTotal
+      }
+    }) || []
+
+    const newAmount = sanitizedItems.reduce((sum, item) => sum + item.total, 0)
+    const newVatAmount = sanitizedItems.reduce((sum, item) => sum + (item.total * 0.05), 0)
+    const itemsToCreate = sanitizedItems.map(i => ({
       jobOrderItemId: i.jobOrderItemId,
       description: i.description,
       unit: i.unit,

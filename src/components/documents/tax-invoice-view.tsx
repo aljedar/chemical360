@@ -90,11 +90,11 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                     <td className="bg-white text-black text-center p-1 border border-black leading-tight">{client?.address || "N/A"}</td>
                   </tr>
                   <tr>
-                    <td className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">E-mail</td>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">E-mail</td>
                     <td className="bg-white text-black text-center p-1 border border-black">{client?.email || "N/A"}</td>
                   </tr>
                   <tr>
-                    <td className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Phone Number</td>
+                    <td className="bg-white text-black font-bold text-center p-1 border border-black">Phone Number</td>
                     <td className="bg-white text-black text-center p-1 border border-black">{client?.phone || "N/A"}</td>
                   </tr>
                 </tbody>
@@ -203,8 +203,8 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
           {/* SIGNATURES */}
           <div className="mt-6 mb-4">
             <div className="grid grid-cols-2 border border-black text-[10px] bg-white relative">
-              {/* Center Seal */}
-              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-[60%] left-[26%] -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none z-20" />
+              {/* Center Seal - Opacity & positioning adjusted so stamp does not obscure signature */}
+              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[5.5rem] w-[5.5rem] object-contain pointer-events-none opacity-40 z-0" />
               
               {/* Beneficiary Signature */}
               <div className="border-r border-black flex flex-col">
