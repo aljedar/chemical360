@@ -203,8 +203,8 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
           {/* SIGNATURES */}
           <div className="mt-6 mb-4">
             <div className="grid grid-cols-2 border border-black text-[10px] bg-white relative">
-              {/* Center Seal - Opacity & positioning adjusted so stamp does not obscure signature */}
-              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[5.5rem] w-[5.5rem] object-contain pointer-events-none opacity-40 z-0" />
+              {/* Center Seal - Authentic visible stamp */}
+              <img src="/jsf-seal.png" alt="Company Stamp" className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-[7rem] w-[7rem] object-contain pointer-events-none opacity-90 mix-blend-multiply z-10" />
               
               {/* Beneficiary Signature */}
               <div className="border-r border-black flex flex-col">
