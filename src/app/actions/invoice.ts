@@ -160,6 +160,13 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
   const deliveryOrder = await prisma.deliveryOrder.findUnique({
     where: { id: deliveryOrderId },
     include: {
+      items: {
+        include: {
+          jobOrderItem: {
+            include: { itemMaster: true }
+          }
+        }
+      },
       jobOrder: {
         include: {
           quotation: {
@@ -180,6 +187,22 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
     try {
       const invoiceNumber = await getNextSequenceValue("TAX_INVOICE")
 
+      const doItems = deliveryOrder?.items || []
+      const itemsToCreate = doItems.map(i => {
+        const qty = Number(i.qtyDelivered) || 0
+        const price = Number(i.jobOrderItem?.unitPrice) || 0
+        const itemDesc = i.jobOrderItem?.itemMaster?.description || (i.jobOrderItem as any)?.description || "Item"
+        const itemUnit = i.jobOrderItem?.itemMaster?.unit || "PCS"
+        return {
+          jobOrderItemId: i.jobOrderItemId || i.jobOrderItem?.id || null,
+          description: itemDesc,
+          unit: itemUnit,
+          unitPrice: price,
+          quantity: qty,
+          total: qty * price
+        }
+      })
+
       invoice = await prisma.invoice.create({
         data: {
           invoiceNumber,
@@ -190,6 +213,7 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
           vatAmount,
           dueDate,
           status: "DRAFT",
+          revision: 0,
           issuedAt: new Date(),
           remarks: remarks || "- CDC (100 % payment by cheque on delivery).",
           // Snapshot client details for the invoice
@@ -197,6 +221,11 @@ export async function createTaxInvoiceFromDO(deliveryOrderId: string, jobOrderId
           clientEmail: client?.email || null,
           clientAddress: client?.address || null,
           clientTrn: client?.trn || null,
+          ...(itemsToCreate.length > 0 ? {
+            items: {
+              create: itemsToCreate
+            }
+          } : {})
         }
       })
       break;
