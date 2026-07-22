@@ -11,7 +11,13 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 
 import { PageHeader } from "@/components/layout/page-header"
 
-export default async function InvoicesPage() {
+export default async function InvoicesPage({
+  searchParams
+}: {
+  searchParams?: { tab?: string }
+}) {
+  const activeTab = searchParams?.tab || "tax-invoices"
+
   const [invoices, jobOrders, deliveryOrders, employees] = await Promise.all([
     prisma.invoice.findMany({
       take: 50,
@@ -197,7 +203,7 @@ export default async function InvoicesPage() {
       </PageHeader>
 
       {/* REGISTRY SECTION */}
-      <Tabs defaultValue="delivery-orders" className="w-full">
+      <Tabs defaultValue={activeTab} className="w-full">
         <TabsList className="grid w-full max-w-2xl grid-cols-3 mb-8 bg-slate-100 rounded-2xl p-1 h-14">
           <TabsTrigger value="delivery-orders" className="rounded-xl text-[11px] font-bold tracking-widest uppercase data-[state=active]:bg-white data-[state=active]:text-[#17686F] data-[state=active]:shadow-sm transition-all h-full">Delivery Orders</TabsTrigger>
           <TabsTrigger value="tax-invoices" className="rounded-xl text-[11px] font-bold tracking-widest uppercase data-[state=active]:bg-white data-[state=active]:text-amber-600 data-[state=active]:shadow-sm transition-all h-full">Tax Invoices</TabsTrigger>
