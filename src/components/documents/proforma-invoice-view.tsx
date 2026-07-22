@@ -50,23 +50,23 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
             <table className="w-full border-collapse border border-black text-center text-[11px]">
               <tbody>
                 <tr>
-                  <td className="w-[30%] bg-[#17686F] text-white p-1.5 border border-black">Bill to</td>
-                  <td className="w-[70%] bg-[#17686F] text-white p-1.5 border border-black leading-tight">{client?.name}</td>
+                  <td className="w-[30%] bg-[#17686F] text-white font-bold p-1.5 border border-black">Bill to</td>
+                  <td className="w-[70%] bg-[#17686F] text-white font-bold p-1.5 border border-black leading-tight">{client?.name}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">TRN N°</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">TRN N°</td>
                   <td className="bg-white text-black p-1.5 border border-black">{client?.trn || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">Address</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">Address</td>
                   <td className="bg-white text-black p-1.5 border border-black leading-tight">{client?.address || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">E-mail</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">E-mail</td>
                   <td className="bg-white text-black p-1.5 border border-black">{client?.email || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">Phone Number</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">Phone Number</td>
                   <td className="bg-white text-black p-1.5 border border-black">{client?.phone || "N/A"}</td>
                 </tr>
               </tbody>
@@ -78,28 +78,28 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
             <table className="w-full border-collapse border border-black text-center text-[11px]">
               <tbody>
                 <tr>
-                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-black">Proforma Invoice N°</td>
-                  <td className="w-[40%] bg-[#17686F] text-white p-1.5 border border-black">{(invoice.invoiceNumber || "").split(' REV')[0].split(' rev')[0]}</td>
-                  <td className="w-[20%] bg-[#17686F] text-white p-1.5 border border-black">REV{invoice.revision || 0}</td>
+                  <td className="w-[40%] bg-[#17686F] text-white font-bold p-1.5 border border-black">Proforma Invoice N°</td>
+                  <td className="w-[40%] bg-[#17686F] text-white font-bold p-1.5 border border-black">{(invoice.invoiceNumber || "").split(' REV')[0].split(' rev')[0]}</td>
+                  <td className="w-[20%] bg-[#17686F] text-white font-bold p-1.5 border border-black">REV{invoice.revision || 0}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">Date of Issue</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">Date of Issue</td>
                   <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{formatDate(invoice.issuedAt)}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">LPO N°</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">LPO N°</td>
                   <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.jobOrder?.clientPurchaseOrder || invoice.lpoNumber || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">Quotation N°</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">Quotation N°</td>
                   <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{invoice.quotation?.quotationNumber || invoice.quotation?.enquiry?.enquiryNumber || "N/A"}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">Due Date</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">Due Date</td>
                   <td colSpan={2} className="bg-white text-black p-1.5 border border-black">{formatDate(invoice.dueDate)}</td>
                 </tr>
                 <tr>
-                  <td className="bg-white text-black p-1.5 border border-black">Place of Delivery</td>
+                  <td className="bg-white text-black font-bold p-1.5 border border-black">Place of Delivery</td>
                   <td colSpan={2} className="bg-white text-black p-1.5 border border-black leading-tight">{client?.address || "N/A"}</td>
                 </tr>
               </tbody>
@@ -111,13 +111,13 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
         <div>
           <table className="w-full border-collapse border border-black text-center text-[11px]">
             <thead>
-              <tr className="bg-[#17686F] text-white">
-                <th className="p-1.5 border border-black w-16">Item N°</th>
-                <th className="p-1.5 border border-black">Item Description</th>
-                <th className="p-1.5 border border-black w-16">Unit</th>
-                <th className="p-1.5 border border-black w-32">Unit Price (AED)</th>
-                <th className="p-1.5 border border-black w-20">Quantity</th>
-                <th className="p-1.5 border border-black w-32">Amount (AED)</th>
+              <tr className="bg-[#17686F] text-white font-bold">
+                <th className="p-1.5 border border-black w-16 font-bold">Item N°</th>
+                <th className="p-1.5 border border-black font-bold">Item Description</th>
+                <th className="p-1.5 border border-black w-16 font-bold">Unit</th>
+                <th className="p-1.5 border border-black w-32 font-bold">Unit Price (AED)</th>
+                <th className="p-1.5 border border-black w-20 font-bold">Quantity</th>
+                <th className="p-1.5 border border-black w-32 font-bold">Amount (AED)</th>
               </tr>
             </thead>
             <tbody>
@@ -133,25 +133,25 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
               ))}
               {/* SUB-TOTAL */}
               <tr className="bg-[#17686F] text-white">
-                <td colSpan={5} className="p-1.5 border border-black text-center">Subtotal Before Tax</td>
-                <td className="p-1.5 bg-white text-black border border-black">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                <td colSpan={5} className="p-1.5 border border-black text-center font-bold">Subtotal Before Tax</td>
+                <td className="p-1.5 bg-white text-black font-bold border border-black">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
               </tr>
               {/* VAT */}
               <tr className="bg-[#17686F] text-white">
-                <td colSpan={5} className="p-1.5 border border-black text-center">Tax (VAT 5%)</td>
-                <td className="p-1.5 bg-white text-black border border-black">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                <td colSpan={5} className="p-1.5 border border-black text-center font-bold">Tax (VAT 5%)</td>
+                <td className="p-1.5 bg-white text-black font-bold border border-black">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
               </tr>
               {/* TOTAL */}
               <tr className="bg-[#17686F] text-white">
-                <td colSpan={5} className="p-1.5 border border-black text-center">Total Amount After Tax</td>
-                <td className="p-1.5 bg-white text-black border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
+                <td colSpan={5} className="p-1.5 border border-black text-center font-bold">Total Amount After Tax</td>
+                <td className="p-1.5 bg-white text-black font-bold border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })} AED</td>
               </tr>
               {/* WORDS */}
               <tr className="bg-[#07292A] text-white">
                 <td colSpan={6} className="p-0 border border-black">
                   <div className="flex w-full">
                     <div style={{ width: "30%" }} className="border-r border-white p-1.5 flex items-center justify-center font-bold">Total in Words</div>
-                    <div style={{ width: "70%" }} className="p-1.5 flex items-center justify-center text-center italic">{totalInWords}</div>
+                    <div style={{ width: "70%" }} className="p-1.5 flex items-center justify-center text-center font-bold">{totalInWords}</div>
                   </div>
                 </td>
               </tr>
