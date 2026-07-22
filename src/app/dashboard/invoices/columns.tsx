@@ -42,12 +42,14 @@ export type InvoiceRow = {
   } | null
   quotation?: {
     id: string
-    enquiry: {
+    quotationNumber?: string | null
+    enquiry?: {
+      enquiryNumber?: string | null
       client: {
         name: string
         clientCode?: string | null
       }
-    }
+    } | null
   } | null
 }
 
@@ -94,7 +96,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     header: "Value",
     cell: ({ row }) => {
       const inv = row.original
-      const grandTotal = inv.amount
+      const grandTotal = inv.amount + inv.vatAmount
       
       return (
         <div className="flex flex-col py-1 whitespace-nowrap">
@@ -127,21 +129,28 @@ export const columns: ColumnDef<InvoiceRow>[] = [
       const inv = row.original
       const doNum = inv.deliveryOrder?.doNumber
       const joNum = inv.jobOrder?.jobOrderNumber
+      const qtnNum = inv.quotation?.quotationNumber || inv.quotation?.enquiry?.enquiryNumber
 
-      if (!doNum && !joNum) {
+      if (!doNum && !joNum && !qtnNum) {
         return <span className="text-[10px] font-black text-slate-400">—</span>
       }
 
       return (
         <div className="flex flex-col gap-1 py-1 min-w-[120px]">
+          {qtnNum && inv.quotation?.id && (
+            <Link href={`/dashboard/quotations/${inv.quotation.id}`} className="flex items-center gap-1.5 group" title="View Quotation">
+              <span className="text-[8px] font-black uppercase text-emerald-600 bg-emerald-50 px-1 py-0.5 rounded border border-emerald-100 group-hover:bg-emerald-100 group-hover:text-emerald-800 transition-colors">QTN</span>
+              <span className="text-[9px] font-bold text-slate-700 truncate group-hover:text-emerald-700 group-hover:underline transition-colors">{qtnNum}</span>
+            </Link>
+          )}
           {joNum && inv.jobOrder?.id && (
-            <Link href={`/dashboard/job-orders/${inv.jobOrder.id}`} className="flex items-center gap-1.5 group">
+            <Link href={`/dashboard/job-orders/${inv.jobOrder.id}`} className="flex items-center gap-1.5 group" title="View Job Order">
               <span className="text-[8px] font-black uppercase text-slate-400 bg-slate-100 px-1 py-0.5 rounded group-hover:bg-[#17686F]/10 group-hover:text-[#17686F] transition-colors">JO</span>
               <span className="text-[9px] font-bold text-slate-700 truncate group-hover:text-[#17686F] group-hover:underline transition-colors">{joNum}</span>
             </Link>
           )}
           {doNum && inv.deliveryOrder?.id && (
-            <Link href={`/dashboard/delivery-orders/${inv.deliveryOrder.id}`} className="flex items-center gap-1.5 group">
+            <Link href={`/dashboard/delivery-orders/${inv.deliveryOrder.id}`} className="flex items-center gap-1.5 group" title="View Delivery Order">
               <span className="text-[8px] font-black uppercase text-amber-500 bg-amber-50 px-1 py-0.5 rounded border border-amber-100 group-hover:bg-amber-100 group-hover:text-amber-700 transition-colors">DO</span>
               <span className="text-[9px] font-bold text-slate-700 truncate group-hover:text-amber-700 group-hover:underline transition-colors">{doNum.split(' REV')[0]}</span>
             </Link>

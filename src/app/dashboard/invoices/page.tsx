@@ -69,9 +69,13 @@ export default async function InvoicesPage({
         quotation: {
           select: {
             id: true,
+            quotationNumber: true,
             quotationItems: true,
             enquiry: {
-              select: { client: { select: { name: true, clientCode: true } } }
+              select: {
+                enquiryNumber: true,
+                client: { select: { name: true, clientCode: true } }
+              }
             }
           }
         }
