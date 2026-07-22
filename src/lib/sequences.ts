@@ -68,7 +68,11 @@ export async function getNextSequenceValue(key: string): Promise<string> {
         // JSF/TINV/26/XXX
         const yr2 = currentYear.toString().slice(-2);
         return `JSF/TINV/${yr2}/${paddedNumber.padStart(3, '0')}`;
-      } else if (key === "PROFORMA_INVOICE" || key === "CUSTOMER_RECEIPT" || key === "CUSTOMER_PAYMENT" || key === "VENDOR_PAYMENT" || key === "CREDIT_NOTE" || key === "LEAVE_REQUEST") {
+      } else if (key === "PROFORMA_INVOICE") {
+        // JSF/PINV/26/XXX
+        const yr2 = currentYear.toString().slice(-2);
+        return `JSF/PINV/${yr2}/${paddedNumber.padStart(3, '0')}`;
+      } else if (key === "CUSTOMER_RECEIPT" || key === "CUSTOMER_PAYMENT" || key === "VENDOR_PAYMENT" || key === "CREDIT_NOTE" || key === "LEAVE_REQUEST") {
         // JSF-TINV-YYYY-XXXX
         return `${updated.prefix}${yearString}-${paddedNumber}`;
       }

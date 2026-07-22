@@ -110,20 +110,26 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
               {invoice.amountPaid > 0 && isTax ? (
                 <IssueCreditNoteDialog invoice={invoice} />
               ) : invoice.status === "ISSUED" || invoice.status === "APPROVED" || invoice.status === "SENT" ? (
-                isTax ? (
+                <EditTaxInvoiceDialog 
+                  invoice={invoice} 
+                  admins={admins}
+                  customTrigger={
+                    <Button variant="outline" className="gap-2 border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 font-bold uppercase tracking-widest text-[11px] h-11 px-6 rounded-xl transition-colors">
+                      <RotateCcw className="h-4 w-4" /> Revise
+                    </Button>
+                  }
+                />
+              ) : (
+                <>
                   <EditTaxInvoiceDialog 
                     invoice={invoice} 
                     admins={admins}
                     customTrigger={
-                      <Button variant="outline" className="gap-2 border-amber-200 text-amber-700 bg-amber-50 hover:bg-amber-100 font-bold uppercase tracking-widest text-[11px] h-11 px-6 rounded-xl transition-colors">
-                        <RotateCcw className="h-4 w-4" /> Revise
+                      <Button variant="outline" className="gap-2 border-slate-200 text-slate-700 bg-slate-50 hover:bg-slate-100 font-bold uppercase tracking-widest text-[11px] h-11 px-6 rounded-xl transition-colors">
+                        <RotateCcw className="h-4 w-4" /> Edit
                       </Button>
                     }
                   />
-                ) : <ReviseProformaDialog invoice={invoice} admins={admins} />
-              ) : (
-                <>
-                  {!isTax && <ReviseProformaDialog invoice={invoice} admins={admins} />}
                   <SignDocumentDialog 
                     documentType="Invoice"
                     admins={admins}

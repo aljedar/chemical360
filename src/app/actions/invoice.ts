@@ -99,7 +99,7 @@ export async function createProformaInvoice(quotationId: string, data: {
   // Resolve client from quotation chain — snapshot so it always shows correctly
   const quotation = await prisma.quotation.findUnique({
     where: { id: quotationId },
-    include: { enquiry: { include: { client: true } } }
+    include: { quotationItems: true, enquiry: { include: { client: true } } }
   })
   const client = quotation?.enquiry?.client
 
@@ -108,6 +108,19 @@ export async function createProformaInvoice(quotationId: string, data: {
   while (retries > 0) {
     try {
       const invoiceNumber = await getNextSequenceValue("PROFORMA_INVOICE")
+      const qItems = quotation?.quotationItems || []
+      const itemsToCreate = qItems.map(i => {
+        const qty = Number(i.qty) || 0
+        const price = Number(i.unitPrice) || 0
+        return {
+          description: i.name + (i.spec ? ` (${i.spec})` : ""),
+          unit: i.unit || "PCS",
+          unitPrice: price,
+          quantity: qty,
+          total: qty * price
+        }
+      })
+
       invoice = await prisma.invoice.create({
         data: {
           invoiceNumber,
@@ -117,7 +130,8 @@ export async function createProformaInvoice(quotationId: string, data: {
           vatAmount: data.vatAmount,
           paymentTerms: data.paymentTerms,
           dueDate: data.dueDate,
-          status: data.authorizedBySignature ? "PENDING" : "NOT SIGNED",
+          status: data.authorizedBySignature ? "PENDING" : "DRAFT",
+          revision: 0,
           issuedAt: new Date(),
           remarks: data.remarks || "- CDC (100 % payment by cheque on delivery).",
           lpoNumber: data.lpoNumber,
@@ -129,6 +143,11 @@ export async function createProformaInvoice(quotationId: string, data: {
           clientTrn:     client?.trn     || null,
           clientAddress: client?.address || null,
           clientPhone:   client?.phone   || null,
+          ...(itemsToCreate.length > 0 ? {
+            items: {
+              create: itemsToCreate
+            }
+          } : {})
         }
       })
       break;

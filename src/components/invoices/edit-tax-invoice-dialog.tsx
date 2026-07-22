@@ -173,7 +173,7 @@ export function EditTaxInvoiceDialog({ invoice, admins = [], customTrigger }: { 
               <FileEdit className="h-6 w-6" />
             </div>
             <div>
-              <h2 className="text-2xl font-black tracking-tight">Edit Tax Invoice</h2>
+              <h2 className="text-2xl font-black tracking-tight">{invoice.type === "PROFORMA" ? "Edit Proforma Invoice" : "Edit Tax Invoice"}</h2>
               <p className="text-white/60 text-sm font-medium">Update items, metadata and terms</p>
             </div>
           </div>

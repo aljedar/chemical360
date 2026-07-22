@@ -268,27 +268,15 @@ export const columns: ColumnDef<InvoiceRow>[] = [
           </Link>
 
           {/* Edit / Revise Icon Button */}
-          {row.original.type === "PROFORMA" ? (
-            <ReviseProformaDialog 
-              invoice={row.original}
-              admins={admins}
-              customTrigger={
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Revise Proforma">
-                  <Edit3 className="h-4 w-4" />
-                </Button>
-              }
-            />
-          ) : (
-            <EditTaxInvoiceDialog 
-              invoice={row.original}
-              admins={admins}
-              customTrigger={
-                <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title="Edit Tax Invoice">
-                  <Edit3 className="h-4 w-4" />
-                </Button>
-              }
-            />
-          )}
+          <EditTaxInvoiceDialog 
+            invoice={row.original}
+            admins={admins}
+            customTrigger={
+              <Button size="icon" variant="ghost" className="h-8 w-8 hover:bg-slate-100 hover:text-[#17686F] text-[#636E72]" title={row.original.type === "PROFORMA" ? "Edit Proforma Invoice" : "Edit Tax Invoice"}>
+                <Edit3 className="h-4 w-4" />
+              </Button>
+            }
+          />
         </div>
       )
     },
