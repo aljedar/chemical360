@@ -367,7 +367,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
   const words = numberToWords(total)
   const totalInWords = words.endsWith("Only") ? words : `${words} Only`
 
-  const formatNum = (num: number) => num.toLocaleString('en-US', { minimumFractionDigits: 2 }).replace(/,/g, ' ')
+  const formatNum = (num: number) => num.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).replace(/,/g, ' ')
 
   return (
     <Document>

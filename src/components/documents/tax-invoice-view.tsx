@@ -154,22 +154,22 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
                   <td className="p-1 border border-black">{idx + 1}</td>
                   <td className="p-1 border border-black text-center">{item.description}</td>
                   <td className="p-1 border border-black">{item.unit}</td>
-                  <td className="p-1 border border-black">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{item.price.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                  <td className="p-1 border border-black">{(item.price * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
                 ))}
                 <tr>
                   <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Subtotal Before Tax</td>
-                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
                 <tr>
                   <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Tax (VAT 5%)</td>
-                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{invoice.vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
                 <tr>
                   <td colSpan={5} className="bg-[#17686F] text-white font-bold text-center p-1 border border-black">Total Amount After Tax</td>
-                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  <td className="bg-white text-black font-bold text-center p-1 border border-black">{total.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
                 </tr>
                 <tr>
                   <td colSpan={6} className="p-0 border border-black bg-[#07292A] text-white">
