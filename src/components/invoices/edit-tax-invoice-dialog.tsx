@@ -76,6 +76,62 @@ export function EditTaxInvoiceDialog({ invoice, admins = [], customTrigger }: { 
   const [authorizedByName, setAuthorizedByName] = useState(invoice.authorizedByName || "")
   const [authorizedBySignature, setAuthorizedBySignature] = useState<string | null>(invoice.authorizedBySignature || null)
 
+  React.useEffect(() => {
+    if (open) {
+      setDate(invoice.dueDate ? new Date(invoice.dueDate) : undefined)
+      setRemarks(invoice.remarks || "")
+      setAuthorizedByName(invoice.authorizedByName || "")
+      setAuthorizedBySignature(invoice.authorizedBySignature || null)
+
+      const freshItems = (invoice.items && invoice.items.length > 0)
+        ? invoice.items.map((i: any) => ({
+            id: i.id || Math.random().toString(),
+            jobOrderItemId: i.jobOrderItemId || null,
+            description: i.description || "",
+            unit: i.unit || "PCS",
+            unitPrice: Number(i.unitPrice) || 0,
+            quantity: Number(i.quantity) || 0,
+          }))
+        : (invoice.deliveryOrder?.items && invoice.deliveryOrder.items.length > 0)
+          ? invoice.deliveryOrder.items.map((i: any) => ({
+              id: i.id || Math.random().toString(),
+              jobOrderItemId: i.jobOrderItemId || i.jobOrderItem?.id || null,
+              description: i.jobOrderItem?.itemMaster?.description || i.jobOrderItem?.description || "Item",
+              unit: i.jobOrderItem?.itemMaster?.unit || "PCS",
+              unitPrice: Number(i.jobOrderItem?.unitPrice) || 0,
+              quantity: Number(i.qtyDelivered) || 0,
+            }))
+          : (invoice.jobOrder?.items && invoice.jobOrder.items.length > 0)
+            ? invoice.jobOrder.items.map((i: any) => ({
+                id: i.id || Math.random().toString(),
+                jobOrderItemId: i.id || null,
+                description: i.itemMaster?.description || i.description || "Item",
+                unit: i.itemMaster?.unit || "PCS",
+                unitPrice: Number(i.unitPrice) || 0,
+                quantity: Number(i.quantity) || 0,
+              }))
+            : (invoice.quotation?.quotationItems && invoice.quotation.quotationItems.length > 0)
+              ? invoice.quotation.quotationItems.map((i: any) => ({
+                  id: i.id || Math.random().toString(),
+                  jobOrderItemId: null,
+                  description: i.name + (i.spec ? ` (${i.spec})` : ""),
+                  unit: i.unit || "PCS",
+                  unitPrice: Number(i.unitPrice) || 0,
+                  quantity: Number(i.qty) || 0,
+                }))
+              : [{
+                  id: "new-1",
+                  jobOrderItemId: null,
+                  description: "Item Description",
+                  unit: "PCS",
+                  unitPrice: 0,
+                  quantity: 1,
+                }]
+
+      setItems(freshItems)
+    }
+  }, [open, invoice])
+
   const updateItem = (id: string, field: string, val: any) => {
     setItems(items.map((i: any) => i.id === id ? { ...i, [field]: val } : i))
   }

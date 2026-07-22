@@ -28,10 +28,16 @@ export default async function InvoicesPage() {
         status: true,
         issuedAt: true,
         dueDate: true,
+        remarks: true,
+        authorizedByName: true,
+        items: true,
         jobOrder: {
           select: {
             id: true,
             jobOrderNumber: true,
+            items: {
+              include: { itemMaster: true }
+            },
             quotation: {
               select: {
                 enquiry: {
@@ -44,12 +50,20 @@ export default async function InvoicesPage() {
         deliveryOrder: {
           select: {
             doNumber: true,
-            id: true
+            id: true,
+            items: {
+              include: {
+                jobOrderItem: {
+                  include: { itemMaster: true }
+                }
+              }
+            }
           }
         },
         quotation: {
           select: {
             id: true,
+            quotationItems: true,
             enquiry: {
               select: { client: { select: { name: true, clientCode: true } } }
             }
