@@ -1,9 +1,9 @@
 "use client"
 
 import * as React from "react"
-import { Search, Plus, Cog, History, Eye, FileText, Pencil } from "lucide-react"
+import { Search, Plus, Cog, History, Eye, FileText, Pencil, Trash2 } from "lucide-react"
 import { exportManufacturingSheetPDF } from "@/lib/utils/pdf-export"
-import { getManufacturingSheet } from "@/app/actions/product-builder"
+import { getManufacturingSheet, deleteManufacturingSheet } from "@/app/actions/product-builder"
 import { toast } from "sonner"
 import { PageHeader } from "../layout/page-header"
 import { NewSheetDialog } from "./new-sheet-dialog"
@@ -12,10 +12,15 @@ import { Button } from "@/components/ui/button"
 import { Badge } from "@/components/ui/badge"
 
 export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[] }) {
+  const [sheets, setSheets] = React.useState(initialSheets)
   const [search, setSearch] = React.useState("")
 
+  React.useEffect(() => {
+    setSheets(initialSheets)
+  }, [initialSheets])
+
   const filteredSheets = React.useMemo(() => {
-    return initialSheets.filter(sheet => {
+    return sheets.filter(sheet => {
       const searchStr = search.toLowerCase()
       return (
         (sheet.sheetNumber?.toLowerCase() || "").includes(searchStr) ||
@@ -23,7 +28,7 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
         (sheet.itemMaster?.description?.toLowerCase() || "").includes(searchStr)
       )
     })
-  }, [initialSheets, search])
+  }, [sheets, search])
 
   return (
     <div className="space-y-10 py-8 px-10">
@@ -49,54 +54,50 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
           </div>
         </div>
 
-        <div className="col-span-8 relative">
-          <Search className="absolute left-8 top-1/2 -translate-y-1/2 h-5 w-5 text-[#17686F]/30" />
-          <input
+        <div className="col-span-8 bg-white p-4 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-4 px-8">
+          <Search className="h-5 w-5 text-[#17686F] shrink-0" />
+          <input 
             type="text"
+            placeholder="Search by Sheet N°, Code or Description..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search by Sheet N°, Code or Description..."
-            className="w-full pl-16 pr-24 h-24 bg-white border border-slate-100 rounded-[2rem] text-sm font-bold placeholder:text-slate-300 focus:outline-none focus:ring-4 focus:ring-[#17686F]/5 focus:border-[#17686F]/40 transition-all shadow-sm"
+            className="w-full bg-transparent border-0 outline-none text-sm font-medium placeholder:text-slate-300 text-[#1D3534]"
           />
         </div>
       </div>
 
-      {/* TABLE */}
-      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden overflow-x-auto">
+      <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
         <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/50 border-b border-slate-100">
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Sheet N°</th>
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Rev</th>
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Product Code</th>
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Description</th>
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Dwg N° / Rev</th>
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400">Date Added</th>
-              <th className="px-8 py-6 text-[10px] font-black uppercase tracking-widest text-slate-400 text-right">Status</th>
+            <tr className="border-b border-slate-100 text-[9px] font-black uppercase tracking-[0.2em] text-[#17686F] bg-slate-50/50">
+              <th className="px-8 py-5">Sheet N°</th>
+              <th className="px-8 py-5">REV</th>
+              <th className="px-8 py-5">Product Code</th>
+              <th className="px-8 py-5">Description</th>
+              <th className="px-8 py-5">Dwg N° / Rev</th>
+              <th className="px-8 py-5">Date Added</th>
+              <th className="px-8 py-5 text-right">Status</th>
             </tr>
           </thead>
-          <tbody>
+          <tbody className="divide-y divide-slate-50">
             {filteredSheets.map((sheet) => (
-              <tr key={sheet.id} className="group hover:bg-slate-50/50 transition-colors border-b border-slate-50 last:border-0">
-                <td className="px-8 py-6">
-                  <span className="font-mono font-black text-[#17686F] text-sm tracking-tighter">{sheet.sheetNumber}</span>
+              <tr key={sheet.id} className="hover:bg-slate-50/50 transition-colors group">
+                <td className="px-8 py-6 font-black text-xs text-[#1D3534]">
+                  {sheet.sheetNumber}
                 </td>
                 <td className="px-8 py-6">
-                   <Badge variant="outline" className="rounded-lg bg-slate-100 border-slate-200 text-slate-500 font-bold px-3 py-1">
-                      R{sheet.revision}
-                   </Badge>
+                  <span className="px-3 py-1 bg-slate-100 rounded-lg text-[9px] font-black text-slate-500 uppercase tracking-widest">
+                    R{sheet.revision}
+                  </span>
                 </td>
-                <td className="px-8 py-6 font-mono font-bold text-[#1D3534] text-xs">{sheet.itemMaster?.itemCode}</td>
-                <td className="px-8 py-6 max-w-[200px] lg:max-w-[300px]">
-                  <div className="flex flex-col">
-                    <span className="text-xs font-bold text-[#1D3534] truncate">{sheet.itemMaster?.description}</span>
-                  </div>
+                <td className="px-8 py-6 font-mono text-xs font-bold text-slate-600">
+                  {sheet.itemMaster?.itemCode || 'N/A'}
                 </td>
-                <td className="px-8 py-6">
-                  <div className="flex items-center gap-2">
-                    <span className="text-[10px] font-black text-slate-500 uppercase">{sheet.itemMaster?.drawingNo || 'N/A'}</span>
-                    <Badge className="bg-[#17686F]/10 text-[#17686F] hover:bg-[#17686F]/10 border-0 text-[9px] font-black">V{sheet.itemMaster?.revision}</Badge>
-                  </div>
+                <td className="px-8 py-6 font-bold text-xs text-[#1D3534]">
+                  {sheet.itemMaster?.description || 'N/A'}
+                </td>
+                <td className="px-8 py-6 text-xs text-slate-500 font-mono">
+                  {sheet.drawingNumber || 'N/A'} {sheet.drawingRevision && <span className="text-[10px] font-black text-slate-400">V{sheet.drawingRevision}</span>}
                 </td>
                 <td className="px-8 py-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                   {format(new Date(sheet.dateAdded), 'dd/MM/yyyy')}
@@ -135,6 +136,28 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
                         <Eye className="h-4 w-4" />
                       </Button>
                     } />
+                    <Button 
+                      variant="ghost" 
+                      size="icon" 
+                      onClick={async () => {
+                        if (confirm(`Are you sure you want to delete manufacturing sheet ${sheet.sheetNumber}?`)) {
+                          try {
+                            const res = await deleteManufacturingSheet(sheet.id)
+                            if (res.success) {
+                              toast.success("Manufacturing sheet deleted successfully")
+                              setSheets(prev => prev.filter(s => s.id !== sheet.id))
+                            } else {
+                              toast.error(res.error || "Failed to delete sheet")
+                            }
+                          } catch (err: any) {
+                            toast.error(err.message || "Failed to delete sheet")
+                          }
+                        }
+                      }}
+                      className="h-10 w-10 rounded-xl text-slate-300 hover:text-red-600 hover:bg-red-50/50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
                   </div>
                 </td>
               </tr>

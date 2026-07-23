@@ -187,3 +187,19 @@ export async function getBOQItems() {
       }
     })
 }
+
+export async function deleteManufacturingSheet(id: string) {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+
+  return await safeAction(async () => {
+    const result = await prisma.manufacturingSheet.delete({
+      where: { id }
+    })
+
+    revalidatePath("/dashboard/product-builder")
+    return result
+  }, "Failed to delete manufacturing sheet")
+}
+
+
