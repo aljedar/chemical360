@@ -51,6 +51,9 @@ dev.db
 deploy-crm.ps1
 deploy-vercel.ps1
 scratch/
+*backup*.json
+*database*.json
+
 
 
 .vercel
