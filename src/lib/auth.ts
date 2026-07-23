@@ -91,6 +91,7 @@ export const authOptions: AuthOptions = {
       return session
     },
   },
+  secret: process.env.NEXTAUTH_SECRET || "f638c2676-b126-4e25-b0c2-bdee68045669",
 }
 
 export async function requireAdmin() {
