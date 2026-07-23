@@ -101,3 +101,13 @@ export async function requireAdmin() {
   }
   return session
 }
+
+export async function requireHROrAdmin() {
+  const { getServerSession } = await import("next-auth")
+  const session: any = await getServerSession(authOptions)
+  const role = session?.user?.role
+  if (!session || (role !== "ADMIN" && role !== "HR" && role !== "MANAGEMENT")) {
+    throw new Error("Unauthorized: HR or Admin privileges required.")
+  }
+  return session
+}

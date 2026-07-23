@@ -4,9 +4,15 @@ PHASE-1_RESTORE_POINT
 /out
 /build
 .env
+.env*
+.env.vercel
+.env.preview
 *.zip
 dev.db
 scratch/
 PHASE-1_BACKUP_SNAPSHOT.zip
 PHASE-1_RESTORE_POINT/
 /PHASE-1_RESTORE_POINT
+temp*.txt
+type_errors*.txt
+wipe-docs.ts

@@ -1,6 +1,6 @@
 "use server"
 import { getServerSession } from "next-auth"
-import { authOptions } from "@/lib/auth"
+import { authOptions, requireHROrAdmin } from "@/lib/auth"
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
@@ -81,8 +81,7 @@ async function generateEmployeeCode(): Promise<string> {
 }
 
 export async function getEmployees() {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const employees = await prisma.employee.findMany({
@@ -126,8 +125,7 @@ export async function getEmployees() {
 }
 
 export async function getEmployeeById(id: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const employee = await prisma.employee.findUnique({
@@ -164,8 +162,7 @@ function generateInternalId(name: string, lastName: string | null | undefined, b
 }
 
 export async function createEmployee(data: any) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const validated = employeeSchema.parse(data)
@@ -239,8 +236,7 @@ export async function createEmployee(data: any) {
 }
 
 export async function updateEmployee(id: string, data: any) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const validated = employeeSchema.parse(data)
@@ -317,8 +313,7 @@ export async function updateEmployee(id: string, data: any) {
 }
 
 export async function uploadEmployeePhoto(employeeId: string, formData: FormData) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const file = formData.get("file") as File
@@ -350,8 +345,7 @@ export async function uploadEmployeePhoto(employeeId: string, formData: FormData
 }
 
 export async function addEmployeeReminder(employeeId: string, text: string, dateStr: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const reminder = await prisma.employeeReminder.create({
@@ -372,8 +366,7 @@ export async function addEmployeeReminder(employeeId: string, text: string, date
 }
 
 export async function updateEmployeeBanking(id: string, data: { bankName: string, bankAccountNumber: string, bankIban: string }) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.employee.update({
@@ -392,8 +385,7 @@ export async function updateEmployeeBanking(id: string, data: { bankName: string
 }
 
 export async function addEmployeeAsset(id: string, data: { category: string, details: string, assignedDate?: string }) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const validated = employeeAssetSchema.parse(data);
@@ -413,8 +405,7 @@ export async function addEmployeeAsset(id: string, data: { category: string, det
 }
 
 export async function removeEmployeeAsset(assetId: string, employeeId: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.employeeAsset.delete({ where: { id: assetId } });
@@ -426,8 +417,7 @@ export async function removeEmployeeAsset(assetId: string, employeeId: string) {
 }
 
 export async function updateEmployeeAllowances(id: string, allowances: { type: string, amount: number }[]) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.employeeAllowance.deleteMany({
@@ -453,8 +443,7 @@ export async function updateEmployeeAllowances(id: string, allowances: { type: s
 }
 
 export async function updateEmployeeOperationalMatrix(id: string, data: any) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.employee.update({
@@ -484,8 +473,7 @@ export async function updateEmployeeOperationalMatrix(id: string, data: any) {
 }
 
 export async function toggleEmployeeReminder(id: string, completed: boolean) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.employeeReminder.update({
@@ -501,8 +489,7 @@ export async function toggleEmployeeReminder(id: string, completed: boolean) {
 }
 
 export async function deleteEmployee(id: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.employee.delete({
@@ -525,8 +512,7 @@ export async function submitLeaveRequest(data: {
   reason: string
   signature: string | null
 }) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     if (!data.employeeId) throw new Error("Employee selection required")
@@ -572,8 +558,7 @@ export async function submitLeaveRequest(data: {
 }
 
 export async function approveLeaveRequest(id: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     const leaveRequest = await prisma.leaveRequest.findUnique({
@@ -607,8 +592,7 @@ export async function approveLeaveRequest(id: string) {
 }
 
 export async function rejectLeaveRequest(id: string) {
-  const sessionAuth = await getServerSession(authOptions);
-  if (!sessionAuth) throw new Error("Unauthorized");
+  await requireHROrAdmin();
 
   try {
     await prisma.leaveRequest.update({
