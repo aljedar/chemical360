@@ -36,24 +36,26 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
         price: Number(i.unitPrice) || 0,
         qty: Number(i.quantity) || 0
       }))
-    : invoice.deliveryOrder 
+    : (invoice.deliveryOrder?.items && invoice.deliveryOrder.items.length > 0)
       ? invoice.deliveryOrder.items.map((i: any) => ({
           description: i.jobOrderItem?.itemMaster?.description || i.jobOrderItem?.description || "N/A",
           unit: i.jobOrderItem?.itemMaster?.unit || "PCS",
           price: Number(i.jobOrderItem?.unitPrice) || 0,
           qty: Number(i.qtyDelivered) || 0
         }))
-      : invoice.jobOrder?.items?.map((i: any) => ({
-          description: i.itemMaster?.description || "N/A",
-          unit: i.itemMaster?.unit || "PCS",
-          price: Number(i.unitPrice) || 0,
-          qty: Number(i.quantity) || 0
-        })) || invoice.quotation?.quotationItems?.map((i: any) => ({
-          description: i.name + (i.spec ? ` (${i.spec})` : ""),
-          unit: i.unit || "PCS",
-          price: Number(i.unitPrice) || 0,
-          qty: Number(i.qty) || 0
-        })) || []
+      : (invoice.jobOrder?.items && invoice.jobOrder.items.length > 0)
+        ? invoice.jobOrder.items.map((i: any) => ({
+            description: i.itemMaster?.description || "N/A",
+            unit: i.itemMaster?.unit || "PCS",
+            price: Number(i.unitPrice) || 0,
+            qty: Number(i.quantity) || 0
+          }))
+        : (invoice.quotation?.quotationItems || []).map((i: any) => ({
+            description: i.name + (i.spec ? ` (${i.spec})` : ""),
+            unit: i.unit || "PCS",
+            price: Number(i.unitPrice) || 0,
+            qty: Number(i.qty) || 0
+          }))
 
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)
   const total = subtotal + invoice.vatAmount

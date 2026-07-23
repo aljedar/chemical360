@@ -22,12 +22,12 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
         price: Number(i.unitPrice) || 0,
         qty: Number(i.quantity) || 0
       }))
-    : invoice.quotation?.quotationItems?.map((i: any) => ({
+    : (invoice.quotation?.quotationItems || []).map((i: any) => ({
         description: i.name + (i.spec ? ` (${i.spec})` : ""),
         unit: i.unit || "PCS",
         price: Number(i.unitPrice) || 0,
         qty: Number(i.qty) || 0
-      })) || []
+      }))
 
   const subtotal = items.reduce((sum: number, i: any) => sum + (i.price * i.qty), 0)
   const total = subtotal + invoice.vatAmount

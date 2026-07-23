@@ -70,6 +70,16 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
   const totalPaid   = invoice.amountPaid ?? 0
   const outstanding = invoice.amount - totalPaid
 
+  async function handleSign(data: { authorizedByName: string; authorizedBySignature: string }) {
+    "use server"
+    return await signInvoice(invoice!.id, data)
+  }
+
+  async function handleRevise() {
+    "use server"
+    return { success: false, error: "Use dedicated Revise button" }
+  }
+
   return (
     <div className="space-y-8 py-4">
       {/* ── Header ── */}
@@ -138,14 +148,8 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                     currentSignature={invoice.authorizedBySignature || undefined}
                     status={invoice.status}
                     revision={invoice.revision}
-                    onSign={async (data) => {
-                      "use server"
-                      return await signInvoice(invoice.id, data)
-                    }}
-                    onRevise={async () => {
-                      "use server"
-                      return { success: false, error: "Use dedicated Revise button" }
-                    }}
+                    onSign={handleSign}
+                    onRevise={handleRevise}
                   />
                 </>
               )}
