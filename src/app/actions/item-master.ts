@@ -57,9 +57,28 @@ export async function createItemMaster(data: ItemMasterInput) {
       seqNum = await getNextSequentialNumber(where)
     }
 
+    // Ensure itemCode is unique on server before creation
+    let finalItemCode = header.itemCode
+    if (header.family && header.category) {
+      const existingCheck = await prisma.itemMaster.findUnique({
+        where: { itemCode: finalItemCode }
+      })
+      if (existingCheck || !finalItemCode || finalItemCode === "PENDING-GENERATION") {
+        finalItemCode = await generateItemCode({
+          family: header.family as ItemFamily,
+          category: header.category,
+          type: header.type,
+          grade: header.grade,
+          thickness: header.thickness,
+          drawingNo: header.drawingNo
+        })
+      }
+    }
+
     const result = await prisma.itemMaster.create({
       data: {
         ...(header as any),
+        itemCode: finalItemCode,
         totalCost: finalTotalCost,
         sequentialNumber: seqNum,
         boqItems: {

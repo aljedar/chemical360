@@ -39,6 +39,7 @@ export const CATEGORY_CODES: Record<string, string> = {
   'LIFTING & HANDLING': 'LFT',
   'POWER UTILITIES': 'UTL',
   'QUALITY & INSPECTION': 'QLT',
+  'QUALITY & INSPECTION TOOLS': 'QLT',
   'FACILITY & INFRASTRUCTURE': 'FAC',
   'VEHICLES': 'VEH',
 }
@@ -139,31 +140,47 @@ export async function generateItemCode(data: {
     orderBy: { sequentialNumber: 'desc' },
   })
 
-  const nextSeq = (lastItem?.sequentialNumber || 0) + 1
-  const seqStr = nextSeq.toString().padStart(3, '0')
+  let nextSeq = (lastItem?.sequentialNumber || 0) + 1
 
-  switch (familyCode) {
-    case 'MAT':
-      // [FAMILY] – [CATEGORY] – [TYPE] – [GRADE] – [THICKNESS] – [SEQ]
-      // Note: for CT it's slightly different in image but we can generalize or branch
-      if (catCode === 'CT') {
-        const gradeCode = data.grade ? (GRADE_CODES[data.grade] || data.grade.toUpperCase()) : 'NA'
-        return `MAT-CT-${typeCode}-${gradeCode}-${seqStr}`
-      }
-      return `MAT-${catCode}-${typeCode}-${data.grade?.toUpperCase() || 'NA'}-${data.thickness || 'NA'}-${seqStr}`
-    
-    case 'PSI':
-    case 'CON':
-    case 'SRV':
-      // [FAMILY] – [CATEGORY] – [TYPE] – [SEQ]
-      return `${familyCode}-${catCode}-${typeCode}-${seqStr}`
-    
-    case 'EQP':
-      // [FAMILY] – [CATEGORY] – [SEQ]
-      return `EQP-${catCode}-${seqStr}`
-    
-    default:
-      return `${familyCode}-GEN-${seqStr}`
+  while (true) {
+    const seqStr = nextSeq.toString().padStart(3, '0')
+    let candidateCode = ''
+
+    switch (familyCode) {
+      case 'MAT':
+        if (catCode === 'CT') {
+          const gradeCode = data.grade ? (GRADE_CODES[data.grade] || data.grade.toUpperCase()) : 'NA'
+          candidateCode = `MAT-CT-${typeCode}-${gradeCode}-${seqStr}`
+        } else {
+          candidateCode = `MAT-${catCode}-${typeCode}-${data.grade?.toUpperCase() || 'NA'}-${data.thickness || 'NA'}-${seqStr}`
+        }
+        break
+      
+      case 'PSI':
+      case 'CON':
+      case 'SRV':
+        candidateCode = `${familyCode}-${catCode}-${typeCode}-${seqStr}`
+        break
+      
+      case 'EQP':
+        candidateCode = `EQP-${catCode}-${seqStr}`
+        break
+      
+      default:
+        candidateCode = `${familyCode}-GEN-${seqStr}`
+        break
+    }
+
+    // Check if code already exists in DB (active or soft-deleted)
+    const existing = await prisma.itemMaster.findUnique({
+      where: { itemCode: candidateCode }
+    })
+
+    if (!existing) {
+      return candidateCode
+    }
+
+    nextSeq++
   }
 }
 
