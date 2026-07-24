@@ -462,34 +462,43 @@ export async function deleteInvoice(id: string) {
   const { requireAdmin } = await import("@/lib/auth");
   await requireAdmin();
 
-  const existing = await prisma.invoice.findUnique({ where: { id }, select: { status: true, amountPaid: true } });
+  const existing = await prisma.invoice.findUnique({ where: { id }, select: { invoiceNumber: true, status: true, amountPaid: true } });
   if (existing && (existing.status === "PAID" || existing.status === "PARTIAL" || existing.amountPaid > 0)) {
     throw new Error("Cannot delete an invoice that has applied payments. Please process a formal reversal or issue a Credit Note.");
   }
 
   await prisma.$transaction(async (tx) => {
-    // Find if there is a Journal Entry auto-generated for this invoice
-    const autoJournal = await tx.journalEntry.findFirst({
+    // Find all Journal Entries auto-generated for this invoice (by sourceId or reference)
+    const autoJournals = await tx.journalEntry.findMany({
       where: {
-        sourceType: "INVOICE",
-        sourceId: id
-      }
+        OR: [
+          { sourceType: "INVOICE", sourceId: id },
+          ...(existing?.invoiceNumber ? [{ reference: existing.invoiceNumber }] : [])
+        ]
+      },
+      select: { id: true }
     });
 
-    // If an auto-journal exists, delete it first (this will cascade to its JournalLines)
-    if (autoJournal) {
-      await tx.journalEntry.delete({
-        where: { id: autoJournal.id }
+    if (autoJournals.length > 0) {
+      const journalIds = autoJournals.map(j => j.id);
+      await tx.journalLine.deleteMany({
+        where: { journalEntryId: { in: journalIds } }
+      });
+      await tx.journalEntry.deleteMany({
+        where: { id: { in: journalIds } }
       });
     }
 
-    // Now delete the invoice (this will now cascade to CustomerTransactions because of Phase 1 Schema changes)
+    // Now delete the invoice (this will cascade to CustomerTransactions)
     await tx.invoice.delete({
       where: { id }
     });
   });
   
   revalidatePath("/dashboard/invoices");
+  revalidatePath("/dashboard/accounts/reports/trial-balance");
+  revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+  revalidatePath("/dashboard/accounts/reports/subledger");
   return { success: true };
 }
 
