@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
-import { ArrowLeft, FileText, ShoppingCart, Tag, Activity, History } from "lucide-react"
+import { ArrowLeft, FileText, ShoppingCart, Tag, Activity, History, Percent } from "lucide-react"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
 import { PrintSpecsButton } from "@/components/item-master/print-specs-button"
@@ -74,7 +74,7 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
       </div>
 
       {/* ANALYTICS SECTION */}
-      <div className="grid grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/20 flex items-center justify-between">
             <div>
                 <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Avg Purchase Cost</span>
@@ -91,6 +91,21 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
             </div>
             <div className="h-12 w-12 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-500">
                 <Tag className="h-5 w-5" />
+            </div>
+        </div>
+        <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/20 flex items-center justify-between">
+            <div>
+                <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block mb-2">Overhead (%)</span>
+                <span className="text-2xl font-black text-[#1D3534]">
+                    {item.overhead != null
+                      ? Number(item.overhead).toFixed(1)
+                      : item.totalCost && item.sellingPrice
+                      ? (((item.sellingPrice - item.totalCost) / item.totalCost) * 100).toFixed(1)
+                      : 0}%
+                </span>
+            </div>
+            <div className="h-12 w-12 rounded-2xl bg-blue-50 flex items-center justify-center text-blue-600">
+                <Percent className="h-5 w-5" />
             </div>
         </div>
         <div className="bg-white p-6 rounded-3xl border border-slate-100 shadow-xl shadow-slate-200/20 flex items-center justify-between">

@@ -137,6 +137,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
         return (
           <>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] pl-12">Category / Company</th>
+            <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Code</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Drawing & REV</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Title (Description)</th>
             <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72]">Quoting Price</th>
@@ -217,6 +218,9 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
                 <span className="font-bold text-[14px] text-[#1D3534] tracking-tight">{item.category || "COMMERCIAL PRODUCT"}</span>
                 <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.clientName || "JSF INTERNAL"}</span>
               </div>
+            </td>
+            <td>
+              <span className="font-black text-xs text-[#17686F] tracking-tight">{item.itemCode || "N/A"}</span>
             </td>
             <td>
                 <div className="flex flex-col">

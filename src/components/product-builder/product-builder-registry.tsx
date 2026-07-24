@@ -25,7 +25,8 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
       return (
         (sheet.sheetNumber?.toLowerCase() || "").includes(searchStr) ||
         (sheet.itemMaster?.itemCode?.toLowerCase() || "").includes(searchStr) ||
-        (sheet.itemMaster?.description?.toLowerCase() || "").includes(searchStr)
+        (sheet.itemMaster?.description?.toLowerCase() || "").includes(searchStr) ||
+        (sheet.itemMaster?.drawingNo?.toLowerCase() || "").includes(searchStr)
       )
     })
   }, [sheets, search])
@@ -97,7 +98,7 @@ export function ProductBuilderRegistry({ initialSheets }: { initialSheets: any[]
                   {sheet.itemMaster?.description || 'N/A'}
                 </td>
                 <td className="px-8 py-6 text-xs text-slate-500 font-mono">
-                  {sheet.drawingNumber || 'N/A'} {sheet.drawingRevision && <span className="text-[10px] font-black text-slate-400">V{sheet.drawingRevision}</span>}
+                  {sheet.itemMaster?.drawingNo || 'N/A'} {sheet.itemMaster?.drawingNo && <span className="text-[10px] font-black text-slate-400">V{sheet.itemMaster?.revision ?? 0}</span>}
                 </td>
                 <td className="px-8 py-6 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
                   {format(new Date(sheet.dateAdded), 'dd/MM/yyyy')}
