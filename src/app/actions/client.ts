@@ -34,13 +34,13 @@ export async function generateUniqueCode(name: string): Promise<string> {
   let finalCode = baseCode;
   let counter = 1;
   let existing = await prisma.client.findFirst({
-    where: { clientCode: finalCode }
+    where: { clientCode: finalCode, isDeleted: false }
   });
 
   while (existing) {
     finalCode = `${baseCode}${counter}`;
     existing = await prisma.client.findFirst({
-      where: { clientCode: finalCode }
+      where: { clientCode: finalCode, isDeleted: false }
     });
     counter++;
   }
@@ -67,11 +67,35 @@ export async function createClient(formData: FormData) {
     
     const validatedData = clientSchema.parse(rawData)
 
-    const existingName = await prisma.client.findFirst({
+    const existingClient = await prisma.client.findFirst({
       where: { name: { equals: validatedData.name, mode: 'insensitive' } }
     });
-    if (existingName) {
-      return { success: false, message: "A client with this company name already exists." };
+    if (existingClient) {
+      if (!existingClient.isDeleted) {
+        return { success: false, message: "A client with this company name already exists." };
+      }
+      // If client was soft-deleted, restore & update it!
+      let restoreCode = validatedData.clientCode || existingClient.clientCode
+      if (!restoreCode) {
+        restoreCode = await generateUniqueCode(validatedData.name)
+      }
+      await prisma.client.update({
+        where: { id: existingClient.id },
+        data: {
+          isDeleted: false,
+          name: validatedData.name,
+          clientCode: restoreCode,
+          trn: validatedData.trn || null,
+          country: validatedData.country || null,
+          category: validatedData.category || null,
+          email: validatedData.email || null,
+          phone: validatedData.phone || null,
+          website: validatedData.website || null,
+          address: validatedData.address || null,
+        }
+      });
+      revalidatePath("/dashboard/clients")
+      return { success: true, message: "Client reactivated and updated successfully" }
     }
 
     // Auto-generate Code if not provided
