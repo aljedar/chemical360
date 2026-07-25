@@ -125,6 +125,17 @@ export function CreateJournalDialog({
   const totalCredit = watchLines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0)
   const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
 
+const safeFormatDate = (val: any) => {
+  if (!val) return new Date().toISOString().split('T')[0];
+  try {
+    const d = new Date(val);
+    if (isNaN(d.getTime())) return new Date().toISOString().split('T')[0];
+    return d.toISOString().split('T')[0];
+  } catch {
+    return new Date().toISOString().split('T')[0];
+  }
+};
+
   const isResetRef = React.useRef<string | boolean>(false);
 
   React.useEffect(() => {
@@ -134,7 +145,7 @@ export function CreateJournalDialog({
         isResetRef.current = resetKey;
         if (initialData) {
           form.reset({
-            date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+            date: safeFormatDate(initialData.date),
             reference: initialData.reference || "",
             description: initialData.description || "",
             lines: (initialData.lines || []).map((l: any) => {
@@ -163,7 +174,7 @@ export function CreateJournalDialog({
                 invoiceId: l.invoiceId || "",
                 billId: l.billId || "",
                 chequeRef: l.chequeRef || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.reference) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.reference) || "",
-                chequeDate: l.chequeDate || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.dueDate ? new Date(initialData.paymentReceipt.dueDate).toISOString().split('T')[0] : (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.dueDate ? new Date(initialData.vendorPayment.dueDate).toISOString().split('T')[0] : "")),
+                chequeDate: l.chequeDate ? safeFormatDate(l.chequeDate) : (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.dueDate ? safeFormatDate(initialData.paymentReceipt.dueDate) : (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.dueDate ? safeFormatDate(initialData.vendorPayment.dueDate) : "")),
                 bankName: l.bankName || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.notes) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.notes) || "",
               }
             })
@@ -581,14 +592,17 @@ export function CreateJournalDialog({
                                 <div className="col-span-5">
                                   <FormField control={form.control} name={`lines.${index}.invoiceId`} render={({field}) => {
                                     const clientName = clients.find(c => c.id === selectedClientId)?.name;
-                                    const filteredInvoices = invoices.filter(i => i.clientName === clientName && (i.amount - i.amountPaid) > 0.01);
+                                    const filteredInvoices = invoices.filter(i => 
+                                      (clientName && i.clientName === clientName && (Number(i.amount) - Number(i.amountPaid)) > 0.01) || i.id === field.value
+                                    );
+                                    const selectValue = filteredInvoices.some(i => i.id === field.value) ? field.value : "none";
                                     return (
-                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} value={field.value || "none"}>
+                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} value={selectValue || "none"}>
                                         <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Invoice..." /></SelectTrigger>
                                         <SelectContent>
                                           <SelectItem value="none">Do not apply</SelectItem>
                                           {filteredInvoices.map(i => (
-                                            <SelectItem key={i.id} value={i.id}>{i.invoiceNumber} (Bal: {(i.amount - i.amountPaid).toFixed(2)})</SelectItem>
+                                            <SelectItem key={i.id} value={i.id}>{i.invoiceNumber} (Bal: {(Number(i.amount) - Number(i.amountPaid)).toFixed(2)})</SelectItem>
                                           ))}
                                         </SelectContent>
                                       </Select>
@@ -620,14 +634,17 @@ export function CreateJournalDialog({
                                 <div className="col-span-5">
                                   <FormField control={form.control} name={`lines.${index}.billId`} render={({field}) => {
                                     const vendorName = suppliers.find(s => s.id === selectedVendorId)?.name;
-                                    const filteredBills = bills.filter(b => b.vendorName === vendorName && (b.amount - b.amountPaid) > 0.01);
+                                    const filteredBills = bills.filter(b => 
+                                      (vendorName && b.vendorName === vendorName && (Number(b.amount) - Number(b.amountPaid)) > 0.01) || b.id === field.value
+                                    );
+                                    const selectValue = filteredBills.some(b => b.id === field.value) ? field.value : "none";
                                     return (
-                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} value={field.value || "none"}>
+                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} value={selectValue || "none"}>
                                         <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Bill..." /></SelectTrigger>
                                         <SelectContent>
                                           <SelectItem value="none">Do not apply</SelectItem>
                                           {filteredBills.map(b => (
-                                            <SelectItem key={b.id} value={b.id}>{b.billNumber} (Bal: {(b.amount - b.amountPaid).toFixed(2)})</SelectItem>
+                                            <SelectItem key={b.id} value={b.id}>{b.billNumber} (Bal: {(Number(b.amount) - Number(b.amountPaid)).toFixed(2)})</SelectItem>
                                           ))}
                                         </SelectContent>
                                       </Select>
