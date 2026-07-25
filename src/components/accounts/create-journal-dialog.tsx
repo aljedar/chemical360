@@ -125,6 +125,48 @@ export function CreateJournalDialog({
   const totalCredit = watchLines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0)
   const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
 
+  React.useEffect(() => {
+    if (open) {
+      if (initialData) {
+        form.reset({
+          date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+          reference: initialData.reference || "",
+          description: initialData.description || "",
+          lines: (initialData.lines || []).map((l: any) => {
+            const acc = accounts.find(a => a.id === l.accountId || (l.account && a.accountNumber === l.account.accountNumber));
+            const effectiveAccId = l.accountId || acc?.id || "";
+
+            let contactId = l.contactId || "";
+            if (!contactId && acc) {
+              if (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200")) {
+                const client = clients.find(c => c.clientCode === acc.accountNumber)
+                  || clients.find(c => c.name.toLowerCase() === acc.name.toLowerCase());
+                if (client) contactId = client.id;
+              } else if (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2100")) {
+                const supplier = suppliers.find(s => s.supplierCode === acc.accountNumber)
+                  || suppliers.find(s => s.name.toLowerCase() === acc.name.toLowerCase());
+                if (supplier) contactId = supplier.id;
+              }
+            }
+
+            return {
+              accountId: effectiveAccId,
+              description: l.description || "",
+              debit: Number(l.debit) || 0,
+              credit: Number(l.credit) || 0,
+              contactId: contactId,
+              invoiceId: l.invoiceId || "",
+              billId: l.billId || "",
+              chequeRef: l.chequeRef || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.reference) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.reference) || "",
+              chequeDate: l.chequeDate || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.dueDate ? new Date(initialData.paymentReceipt.dueDate).toISOString().split('T')[0] : (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.dueDate ? new Date(initialData.vendorPayment.dueDate).toISOString().split('T')[0] : "")),
+              bankName: l.bankName || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.notes) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.notes) || "",
+            }
+          })
+        });
+      }
+    }
+  }, [open, initialData, accounts, clients, suppliers, form])
+
   const handleAccountSelect = (index: number, accountId: string) => {
     form.setValue(`lines.${index}.accountId`, accountId);
     
@@ -306,8 +348,13 @@ export function CreateJournalDialog({
                     // isBankOrPDC: original number-based list PLUS name-based PDC check
                     const isBankOrPDC = ["1201", "1202", "1203", "2103"].some(prefix => acc?.accountNumber.startsWith(prefix))
                       || isPDCLine;
-                    const selectedClientId = watchLines[index]?.contactId;
-                    const selectedVendorId = watchLines[index]?.contactId;
+                    const client = clients.find(c => c.id === watchLines[index]?.contactId)
+                      || (acc && (clients.find(c => c.clientCode === acc.accountNumber) || clients.find(c => c.name.toLowerCase() === acc.name.toLowerCase())));
+                    const selectedClientId = client?.id;
+
+                    const supplier = suppliers.find(s => s.id === watchLines[index]?.contactId)
+                      || (acc && (suppliers.find(s => s.supplierCode === acc.accountNumber) || suppliers.find(s => s.name.toLowerCase() === acc.name.toLowerCase())));
+                    const selectedVendorId = supplier?.id;
 
                     return (
                     <div key={field.id} className="space-y-2 border-b border-slate-100 pb-4 mb-4 last:border-0 last:pb-0 last:mb-0">
@@ -528,7 +575,7 @@ export function CreateJournalDialog({
                                     const clientName = clients.find(c => c.id === selectedClientId)?.name;
                                     const filteredInvoices = invoices.filter(i => i.clientName === clientName && (i.amount - i.amountPaid) > 0.01);
                                     return (
-                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} defaultValue={field.value || undefined}>
+                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} value={field.value || "none"}>
                                         <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Invoice..." /></SelectTrigger>
                                         <SelectContent>
                                           <SelectItem value="none">Do not apply</SelectItem>
@@ -567,7 +614,7 @@ export function CreateJournalDialog({
                                     const vendorName = suppliers.find(s => s.id === selectedVendorId)?.name;
                                     const filteredBills = bills.filter(b => b.vendorName === vendorName && (b.amount - b.amountPaid) > 0.01);
                                     return (
-                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} defaultValue={field.value || undefined}>
+                                      <Select onValueChange={(val) => field.onChange(val === "none" ? "" : val)} value={field.value || "none"}>
                                         <SelectTrigger className={`${inputStyle} h-9 text-[11px]`}><SelectValue placeholder="Optional: Apply to Bill..." /></SelectTrigger>
                                         <SelectContent>
                                           <SelectItem value="none">Do not apply</SelectItem>
