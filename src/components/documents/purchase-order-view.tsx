@@ -163,32 +163,33 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
         </div>
 
         {/* TERMS AND CONDITIONS */}
-        <div className="space-y-2">
-          <h3 className="text-[11px] font-black tracking-wider text-black uppercase text-center">TERMS AND CONDITIONS</h3>
-          <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-normal leading-relaxed">
-            {po.paymentTerms ? (
-              <li><span className="font-bold">o Payment Terms: </span>{po.paymentTerms}</li>
-            ) : null}
-            {po.deliveryTerms ? (
-              <li><span className="font-bold">o Delivery Terms: </span>{po.deliveryTerms}</li>
-            ) : null}
-            {po.leadTime ? (
-              <li><span className="font-bold">o Lead Time: </span>{po.leadTime}</li>
-            ) : null}
-            {po.generalRemarks ? (
-              <li><span className="font-bold">o Remarks: </span></li>
-            ) : null}
-          </ul>
-        </div>
+        {(() => {
+          const isValidTerm = (term: any) => term && String(term).trim() !== "0" && String(term).trim() !== "" && String(term).trim().toLowerCase() !== "null";
+          return (
+            <div className="space-y-2">
+              <h3 className="text-[11px] font-black tracking-wider text-black uppercase text-center">TERMS AND CONDITIONS</h3>
+              <ul className="text-[9px] text-black space-y-1 pl-1 list-none font-normal leading-relaxed">
+                {isValidTerm(po.paymentTerms) && (
+                  <li><span className="font-bold">o Payment Terms: </span>{po.paymentTerms}</li>
+                )}
+                {isValidTerm(po.deliveryTerms) && (
+                  <li><span className="font-bold">o Delivery Terms: </span>{po.deliveryTerms}</li>
+                )}
+                {isValidTerm(po.leadTime) && (
+                  <li><span className="font-bold">o Lead Time: </span>{po.leadTime}</li>
+                )}
+                <li><span className="font-bold">o Remarks: </span></li>
+              </ul>
+            </div>
+          );
+        })()}
 
         {/* Remarks Box */}
-        {po.generalRemarks ? (
-          <div className="space-y-1.5 mt-2">
-            <div className="border border-black p-2.5 text-[9px] text-black font-normal leading-tight space-y-1 whitespace-pre-wrap">
-              {po.generalRemarks}
-            </div>
+        <div className="space-y-1.5 mt-2">
+          <div className="border border-black p-2.5 text-[9px] text-black font-normal leading-tight space-y-1 whitespace-pre-wrap min-h-[35px]">
+            {po.generalRemarks && po.generalRemarks !== "0" ? po.generalRemarks : ""}
           </div>
-        ) : null}
+        </div>
 
         {/* Signatures */}
         <div className="grid grid-cols-2 border border-black text-[10px]">

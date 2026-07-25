@@ -461,69 +461,68 @@ export const exportPurchaseOrderPDF = (po: any) => {
   y += 20
 
   // TERMS AND CONDITIONS
-  if (po.paymentTerms || po.deliveryTerms || po.leadTime || po.generalRemarks) {
-    doc.setTextColor(0, 0, 0)
-    doc.setFontSize(10)
+  const isValidTerm = (t: any) => t && String(t).trim() !== "0" && String(t).trim() !== "" && String(t).trim().toLowerCase() !== "null";
+
+  doc.setTextColor(0, 0, 0)
+  doc.setFontSize(10)
+  doc.setFont('helvetica', 'bold')
+  doc.text('TERMS AND CONDITIONS', pageWidth / 2, y, { align: 'center' })
+  y += 10
+
+  doc.setFontSize(9)
+  const renderBullet = (label: string, text: string, cy: number) => {
+    doc.setDrawColor(0, 0, 0)
+    doc.setLineWidth(0.3)
+    doc.circle(16, cy - 1, 0.8, 'S')
     doc.setFont('helvetica', 'bold')
-    doc.text('TERMS AND CONDITIONS', pageWidth / 2, y, { align: 'center' })
-    y += 10
-
-    doc.setFontSize(9)
-    const renderBullet = (label: string, text: string, cy: number) => {
-      doc.setDrawColor(0, 0, 0)
-      doc.setLineWidth(0.3)
-      doc.circle(16, cy - 1, 0.8, 'S')
-      doc.setFont('helvetica', 'bold')
-      doc.text(label, 20, cy)
-      const labelWidth = doc.getTextWidth(label)
-      doc.setFont('helvetica', 'normal')
-      const textLines = doc.splitTextToSize(text, pageWidth - 25 - labelWidth)
-      doc.text(textLines, 20 + labelWidth + 1, cy)
-      return cy + (textLines.length * 5) + 1
-    }
-
-    if (po.paymentTerms) {
-      y = renderBullet('Payment Terms:', po.paymentTerms, y)
-    }
-
-    if (po.deliveryTerms) {
-      y = renderBullet('Delivery Terms:', po.deliveryTerms, y)
-    }
-
-    if (po.leadTime) {
-      y = renderBullet('Lead Time:', po.leadTime, y)
-    }
-
-    if (po.generalRemarks) {
-      doc.setDrawColor(0, 0, 0)
-      doc.setLineWidth(0.3)
-      doc.circle(16, y - 1, 0.8, 'S')
-      doc.setFont('helvetica', 'bold')
-      doc.text('Remarks:', 20, y)
-      y += 5
-      
-      const boxStartY = y
-      doc.setFont('helvetica', 'normal')
-      
-      const remarkLines = po.generalRemarks.split('\n')
-      let currentBoxY = boxStartY + 5
-      
-      for (const line of remarkLines) {
-        if (line.trim() === '') {
-          currentBoxY += 2
-          continue
-        }
-        const splitLine = doc.splitTextToSize(line, pageWidth - 40)
-        doc.text(splitLine, 20, currentBoxY)
-        currentBoxY += (splitLine.length * 5)
-      }
-      
-      doc.rect(15, boxStartY, pageWidth - 30, currentBoxY - boxStartY, 'S')
-      y = currentBoxY + 5
-    }
-
-    y += 5
+    doc.text(label, 20, cy)
+    const labelWidth = doc.getTextWidth(label)
+    doc.setFont('helvetica', 'normal')
+    const textLines = doc.splitTextToSize(text, pageWidth - 25 - labelWidth)
+    doc.text(textLines, 20 + labelWidth + 1, cy)
+    return cy + (textLines.length * 5) + 1
   }
+
+  if (isValidTerm(po.paymentTerms)) {
+    y = renderBullet('Payment Terms:', po.paymentTerms, y)
+  }
+
+  if (isValidTerm(po.deliveryTerms)) {
+    y = renderBullet('Delivery Terms:', po.deliveryTerms, y)
+  }
+
+  if (isValidTerm(po.leadTime)) {
+    y = renderBullet('Lead Time:', po.leadTime, y)
+  }
+
+  // Remarks section (always rendered)
+  doc.setDrawColor(0, 0, 0)
+  doc.setLineWidth(0.3)
+  doc.circle(16, y - 1, 0.8, 'S')
+  doc.setFont('helvetica', 'bold')
+  doc.text('Remarks:', 20, y)
+  y += 5
+  
+  const boxStartY = y
+  doc.setFont('helvetica', 'normal')
+  
+  const remarksText = (po.generalRemarks && po.generalRemarks !== "0") ? po.generalRemarks : ""
+  const remarkLines = remarksText.split('\n')
+  let currentBoxY = boxStartY + 5
+  
+  for (const line of remarkLines) {
+    if (line.trim() === '') {
+      currentBoxY += 2
+      continue
+    }
+    const splitLine = doc.splitTextToSize(line, pageWidth - 40)
+    doc.text(splitLine, 20, currentBoxY)
+    currentBoxY += (splitLine.length * 5)
+  }
+  
+  const finalBoxHeight = Math.max(15, currentBoxY - boxStartY)
+  doc.rect(15, boxStartY, pageWidth - 30, finalBoxHeight, 'S')
+  y = boxStartY + finalBoxHeight + 5
 
   const signWidth = 60
   const signHeight = 25

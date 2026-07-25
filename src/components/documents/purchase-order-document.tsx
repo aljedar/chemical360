@@ -463,44 +463,43 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
         </View>
 
         {/* TERMS & REMARKS */}
-        {(po.paymentTerms || po.deliveryTerms || po.leadTime || po.generalRemarks) ? (
-          <View style={{ marginTop: 15 }} wrap={false}>
-            <Text style={{ fontSize: 10, fontWeight: "bold", color: "#000000", textAlign: "center", marginBottom: 15 }}>TERMS AND CONDITIONS</Text>
-            
-            {po.paymentTerms && (
-              <View style={{ flexDirection: "row", marginBottom: 4 }}>
-                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
-                <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Payment Terms: </Text>{po.paymentTerms}</Text>
-              </View>
-            )}
-            
-            {po.deliveryTerms && (
-              <View style={{ flexDirection: "row", marginBottom: 4 }}>
-                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
-                <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Delivery Terms: </Text>{po.deliveryTerms}</Text>
-              </View>
-            )}
-            
-            {po.leadTime && (
-              <View style={{ flexDirection: "row", marginBottom: 4 }}>
-                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
-                <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Lead Time: </Text>{po.leadTime}</Text>
-              </View>
-            )}
-            
-            {po.generalRemarks && (
-              <>
+        {(() => {
+          const isValidTerm = (t: any) => t && String(t).trim() !== "0" && String(t).trim() !== "" && String(t).trim().toLowerCase() !== "null";
+          return (
+            <View style={{ marginTop: 15 }} wrap={false}>
+              <Text style={{ fontSize: 10, fontWeight: "bold", color: "#000000", textAlign: "center", marginBottom: 15 }}>TERMS AND CONDITIONS</Text>
+              
+              {isValidTerm(po.paymentTerms) && (
                 <View style={{ flexDirection: "row", marginBottom: 4 }}>
                   <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
-                  <Text style={{ fontSize: 8, fontWeight: "bold" }}>Remarks:</Text>
+                  <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Payment Terms: </Text>{po.paymentTerms}</Text>
                 </View>
-                <View style={{ borderWidth: 1, borderColor: "#000000", padding: 8, marginLeft: 15, marginTop: 2 }}>
-                  <Text style={{ fontSize: 8 }}>{po.generalRemarks}</Text>
+              )}
+              
+              {isValidTerm(po.deliveryTerms) && (
+                <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                  <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                  <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Delivery Terms: </Text>{po.deliveryTerms}</Text>
                 </View>
-              </>
-            )}
-          </View>
-        ) : null}
+              )}
+              
+              {isValidTerm(po.leadTime) && (
+                <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                  <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                  <Text style={{ fontSize: 8 }}><Text style={{ fontWeight: "bold" }}>Lead Time: </Text>{po.leadTime}</Text>
+                </View>
+              )}
+              
+              <View style={{ flexDirection: "row", marginBottom: 4 }}>
+                <Text style={{ width: 15, fontSize: 8, fontFamily: "Helvetica" }}>o</Text>
+                <Text style={{ fontSize: 8, fontWeight: "bold" }}>Remarks:</Text>
+              </View>
+              <View style={{ borderWidth: 1, borderColor: "#000000", padding: 8, marginLeft: 15, marginTop: 2, minHeight: 25 }}>
+                <Text style={{ fontSize: 8 }}>{po.generalRemarks && po.generalRemarks !== "0" ? po.generalRemarks : ""}</Text>
+              </View>
+            </View>
+          );
+        })()}
 
         {/* SIGNATURE CONTAINER */}
         <View style={styles.signatureContainer} wrap={false}>
