@@ -57,7 +57,7 @@ export async function createPurchaseOrder(data: {
           supplierId: data.supplierId,
           jobOrderId: data.jobOrderId || null,
           type: data.type || "JOB_ORDER",
-          controlStatus: data.authorizedBySignature ? 'APPROVED' : 'DRAFT',
+          controlStatus: 'DRAFT',
           deliveryStatus: 'PENDING',
           totalCost,
           paymentTerms: data.paymentTerms || null,
@@ -259,9 +259,9 @@ export async function updatePurchaseOrder(id: string, data: {
       const wasApproved = existingPO?.controlStatus === 'APPROVED' || existingPO?.controlStatus === 'SENT_FOR_APPROVAL';
       
       let newRevision = existingPO?.revision || 0;
-      let newControlStatus = data.authorizedBySignature ? 'APPROVED' : 'DRAFT';
-      let authBy = data.authorizedBy || null;
-      let authSig = data.authorizedBySignature || null;
+      let newControlStatus = existingPO?.controlStatus || 'DRAFT';
+      let authBy = data.authorizedBy || existingPO?.authorizedBy || null;
+      let authSig = data.authorizedBySignature || existingPO?.authorizedBySignature || null;
 
       // If it was already approved, we force a revision bump, drop to DRAFT, and clear the signature.
       if (wasApproved) {
