@@ -1,5 +1,6 @@
 "use client"
 
+import * as React from "react"
 import { DataTable } from "../../enquiries/data-table"
 import { getColumns, JournalEntryRow } from "./columns"
 
@@ -18,7 +19,10 @@ export function JournalsTable({
   invoices: any[]
   bills: any[]
 }) {
-  const columns = getColumns({ accounts, clients, suppliers, invoices, bills })
+  const columns = React.useMemo(
+    () => getColumns({ accounts, clients, suppliers, invoices, bills }),
+    [accounts, clients, suppliers, invoices, bills]
+  )
 
   return (
     <DataTable 
