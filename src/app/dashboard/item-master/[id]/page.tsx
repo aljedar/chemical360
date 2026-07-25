@@ -165,6 +165,14 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
                             <span className="text-sm font-bold text-[#1D3534]">{item.isNonSellable ? "No" : "Yes"}</span>
                         </div>
                     </div>
+                    <div>
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Estimated Lead Time</span>
+                        <span className="text-sm font-bold text-[#17686F]">{item.leadTime || "—"}</span>
+                    </div>
+                    <div>
+                        <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Remarks / Notes</span>
+                        <span className="text-xs font-bold text-slate-600 block bg-slate-50 p-3 rounded-xl border border-slate-100 whitespace-pre-wrap">{item.remarks || "No remarks"}</span>
+                    </div>
                     <div className="pt-4 border-t border-slate-100 flex justify-between items-center">
                         <div>
                             <span className="text-[9px] font-black uppercase tracking-widest text-slate-400 block mb-1">Total Purchased</span>

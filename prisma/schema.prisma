@@ -531,6 +531,7 @@ model ItemMaster {
   sellingPrice        Float                          @default(0)
   isNonSellable       Boolean                        @default(false)
   leadTime            String?
+  remarks             String?
   createdAt           DateTime                       @default(now())
   updatedAt           DateTime                       @updatedAt
   adjustmentItems     AdjustmentItem[]

@@ -67,6 +67,7 @@ const formSchema = z.object({
   isNonSellable: z.boolean().default(false),
   pdfUrl: z.string().optional(),
   leadTime: z.string().optional(),
+  remarks: z.string().optional(),
   additionalInfo: z.any().optional(),
   boqItems: z.array(z.object({
     qty: z.coerce.number().min(1),
@@ -134,6 +135,7 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
             sellingPrice: Number(data.sellingPrice) || 0,
             isNonSellable: data.isNonSellable || false,
             leadTime: data.leadTime || "",
+            remarks: data.remarks || "",
             pdfUrl: data.pdfUrl || "",
             additionalInfo: data.additionalInfo,
             boqItems: data.boqItems.map(b => ({
@@ -566,6 +568,18 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
                                   <FormField control={form.control} name="leadTime" render={({ field }) => (
                                     <FormItem>
                                         <FormControl><Input {...field} className={inputStyle} placeholder="e.g. 2-3 weeks, 10 working days..." /></FormControl>
+                                        <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
+                                    </FormItem>
+                                  )} />
+                               </div>
+
+                               <div className="col-span-12 space-y-2">
+                                  <label className="text-[10px] font-black uppercase tracking-widest text-[#17686F] ml-1">Remarks / Notes</label>
+                                  <FormField control={form.control} name="remarks" render={({ field }) => (
+                                    <FormItem>
+                                        <FormControl>
+                                            <Textarea {...field} className="w-full min-w-0 rounded-xl bg-white border border-slate-100 text-[#1D3534] p-4 focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all font-bold text-xs shadow-sm focus:outline-none min-h-[80px]" placeholder="Add any special notes, remarks, or instructions..." />
+                                        </FormControl>
                                         <FormMessage className="text-[8px] font-bold text-rose-500 uppercase mt-1 ml-1" />
                                     </FormItem>
                                   )} />
