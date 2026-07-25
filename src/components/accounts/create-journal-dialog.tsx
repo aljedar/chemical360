@@ -58,7 +58,9 @@ export function CreateJournalDialog({
   bills = [],
   initialData,
   triggerButton,
-  onSuccess
+  onSuccess,
+  open: controlledOpen,
+  onOpenChange: controlledOnOpenChange
 }: { 
   accounts: { id: string, name: string, accountNumber: string, type: string, parentId: string | null, isControlAccount?: boolean }[],
   clients?: { id: string, name: string, clientCode?: string | null }[],
@@ -67,9 +69,16 @@ export function CreateJournalDialog({
   bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[],
   initialData?: any,
   triggerButton?: React.ReactNode,
-  onSuccess?: () => void
+  onSuccess?: () => void,
+  open?: boolean,
+  onOpenChange?: (open: boolean) => void
 }) {
-  const [open, setOpen] = React.useState(false)
+  const [internalOpen, setInternalOpen] = React.useState(false)
+  const open = controlledOpen !== undefined ? controlledOpen : internalOpen
+  const setOpen = (newOpen: boolean) => {
+    if (controlledOnOpenChange) controlledOnOpenChange(newOpen)
+    setInternalOpen(newOpen)
+  }
   const [comboboxStates, setComboboxStates] = React.useState<Record<number, boolean>>({})
 
   console.log("DIAGNOSTIC - suppliers passed to dialog:", suppliers);
@@ -281,6 +290,7 @@ const safeFormatDate = (val: any) => {
         className="max-w-4xl bg-white rounded-[2rem] border-none shadow-2xl overflow-hidden p-0 max-h-[90vh] flex flex-col"
         onPointerDownOutside={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
+        onFocusOutside={(e) => e.preventDefault()}
       >
         <div className="bg-[#17686F] p-8 text-white relative shrink-0">
            <div className="flex items-center gap-3 mb-2">

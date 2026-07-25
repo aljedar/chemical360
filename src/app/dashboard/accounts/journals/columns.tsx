@@ -30,7 +30,8 @@ export const getColumns = (options: {
   clients?: any[],
   suppliers?: any[],
   invoices?: any[],
-  bills?: any[]
+  bills?: any[],
+  onEdit?: (entry: any) => void
 }): ColumnDef<JournalEntryRow>[] => [
   {
     accessorKey: "date",
@@ -195,7 +196,7 @@ function JournalLinesSplitup({ lines }: { lines: JournalEntryRow["lines"] }) {
   )
 }
 
-function JournalActions({ id, status, options, initialData }: { id: string, status: string, options: any, initialData: any }) {
+function JournalActions({ id, status, options, initialData, onEdit }: { id: string, status: string, options: any, initialData: any, onEdit?: (entry: any) => void }) {
   const [isDeleting, setIsDeleting] = useState(false);
   const [isReversing, setIsReversing] = useState(false);
 
@@ -237,25 +238,38 @@ function JournalActions({ id, status, options, initialData }: { id: string, stat
 
   return (
     <div className="flex items-center justify-end gap-2">
-      <CreateJournalDialog 
-        accounts={options.accounts}
-        clients={options.clients}
-        suppliers={options.suppliers}
-        invoices={options.invoices}
-        bills={options.bills}
-        initialData={initialData}
-        triggerButton={
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            title="Edit Entry"
-            className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 transition-colors"
-          >
-            <Edit2 className="h-4 w-4" />
-          </Button>
-        }
-      />
+      {onEdit ? (
+        <Button
+          type="button"
+          variant="ghost"
+          size="icon"
+          title="Edit Entry"
+          onClick={() => onEdit(initialData)}
+          className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+        >
+          <Edit2 className="h-4 w-4" />
+        </Button>
+      ) : (
+        <CreateJournalDialog 
+          accounts={options.accounts}
+          clients={options.clients}
+          suppliers={options.suppliers}
+          invoices={options.invoices}
+          bills={options.bills}
+          initialData={initialData}
+          triggerButton={
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              title="Edit Entry"
+              className="h-8 w-8 text-sky-500 hover:text-sky-600 hover:bg-sky-50 transition-colors"
+            >
+              <Edit2 className="h-4 w-4" />
+            </Button>
+          }
+        />
+      )}
       {status === "POSTED" && (
         <Button
           type="button"
