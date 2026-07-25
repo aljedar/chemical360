@@ -125,47 +125,55 @@ export function CreateJournalDialog({
   const totalCredit = watchLines.reduce((sum, line) => sum + (Number(line.credit) || 0), 0)
   const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
 
+  const isResetRef = React.useRef<string | boolean>(false);
+
   React.useEffect(() => {
     if (open) {
-      if (initialData) {
-        form.reset({
-          date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-          reference: initialData.reference || "",
-          description: initialData.description || "",
-          lines: (initialData.lines || []).map((l: any) => {
-            const acc = accounts.find(a => a.id === l.accountId || (l.account && a.accountNumber === l.account.accountNumber));
-            const effectiveAccId = l.accountId || acc?.id || "";
+      const resetKey = initialData?.id || "new";
+      if (isResetRef.current !== resetKey) {
+        isResetRef.current = resetKey;
+        if (initialData) {
+          form.reset({
+            date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
+            reference: initialData.reference || "",
+            description: initialData.description || "",
+            lines: (initialData.lines || []).map((l: any) => {
+              const acc = accounts.find(a => a.id === l.accountId || (l.account && a.accountNumber === l.account.accountNumber));
+              const effectiveAccId = l.accountId || acc?.id || "";
 
-            let contactId = l.contactId || "";
-            if (!contactId && acc) {
-              if (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200")) {
-                const client = clients.find(c => c.clientCode === acc.accountNumber)
-                  || clients.find(c => c.name.toLowerCase() === acc.name.toLowerCase());
-                if (client) contactId = client.id;
-              } else if (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2100")) {
-                const supplier = suppliers.find(s => s.supplierCode === acc.accountNumber)
-                  || suppliers.find(s => s.name.toLowerCase() === acc.name.toLowerCase());
-                if (supplier) contactId = supplier.id;
+              let contactId = l.contactId || "";
+              if (!contactId && acc) {
+                if (acc.accountNumber.startsWith("1205") || acc.accountNumber.startsWith("1200")) {
+                  const client = clients.find(c => c.clientCode === acc.accountNumber)
+                    || clients.find(c => c.name.toLowerCase() === acc.name.toLowerCase());
+                  if (client) contactId = client.id;
+                } else if (acc.accountNumber.startsWith("2205") || acc.accountNumber.startsWith("2100")) {
+                  const supplier = suppliers.find(s => s.supplierCode === acc.accountNumber)
+                    || suppliers.find(s => s.name.toLowerCase() === acc.name.toLowerCase());
+                  if (supplier) contactId = supplier.id;
+                }
               }
-            }
 
-            return {
-              accountId: effectiveAccId,
-              description: l.description || "",
-              debit: Number(l.debit) || 0,
-              credit: Number(l.credit) || 0,
-              contactId: contactId,
-              invoiceId: l.invoiceId || "",
-              billId: l.billId || "",
-              chequeRef: l.chequeRef || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.reference) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.reference) || "",
-              chequeDate: l.chequeDate || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.dueDate ? new Date(initialData.paymentReceipt.dueDate).toISOString().split('T')[0] : (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.dueDate ? new Date(initialData.vendorPayment.dueDate).toISOString().split('T')[0] : "")),
-              bankName: l.bankName || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.notes) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.notes) || "",
-            }
-          })
-        });
+              return {
+                accountId: effectiveAccId,
+                description: l.description || "",
+                debit: Number(l.debit) || 0,
+                credit: Number(l.credit) || 0,
+                contactId: contactId,
+                invoiceId: l.invoiceId || "",
+                billId: l.billId || "",
+                chequeRef: l.chequeRef || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.reference) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.reference) || "",
+                chequeDate: l.chequeDate || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.dueDate ? new Date(initialData.paymentReceipt.dueDate).toISOString().split('T')[0] : (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.dueDate ? new Date(initialData.vendorPayment.dueDate).toISOString().split('T')[0] : "")),
+                bankName: l.bankName || (initialData.paymentReceipt?.accountId === effectiveAccId && initialData.paymentReceipt?.notes) || (initialData.vendorPayment?.accountId === effectiveAccId && initialData.vendorPayment?.notes) || "",
+              }
+            })
+          });
+        }
       }
+    } else {
+      isResetRef.current = false;
     }
-  }, [open, initialData, accounts, clients, suppliers, form])
+  }, [open, initialData])
 
   const handleAccountSelect = (index: number, accountId: string) => {
     form.setValue(`lines.${index}.accountId`, accountId);
