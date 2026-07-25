@@ -99,7 +99,7 @@ export async function updateItemMaster(id: string, data: ItemMasterInput) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   return await safeAction(async () => {
-    const { boqItems, operations, ...header } = data
+    const { boqItems, operations, itemCode, sequentialNumber, ...header } = data
     
     // Calculate Automated Cost if BOQ/Operations exist, otherwise retain user-entered header.totalCost
     const laborCost = (operations || []).reduce((sum, op) => sum + (Number(op.hours) || 0) * STANDARD_HOURLY_RATE, 0)

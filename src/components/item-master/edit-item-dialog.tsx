@@ -31,7 +31,7 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
-import { updateItemMaster, getItemMaster, getPreviewCode } from "@/app/actions/item-master"
+import { updateItemMaster, getItemMaster } from "@/app/actions/item-master"
 import { getAllClients } from "@/app/actions/client"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
@@ -87,7 +87,6 @@ const formSchema = z.object({
 export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: string, itemCode: string }) {
   const [open, setOpen] = React.useState(false)
   const [isLoading, setIsLoading] = React.useState(false)
-  const [previewCode, setPreviewCode] = React.useState(initialCode)
   const router = useRouter()
   const fileInputRef = React.useRef<HTMLInputElement>(null)
 
@@ -152,7 +151,6 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
               cost: Number(o.cost)
             }))
           })
-          setPreviewCode(data.itemCode)
         }
         setIsLoading(false)
       })
@@ -176,27 +174,8 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
   const sellingPrice = watched.sellingPrice || 0
   const overhead = watched.overhead || 0
 
-  // Code Preview Logic
-  React.useEffect(() => {
-    const { family, category, type, grade, thickness, drawingNo } = watched
-    if (family && category && open && !isLoading) {
-      getPreviewCode({ 
-        family: family as ItemFamily, 
-        category, 
-        type, 
-        grade, 
-        thickness, 
-        drawingNo 
-      }).then(code => {
-        setPreviewCode(code)
-        if (code !== watched.itemCode) {
-          form.setValue("itemCode", code)
-        }
-      })
-    }
-  }, [watched.family, watched.category, watched.type, watched.grade, watched.thickness, watched.drawingNo, form, open, isLoading])
-
-
+  // Code is fixed for existing registered items
+  const registeredCode = watched.itemCode || ""
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -272,8 +251,8 @@ export function EditItemDialog({ itemId, itemCode: initialCode }: { itemId: stri
 
                    <div className="bg-gradient-to-r from-[#17686F] to-[#008F72] px-6 py-2.5 rounded-2xl border border-white/10 text-right shadow-lg">
                        <div className="flex flex-col">
-                           <span className="text-[9px] font-black uppercase tracking-widest text-white/70">System Code Preview</span>
-                           <span className="text-xl font-black tracking-tighter text-white font-mono">{previewCode || watched.itemCode}</span>
+                           <span className="text-[9px] font-black uppercase tracking-widest text-white/70">REGISTERED ITEM CODE</span>
+                           <span className="text-xl font-black tracking-tighter text-white font-mono">{registeredCode}</span>
                        </div>
                    </div>
                </div>
