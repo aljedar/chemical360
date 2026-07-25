@@ -390,6 +390,7 @@ const safeFormatDate = (val: any) => {
                                 <PopoverTrigger asChild>
                                   <FormControl>
                                     <Button
+                                      type="button"
                                       variant="outline"
                                       role="combobox"
                                       aria-expanded={comboboxStates[index] || false}

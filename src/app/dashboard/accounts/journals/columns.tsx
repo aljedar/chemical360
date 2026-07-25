@@ -246,6 +246,7 @@ function JournalActions({ id, status, options, initialData }: { id: string, stat
         initialData={initialData}
         triggerButton={
           <Button
+            type="button"
             variant="ghost"
             size="icon"
             title="Edit Entry"
@@ -257,6 +258,7 @@ function JournalActions({ id, status, options, initialData }: { id: string, stat
       />
       {status === "POSTED" && (
         <Button
+          type="button"
           variant="ghost"
           size="icon"
           onClick={handleReverse}
@@ -268,6 +270,7 @@ function JournalActions({ id, status, options, initialData }: { id: string, stat
         </Button>
       )}
       <Button
+        type="button"
         variant="ghost"
         size="icon"
         onClick={handleDelete}
