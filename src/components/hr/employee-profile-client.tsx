@@ -575,56 +575,65 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               <CardDescription>Uploaded Employee Verification Documents</CardDescription>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Employee Photo</span>
-                  {employee.photoFileId ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <Avatar className="h-16 w-16 border-2 border-white shadow">
-                        <AvatarImage src={`/api/files/${employee.photoFileId}`} />
-                        <AvatarFallback>EMP</AvatarFallback>
-                      </Avatar>
-                      <a href={`/api/files/${employee.photoFileId}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-emerald-600 hover:underline flex items-center gap-1">
-                        <Download className="h-3 w-3" /> View Photo
-                      </a>
+              {(() => {
+                const getFileUrl = (id?: string | null) => {
+                  if (!id) return ""
+                  const cleanId = id.replace(/^\/api\/files\//, "")
+                  return `/api/files/${cleanId}`
+                }
+                return (
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Employee Photo</span>
+                      {employee.photoFileId ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <Avatar className="h-16 w-16 border-2 border-white shadow">
+                            <AvatarImage src={getFileUrl(employee.photoFileId)} />
+                            <AvatarFallback>EMP</AvatarFallback>
+                          </Avatar>
+                          <a href={getFileUrl(employee.photoFileId)} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-emerald-600 hover:underline flex items-center gap-1">
+                            <Download className="h-3 w-3" /> View Photo
+                          </a>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400 py-4">No photo uploaded</span>
+                      )}
                     </div>
-                  ) : (
-                    <span className="text-xs text-slate-400 py-4">No photo uploaded</span>
-                  )}
-                </div>
 
-                <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Emirates ID Copy</span>
-                  {employee.eidFileId ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="h-12 w-12 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700">
-                        <FileText className="h-6 w-6" />
-                      </div>
-                      <a href={`/api/files/${employee.eidFileId}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-indigo-600 hover:underline flex items-center gap-1">
-                        <Download className="h-3 w-3" /> View EID Copy
-                      </a>
+                    <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Emirates ID Copy</span>
+                      {employee.eidFileId ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="h-12 w-12 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700">
+                            <FileText className="h-6 w-6" />
+                          </div>
+                          <a href={getFileUrl(employee.eidFileId)} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-indigo-600 hover:underline flex items-center gap-1">
+                            <Download className="h-3 w-3" /> View EID Copy
+                          </a>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400 py-4">No EID doc uploaded</span>
+                      )}
                     </div>
-                  ) : (
-                    <span className="text-xs text-slate-400 py-4">No EID doc uploaded</span>
-                  )}
-                </div>
 
-                <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Contract File</span>
-                  {employee.contractFileId ? (
-                    <div className="flex flex-col items-center gap-2">
-                      <div className="h-12 w-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
-                        <FileText className="h-6 w-6" />
-                      </div>
-                      <a href={`/api/files/${employee.contractFileId}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-amber-600 hover:underline flex items-center gap-1">
-                        <Download className="h-3 w-3" /> View Contract File
-                      </a>
+                    <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Contract File</span>
+                      {employee.contractFileId ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="h-12 w-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
+                            <FileText className="h-6 w-6" />
+                          </div>
+                          <a href={getFileUrl(employee.contractFileId)} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-amber-600 hover:underline flex items-center gap-1">
+                            <Download className="h-3 w-3" /> View Contract File
+                          </a>
+                        </div>
+                      ) : (
+                        <span className="text-xs text-slate-400 py-4">No contract file uploaded</span>
+                      )}
                     </div>
-                  ) : (
-                    <span className="text-xs text-slate-400 py-4">No contract file uploaded</span>
-                  )}
-                </div>
-              </div>
+                  </div>
+                )
+              })()}
             </CardContent>
           </Card>
 

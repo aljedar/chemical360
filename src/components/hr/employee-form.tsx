@@ -115,9 +115,10 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
 
       const fileUrl = await uploadFile(formData)
       if (fileUrl) {
+        const cleanFileId = fileUrl.replace(/^\/api\/files\//, "")
         setEmpForm(prev => ({
           ...prev,
-          [`${type}FileId`]: fileUrl
+          [`${type}FileId`]: cleanFileId
         }))
         toast.success(`${type.toUpperCase()} uploaded successfully!`)
       } else {
