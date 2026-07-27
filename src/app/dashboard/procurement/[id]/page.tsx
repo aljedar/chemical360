@@ -315,66 +315,64 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                </div>
 
                {/* ACTIONS */}
-               {!isDelivered && (
-                 <div className="pt-12 border-t border-slate-50 space-y-6">
-                    <div className="flex items-center gap-3 mb-6">
-                       <FileText className="h-5 w-5 text-slate-300" />
-                       <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 leading-none">Authorization Flow</span>
-                    </div>
-                    
-                    <POApprovalActions poId={po.id} currentStatus={po.controlStatus} users={users} />
+               <div className="pt-12 border-t border-slate-50 space-y-6">
+                  <div className="flex items-center gap-3 mb-6">
+                     <FileText className="h-5 w-5 text-slate-300" />
+                     <span className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 leading-none">Authorization Flow</span>
+                  </div>
+                  
+                  <POApprovalActions poId={po.id} currentStatus={po.controlStatus} users={users} />
 
-                    {po.controlStatus === "APPROVED" && (
-                       <div className="space-y-4">
-                          <div className="w-full rounded-[2.25rem] h-16 bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-4">
-                             <div className="h-8 w-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
-                                <CheckCircle className="h-5 w-5" />
-                             </div>
-                             <span className="text-[11px] font-black uppercase tracking-[0.4em] text-emerald-600">Order Approved</span>
-                          </div>
-                          <CreatePOVendorBillDialog
-                             po={{
-                                id: po.id,
-                                poNumber: po.poNumber,
-                                supplierId: po.supplierId,
-                                supplierName: supplierName,
-                                totalCost: po.totalCost,
-                                items: items.map(i => ({
-                                   description: i.description,
-                                   qty: i.qty,
-                                   unitCost: i.unitCost,
-                                   totalValue: i.totalValue
-                                }))
-                             }}
-                             accounts={allAccounts}
-                          />
-                       </div>
-                    )}
+                  {po.controlStatus === "APPROVED" && (
+                     <div className="space-y-4">
+                        <div className="w-full rounded-[2.25rem] h-16 bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center gap-4">
+                           <div className="h-8 w-8 rounded-lg bg-emerald-500 flex items-center justify-center text-white shadow-lg shadow-emerald-500/30">
+                              <CheckCircle className="h-5 w-5" />
+                           </div>
+                           <span className="text-[11px] font-black uppercase tracking-[0.4em] text-emerald-600">Order Approved</span>
+                        </div>
+                        <CreatePOVendorBillDialog
+                           po={{
+                              id: po.id,
+                              poNumber: po.poNumber,
+                              supplierId: po.supplierId,
+                              supplierName: supplierName,
+                              totalCost: po.totalCost,
+                              items: items.map(i => ({
+                                 description: i.description,
+                                 qty: i.qty,
+                                 unitCost: i.unitCost,
+                                 totalValue: i.totalValue
+                              }))
+                           }}
+                           accounts={allAccounts}
+                        />
+                     </div>
+                  )}
 
-                    {po.controlStatus === "BILLED" && (
-                       <div className="w-full rounded-[2.25rem] p-6 bg-violet-500/10 border border-violet-500/20 flex flex-col items-center justify-center gap-3">
-                          <div className="flex items-center gap-3">
-                             <div className="h-8 w-8 rounded-lg bg-violet-600 flex items-center justify-center text-white">
-                                <FileText className="h-5 w-5" />
-                             </div>
-                             <span className="text-[11px] font-black uppercase tracking-[0.4em] text-violet-700">Vendor Bill Logged</span>
-                          </div>
-                          <p className="text-[10px] font-bold text-violet-600 uppercase tracking-widest text-center">
-                             VAT Return Input VAT Recorded & Locked
-                          </p>
-                          <Link href="/dashboard/accounts/vendor-bills" className="mt-2">
-                             <Button variant="outline" size="sm" className="rounded-xl border-violet-200 text-violet-700 hover:bg-violet-100 text-[9px] font-black uppercase tracking-widest">
-                                View Accounts Payable <ArrowRight className="h-3 w-3 ml-1" />
-                             </Button>
-                          </Link>
-                       </div>
-                    )}
+                  {po.controlStatus === "BILLED" && (
+                     <div className="w-full rounded-[2.25rem] p-6 bg-violet-500/10 border border-violet-500/20 flex flex-col items-center justify-center gap-3">
+                        <div className="flex items-center gap-3">
+                           <div className="h-8 w-8 rounded-lg bg-violet-600 flex items-center justify-center text-white">
+                              <FileText className="h-5 w-5" />
+                           </div>
+                           <span className="text-[11px] font-black uppercase tracking-[0.4em] text-violet-700">Vendor Bill Logged</span>
+                        </div>
+                        <p className="text-[10px] font-bold text-violet-600 uppercase tracking-widest text-center">
+                           VAT Return Input VAT Recorded & Locked
+                        </p>
+                        <Link href="/dashboard/accounts/vendor-bills" className="mt-2">
+                           <Button variant="outline" size="sm" className="rounded-xl border-violet-200 text-violet-700 hover:bg-violet-100 text-[9px] font-black uppercase tracking-widest">
+                              View Accounts Payable <ArrowRight className="h-3 w-3 ml-1" />
+                           </Button>
+                        </Link>
+                     </div>
+                  )}
 
-                    {po.controlStatus === "DRAFT" && (
-                       <POSendApprovalAction poId={po.id} users={users} />
-                    )}
-                 </div>
-               )}
+                  {po.controlStatus === "DRAFT" && (
+                     <POSendApprovalAction poId={po.id} users={users} />
+                  )}
+               </div>
             </CardContent>
           </Card>
 
