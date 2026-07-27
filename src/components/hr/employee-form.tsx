@@ -19,11 +19,22 @@ import { createEmployee, updateEmployee } from "@/app/actions/hr"
 export default function EmployeeForm({ initialData }: { initialData?: any }) {
   const router = useRouter()
   
+  const formatDateForInput = (d?: any) => {
+    if (!d) return ""
+    try {
+      const dateObj = new Date(d)
+      if (isNaN(dateObj.getTime())) return ""
+      return dateObj.toISOString().split("T")[0]
+    } catch {
+      return ""
+    }
+  }
+
   const [empForm, setEmpForm] = useState({
     name: initialData?.name || "",
     lastName: initialData?.lastName || "",
     designation: initialData?.designation || "",
-    joiningDate: initialData?.joiningDate || "",
+    joiningDate: formatDateForInput(initialData?.joiningDate),
     personalPhone: initialData?.personalPhone || "",
     personalEmail: initialData?.personalEmail || "",
     address: initialData?.address || "",
@@ -33,18 +44,18 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     location: initialData?.location || "Dubai Main Office",
     gender: initialData?.gender || "Male",
     country: initialData?.country || "India",
-    birthDate: initialData?.birthDate || "",
+    birthDate: formatDateForInput(initialData?.birthDate),
     photoFileId: initialData?.photoFileId || "",
     eid: initialData?.eid || "",
     eidFileId: initialData?.eidFileId || "",
-    eidExpiryDate: initialData?.eidExpiryDate || "",
+    eidExpiryDate: formatDateForInput(initialData?.eidExpiryDate),
     contractFileId: initialData?.contractFileId || "",
-    contractExpiryDate: initialData?.contractExpiryDate || "",
+    contractExpiryDate: formatDateForInput(initialData?.contractExpiryDate),
     passportId: initialData?.passportId || "",
-    passportIssueDate: initialData?.passportIssueDate || "",
-    passportExpiryDate: initialData?.passportExpiryDate || "",
+    passportIssueDate: formatDateForInput(initialData?.passportIssueDate),
+    passportExpiryDate: formatDateForInput(initialData?.passportExpiryDate),
     labourCardId: initialData?.labourCardId || "",
-    labourCardExpiryDate: initialData?.labourCardExpiryDate || "",
+    labourCardExpiryDate: formatDateForInput(initialData?.labourCardExpiryDate),
     salary: initialData?.salary || 0,
     insuranceCost: initialData?.insuranceCost || 0,
     insuranceDetails: initialData?.insuranceDetails || "",
