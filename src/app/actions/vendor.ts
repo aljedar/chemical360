@@ -43,12 +43,25 @@ export async function createVendorBill(data: {
   vatAmount: number;
   accountId: string;
   notes?: string;
+  supplierId?: string;
+  purchaseOrderId?: string;
   items: { description: string; quantity: number; unitPrice: number; total: number }[];
 }) {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
   const existing = await prisma.vendorBill.findUnique({ where: { billNumber: data.billNumber } });
   if (existing) throw new Error(`Bill number ${data.billNumber} already exists`);
+
+  if (data.purchaseOrderId) {
+    const po = await prisma.purchaseOrder.findUnique({ where: { id: data.purchaseOrderId } });
+    if (!po) throw new Error("Purchase Order not found");
+    if (po.controlStatus !== "APPROVED") {
+      throw new Error("Only APPROVED Purchase Orders can be converted to Vendor Bills");
+    }
+    if (po.vendorBillId) {
+      throw new Error("This Purchase Order has already been converted to a Vendor Bill");
+    }
+  }
 
   const bill = await prisma.vendorBill.create({
     data: {
@@ -59,17 +72,32 @@ export async function createVendorBill(data: {
       amount: data.amount,
       vatAmount: data.vatAmount,
       accountId: data.accountId,
+      supplierId: data.supplierId || null,
       notes: data.notes,
       status: "OPEN",
       items: { create: data.items }
     }
   });
 
+  if (data.purchaseOrderId) {
+    await prisma.purchaseOrder.update({
+      where: { id: data.purchaseOrderId },
+      data: {
+        vendorBillId: bill.id,
+        controlStatus: "BILLED"
+      }
+    });
+  }
+
   const { generateVendorBillJournalEntry } = await import("@/app/actions/accounting");
   await generateVendorBillJournalEntry(bill.id);
 
   revalidatePath("/dashboard/accounts/vendor-bills");
   revalidatePath("/dashboard/accounts/journals");
+  revalidatePath("/dashboard/procurement");
+  if (data.purchaseOrderId) {
+    revalidatePath(`/dashboard/procurement/${data.purchaseOrderId}`);
+  }
   return { success: true, bill };
 }
 

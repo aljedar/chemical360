@@ -325,6 +325,8 @@ model PurchaseOrder {
   approvedBySignature   String?
   createdAt             DateTime             @default(now())
   updatedAt             DateTime             @updatedAt
+  vendorBillId          String?              @unique
+  vendorBill            VendorBill?          @relation(fields: [vendorBillId], references: [id])
   receipts              GoodsReceiptNotice[]
   jobOrder              JobOrder?            @relation(fields: [jobOrderId], references: [id])
   supplier              Supplier             @relation(fields: [supplierId], references: [id], onDelete: Cascade)
@@ -946,6 +948,8 @@ model VendorBill {
 
   journalEntryId String?       @unique
   journalEntry   JournalEntry? @relation(fields: [journalEntryId], references: [id])
+
+  purchaseOrder PurchaseOrder?
 
   createdAt    DateTime      @default(now())
   updatedAt    DateTime      @updatedAt
