@@ -227,9 +227,18 @@ export async function createEmployee(data: any) {
             type: al.type,
             amount: al.amount
           }))
+        },
+        auditLogs: {
+          create: {
+            action: "REGISTERED",
+            category: "CORPORATE",
+            title: "Employee Profile Registered",
+            details: `Registered ${validated.name} ${validated.lastName || ""} under ${validated.company} (${validated.department})`,
+            performedBy: "HR Admin"
+          }
         }
       },
-      include: { addons: true, allowances: true }
+      include: { addons: true, allowances: true, auditLogs: true }
     })
 
     revalidatePath("/dashboard/hr")
@@ -386,6 +395,18 @@ export async function updateEmployeeBanking(id: string, data: { bankName: string
         bankIban: data.bankIban
       }
     });
+
+    await prisma.employeeAuditLog.create({
+      data: {
+        employeeId: id,
+        action: "BANKING_UPDATED",
+        category: "CORPORATE",
+        title: "Bank Account Details Updated",
+        details: `Updated Bank: ${data.bankName || "—"}, IBAN: ${data.bankIban || "—"}`,
+        performedBy: "HR Admin"
+      }
+    });
+
     revalidatePath(`/dashboard/hr/${id}`);
     return { success: true };
   } catch (error: any) {
@@ -406,6 +427,18 @@ export async function addEmployeeAsset(id: string, data: { category: string, det
         ...(validated.assignedDate && { assignedDate: new Date(validated.assignedDate) })
       }
     });
+
+    await prisma.employeeAuditLog.create({
+      data: {
+        employeeId: id,
+        action: "ASSET_ASSIGNED",
+        category: "ASSET",
+        title: `Asset Assigned: ${validated.category}`,
+        details: `${validated.details}`,
+        performedBy: "HR Admin"
+      }
+    });
+
     revalidatePath(`/dashboard/hr/${id}`);
     return { success: true };
   } catch (error: any) {
@@ -442,6 +475,18 @@ export async function updateEmployeeAllowances(id: string, allowances: { type: s
         }))
       })
     }
+
+    const totalAllowances = allowances.reduce((sum, a) => sum + a.amount, 0)
+    await prisma.employeeAuditLog.create({
+      data: {
+        employeeId: id,
+        action: "ALLOWANCE_UPDATED",
+        category: "COMPENSATION",
+        title: "Salary Allowances Adjusted",
+        details: `Updated ${allowances.length} allowance line item(s). Total Allowance: AED ${totalAllowances.toLocaleString()}`,
+        performedBy: "HR Admin"
+      }
+    });
 
     revalidatePath("/dashboard/human-resources/employees")
     revalidatePath(`/dashboard/human-resources/employees/${id}`)

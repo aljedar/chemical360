@@ -13,6 +13,9 @@ export default async function EmployeeProfilePage({ params }: { params: { id: st
       allowances: true,
       leaveRequests: {
         orderBy: { createdAt: 'desc' }
+      },
+      auditLogs: {
+        orderBy: { createdAt: 'desc' }
       }
     }
   })
@@ -52,6 +55,10 @@ export default async function EmployeeProfilePage({ params }: { params: { id: st
       endDate: req.endDate.toISOString(),
       appliedAt: req.appliedAt.toISOString(),
       createdAt: req.createdAt.toISOString()
+    })),
+    auditLogs: (employee.auditLogs || []).map(log => ({
+      ...log,
+      createdAt: log.createdAt.toISOString()
     }))
   }
 

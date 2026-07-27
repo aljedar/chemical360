@@ -740,9 +740,23 @@ model Employee {
   assets           EmployeeAsset[]
   allowances       EmployeeAllowance[]
   leaveRequests    LeaveRequest[]
+  auditLogs        EmployeeAuditLog[]
   jobOrders        JobOrder[]            @relation("EmployeeJobOrders")
   minIssues        MaterialIssueNotice[] @relation("EmployeeMINIssues")
   stockAdjustments StockAdjustment[]     @relation("EmployeeAdjustments")
+}
+
+model EmployeeAuditLog {
+  id          String   @id @default(cuid())
+  employeeId  String
+  action      String // e.g. "REGISTERED", "SALARY_UPDATED", "ALLOWANCE_ADDED", "CONTRACT_UPDATED", "BANKING_UPDATED", "LEAVE_REQUESTED", "LEAVE_APPROVED"
+  category    String // e.g. "COMPENSATION", "CORPORATE", "COMPLIANCE", "LEAVE", "ASSET"
+  title       String
+  details     String?
+  performedBy String   @default("System HR")
+  createdAt   DateTime @default(now())
+
+  employee Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
 model EmployeeAddon {
