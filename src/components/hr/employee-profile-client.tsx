@@ -220,30 +220,35 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   }}
                 />
               </div>
-              <h2 className="text-xl font-black text-slate-900">{employee.name} {employee.lastName}</h2>
-              <p className="text-slate-500 font-medium mt-1">{employee.company}</p>
-              <Badge variant="outline" className="mt-4 bg-emerald-50 text-emerald-700 border-emerald-200">ACTIVE</Badge>
+              <h2 className="text-xl font-black text-slate-900">{employee.name} {employee.lastName || ""}</h2>
+              <p className="text-slate-600 font-bold text-xs mt-1">{employee.designation || "Employee"}</p>
+              <p className="text-slate-400 font-medium text-xs">{employee.company}</p>
+              <Badge variant="outline" className="mt-3 bg-emerald-50 text-emerald-700 border-emerald-200">ACTIVE</Badge>
               
-              <div className="w-full mt-8 space-y-4">
+              <div className="w-full mt-6 space-y-3 text-left">
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-xs text-slate-400 font-bold">Email</span>
-                  <span className="text-xs text-slate-700">{employee.personalEmail}</span>
+                  <span className="text-xs text-slate-700 font-medium">{employee.personalEmail}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-xs text-slate-400 font-bold">Phone</span>
-                  <span className="text-xs text-slate-700">{employee.personalPhone}</span>
+                  <span className="text-xs text-slate-700 font-medium">{employee.personalPhone}</span>
+                </div>
+                <div className="flex justify-between border-b pb-2">
+                  <span className="text-xs text-slate-400 font-bold">Address</span>
+                  <span className="text-xs text-slate-700 font-medium text-right max-w-[180px] truncate" title={employee.address}>{employee.address || "—"}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-xs text-slate-400 font-bold">Emirates ID</span>
-                  <span className="text-xs text-slate-700">{employee.eid}</span>
+                  <span className="text-xs text-slate-700 font-mono font-medium">{employee.eid}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-xs text-slate-400 font-bold">Joining Date</span>
-                  <span className="text-xs text-slate-700">{employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
+                  <span className="text-xs text-slate-700 font-medium">{employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
                 </div>
                 <div className="flex justify-between pb-2">
                   <span className="text-xs text-slate-400 font-bold">Birthday</span>
-                  <span className="text-xs text-slate-700">{employee.birthDate ? new Date(employee.birthDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
+                  <span className="text-xs text-slate-700 font-medium">{employee.birthDate ? new Date(employee.birthDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</span>
                 </div>
               </div>
             </CardContent>
@@ -279,6 +284,51 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               <Button onClick={handleUpdateBanking} disabled={isUpdatingBank} className="w-full bg-[#17686F] hover:bg-[#125358] uppercase text-xs tracking-widest font-black h-12 rounded-xl">
                 Update Bank Details
               </Button>
+            </CardContent>
+          </Card>
+
+          {/* Compliance & Verification Expiry Card */}
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Compliance & Document Expiries</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Contract Expiry</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.contractNumber || "No Contract Ref"}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.contractExpiryDate ? new Date(employee.contractExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Labour Card Expiry</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.labourCardId || "No Labour Card"}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.labourCardExpiryDate ? new Date(employee.labourCardExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Passport Expiry</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.passportId || "No Passport ID"}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.passportExpiryDate ? new Date(employee.passportExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+              <div className="flex justify-between items-center pb-1">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Emirates ID Expiry</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.eid}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.eidExpiryDate ? new Date(employee.eidExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
             </CardContent>
           </Card>
         </div>
@@ -517,6 +567,66 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
             </CardContent>
           </Card>
           </form>
+
+          {/* Document Lockers Card */}
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-white mb-8">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-800">Document Lockers</CardTitle>
+              <CardDescription>Uploaded Employee Verification Documents</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Employee Photo</span>
+                  {employee.photoFileId ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <Avatar className="h-16 w-16 border-2 border-white shadow">
+                        <AvatarImage src={`/api/files/${employee.photoFileId}`} />
+                        <AvatarFallback>EMP</AvatarFallback>
+                      </Avatar>
+                      <a href={`/api/files/${employee.photoFileId}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-emerald-600 hover:underline flex items-center gap-1">
+                        <Download className="h-3 w-3" /> View Photo
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-slate-400 py-4">No photo uploaded</span>
+                  )}
+                </div>
+
+                <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Emirates ID Copy</span>
+                  {employee.eidFileId ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="h-12 w-12 rounded-xl bg-indigo-100 flex items-center justify-center text-indigo-700">
+                        <FileText className="h-6 w-6" />
+                      </div>
+                      <a href={`/api/files/${employee.eidFileId}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-indigo-600 hover:underline flex items-center gap-1">
+                        <Download className="h-3 w-3" /> View EID Copy
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-slate-400 py-4">No EID doc uploaded</span>
+                  )}
+                </div>
+
+                <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Contract File</span>
+                  {employee.contractFileId ? (
+                    <div className="flex flex-col items-center gap-2">
+                      <div className="h-12 w-12 rounded-xl bg-amber-100 flex items-center justify-center text-amber-700">
+                        <FileText className="h-6 w-6" />
+                      </div>
+                      <a href={`/api/files/${employee.contractFileId}`} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-amber-600 hover:underline flex items-center gap-1">
+                        <Download className="h-3 w-3" /> View Contract File
+                      </a>
+                    </div>
+                  ) : (
+                    <span className="text-xs text-slate-400 py-4">No contract file uploaded</span>
+                  )}
+                </div>
+              </div>
+            </CardContent>
+          </Card>
 
           <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-gradient-to-br from-indigo-50 to-white">
             <CardHeader className="flex flex-row items-center justify-between">

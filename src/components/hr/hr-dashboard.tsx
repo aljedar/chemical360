@@ -171,8 +171,11 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     }
   }
 
-  // Calculate dynamic business overheads
-  const calculateTotalSalary = () => employees.reduce((acc, curr) => acc + (curr.salary || 0), 0)
+  // Calculate dynamic business overheads including UAE Allowances
+  const calculateTotalSalary = () => employees.reduce((acc, curr) => {
+    const allowanceSum = curr.allowances?.reduce((s: number, a: any) => s + (a.amount || 0), 0) || 0
+    return acc + (curr.salary || 0) + allowanceSum
+  }, 0)
   const calculateTotalInsurance = () => employees.reduce((acc, curr) => acc + (curr.insuranceCost || 0), 0)
   const calculateTotalAddons = () => {
     return employees.reduce((acc, curr) => {

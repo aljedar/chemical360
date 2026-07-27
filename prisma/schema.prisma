@@ -663,7 +663,7 @@ model Employee {
   department    String // Dropdown: Administrative, Quality, Fabrication, Management, Engineering
 
   // High-Fidelity HR Portal Fields
-  company   String    @default("Al Jedar Tr. LLC")
+  company   String    @default("Al Jedar Trading LLC")
   location  String    @default("Dubai Main Office")
   gender    String    @default("Male")
   country   String    @default("India")

@@ -9,6 +9,7 @@ export default async function HRPage() {
     const employees = await prisma.employee.findMany({
       include: {
         addons: true,
+        allowances: true,
         reminders: {
           orderBy: { date: "asc" }
         },

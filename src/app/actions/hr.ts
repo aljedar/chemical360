@@ -30,7 +30,7 @@ const employeeSchema = z.object({
   personalEmail: z.string().email("Valid email required"),
   address: z.string().min(2, "Address required"),
   department: z.enum(["Administrative", "Quality", "Fabrication", "Management", "Engineering"]),
-  company: z.string().default("Al Jedar Tr. LLC"),
+  company: z.string().default("Al Jedar Trading LLC"),
   location: z.string().default("Dubai Main Office"),
   gender: z.string().default("Male"),
   country: z.string().default("India"),
@@ -64,7 +64,8 @@ const employeeSchema = z.object({
   insuranceCost: z.number().min(0, "Insurance cost must be positive"),
   insuranceDetails: z.string().optional().nullable(),
   leaveAllowance: z.number().default(30.0),
-  addons: z.array(employeeAddonSchema).default([])
+  addons: z.array(employeeAddonSchema).default([]),
+  allowances: z.array(employeeAllowanceSchema).default([])
 })
 
 // Generate next autoincrementing Employee Code: EMP-0001, EMP-0002, etc.
@@ -213,15 +214,22 @@ export async function createEmployee(data: any) {
         insuranceDetails: validated.insuranceDetails || null,
         leaveAllowance: validated.leaveAllowance,
         leaveBalance: validated.leaveAllowance, // Initial leave balance matches allowance
+        contractNumber: data.contractNumber || null,
         addons: {
           create: validated.addons.map((a: any) => ({
             type: a.type,
             cost: a.cost,
             details: a.details || null
           }))
+        },
+        allowances: {
+          create: validated.allowances.map((al: any) => ({
+            type: al.type,
+            amount: al.amount
+          }))
         }
       },
-      include: { addons: true }
+      include: { addons: true, allowances: true }
     })
 
     revalidatePath("/dashboard/hr")
@@ -290,6 +298,7 @@ export async function updateEmployee(id: string, data: any) {
         insuranceCost: validated.insuranceCost,
         insuranceDetails: validated.insuranceDetails || null,
         leaveAllowance: validated.leaveAllowance,
+        contractNumber: data.contractNumber !== undefined ? data.contractNumber : undefined,
         addons: {
           create: validated.addons.map((a: any) => ({
             type: a.type,

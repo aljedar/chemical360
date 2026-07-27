@@ -28,7 +28,8 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     personalEmail: initialData?.personalEmail || "",
     address: initialData?.address || "",
     department: initialData?.department || "Administrative",
-    company: initialData?.company || "Al Jedar Tr. LLC",
+    company: initialData?.company || "Al Jedar Trading LLC",
+    contractNumber: initialData?.contractNumber || "",
     location: initialData?.location || "Dubai Main Office",
     gender: initialData?.gender || "Male",
     country: initialData?.country || "India",
@@ -51,14 +52,35 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     leaveTaken: initialData?.leaveTaken || 0,
     ticketEntitlement: initialData?.ticketEntitlement || "None",
     ticketTaken: initialData?.ticketTaken || 0,
-    addons: initialData?.addons || []
+    addons: initialData?.addons || [],
+    allowances: initialData?.allowances || []
   })
 
   const [addonTemp, setAddonTemp] = useState({ type: "", cost: 0, details: "" })
+  const [allowanceTemp, setAllowanceTemp] = useState({ type: "Housing Allowance", amount: 0 })
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false)
   const [isUploadingEid, setIsUploadingEid] = useState(false)
   const [isUploadingContract, setIsUploadingContract] = useState(false)
   const editingEmployee = !!initialData
+
+  const addAllowance = () => {
+    if (allowanceTemp.amount <= 0) {
+      toast.error("Please specify a valid allowance amount")
+      return
+    }
+    setEmpForm(prev => ({
+      ...prev,
+      allowances: [...prev.allowances, { ...allowanceTemp }]
+    }))
+    setAllowanceTemp({ type: "Housing Allowance", amount: 0 })
+  }
+
+  const removeAllowance = (index: number) => {
+    setEmpForm(prev => ({
+      ...prev,
+      allowances: prev.allowances.filter((_: any, idx: number) => idx !== index)
+    }))
+  }
 
   const addAddon = () => {
     if (!addonTemp.type) {
@@ -297,10 +319,14 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                         <Select value={empForm.company} onValueChange={(val: any) => setEmpForm(p => ({ ...p, company: val }))}>
                           <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Company" /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Al Jedar Tr. LLC">Al Jedar Tr. LLC</SelectItem>
-                            <SelectItem value="JSF Groups Private Ltd">JSF Groups Private Ltd</SelectItem>
+                            <SelectItem value="Al Jedar Trading LLC">Al Jedar Trading LLC</SelectItem>
+                            <SelectItem value="Jedar Steel Factory LLC">Jedar Steel Factory LLC</SelectItem>
                           </SelectContent>
                         </Select>
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="contractNumber" className="text-[10px] uppercase font-black tracking-widest text-slate-400">JSF Contract Number</Label>
+                        <Input id="contractNumber" value={empForm.contractNumber} onChange={e => setEmpForm(p => ({ ...p, contractNumber: e.target.value }))} placeholder="JSF-CONT-001" />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="location" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Location</Label>
@@ -346,6 +372,49 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                     <div className="space-y-2">
                       <Label htmlFor="insuranceDetails" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Health Details</Label>
                       <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
+                    </div>
+
+                    {/* Salary Allowances Breakdown */}
+                    <div className="space-y-3 pt-2">
+                      <Label className="text-[10px] uppercase font-black tracking-widest text-slate-400">Salary Allowances Breakdown (UAE Law)</Label>
+                      <div className="grid grid-cols-3 gap-2 items-end bg-slate-50 p-4 rounded-xl border border-slate-100">
+                        <div className="space-y-1">
+                          <Label className="text-[9px] text-slate-500">Allowance Type</Label>
+                          <Select value={allowanceTemp.type} onValueChange={(val) => setAllowanceTemp(p => ({ ...p, type: val }))}>
+                            <SelectTrigger className="h-9 text-xs"><SelectValue placeholder="Select" /></SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Housing Allowance">Housing Allowance</SelectItem>
+                              <SelectItem value="Transport Allowance">Transport Allowance</SelectItem>
+                              <SelectItem value="Food Allowance">Food Allowance</SelectItem>
+                              <SelectItem value="Communication Allowance">Communication Allowance</SelectItem>
+                              <SelectItem value="Other Allowance">Other Allowance</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                        <div className="space-y-1">
+                          <Label className="text-[9px] text-slate-500">Amount (AED)</Label>
+                          <Input type="number" className="h-9 text-xs" value={allowanceTemp.amount || ""} onChange={e => setAllowanceTemp(p => ({ ...p, amount: parseFloat(e.target.value) || 0 }))} placeholder="1500" />
+                        </div>
+                        <Button type="button" onClick={addAllowance} className="h-9 bg-[#17686F] hover:bg-[#125358] text-white text-[10px] font-bold uppercase rounded-lg">
+                          + Add
+                        </Button>
+                      </div>
+
+                      {empForm.allowances.length > 0 && (
+                        <div className="space-y-1.5 mt-2">
+                          {empForm.allowances.map((al: any, idx: number) => (
+                            <div key={idx} className="flex justify-between items-center p-2.5 border rounded-lg bg-white text-xs">
+                              <span className="font-semibold text-slate-700">{al.type}</span>
+                              <div className="flex items-center gap-3">
+                                <span className="font-black text-slate-900">AED {al.amount.toLocaleString()}</span>
+                                <Button type="button" variant="ghost" size="icon" onClick={() => removeAllowance(idx)} className="h-6 w-6 text-red-500 hover:bg-red-50">
+                                  <Trash2 className="h-3 w-3" />
+                                </Button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      )}
                     </div>
                   </div>
                 
