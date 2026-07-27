@@ -290,7 +290,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
           {/* Compliance & Verification Expiry Card */}
           <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
             <CardHeader>
-              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Compliance & Document Expiries</CardTitle>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Compliance & Verification Dates</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
               <div className="flex justify-between items-center border-b pb-2">
@@ -304,8 +304,8 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               </div>
               <div className="flex justify-between items-center border-b pb-2">
                 <div>
-                  <p className="text-xs font-bold text-slate-700">Labour Card Expiry</p>
-                  <p className="text-[10px] text-slate-400 font-mono">{employee.labourCardId || "No Labour Card"}</p>
+                  <p className="text-xs font-bold text-slate-700">Labour Card ID & Expiry</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.labourCardId || "No Labour Card ID"}</p>
                 </div>
                 <span className="text-xs font-mono font-bold text-slate-700">
                   {employee.labourCardExpiryDate ? new Date(employee.labourCardExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
@@ -313,7 +313,16 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               </div>
               <div className="flex justify-between items-center border-b pb-2">
                 <div>
-                  <p className="text-xs font-bold text-slate-700">Passport Expiry</p>
+                  <p className="text-xs font-bold text-slate-700">Passport Issue Date</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.passportId || "No Passport ID"}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.passportIssueDate ? new Date(employee.passportIssueDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Passport Expiry Date</p>
                   <p className="text-[10px] text-slate-400 font-mono">{employee.passportId || "No Passport ID"}</p>
                 </div>
                 <span className="text-xs font-mono font-bold text-slate-700">
