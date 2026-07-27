@@ -560,19 +560,10 @@ export function PurchaseOrderForm({
                 <div className="h-12 w-px bg-slate-100 hidden lg:block mx-4" />
 
                 <div className="flex flex-col gap-2 w-full mt-4">
-                         <input type="hidden" {...form.register("authorizedBySignature")} />
-                         <SignatureSelector 
-                           value={form.watch("authorizedBy") || ""} 
-                           onChange={(val: string) => {
-                             form.setValue("authorizedBy", val)
-                           }} 
-                           onSignatureChange={(val) => form.setValue("authorizedBySignature", val || "")}
-                           className="h-14 rounded-xl border border-slate-200 bg-white shadow-sm"
-                           label="Prepared By (Signee Name)"
-                           previewLabel="Digital Signature"
-                           largePreview={true}
-                         />
-                </div>
+                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest italic">
+                       Signatures and official authorizations are applied strictly during the Management Approval stage.
+                    </p>
+                 </div>
              </div>
           </div>
 
@@ -592,7 +583,7 @@ export function PurchaseOrderForm({
                   disabled={form.formState.isSubmitting}
                   className="rounded-2xl h-16 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-black uppercase text-[11px] tracking-[0.3em] shadow-2xl shadow-[#17686F]/40 hover:scale-[1.02] transition-all border-0 gap-4 px-12 disabled:opacity-50"
                 >
-                  {form.formState.isSubmitting ? "Processing..." : (form.watch("authorizedBySignature") ? "Authorize & Submit" : "Save as Draft")} <ArrowRight className="h-5 w-5" />
+                  {form.formState.isSubmitting ? "Processing..." : (isEdit ? "Update Revision" : "Save as Draft")} <ArrowRight className="h-5 w-5" />
                 </Button>
              </div>
           </div>

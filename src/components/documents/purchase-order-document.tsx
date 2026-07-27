@@ -506,7 +506,7 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
           <View style={{ flexDirection: "row", width: "100%" }}>
             <View style={[styles.signatureBoxLeft]}>
               <View style={[styles.signatureHeaderCell, { width: "100%", borderRightWidth: 1, borderRightColor: "#000000" }]}><Text>Authorized Signatory</Text></View>
-              {po.authorizedBy ? (
+              {(po.controlStatus === "APPROVED" || po.controlStatus === "BILLED") && po.authorizedBy ? (
                 <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 6, paddingVertical: 5, height: 50 }}>
                   {po.authorizedBySignature ? (
                     <Image src={po.authorizedBySignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
@@ -514,12 +514,14 @@ export const PurchaseOrderDocument = ({ po, headerUrl, footerUrl, logoUrl, sealU
                   {po?.authorizedBy ? (
                     <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                       <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {po.authorizedBy}</Text>
-                      <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.createdAt)}</Text>
+                      <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(po.updatedAt || po.createdAt)}</Text>
                     </View>
                   ) : null}
                 </View>
               ) : (
-                <View style={{ height: 50 }} />
+                <View style={{ height: 50, justifyContent: "center", alignItems: "center" }}>
+                  <Text style={{ fontSize: 7, color: "#94a3b8", fontStyle: "italic" }}>Pending Approval</Text>
+                </View>
               )}
             </View>
             <View style={[styles.signatureBoxRight]}>
