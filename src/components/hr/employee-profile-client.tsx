@@ -234,9 +234,9 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   <span className="text-xs text-slate-400 font-bold">Phone</span>
                   <span className="text-xs text-slate-700 font-medium">{employee.personalPhone}</span>
                 </div>
-                <div className="flex justify-between border-b pb-2">
-                  <span className="text-xs text-slate-400 font-bold">Address</span>
-                  <span className="text-xs text-slate-700 font-medium text-right max-w-[180px] truncate" title={employee.address}>{employee.address || "—"}</span>
+                <div className="flex justify-between border-b pb-2 gap-4">
+                  <span className="text-xs text-slate-400 font-bold shrink-0">Address</span>
+                  <span className="text-xs text-slate-700 font-medium text-right leading-relaxed break-words">{employee.address || "—"}</span>
                 </div>
                 <div className="flex justify-between border-b pb-2">
                   <span className="text-xs text-slate-400 font-bold">Emirates ID</span>
