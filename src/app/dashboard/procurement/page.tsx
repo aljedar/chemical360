@@ -41,7 +41,14 @@ export default async function ProcurementPage() {
   // Map raw data to the expected format
   const purchaseOrders = purchaseOrdersRaw.map(po => ({
     ...po,
-    supplier: { name: po.supplierName, country: po.supplierCountry, class: po.supplierClass, supplierCode: po.supplierCode },
+    createdAt: po.createdAt ? new Date(po.createdAt) : new Date(),
+    updatedAt: po.updatedAt ? new Date(po.updatedAt) : new Date(),
+    supplier: po.supplierName ? { 
+      name: po.supplierName, 
+      country: po.supplierCountry, 
+      class: po.supplierClass, 
+      supplierCode: po.supplierCode 
+    } : null,
     jobOrder: po.jobOrderId ? {
       id: po.jobOrderId,
       jobOrderNumber: po.jobOrderNumber,
