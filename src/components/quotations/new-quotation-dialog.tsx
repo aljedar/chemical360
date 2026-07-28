@@ -134,6 +134,9 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
     leadTime: z.string().optional(),
     validity: z.string().optional(),
     remarks: z.string().optional(),
+    currency: z.string().optional(),
+    exchangeRate: z.number().optional(),
+    vatRate: z.number().optional(),
     items: z.array(z.object({
       itemCode: z.string().min(1, "Required"),
       name: z.string().min(1, "Required"),
@@ -150,7 +153,7 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
   type FormValues = z.infer<typeof formSchema>
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       clientId: "",
       enquiryId: "",
@@ -162,6 +165,9 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
       leadTime: "7 to 10 days upon purchase order.",
       validity: "10 days.",
       remarks: "Manufacturing shall be done according to drawings sent by the client.\nAll tolerances are manufactured according to DIN ISO 2768 mk.\nAny deviation request from the agreed drawings shall be on client's expenses.",
+      currency: "AED",
+      exchangeRate: 1.0,
+      vatRate: 5.0,
       items: [{ itemCode: "", name: "", unit: "PCS", qty: 1, unitPrice: 0 }],
     },
   })
@@ -172,12 +178,16 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
   })
 
   const watchedItems = useWatch({ control: form.control, name: "items" })
+  const watchedCurrency = useWatch({ control: form.control, name: "currency" }) || "AED"
+  const watchedVatRate = useWatch({ control: form.control, name: "vatRate" }) !== undefined ? useWatch({ control: form.control, name: "vatRate" }) : 5.0
 
   const subtotal = (watchedItems || []).reduce((acc: number, item: any) => {
     return acc + (Number(item?.qty) || 0) * (Number(item?.unitPrice) || 0)
   }, 0)
-  const vat = subtotal * 0.05
+  const vat = subtotal * ((watchedVatRate || 0) / 100)
   const total = subtotal + vat
+
+  const currencySymbol = watchedCurrency === "USD" ? "$" : watchedCurrency === "EUR" ? "€" : "AED"
 
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
@@ -262,6 +272,64 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
             <Form {...form}>
               <form onSubmit={form.handleSubmit(onSubmit)}>
                 <div className="p-5 md:px-8 md:py-5 space-y-4">
+
+                  {/* CURRENCY & VAT CONFIGURATION BAR */}
+                  <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-2xl p-4 text-white shadow-md flex flex-col md:flex-row items-center justify-between gap-4 border border-slate-700/50">
+                    <div className="flex items-center gap-3">
+                      <div className="h-10 w-10 rounded-xl bg-[#17686F] flex items-center justify-center font-black text-base text-white shadow-md shadow-[#17686F]/40">
+                        {currencySymbol}
+                      </div>
+                      <div>
+                        <h4 className="text-[11px] font-black uppercase tracking-[0.2em] text-emerald-400">Multi-Currency & VAT Setting</h4>
+                        <p className="text-[10px] text-slate-300 font-medium">Select document currency and tax classification.</p>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center gap-3 w-full md:w-auto">
+                      <FormField
+                        control={form.control}
+                        name="currency"
+                        render={({ field }) => (
+                          <div className="space-y-0.5">
+                            <label className="text-[8px] font-black uppercase tracking-widest text-slate-400">Currency</label>
+                            <select
+                              {...field}
+                              onChange={(e) => {
+                                field.onChange(e)
+                                const val = e.target.value
+                                if (val === "USD") form.setValue("exchangeRate", 3.6725)
+                                else if (val === "EUR") form.setValue("exchangeRate", 4.00)
+                                else form.setValue("exchangeRate", 1.0)
+                              }}
+                              className="h-9 px-3 bg-slate-800 border border-slate-600 rounded-lg text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+                            >
+                              <option value="AED">AED - UAE Dirham</option>
+                              <option value="USD">USD ($) - US Dollar</option>
+                              <option value="EUR">EUR (€) - Euro</option>
+                            </select>
+                          </div>
+                        )}
+                      />
+
+                      <FormField
+                        control={form.control}
+                        name="vatRate"
+                        render={({ field }) => (
+                          <div className="space-y-0.5">
+                            <label className="text-[8px] font-black uppercase tracking-widest text-slate-400">VAT Treatment</label>
+                            <select
+                              value={field.value}
+                              onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                              className="h-9 px-3 bg-slate-800 border border-slate-600 rounded-lg text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+                            >
+                              <option value={5.0}>5% Standard UAE VAT</option>
+                              <option value={0.0}>0% Overseas Export</option>
+                            </select>
+                          </div>
+                        )}
+                      />
+                    </div>
+                  </div>
 
                   {/* TOP FIELDS */}
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -351,9 +419,9 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
                               <th style={{ ...thStyle, paddingLeft: "40px", width: "60px", textAlign: "center" }}>Item N°</th>
                               <th style={{ ...thStyle, width: "300px" }}>Item Description</th>
                               <th style={{ ...thStyle, textAlign: "center", width: "80px" }}>Unit</th>
-                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Unit Price (AED)</th>
+                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Unit Price ({currencySymbol})</th>
                               <th style={{ ...thStyle, textAlign: "center", width: "100px" }}>Quantity</th>
-                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Amount (AED)</th>
+                              <th style={{ ...thStyle, textAlign: "right", width: "130px" }}>Amount ({currencySymbol})</th>
                               <th style={{ ...thStyle, width: "56px" }}></th>
                             </tr>
                           </thead>
@@ -560,19 +628,18 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
                       className="rounded-xl h-10 border-slate-100 text-slate-400 font-bold uppercase text-[10px] tracking-widest px-8 gap-3 hover:text-[#17686F] hover:border-[#17686F]/30 hover:bg-white transition-all shadow-sm">
                       <PackagePlus className="h-4 w-4" /> Add Item Row
                     </Button>
-
                     <div className="text-right bg-[#F8F9FA]/50 p-5 rounded-2xl border border-slate-50 space-y-2 flex-1 md:flex-none md:min-w-[300px]">
                       <div className="flex justify-between items-center text-slate-400">
                         <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
-                        <span className="text-sm font-black">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                        <span className="text-sm font-black">{currencySymbol} {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                       </div>
                       <div className="flex justify-between items-center text-slate-400">
-                        <span className="text-[10px] font-black uppercase tracking-widest">VAT Adjustment (5%)</span>
-                        <span className="text-sm font-black">AED {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                        <span className="text-[10px] font-black uppercase tracking-widest">VAT Adjustment ({watchedVatRate}%)</span>
+                        <span className="text-sm font-black">{currencySymbol} {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                       </div>
-                      <div className="flex justify-between items-center">
-                        <span className="text-[11px] font-black uppercase tracking-widest text-[#1D3534]">Total Amount</span>
-                        <span className="text-2xl md:text-3xl font-black text-[#17686F] tracking-tighter leading-none">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                      <div className="pt-2 border-t border-slate-100 flex justify-between items-baseline">
+                        <span className="text-[10px] font-black uppercase tracking-widest text-[#1D3534]">Total Amount</span>
+                        <span className="text-2xl font-black text-[#17686F] tracking-tight">{currencySymbol} {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                       </div>
                     </div>
                   </div>
