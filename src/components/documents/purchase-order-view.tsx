@@ -235,13 +235,13 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
               Approved by
             </div>
             <div className="flex items-center gap-3 p-2 h-14">
-              {(po.controlStatus === "APPROVED" || po.controlStatus === "BILLED") && po.authorizedBy ? (
+              {(po.controlStatus === "APPROVED" || po.controlStatus === "BILLED") && (po.approvedBy || po.authorizedBy) ? (
                 <>
-                  {po.authorizedBySignature ? (
-                    <img src={po.authorizedBySignature} alt="Approved Signature" className="h-10 w-16 object-contain" />
+                  {(po.approvedBySignature || po.authorizedBySignature) ? (
+                    <img src={po.approvedBySignature || po.authorizedBySignature} alt="Approved Signature" className="h-10 w-16 object-contain" />
                   ) : null}
                   <div className="flex flex-col justify-center leading-none">
-                    <span className="font-bold text-[8.5px]">Digitally signed by {po.authorizedBy}</span>
+                    <span className="font-bold text-[8.5px]">Digitally signed by {po.approvedBy || po.authorizedBy}</span>
                     <span className="text-[7.5px] text-slate-400 mt-1">Date: {formatSignatureDate(po.updatedAt || po.createdAt)}</span>
                   </div>
                 </>
