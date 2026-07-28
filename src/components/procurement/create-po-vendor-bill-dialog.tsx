@@ -301,28 +301,48 @@ export function CreatePOVendorBillDialog({ po, accounts }: CreatePOVendorBillDia
                 {fields.map((field, idx) => (
                   <div key={field.id} className="grid grid-cols-12 gap-3 items-center bg-slate-50 p-4 rounded-2xl border border-slate-100">
                     <div className="col-span-5">
-                      <Input
-                        placeholder="Description"
-                        className="h-10 bg-white border-slate-200 font-medium text-xs"
-                        {...form.register(`items.${idx}.description`)}
+                      <FormField
+                        control={form.control}
+                        name={`items.${idx}.description`}
+                        render={({ field: inputField }) => (
+                          <Input
+                            {...inputField}
+                            placeholder="Description"
+                            className="h-10 bg-white border-slate-200 font-medium text-xs text-slate-900"
+                          />
+                        )}
                       />
                     </div>
                     <div className="col-span-2">
-                      <Input
-                        type="number"
-                        step="any"
-                        placeholder="Qty"
-                        className="h-10 bg-white border-slate-200 font-bold text-xs text-center"
-                        {...form.register(`items.${idx}.quantity`, { valueAsNumber: true })}
+                      <FormField
+                        control={form.control}
+                        name={`items.${idx}.quantity`}
+                        render={({ field: inputField }) => (
+                          <Input
+                            {...inputField}
+                            type="number"
+                            step="any"
+                            placeholder="Qty"
+                            onChange={(e) => inputField.onChange(e.target.value === "" ? "" : Number(e.target.value))}
+                            className="h-10 bg-white border-slate-200 font-bold text-xs text-center text-slate-900"
+                          />
+                        )}
                       />
                     </div>
                     <div className="col-span-2">
-                      <Input
-                        type="number"
-                        step="any"
-                        placeholder="Unit Cost"
-                        className="h-10 bg-white border-slate-200 font-bold text-xs text-right"
-                        {...form.register(`items.${idx}.unitPrice`, { valueAsNumber: true })}
+                      <FormField
+                        control={form.control}
+                        name={`items.${idx}.unitPrice`}
+                        render={({ field: inputField }) => (
+                          <Input
+                            {...inputField}
+                            type="number"
+                            step="any"
+                            placeholder="Unit Cost"
+                            onChange={(e) => inputField.onChange(e.target.value === "" ? "" : Number(e.target.value))}
+                            className="h-10 bg-white border-slate-200 font-bold text-xs text-right text-slate-900"
+                          />
+                        )}
                       />
                     </div>
                     <div className="col-span-2 text-right font-mono font-black text-slate-900 text-xs">
