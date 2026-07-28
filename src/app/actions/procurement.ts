@@ -13,6 +13,9 @@ export async function createPurchaseOrder(data: {
   supplierId: string
   jobOrderId?: string
   type?: string
+  currency?: string
+  exchangeRate?: number
+  vatRate?: number
   items: { 
     id?: string,
     description: string, 
@@ -41,7 +44,8 @@ export async function createPurchaseOrder(data: {
     }
 
     const subtotal = data.items.reduce((acc, item) => acc + (Number(item.qty) * Number(item.unitCost)), 0)
-    const totalCost = subtotal * 1.05
+    const vatRate = data.vatRate !== undefined ? data.vatRate : 5.0
+    const totalCost = subtotal * (1 + vatRate / 100)
     
     if (isNaN(totalCost)) {
       return { success: false, message: "Invalid calculation: check quantities and costs" }
@@ -60,6 +64,9 @@ export async function createPurchaseOrder(data: {
           controlStatus: 'DRAFT',
           deliveryStatus: 'PENDING',
           totalCost,
+          currency: data.currency || "AED",
+          exchangeRate: data.exchangeRate || 1.0,
+          vatRate: vatRate,
           paymentTerms: data.paymentTerms || null,
           deliveryTerms: data.deliveryTerms || null,
           leadTime: data.leadTime || null,

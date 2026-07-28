@@ -323,6 +323,9 @@ model PurchaseOrder {
   deliveryTerms         String?
   leadTime              String?
   generalRemarks        String?
+  currency              String?               @default("AED")
+  exchangeRate          Float?                @default(1.0)
+  vatRate               Float?                @default(5.0)
   authorizedBy          String?
   authorizedBySignature String?
   approvedBy            String?
@@ -478,6 +481,9 @@ model Invoice {
   deliveryTerms   String?
   bankDetails     String? // Snapshot of bank info used
   remarks         String? // Custom remarks for beneficiary details
+  currency        String?     @default("AED")
+  exchangeRate    Float?      @default(1.0)
+  vatRate         Float?      @default(5.0)
 
   clientName    String?
   clientTrn     String?

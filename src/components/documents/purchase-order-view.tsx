@@ -113,53 +113,71 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
 
         {/* ITEMS TABLE */}
         <div>
-          <table className="w-full border-collapse border border-black text-[10px] text-center">
-            <thead>
-              <tr className="bg-[#17686F] text-white font-bold">
-                <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-center">Item Description</th>
-                <th className="p-1 border border-black w-14">Unit</th>
-                <th className="p-1 border border-black w-24">Unit Price (AED)</th>
-                <th className="p-1 border border-black w-20">Quantity</th>
-                <th className="p-1 border border-black w-28">Amount (AED)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {items.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black font-normal">
-                  <td className="p-1 border border-black">{idx + 1}</td>
-                  <td className="p-1 border border-black text-center leading-tight">
-                    {item.itemMaster?.description || item.description}
-                  </td>
-                  <td className="p-1 border border-black">{item.itemMaster?.unit || item.unit || "PCS"}</td>
-                  <td className="p-1 border border-black">{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black">{item.quantity.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black">{(item.unitPrice * item.quantity).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                </tr>
-              ))}
-              {/* SUMMARY ROWS */}
-              <tr className="font-bold">
-                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Subtotal Before Tax</td>
-                <td className="p-1 border border-black text-center font-bold">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr className="font-bold">
-                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Tax (VAT 5%)</td>
-                <td className="p-1 border border-black text-center font-bold">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr className="font-bold">
-                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Total Amount After Tax</td>
-                <td className="p-1 border border-black text-center font-bold">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr className="bg-[#07292A] text-white font-bold">
-                <td colSpan={6} className="p-0 border border-black">
-                  <div className="flex w-full">
-                    <div style={{ width: "30%" }} className="border-r border-white p-1 flex items-center justify-center">Total in Words</div>
-                    <div style={{ width: "70%" }} className="p-1 flex items-center justify-center text-center">{totalInWords}</div>
+          {(() => {
+            const currency = po.currency || "AED"
+            const currencyLabel = currency === "USD" ? "$" : currency === "EUR" ? "€" : "AED"
+            const vatRate = po.vatRate !== undefined && po.vatRate !== null ? po.vatRate : 5.0
+            const vatAmount = subtotal * (vatRate / 100)
+            const grandTotal = subtotal + vatAmount
+
+            return (
+              <>
+                <table className="w-full border-collapse border border-black text-[10px] text-center">
+                  <thead>
+                    <tr className="bg-[#17686F] text-white font-bold">
+                      <th className="p-1 border border-black w-12">Item N°</th>
+                      <th className="p-1 border border-black text-center">Item Description</th>
+                      <th className="p-1 border border-black w-14">Unit</th>
+                      <th className="p-1 border border-black w-24">Unit Price ({currencyLabel})</th>
+                      <th className="p-1 border border-black w-20">Quantity</th>
+                      <th className="p-1 border border-black w-28">Amount ({currencyLabel})</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {items.map((item: any, idx: number) => (
+                      <tr key={idx} className="bg-white text-black font-normal">
+                        <td className="p-1 border border-black">{idx + 1}</td>
+                        <td className="p-1 border border-black text-center leading-tight">
+                          {item.itemMaster?.description || item.description}
+                        </td>
+                        <td className="p-1 border border-black">{item.itemMaster?.unit || item.unit || "PCS"}</td>
+                        <td className="p-1 border border-black">{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-1 border border-black">{item.quantity.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                        <td className="p-1 border border-black">{(item.unitPrice * item.quantity).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      </tr>
+                    ))}
+                    {/* SUMMARY ROWS */}
+                    <tr className="font-bold">
+                      <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Subtotal Before Tax</td>
+                      <td className="p-1 border border-black text-center font-bold">{currencyLabel} {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className="font-bold">
+                      <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Tax (VAT {vatRate}%)</td>
+                      <td className="p-1 border border-black text-center font-bold">{currencyLabel} {vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className="font-bold">
+                      <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Total Amount After Tax</td>
+                      <td className="p-1 border border-black text-center font-bold">{currencyLabel} {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                    <tr className="bg-[#07292A] text-white font-bold">
+                      <td colSpan={6} className="p-0 border border-black">
+                        <div className="flex w-full">
+                          <div style={{ width: "30%" }} className="border-r border-white p-1 flex items-center justify-center">Total in Words</div>
+                          <div style={{ width: "70%" }} className="p-1 flex items-center justify-center text-center">{totalInWords}</div>
+                        </div>
+                      </td>
+                    </tr>
+                  </tbody>
+                </table>
+
+                {po.currency && po.currency !== "AED" && (
+                  <div className="text-[9px] font-bold text-slate-600 bg-slate-50 p-2 border border-slate-200 rounded text-center mt-2">
+                    * Amounts shown in {po.currency} ({po.currency === "USD" ? "$" : "€"}). Local AED Equivalent: AED {(grandTotal * (po.exchangeRate || 1.0)).toLocaleString(undefined, { minimumFractionDigits: 2 })} (Exchange Rate: 1 {po.currency} = {po.exchangeRate} AED)
                   </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+                )}
+              </>
+            )
+          })()}
         </div>
 
         {/* TERMS AND CONDITIONS */}

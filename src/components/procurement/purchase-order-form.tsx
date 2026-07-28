@@ -69,6 +69,9 @@ const formSchema = z.object({
   deliveryTerms: z.string().optional(),
   leadTime: z.string().optional(),
   generalRemarks: z.string().optional(),
+  currency: z.string().optional(),
+  exchangeRate: z.number().optional(),
+  vatRate: z.number().optional(),
   authorizedBy: z.string().optional(),
   authorizedBySignature: z.string().optional(),
   items: z.array(itemSchema).min(1, "Add at least one item"),
@@ -96,7 +99,7 @@ export function PurchaseOrderForm({
   const isEdit = !!initialData
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       supplierId: initialData?.supplierId || "",
       jobOrderId: initialData?.jobOrderId || "",
@@ -105,6 +108,9 @@ export function PurchaseOrderForm({
       deliveryTerms: initialData?.deliveryTerms || "",
       leadTime: initialData?.leadTime || "",
       generalRemarks: initialData?.generalRemarks || "",
+      currency: initialData?.currency || "AED",
+      exchangeRate: initialData?.exchangeRate || 1.0,
+      vatRate: initialData?.vatRate !== undefined ? initialData.vatRate : 5.0,
       authorizedBy: initialData?.authorizedBy || "",
       authorizedBySignature: initialData?.authorizedBySignature || "",
       items: initialData?.items.map((item: any) => ({
@@ -135,9 +141,14 @@ export function PurchaseOrderForm({
     name: "type",
   })
 
+  const watchedCurrency = useWatch({ control: form.control, name: "currency" }) || "AED"
+  const watchedVatRate = useWatch({ control: form.control, name: "vatRate" }) !== undefined ? useWatch({ control: form.control, name: "vatRate" }) : 5.0
+
   const subtotal = items.reduce((acc, item) => acc + (item.qty * item.unitCost || 0), 0)
-  const vat = subtotal * 0.05
+  const vat = subtotal * ((watchedVatRate || 0) / 100)
   const total = subtotal + vat
+
+  const currencySymbol = watchedCurrency === "USD" ? "$" : watchedCurrency === "EUR" ? "€" : "AED"
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
@@ -221,6 +232,52 @@ export function PurchaseOrderForm({
 
   return (
     <div className="space-y-10">
+       {/* CURRENCY & VAT CONFIGURATION BAR */}
+       <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-[2rem] p-6 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-700/50">
+         <div className="flex items-center gap-4">
+           <div className="h-12 w-12 rounded-2xl bg-[#17686F] flex items-center justify-center font-black text-lg text-white shadow-lg shadow-[#17686F]/40">
+             {currencySymbol}
+           </div>
+           <div>
+             <h4 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">Multi-Currency & Overseas VAT Setting</h4>
+             <p className="text-[11px] text-slate-300 font-medium">Select currency and tax treatment for local or international suppliers.</p>
+           </div>
+         </div>
+
+         <div className="flex items-center gap-4 w-full md:w-auto">
+           <div className="space-y-1">
+             <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Currency</label>
+             <select
+               value={watchedCurrency}
+               onChange={(e) => {
+                 const val = e.target.value
+                 form.setValue("currency", val)
+                 if (val === "USD") form.setValue("exchangeRate", 3.6725)
+                 else if (val === "EUR") form.setValue("exchangeRate", 4.00)
+                 else form.setValue("exchangeRate", 1.0)
+               }}
+               className="h-11 px-4 bg-slate-800 border border-slate-600 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+             >
+               <option value="AED">AED - UAE Dirham</option>
+               <option value="USD">USD ($) - US Dollar</option>
+               <option value="EUR">EUR (€) - Euro</option>
+             </select>
+           </div>
+
+           <div className="space-y-1">
+             <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">VAT Treatment</label>
+             <select
+               value={watchedVatRate}
+               onChange={(e) => form.setValue("vatRate", parseFloat(e.target.value))}
+               className="h-11 px-4 bg-slate-800 border border-slate-600 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+             >
+               <option value={5.0}>5% Input VAT (Standard)</option>
+               <option value={0.0}>0% Overseas Import (No VAT)</option>
+             </select>
+           </div>
+         </div>
+       </div>
+
        <div className="flex items-center justify-between">
           <div className="flex items-center gap-6">
             <div className="h-16 w-16 bg-gradient-to-br from-[#17686F] to-[#008F72] rounded-[1.5rem] flex items-center justify-center text-white shadow-xl shadow-[#17686F]/20">
@@ -506,7 +563,7 @@ export function PurchaseOrderForm({
                        />
                      </TableCell>
                      <TableCell className="text-right font-black text-[13px] text-[#1D3534] pr-10">
-                       AED {((items[index]?.qty || 0) * (items[index]?.unitCost || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                       {currencySymbol} {((items[index]?.qty || 0) * (items[index]?.unitCost || 0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}
                      </TableCell>
                      <TableCell className="pr-6">
                        <Button 
@@ -524,24 +581,24 @@ export function PurchaseOrderForm({
             </Table>
 
             <div className="p-10 border-t border-slate-50 bg-[#F8F9FA]/30 flex flex-col items-end rounded-b-[2.5rem] gap-4">
-               <div className="text-right space-y-3 w-full md:max-w-[350px]">
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
-                    <span className="text-sm font-black">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                  </div>
-                  <div className="flex justify-between items-center text-slate-400">
-                    <span className="text-[10px] font-black uppercase tracking-widest">VAT Adjustment (5%)</span>
-                    <span className="text-sm font-black">AED {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                  </div>
-               </div>
-               <div className="w-full md:max-w-[350px] h-px bg-slate-200 my-2" />
-               <div className="flex flex-col items-end w-full md:max-w-[350px]">
-                  <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#1D3534] mb-3">Total Amount</span>
-                  <div className="text-5xl font-black tracking-tighter text-[#17686F] leading-none">
-                     AED <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                  </div>
-               </div>
-            </div>
+                <div className="text-right space-y-3 w-full md:max-w-[350px]">
+                   <div className="flex justify-between items-center text-slate-400">
+                     <span className="text-[10px] font-black uppercase tracking-widest">Gross Valuation</span>
+                     <span className="text-sm font-black">{currencySymbol} {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                   </div>
+                   <div className="flex justify-between items-center text-slate-400">
+                     <span className="text-[10px] font-black uppercase tracking-widest">VAT Adjustment ({watchedVatRate}%)</span>
+                     <span className="text-sm font-black">{currencySymbol} {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                   </div>
+                </div>
+                <div className="w-full md:max-w-[350px] h-px bg-slate-200 my-2" />
+                <div className="flex flex-col items-end w-full md:max-w-[350px]">
+                   <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#1D3534] mb-3">Total Amount</span>
+                   <div className="text-5xl font-black tracking-tighter text-[#17686F] leading-none flex items-baseline gap-2">
+                      <span>{currencySymbol}</span> <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                   </div>
+                </div>
+             </div>
          </div>
 
           {/* SEPARATE ROW FOR SIGNATURE & AUTHORIZATION */}
