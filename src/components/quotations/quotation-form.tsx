@@ -120,6 +120,9 @@ export function QuotationForm({
     leadTime: z.string().optional(),
     validity: z.string().optional(),
     remarks: z.string().optional(),
+    currency: z.string().optional(),
+    exchangeRate: z.number().optional(),
+    vatRate: z.number().optional(),
     items: z.array(z.object({
       itemCode: z.string().min(1, "Required"),
       name: z.string().min(1, "Required"),
@@ -134,7 +137,7 @@ export function QuotationForm({
   }), [itemMasters])
 
   const form = useForm<z.infer<typeof formSchema>>({
-    resolver: zodResolver(formSchema),
+    resolver: zodResolver(formSchema) as any,
     defaultValues: {
       enquiryId,
       baseQuotationId,
@@ -144,6 +147,9 @@ export function QuotationForm({
       leadTime: initialData?.leadTime || "",
       validity: initialData?.validity || "",
       remarks: initialData?.remarks || "Manufacturing shall be done according to drawings sent by the client.\nAll tolerances are manufactured according to DIN ISO 2768 mk.\nAny deviation request from the agreed drawings shall be on client's expenses.",
+      currency: initialData?.currency || "AED",
+      exchangeRate: initialData?.exchangeRate || 1.0,
+      vatRate: initialData?.vatRate !== undefined ? initialData.vatRate : 5.0,
     },
   })
 
@@ -157,9 +163,14 @@ export function QuotationForm({
     name: "items",
   })
 
+  const watchedCurrency = useWatch({ control: form.control, name: "currency" }) || "AED"
+  const watchedVatRate = useWatch({ control: form.control, name: "vatRate" }) !== undefined ? useWatch({ control: form.control, name: "vatRate" }) : 5.0
+
   const subtotal = (watchedItems || []).reduce((acc, item) => acc + ((item?.qty || 0) * (item?.unitPrice || 0)), 0)
-  const vat = subtotal * 0.05
+  const vat = subtotal * ((watchedVatRate || 0) / 100)
   const total = subtotal + vat
+
+  const currencySymbol = watchedCurrency === "USD" ? "$" : watchedCurrency === "EUR" ? "€" : "AED"
 
   const [isSubmitting, setIsSubmitting] = React.useState(false)
 
@@ -201,6 +212,67 @@ export function QuotationForm({
   return (
     <Form {...form}>
       <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-10">
+
+        {/* CURRENCY & TAX CONFIGURATION BAR */}
+        <div className="bg-gradient-to-r from-slate-900 via-slate-800 to-slate-900 rounded-[2rem] p-6 text-white shadow-xl flex flex-col md:flex-row items-center justify-between gap-6 border border-slate-700/50">
+          <div className="flex items-center gap-4">
+            <div className="h-12 w-12 rounded-2xl bg-[#17686F] flex items-center justify-center font-black text-lg text-white shadow-lg shadow-[#17686F]/40">
+              {currencySymbol}
+            </div>
+            <div>
+              <h4 className="text-xs font-black uppercase tracking-[0.2em] text-emerald-400">Multi-Currency & VAT Setting</h4>
+              <p className="text-[11px] text-slate-300 font-medium">Select document currency and tax classification for local or international clients.</p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-4 w-full md:w-auto">
+            {/* CURRENCY SELECTOR */}
+            <FormField
+              control={form.control}
+              name="currency"
+              render={({ field }) => (
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">Currency</label>
+                  <select
+                    {...field}
+                    onChange={(e) => {
+                      field.onChange(e)
+                      const val = e.target.value
+                      if (val === "USD") form.setValue("exchangeRate", 3.6725)
+                      else if (val === "EUR") form.setValue("exchangeRate", 4.00)
+                      else form.setValue("exchangeRate", 1.0)
+                    }}
+                    className="h-11 px-4 bg-slate-800 border border-slate-600 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+                  >
+                    <option value="AED">AED - UAE Dirham (Base)</option>
+                    <option value="USD">USD ($) - US Dollar</option>
+                    <option value="EUR">EUR (€) - Euro</option>
+                  </select>
+                </div>
+              )}
+            />
+
+            {/* VAT RATE SELECTOR */}
+            <FormField
+              control={form.control}
+              name="vatRate"
+              render={({ field }) => (
+                <div className="space-y-1">
+                  <label className="text-[9px] font-black uppercase tracking-widest text-slate-400">VAT Treatment</label>
+                  <select
+                    value={field.value}
+                    onChange={(e) => field.onChange(parseFloat(e.target.value))}
+                    className="h-11 px-4 bg-slate-800 border border-slate-600 rounded-xl text-xs font-bold text-white focus:outline-none focus:border-emerald-400"
+                  >
+                    <option value={5.0}>5% Standard UAE VAT</option>
+                    <option value={0.0}>0% Zero-Rated / Overseas Export</option>
+                  </select>
+                </div>
+              )}
+            />
+          </div>
+        </div>
+
         <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-2xl" style={{ overflow: "visible" }}>
            {/* TABLE HEADER */}
            <div className="bg-[#F8F9FA]/80 px-10 py-5 border-b border-slate-50 flex items-center justify-between">
@@ -222,8 +294,8 @@ export function QuotationForm({
                     <th style={{ ...thStyle, width: "300px" }}>Item Description</th>
                     <th style={{ ...thStyle, textAlign: "center", width: "80px" }}>Unit</th>
                     <th style={{ ...thStyle, textAlign: "center", width: "90px" }}>Qty</th>
-                    <th style={{ ...thStyle, textAlign: "right", width: "150px" }}>Unit Price (AED)</th>
-                    <th style={{ ...thStyle, textAlign: "right", width: "160px", paddingRight: "40px" }}>Total</th>
+                    <th style={{ ...thStyle, textAlign: "right", width: "150px" }}>Unit Price ({currencySymbol})</th>
+                    <th style={{ ...thStyle, textAlign: "right", width: "160px", paddingRight: "40px" }}>Total ({currencySymbol})</th>
                     <th style={{ ...thStyle, width: "60px" }}></th>
                   </tr>
                 </thead>

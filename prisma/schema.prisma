@@ -157,6 +157,10 @@ model Quotation {
   validity      String?
   remarks       String?
 
+  currency      String?   @default("AED")
+  exchangeRate  Float?    @default(1.0)
+  vatRate       Float?    @default(5.0)
+
   jobOrders      JobOrder[]
   enquiry        Enquiry         @relation(fields: [enquiryId], references: [id], onDelete: Cascade)
   quotationItems QuotationItem[]

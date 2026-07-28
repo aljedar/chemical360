@@ -119,56 +119,72 @@ export function QuotationView({ quotation, settings }: QuotationViewProps) {
 
         {/* ITEMS TABLE */}
         <div>
-          <table className="w-full border-collapse border border-black text-[10px] text-center">
-            <thead>
-              <tr className="bg-[#17686F] text-white font-bold">
-                <th className="p-1 border border-black w-12">Item N°</th>
-                <th className="p-1 border border-black text-center">Item Description</th>
-                <th className="p-1 border border-black w-14">Unit</th>
-                <th className="p-1 border border-black w-24">Unit Price (AED)</th>
-                <th className="p-1 border border-black w-20">Quantity</th>
-                <th className="p-1 border border-black w-28">Amount (AED)</th>
-              </tr>
-            </thead>
-            <tbody>
-              {safeItems.map((item: any, idx: number) => (
-                <tr key={idx} className="bg-white text-black text-center font-normal">
-                  <td className="p-1 border border-black">{idx + 1}</td>
-                  <td className="p-1 border border-black text-center leading-tight">
-                    {item.name}
-                    {item.spec ? <span className="text-slate-500"> ({item.spec})</span> : null}
-                  </td>
-                  <td className="p-1 border border-black">{item.unit || "PCS"}</td>
-                  <td className="p-1 border border-black">{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                  <td className="p-1 border border-black">{(item.unitPrice * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-                </tr>
-              ))}
-              {/* SUMMARY ROWS */}
-              <tr className="font-bold">
-                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Subtotal Before Tax</td>
-                <td colSpan={1} className="p-1 border border-black text-center">{subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr className="font-bold">
-                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Tax (VAT 5%)</td>
-                <td colSpan={1} className="p-1 border border-black text-center">{vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              <tr className="font-bold">
-                <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Total Amount</td>
-                <td colSpan={1} className="p-1 border border-black text-center">{total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
-              </tr>
-              {/* WORDS */}
-              <tr className="bg-[#07292A] text-white font-bold">
-                <td colSpan={6} className="p-0 border border-black">
-                  <div className="flex w-full">
-                    <div style={{ width: "30%" }} className="border-r border-white p-1 flex items-center justify-center">Total in Words</div>
-                    <div style={{ width: "70%" }} className="p-1 flex items-center justify-center text-center">{totalInWords}</div>
-                  </div>
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          {(() => {
+            const currency = quotation.currency || "AED"
+            const currencyLabel = currency === "USD" ? "$" : currency === "EUR" ? "€" : "AED"
+            const vatRate = quotation.vatRate !== undefined && quotation.vatRate !== null ? quotation.vatRate : 5.0
+            const vatAmount = subtotal * (vatRate / 100)
+            const grandTotal = subtotal + vatAmount
+
+            return (
+              <table className="w-full border-collapse border border-black text-[10px] text-center">
+                <thead>
+                  <tr className="bg-[#17686F] text-white font-bold">
+                    <th className="p-1 border border-black w-12">Item N°</th>
+                    <th className="p-1 border border-black text-center">Item Description</th>
+                    <th className="p-1 border border-black w-14">Unit</th>
+                    <th className="p-1 border border-black w-24">Unit Price ({currencyLabel})</th>
+                    <th className="p-1 border border-black w-20">Quantity</th>
+                    <th className="p-1 border border-black w-28">Amount ({currencyLabel})</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {safeItems.map((item: any, idx: number) => (
+                    <tr key={idx} className="bg-white text-black text-center font-normal">
+                      <td className="p-1 border border-black">{idx + 1}</td>
+                      <td className="p-1 border border-black text-center leading-tight">
+                        {item.name}
+                        {item.spec ? <span className="text-slate-500"> ({item.spec})</span> : null}
+                      </td>
+                      <td className="p-1 border border-black">{item.unit || "PCS"}</td>
+                      <td className="p-1 border border-black">{item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="p-1 border border-black">{item.qty.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                      <td className="p-1 border border-black">{(item.unitPrice * item.qty).toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                    </tr>
+                  ))}
+                  {/* SUMMARY ROWS */}
+                  <tr className="font-bold">
+                    <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Subtotal Before Tax</td>
+                    <td colSpan={1} className="p-1 border border-black text-center">{currencyLabel} {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  </tr>
+                  <tr className="font-bold">
+                    <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Tax (VAT {vatRate}%)</td>
+                    <td colSpan={1} className="p-1 border border-black text-center">{currencyLabel} {vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  </tr>
+                  <tr className="font-bold">
+                    <td colSpan={5} className="bg-[#17686F] text-white p-1 border border-black text-center">Total Amount</td>
+                    <td colSpan={1} className="p-1 border border-black text-center">{currencyLabel} {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</td>
+                  </tr>
+                  <tr className="bg-[#07292A] text-white font-bold">
+                    <td colSpan={6} className="p-0 border border-black">
+                      <div className="flex w-full">
+                        <div style={{ width: "30%" }} className="border-r border-white p-1 flex items-center justify-center">Total in Words</div>
+                        <div style={{ width: "70%" }} className="p-1 flex items-center justify-center text-center">{totalInWords}</div>
+                      </div>
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            )
+          })()}
         </div>
+
+        {/* AED EQUIVALENT FOOTNOTE FOR INTERNATIONAL CURRENCIES */}
+        {quotation.currency && quotation.currency !== "AED" && (
+          <div className="text-[9px] font-bold text-slate-600 bg-slate-50 p-2 border border-slate-200 rounded text-center">
+            * Amounts shown in {quotation.currency} ({quotation.currency === "USD" ? "$" : "€"}). Local AED Equivalent: AED {(total * (quotation.exchangeRate || 1.0)).toLocaleString(undefined, { minimumFractionDigits: 2 })} (Exchange Rate: 1 {quotation.currency} = {quotation.exchangeRate} AED)
+          </div>
+        )}
 
 
 

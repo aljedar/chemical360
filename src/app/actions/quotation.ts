@@ -20,6 +20,9 @@ export async function createQuotation(data: {
   clientId?: string
   baseQuotationId?: string
   status?: string
+  currency?: string
+  exchangeRate?: number
+  vatRate?: number
   items: {
     itemCode: string
     name: string
@@ -173,7 +176,9 @@ export async function createQuotation(data: {
             deliveryTerms: data.deliveryTerms,
             leadTime: data.leadTime,
             validity: data.validity,
-            remarks: data.remarks,
+            currency: data.currency || "AED",
+            exchangeRate: data.exchangeRate || 1.0,
+            vatRate: data.vatRate !== undefined ? data.vatRate : 5.0,
             quotationItems: {
               create: data.items
             }
