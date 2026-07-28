@@ -110,6 +110,31 @@ export function CreatePOVendorBillDialog({ po, accounts }: CreatePOVendorBillDia
   const watchVat = form.watch("vatAmount")
 
   React.useEffect(() => {
+    if (open) {
+      const freshItems = po.items.map(item => ({
+        description: item.description || "PO Item",
+        quantity: Number(item.qty) || 1,
+        unitPrice: Number(item.unitCost) || 0,
+        total: Number(item.totalValue) || Number((item.qty * item.unitCost).toFixed(2))
+      }))
+
+      const calcSubtotal = freshItems.reduce((sum, item) => sum + (item.quantity * item.unitPrice), 0)
+      const calcVat = Number((calcSubtotal * 0.05).toFixed(2))
+
+      form.reset({
+        vendorName: po.supplierName,
+        billNumber: "",
+        date: new Date().toISOString().split('T')[0],
+        dueDate: "",
+        accountId: defaultAccountId,
+        notes: `Generated from Approved PO: ${po.poNumber}`,
+        vatAmount: calcVat,
+        items: freshItems.length > 0 ? freshItems : [{ description: "PO Items", quantity: 1, unitPrice: calcSubtotal, total: calcSubtotal }]
+      })
+    }
+  }, [open, po, defaultAccountId, form])
+
+  React.useEffect(() => {
     watchItems.forEach((item, index) => {
       const total = Number((item.quantity || 0) * (item.unitPrice || 0))
       if (item.total !== total) {
