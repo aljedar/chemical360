@@ -786,3 +786,19 @@ export async function createJobOrderFromQuotation(quotationId: string, checkpoin
   revalidatePath(`/dashboard/job-orders`)
   return { success: true }
 }
+
+export async function deleteQuotation(id: string) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
+
+  try {
+    await prisma.quotation.delete({
+      where: { id }
+    })
+    revalidatePath("/dashboard/quotations")
+    return { success: true }
+  } catch (error: any) {
+    console.error("Failed to delete quotation:", error)
+    return { success: false, message: error instanceof Error ? error.message : "Failed to delete quotation" }
+  }
+}

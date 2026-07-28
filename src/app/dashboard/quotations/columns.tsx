@@ -9,6 +9,7 @@ import { StatusChangeBadge } from "@/components/quotations/status-change-button"
 import { FinalStatusBadge } from "@/components/quotations/final-status-badge"
 import { ClientResponseBadge } from "@/components/quotations/client-response-badge"
 import { JobOrderButton } from "@/components/quotations/job-order-button"
+import { DeleteQuotationButton } from "@/components/quotations/delete-quotation-button"
 
 type QuotationRow = {
   id: string
@@ -20,6 +21,8 @@ type QuotationRow = {
   finalStatus: string
   clientResponse: string | null
   createdAt: Date
+  currency?: string | null
+  vatRate?: number | null
   jobOrders: { id: string, jobOrderNumber?: string | null }[]
   enquiry: {
     enquiryNumber: string
@@ -65,6 +68,7 @@ export const columns: ColumnDef<QuotationRow>[] = [
               <Link href={`/dashboard/quotations/new?enquiryId=${q.enquiryId}&version=${q.version + 1}&baseQuotationId=${q.id}`} title="Edit / Revise">
                 <Edit3 className="h-3.5 w-3.5 text-slate-400 hover:text-[#17686F] transition-colors cursor-pointer" />
               </Link>
+              <DeleteQuotationButton id={q.id} quotationNumber={displayQuotationNumber} />
             </div>
             {/* Enquiry ref link */}
             <div className="flex flex-col mt-1">
@@ -90,11 +94,13 @@ export const columns: ColumnDef<QuotationRow>[] = [
     header: "Value",
     cell: ({ row }) => {
       const q = row.original
+      const currency = q.currency || "AED"
+      const vatRate = q.vatRate !== undefined && q.vatRate !== null ? q.vatRate : 5.0
       const totalItems = q.quotationItems.reduce((acc: number, item: any) => acc + (item.qty * item.unitPrice), 0)
-      const grandTotal = totalItems * 1.05
+      const grandTotal = totalItems * (1 + vatRate / 100)
       return (
         <div className="flex flex-col py-1 whitespace-nowrap">
-          <span className="text-[9px] font-black text-[#17686F] opacity-60">AED</span>
+          <span className="text-[9px] font-black text-[#17686F] opacity-60">{currency}</span>
           <span className="text-[11px] font-black text-[#17686F]">
             {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>

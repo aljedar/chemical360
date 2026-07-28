@@ -115,7 +115,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
         <div>
           {(() => {
             const currency = po.currency || "AED"
-            const currencyLabel = currency === "USD" ? "$" : currency === "EUR" ? "€" : "AED"
+            const currencyLabel = currency // Formal code: USD, EUR, AED
             const vatRate = po.vatRate !== undefined && po.vatRate !== null ? po.vatRate : 5.0
             const vatAmount = subtotal * (vatRate / 100)
             const grandTotal = subtotal + vatAmount

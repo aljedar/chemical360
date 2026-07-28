@@ -96,11 +96,12 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     header: "Value",
     cell: ({ row }) => {
       const inv = row.original
+      const currency = (inv as any).currency || "AED"
       const grandTotal = inv.amount + inv.vatAmount
       
       return (
         <div className="flex flex-col py-1 whitespace-nowrap">
-          <span className="text-[9px] font-black text-[#17686F] opacity-60">AED</span>
+          <span className="text-[9px] font-black text-[#17686F] opacity-60">{currency}</span>
           <span className="text-[11px] font-black text-[#17686F]">
             {grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>

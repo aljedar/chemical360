@@ -121,7 +121,7 @@ export function QuotationView({ quotation, settings }: QuotationViewProps) {
         <div>
           {(() => {
             const currency = quotation.currency || "AED"
-            const currencyLabel = currency === "USD" ? "$" : currency === "EUR" ? "€" : "AED"
+            const currencyLabel = currency // Formal code: USD, EUR, AED
             const vatRate = quotation.vatRate !== undefined && quotation.vatRate !== null ? quotation.vatRate : 5.0
             const vatAmount = subtotal * (vatRate / 100)
             const grandTotal = subtotal + vatAmount

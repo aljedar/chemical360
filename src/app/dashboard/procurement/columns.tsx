@@ -137,13 +137,14 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
   },
   {
     accessorKey: "totalCost",
-    header: "Amount (AED)",
+    header: "Amount",
     cell: ({ row }) => {
       const amount = row.original.totalCost
+      const currency = (row.original as any).currency || "AED"
       return (
         <div className="flex items-center gap-2 py-1">
-          <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0">
-            <CreditCard className="h-4 w-4" />
+          <div className="h-8 w-8 rounded-lg bg-emerald-50 flex items-center justify-center text-emerald-600 border border-emerald-100 shrink-0 font-bold text-[9px]">
+            {currency}
           </div>
           <span className="font-black text-[14px] text-emerald-700 tracking-tight">
             {amount.toLocaleString('en-AE', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
