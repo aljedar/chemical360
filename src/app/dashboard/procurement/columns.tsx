@@ -10,6 +10,7 @@ import { DeletePODialog } from "@/components/procurement/delete-po-dialog"
 import * as React from "react"
 import { ViewGRNHistoryDialog } from "@/components/procurement/view-grn-history-dialog"
 import { PODownloadButton } from "@/components/procurement/po-download-button"
+import { JobOrderSlideDrawer } from "@/components/job-orders/job-order-drawer"
 
 export type PurchaseOrderRow = {
   id: string
@@ -20,6 +21,7 @@ export type PurchaseOrderRow = {
   deliveryStatus: string
   totalCost: number
   createdAt: Date
+  jobOrderId?: string
   grnNumber?: string
   supplier: {
     name: string | null
@@ -113,23 +115,29 @@ export const columns: ColumnDef<PurchaseOrderRow>[] = [
       const type = po.type
       const joId = po.jobOrder?.jobOrderNumber || (po.jobOrder?.id ? `JO-${po.jobOrder.id.slice(0, 8).toUpperCase()}` : "N/A")
       const clientName = po.jobOrder?.quotation?.enquiry?.client?.name || "N/A"
+      const realJoId = po.jobOrder?.id || po.jobOrderId
       
       return (
         <div className="flex flex-col gap-1.5 py-1">
-          <div className="flex items-center gap-2">
+          {type === "JOB_ORDER" && realJoId ? (
+            <JobOrderSlideDrawer jobOrderId={realJoId} displayNumber={joId} clientName={clientName}>
+              <div className="cursor-pointer group flex flex-col gap-1">
+                <Badge variant="outline" className="rounded-lg px-2.5 py-1 border-0 font-black text-[9px] tracking-widest uppercase bg-[#17686F]/10 text-[#17686F] group-hover:bg-[#17686F] group-hover:text-white transition-all shadow-sm">
+                  {joId}
+                </Badge>
+                <div className="flex items-center gap-1.5 opacity-70 group-hover:opacity-100 transition-opacity">
+                  <Link2 className="h-3 w-3 text-slate-400 group-hover:text-[#17686F]" />
+                  <span className="text-[11px] font-bold text-slate-500 group-hover:text-[#17686F] truncate max-w-[130px]">{clientName}</span>
+                </div>
+              </div>
+            </JobOrderSlideDrawer>
+          ) : (
             <Badge variant="outline" className={`rounded-lg px-2 py-0.5 border-0 font-black text-[9px] tracking-widest uppercase ${
-              type === "JOB_ORDER" ? "bg-[#17686F]/10 text-[#17686F]" :
               type === "MRO" ? "bg-amber-50 text-amber-600" :
               "bg-slate-50 text-slate-600"
             }`}>
-              {type === "JOB_ORDER" ? joId : type}
+              {type}
             </Badge>
-          </div>
-          {type === "JOB_ORDER" && (
-            <div className="flex items-center gap-2">
-              <Link2 className="h-3 w-3 text-slate-300" />
-              <span className="text-[11px] font-bold text-slate-400 truncate max-w-[120px]">{clientName}</span>
-            </div>
           )}
         </div>
       )
