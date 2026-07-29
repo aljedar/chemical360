@@ -72,16 +72,30 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
     },
   })
 
-  // Watch invoiceId to auto-fill amount
+  // Track previously auto-filled invoice ID to avoid resetting user's typed amount
+  const prevInvoiceIdRef = React.useRef<string>("")
   const selectedInvoiceId = form.watch("invoiceId")
+  const selectedPaymentMode = form.watch("paymentMode")
+
   React.useEffect(() => {
-    if (selectedInvoiceId) {
+    if (selectedInvoiceId && selectedInvoiceId !== prevInvoiceIdRef.current) {
+      prevInvoiceIdRef.current = selectedInvoiceId
       const inv = unpaidInvoices.find(i => i.id === selectedInvoiceId)
       if (inv) {
         form.setValue("amount", inv.amount - inv.amountPaid)
       }
     }
   }, [selectedInvoiceId, unpaidInvoices, form])
+
+  // Auto-route CHEQUE / PDC to PDC Received account if present in accounts
+  React.useEffect(() => {
+    if (selectedPaymentMode === "CHEQUE" || selectedPaymentMode === "PDC") {
+      const pdcAcc = accounts.find(a => a.name.toLowerCase().includes("pdc") || a.accountNumber.startsWith("1204"))
+      if (pdcAcc) {
+        form.setValue("accountId", pdcAcc.id)
+      }
+    }
+  }, [selectedPaymentMode, accounts, form])
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {

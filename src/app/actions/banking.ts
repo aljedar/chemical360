@@ -68,7 +68,7 @@ export async function getUnreconciledLines(accountId: string) {
       }
     },
     orderBy: {
-      journalEntry: { date: 'asc' }
+      journalEntry: { date: 'desc' }
     }
   });
 
