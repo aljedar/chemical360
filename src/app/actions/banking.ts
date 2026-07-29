@@ -26,7 +26,7 @@ export async function getBankAccounts(): Promise<BankAccountSummary[]> {
     }
   });
 
-  return accounts.map(acc => {
+  const summaries = accounts.map(acc => {
     // Calculate total balance: Since it's an Asset, Balance = Debit - Credit
     const balance = acc.journalLines.reduce((sum, line) => {
       if (line.journalEntry.status !== "POSTED") return sum;
@@ -42,6 +42,14 @@ export async function getBankAccounts(): Promise<BankAccountSummary[]> {
       balance,
       unreconciledCount
     };
+  });
+
+  // Sort accounts so those requiring reconciliation appear FIRST at the top
+  return summaries.sort((a, b) => {
+    if (b.unreconciledCount !== a.unreconciledCount) {
+      return b.unreconciledCount - a.unreconciledCount; // higher unreconciled items first
+    }
+    return a.accountNumber.localeCompare(b.accountNumber);
   });
 }
 
