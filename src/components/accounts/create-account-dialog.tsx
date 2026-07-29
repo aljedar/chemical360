@@ -373,101 +373,107 @@ export function CreateAccountDialog({
                       <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">CRM Link / Details</h3>
                     </div>
 
-                    <FormField
-                      control={form.control as any}
-                      name="crmClientId"
-                      render={({ field }) => (
-                        <FormItem className="col-span-1">
-                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                            Link to Existing Client (Optional)
-                          </FormLabel>
-                          <Select 
-                            onValueChange={(val) => {
-                              const actualVal = val === "new" ? "" : val;
-                              field.onChange(actualVal);
-                              if (actualVal) {
-                                form.setValue("crmSupplierId", "");
-                                const match = clients.find(item => item.id === actualVal);
-                                if (match) {
-                                  form.setValue("name", match.name);
-                                  form.setValue("email", match.email || "");
-                                  form.setValue("phone", match.phone || "");
-                                  form.setValue("address", match.address || "");
+                    {(isDebtorCategory || (!isDebtorCategory && !isCreditorCategory)) && (
+                      <FormField
+                        control={form.control as any}
+                        name="crmClientId"
+                        render={({ field }) => (
+                          <FormItem className={isCreditorCategory ? "hidden" : "col-span-2 md:col-span-1"}>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                              Link to Existing Client (Optional)
+                            </FormLabel>
+                            <Select 
+                              onValueChange={(val) => {
+                                const actualVal = val === "new" ? "" : val;
+                                field.onChange(actualVal);
+                                if (actualVal) {
+                                  form.setValue("crmSupplierId", "");
+                                  const match = clients.find(item => item.id === actualVal);
+                                  if (match) {
+                                    form.setValue("name", match.name);
+                                    form.setValue("email", match.email || "");
+                                    form.setValue("phone", match.phone || "");
+                                    form.setValue("address", match.address || "");
+                                  }
+                                } else {
+                                  form.setValue("name", "");
+                                  form.setValue("email", "");
+                                  form.setValue("phone", "");
+                                  form.setValue("address", "");
                                 }
-                              } else {
-                                form.setValue("name", "");
-                                form.setValue("email", "");
-                                form.setValue("phone", "");
-                                form.setValue("address", "");
-                              }
-                            }} 
-                            value={field.value || "new"}
-                          >
-                            <FormControl>
-                              <SelectTrigger className={inputStyle}>
-                                <SelectValue placeholder="Select Client..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="rounded-xl border border-slate-100 bg-white shadow-xl max-h-[250px] overflow-y-auto">
-                              <SelectItem value="new" className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">-- Select Client --</SelectItem>
-                              {availableClients.map((item) => (
-                                <SelectItem key={item.id} value={item.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
-                                  {item.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormItem>
-                      )}
-                    />
+                              }} 
+                              value={field.value || "new"}
+                            >
+                              <FormControl>
+                                <SelectTrigger className={inputStyle}>
+                                  <SelectValue placeholder="Select Client..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="rounded-xl border border-slate-100 bg-white shadow-xl max-h-[250px] overflow-y-auto">
+                                <SelectItem value="new" className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">-- Select Client --</SelectItem>
+                                {availableClients.map((item) => (
+                                  <SelectItem key={item.id} value={item.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
+                                    {item.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </FormItem>
+                        )}
+                      />
+                    )}
 
-                    <FormField
-                      control={form.control as any}
-                      name="crmSupplierId"
-                      render={({ field }) => (
-                        <FormItem className="col-span-1">
-                          <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
-                            Link to Existing Vendor (Optional)
-                          </FormLabel>
-                          <Select 
-                            onValueChange={(val) => {
-                              const actualVal = val === "new" ? "" : val;
-                              field.onChange(actualVal);
-                              if (actualVal) {
-                                form.setValue("crmClientId", "");
-                                const match = suppliers.find(item => item.id === actualVal);
-                                if (match) {
-                                  form.setValue("name", match.name);
-                                  form.setValue("email", match.email || "");
-                                  form.setValue("phone", match.phone || "");
-                                  form.setValue("address", match.address || "");
+                    {(isCreditorCategory || (!isDebtorCategory && !isCreditorCategory)) && (
+                      <FormField
+                        control={form.control as any}
+                        name="crmSupplierId"
+                        render={({ field }) => (
+                          <FormItem className={isDebtorCategory ? "hidden" : "col-span-2 md:col-span-1"}>
+                            <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">
+                              Link to Existing Vendor (Optional)
+                            </FormLabel>
+                            <Select 
+                              onValueChange={(val) => {
+                                const actualVal = val === "new" ? "" : val;
+                                field.onChange(actualVal);
+                                if (actualVal) {
+                                  form.setValue("crmClientId", "");
+                                  const match = suppliers.find(item => item.id === actualVal);
+                                  if (match) {
+                                    form.setValue("name", match.name);
+                                    form.setValue("email", match.email || "");
+                                    form.setValue("phone", match.phone || "");
+                                    form.setValue("address", match.address || "");
+                                  }
+                                } else {
+                                  form.setValue("name", "");
+                                  form.setValue("email", "");
+                                  form.setValue("phone", "");
+                                  form.setValue("address", "");
                                 }
-                              } else {
-                                form.setValue("name", "");
-                                form.setValue("email", "");
-                                form.setValue("phone", "");
-                                form.setValue("address", "");
-                              }
-                            }} 
-                            value={field.value || "new"}
-                          >
-                            <FormControl>
-                              <SelectTrigger className={inputStyle}>
-                                <SelectValue placeholder="Select Vendor..." />
-                              </SelectTrigger>
-                            </FormControl>
-                            <SelectContent className="rounded-xl border border-slate-100 bg-white shadow-xl max-h-[250px] overflow-y-auto">
-                              <SelectItem value="new" className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">-- Select Vendor --</SelectItem>
-                              {availableSuppliers.map((item) => (
-                                <SelectItem key={item.id} value={item.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
-                                  {item.name}
-                                </SelectItem>
-                              ))}
-                            </SelectContent>
-                          </Select>
-                        </FormItem>
-                      )}
-                    />
+                              }} 
+                              value={field.value || "new"}
+                            >
+                              <FormControl>
+                                <SelectTrigger className={inputStyle}>
+                                  <SelectValue placeholder="Select Vendor..." />
+                                </SelectTrigger>
+                              </FormControl>
+                              <SelectContent className="rounded-xl border border-slate-100 bg-white shadow-xl max-h-[250px] overflow-y-auto">
+                                <SelectItem value="new" className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">-- Select Vendor --</SelectItem>
+                                {availableSuppliers.map((item) => (
+                                  <SelectItem key={item.id} value={item.id} className="font-bold text-xs cursor-pointer focus:bg-[#17686F]/5 focus:text-[#17686F]">
+                                    {item.name}
+                                  </SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
+                          </FormItem>
+                        )}
+                      />
+                    )}
+                  </>
+                )}
                     
                     <FormField
                       control={form.control as any}
@@ -516,8 +522,6 @@ export function CreateAccountDialog({
                         </FormItem>
                       )}
                     />
-                  </>
-                )}
               </div>
 
               <div className="pt-4 flex justify-end gap-4">
