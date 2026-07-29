@@ -57,6 +57,7 @@ export function CreateJournalDialog({
   invoices = [],
   bills = [],
   initialData,
+  isDuplicate = false,
   triggerButton,
   onSuccess,
   open: controlledOpen,
@@ -68,6 +69,7 @@ export function CreateJournalDialog({
   invoices?: { id: string, invoiceNumber: string, amount: number, amountPaid: number, clientName: string | null }[],
   bills?: { id: string, billNumber: string, amount: number, amountPaid: number, vendorName: string | null }[],
   initialData?: any,
+  isDuplicate?: boolean,
   triggerButton?: React.ReactNode,
   onSuccess?: () => void,
   open?: boolean,
@@ -87,7 +89,7 @@ export function CreateJournalDialog({
     resolver: zodResolver(formSchema),
     defaultValues: initialData ? {
       date: initialData.date ? new Date(initialData.date).toISOString().split('T')[0] : new Date().toISOString().split('T')[0],
-      reference: initialData.reference || "",
+      reference: isDuplicate ? "" : (initialData.reference || ""),
       description: initialData.description || "",
       lines: initialData.lines.map((l: any) => ({
         accountId: l.accountId || "",
@@ -154,7 +156,7 @@ const safeFormatDate = (val: any) => {
         isResetRef.current = resetKey;
         if (initialData) {
           form.reset({
-            date: safeFormatDate(initialData.date),
+            date: isDuplicate ? safeFormatDate(new Date()) : safeFormatDate(initialData.date),
             reference: initialData.reference || "",
             description: initialData.description || "",
             lines: (initialData.lines || []).map((l: any) => {
@@ -244,7 +246,7 @@ const safeFormatDate = (val: any) => {
 
     try {
       let res;
-      if (initialData?.id) {
+      if (initialData?.id && !isDuplicate) {
         res = await updateJournalEntry(initialData.id, {
           date: new Date(values.date),
           reference: values.reference || undefined,
@@ -265,7 +267,7 @@ const safeFormatDate = (val: any) => {
         return
       }
 
-      toast.success(initialData?.id ? "Journal Entry updated successfully" : "Journal Entry posted successfully")
+      toast.success(initialData?.id && !isDuplicate ? "Journal Entry updated successfully" : isDuplicate ? "Journal Entry duplicated & posted successfully" : "Journal Entry posted successfully")
       setOpen(false)
       form.reset()
       if (onSuccess) onSuccess()

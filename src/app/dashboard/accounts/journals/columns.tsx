@@ -2,7 +2,7 @@
 
 import { useState } from "react"
 import { ColumnDef } from "@tanstack/react-table"
-import { FileText, AlignLeft, Calendar, Hash, Tag, Activity, Trash2, Loader2, RotateCcw, Edit2 } from "lucide-react"
+import { FileText, AlignLeft, Calendar, Hash, Tag, Activity, Trash2, Loader2, RotateCcw, Edit2, Copy } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { toast } from "sonner"
 import { deleteJournalEntry, reverseJournalEntry } from "@/app/actions/accounting"
@@ -238,6 +238,26 @@ function JournalActions({ id, status, options, initialData, onEdit }: { id: stri
 
   return (
     <div className="flex items-center justify-end gap-2">
+      <CreateJournalDialog 
+        accounts={options.accounts}
+        clients={options.clients}
+        suppliers={options.suppliers}
+        invoices={options.invoices}
+        bills={options.bills}
+        initialData={initialData}
+        isDuplicate={true}
+        triggerButton={
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            title="Duplicate Entry"
+            className="h-8 w-8 text-emerald-600 hover:text-emerald-700 hover:bg-emerald-50 transition-colors"
+          >
+            <Copy className="h-4 w-4" />
+          </Button>
+        }
+      />
       {onEdit ? (
         <Button
           type="button"

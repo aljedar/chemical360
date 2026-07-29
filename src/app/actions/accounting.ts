@@ -564,6 +564,16 @@ export async function createJournalEntry(data: {
     // 1a. Validate lines (shared validator — same rules as auto-journal functions)
     validateJournalLines(data.lines);
 
+    // 1b. Validate Duplicate Reference Number if provided
+    if (data.reference && data.reference.trim() !== "") {
+      const existingRef = await db.journalEntry.findFirst({
+        where: { reference: data.reference.trim() }
+      });
+      if (existingRef) {
+        throw new Error(`Reference number '${data.reference.trim()}' already exists. Please use a unique reference number.`);
+      }
+    }
+
     const totalDebit  = data.lines.reduce((sum, l) => sum + l.debit,  0);
     const totalCredit = data.lines.reduce((sum, l) => sum + l.credit, 0);
 
