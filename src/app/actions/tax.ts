@@ -77,20 +77,21 @@ export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): P
     const accountName = line.account.name.toUpperCase()
     const accNo       = line.account.accountNumber
     const lineDesc    = (line.description ?? "").toUpperCase()
+    const sourceType  = line.journalEntry.sourceType
 
-    const isVatPayable    = accountName.includes("VAT PAYABLE") || accountName.includes("OUTPUT VAT")
-    const isVatReceivable = accountName.includes("VAT RECEIVABLE") || accountName.includes("INPUT VAT")
-    // Fallback: bill journal line with "VAT" in description = Input VAT even if CoA account has no "VAT" in name
-    const isBillVatLine   = (line.billId != null || line.journalEntry.sourceType === "BILL") &&
+    const isVatPayable    = accNo === "29090001" || accountName.includes("VAT PAYABLE") || accountName.includes("OUTPUT VAT") || accountName.includes("VAT SALES")
+    const isVatReceivable = accNo === "29090005" || accNo === "29090004" || accountName.includes("VAT RECEIVABLE") || accountName.includes("INPUT VAT") || accountName.includes("VAT PURCHASE") || accountName.includes("VAT EXPENSE")
+    
+    const isBillVatLine   = (line.billId != null || sourceType === "BILL") &&
                              line.debit > 0 &&
                              (lineDesc.includes("VAT") || accountName.includes("VAT"))
-    const isVatAny        = accountName.includes("VAT") || accNo === "29090001" || accNo === "2100"
+
     const isRevenue       = accNo.startsWith("4")
-    const isExpense       = accNo.startsWith("5") || accNo.startsWith("6")
+    const isExpense       = (accNo.startsWith("5") || accNo.startsWith("6")) && sourceType !== "INVOICE"
 
     // Resolve billId / invoiceId — use line FK first, fall back to journalEntry.sourceId
-    const resolvedInvoiceId = line.invoiceId ?? (line.journalEntry.sourceType === "INVOICE" ? line.journalEntry.sourceId : null)
-    const resolvedBillId    = line.billId    ?? (line.journalEntry.sourceType === "BILL"    ? line.journalEntry.sourceId : null)
+    const resolvedInvoiceId = line.invoiceId ?? (sourceType === "INVOICE" ? line.journalEntry.sourceId : null)
+    const resolvedBillId    = line.billId    ?? (sourceType === "BILL"    ? line.journalEntry.sourceId : null)
 
     const getMapEntry = (map: Map<string, VATLine>) => {
       if (!map.has(line.journalEntry.id)) {
@@ -101,7 +102,7 @@ export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): P
           description:    line.description,
           baseAmount:     0,
           vatAmount:      0,
-          sourceType:     line.journalEntry.sourceType,
+          sourceType:     sourceType,
           invoiceId:      resolvedInvoiceId,
           invoiceNumber:  line.invoice?.invoiceNumber ?? null,
           billId:         resolvedBillId,
@@ -111,20 +112,16 @@ export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): P
       return map.get(line.journalEntry.id)!
     }
 
-    // ── Output VAT (Sales): credit side of VAT Payable account ───────────────
-    if ((isVatPayable || (!isVatReceivable && !isBillVatLine && isVatAny)) && line.credit > 0) {
+    // ── Output VAT (Sales): credit side of VAT Output / Sales accounts ────────
+    if ((isVatPayable || sourceType === "INVOICE") && line.credit > 0 && (accNo.startsWith("2909") || accountName.includes("VAT"))) {
       salesVat += line.credit
       getMapEntry(outputMap).vatAmount += line.credit
     }
 
-    // ── Input VAT (Purchases): debit VAT Receivable OR any bill debit with "VAT" ─
-    if ((isVatReceivable && line.debit > 0) || isBillVatLine) {
-      // Avoid double-counting if already captured by isVatReceivable
-      const alreadyCounted = isVatReceivable && isBillVatLine
-      if (!alreadyCounted || isVatReceivable) {
-        purchasesVat += line.debit
-        getMapEntry(inputMap).vatAmount += line.debit
-      }
+    // ── Input VAT (Purchases): debit side of VAT Purchase / Expense accounts ─
+    if ((isVatReceivable || isBillVatLine) && line.debit > 0) {
+      purchasesVat += line.debit
+      getMapEntry(inputMap).vatAmount += line.debit
     }
 
     // ── Revenue totals (sales base excl. VAT) ────────────────────────────────
@@ -139,7 +136,7 @@ export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): P
       }
     }
 
-    // ── Expense / purchase base amount ────────────────────────────────────────
+    // ── Expense / purchase base amount (Excludes Sales Invoice COGS lines) ───
     if (isExpense) {
       if (line.debit  > 0) {
         purchasesAmount += line.debit
