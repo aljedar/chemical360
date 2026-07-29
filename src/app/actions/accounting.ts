@@ -405,7 +405,7 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
   // ── Create POSTED journal with exactly 5 lines ────────────────────────────
   const entry = await prisma.journalEntry.create({
     data: {
-      date:        new Date(),
+      date:        invoice.issuedAt || new Date(),
       description: `Sales Invoice: ${invoice.invoiceNumber}`,
       reference:   invoice.invoiceNumber,
       status:      "POSTED",
