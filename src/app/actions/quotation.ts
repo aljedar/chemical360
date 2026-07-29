@@ -443,7 +443,7 @@ export async function approveQuotation(quotationId: string, comments?: string, a
     const totalQuotationPrice = fullQuotation.quotationItems.reduce((acc, item) => acc + (item.unitPrice * item.qty), 0)
 
     // 5. Auto-generate Proforma Invoice
-    const invoiceNumber = "PI-" + Date.now().toString().slice(-6)
+    const invoiceNumber = await getNextSequenceValue("PROFORMA_INVOICE")
     const vatAmount = totalQuotationPrice * 0.05 // Assuming 5% standard VAT
 
     const invoice = await tx.invoice.create({

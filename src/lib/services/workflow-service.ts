@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/prisma"
 import { logActivity } from "./audit-service"
+import { getNextSequenceValue } from "@/lib/sequences"
 
 export async function approveQuotation(quotationId: string, approvedBy: string) {
   // 1. Fetch Quotation
@@ -65,7 +66,7 @@ export async function approveQuotation(quotationId: string, approvedBy: string) 
   })
 
   // 4. Auto-generate Proforma Invoice
-  const invoiceNumber = "PI-" + Date.now().toString().slice(-6)
+  const invoiceNumber = await getNextSequenceValue("PROFORMA_INVOICE")
   const vatAmount = totalQuotationPrice * 0.05 // Assuming 5% standard VAT
 
   const invoice = await prisma.invoice.create({
