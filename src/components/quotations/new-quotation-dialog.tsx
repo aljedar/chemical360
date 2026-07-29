@@ -118,7 +118,7 @@ function SuggestionDropdown({
   )
 }
 
-export function NewQuotationDialog({ quotations = [], enquiries = [], itemMasters = [], users = [], customTrigger, loggedInUser = "", clients = [] }: { quotations?: Quotation[], enquiries?: any[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null, lastName?: string | null }[], customTrigger?: React.ReactNode, loggedInUser?: string, clients?: { id: string, name: string, clientCode: string | null }[] }) {
+export function NewQuotationDialog({ quotations = [], enquiries = [], itemMasters = [], users = [], customTrigger, loggedInUser = "", clients = [] }: { quotations?: Quotation[], enquiries?: any[], itemMasters?: ItemMaster[], users?: { id: string, name: string | null, lastName?: string | null }[], customTrigger?: React.ReactNode, loggedInUser?: string, clients?: { id: string, name: string, clientCode: string | null, country?: string | null }[] }) {
   const [open, setOpen] = React.useState(false)
   const [activeSuggestion, setActiveSuggestion] = React.useState<{index: number, type: 'code' | 'name' | 'drawing'} | null>(null)
   const router = useRouter()
@@ -339,7 +339,26 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
                         render={({ field }) => (
                           <FormItem className="space-y-1">
                             <FormLabel className="text-[10px] font-black uppercase tracking-widest text-slate-400 ml-1">Client</FormLabel>
-                            <Select onValueChange={field.onChange} defaultValue={field.value}>
+                            <Select 
+                              onValueChange={(val) => {
+                                field.onChange(val)
+                                const selectedClient = clients?.find(c => c.id === val)
+                                if (selectedClient) {
+                                  const country = (selectedClient.country || "").trim().toLowerCase()
+                                  const isUAE = country === "united arab emirates" || country === "uae" || country === "u.a.e." || country === "dubai" || country === "abu dhabi"
+                                  if (isUAE) {
+                                    form.setValue("currency", "AED")
+                                    form.setValue("exchangeRate", 1.0)
+                                    form.setValue("vatRate", 5.0)
+                                  } else {
+                                    form.setValue("currency", "USD")
+                                    form.setValue("exchangeRate", 3.6725)
+                                    form.setValue("vatRate", 0.0)
+                                  }
+                                }
+                              }} 
+                              defaultValue={field.value}
+                            >
                               <FormControl>
                                 <SelectTrigger className={inputStyle}>
                                   <SelectValue placeholder="SELECT CLIENT...">
@@ -364,7 +383,7 @@ export function NewQuotationDialog({ quotations = [], enquiries = [], itemMaster
                                     <div className="flex flex-col">
                                       <span className="text-[11px] font-black text-[#1D3534]">{client.name}</span>
                                       <span className="text-[9px] font-bold text-[#17686F] uppercase tracking-wider">
-                                        {client.clientCode || "NO CODE"}
+                                        {client.clientCode || "NO CODE"} {client.country ? `(${client.country})` : ""}
                                       </span>
                                     </div>
                                   </SelectItem>

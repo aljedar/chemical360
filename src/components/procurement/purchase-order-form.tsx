@@ -344,6 +344,17 @@ export function PurchaseOrderForm({
                                 value={s.name}
                                 onSelect={() => {
                                   form.setValue("supplierId", s.id)
+                                  const country = (s.country || "").trim().toLowerCase()
+                                  const isUAE = country === "united arab emirates" || country === "uae" || country === "u.a.e." || country === "dubai" || country === "abu dhabi"
+                                  if (isUAE) {
+                                    form.setValue("currency", "AED")
+                                    form.setValue("exchangeRate", 1.0)
+                                    form.setValue("vatRate", 5.0)
+                                  } else {
+                                    form.setValue("currency", "USD")
+                                    form.setValue("exchangeRate", 3.6725)
+                                    form.setValue("vatRate", 0.0)
+                                  }
                                   setSupplierSearchOpen(false)
                                 }}
                                 className="p-4 flex items-center justify-between cursor-pointer hover:bg-[#17686F]/5 aria-selected:bg-[#17686F]/5 transition-colors"

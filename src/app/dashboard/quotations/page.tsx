@@ -46,7 +46,7 @@ export default async function QuotationsPage() {
     }),
     prisma.client.findMany({
       orderBy: { name: 'asc' },
-      select: { id: true, name: true, clientCode: true }
+      select: { id: true, name: true, clientCode: true, country: true }
     })
   ])
 
