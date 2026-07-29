@@ -806,8 +806,6 @@ export async function generateVendorBillJournalEntry(billId: string) {
   // VAT Purchase (Input VAT) — using dedicated 29090005 (VAT PURCHASE / INPUT REC) account
   const vatPurchaseAcc = await prisma.ledgerAccount.findUnique({
     where: { accountNumber: '29090005' }
-  }) || await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: { startsWith: '1208' }, type: 'ASSET', isActive: true, parentId: { not: null } }
   });
   const apAcc = await prisma.ledgerAccount.findFirst({
     where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
