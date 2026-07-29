@@ -12,6 +12,7 @@ import { StatusChangeBadge } from "@/components/quotations/status-change-button"
 import { QuotationWorkflowActions } from "@/components/quotations/quotation-workflow-actions"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { Button } from "@/components/ui/button"
 import { ProformaInvoiceDialog } from "@/components/quotations/proforma-invoice-dialog"
 import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 
@@ -28,16 +29,17 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
   if (!quotation) notFound()
 
   const items = quotation.quotationItems
+  const currency = (quotation as any).currency || "AED"
+  const vatRate = (quotation as any).vatRate !== undefined && (quotation as any).vatRate !== null ? (quotation as any).vatRate : 5.0
   const subtotal = items.reduce((acc: number, item: any) => acc + (item.qty * item.unitPrice), 0)
-  const vat = subtotal * 0.05
+  const vat = subtotal * (vatRate / 100)
   const total = subtotal + vat
 
   const status = quotation.status
 
   const session = await getServerSession(authOptions)
   const isAdmin = (session?.user as any)?.role === "ADMIN"
-  const isEditor = (session?.user as any)?.role === "ADMIN" || (session?.user as any)?.role === "MANAGER" || (session?.user as any)?.role === "ESTIMATOR"
-
+  
   const admins = await prisma.user.findMany({
     where: { role: "ADMIN" },
     select: { id: true, name: true, email: true }
@@ -58,31 +60,42 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
                Quotation Audit
             </h1>
              <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-1">
-                Protocol: 
-                <Link href={`/dashboard/enquiries/${quotation.enquiry.id}`} className="text-slate-600 ml-1 hover:text-[#17686F] underline decoration-slate-300 hover:decoration-[#17686F] transition-all">
-                  {quotation.enquiry.description === "Auto-generated for Direct Quotation" ? "DIRECT QUOTE" : quotation.enquiry.enquiryNumber}
-                </Link> 
-                <span className="ml-1">{"//"} REV{Math.max(0, quotation.version - 1)}</span>
+               PROTOCOL: <span className="text-[#17686F] font-black">{quotation.enquiry.description === "Auto-generated for Direct Quotation" ? "DIRECT QUOTE" : quotation.enquiry.enquiryNumber}</span> // REV{Math.max(0, quotation.version - 1)}
              </p>
           </div>
         </div>
 
-        <div className="flex items-center gap-4">
-          <ProformaInvoiceDialog quotation={quotation} admins={admins} />
-          <StatusChangeBadge currentStatus={quotation.status} />
-          {/* <PDFViewButton quotation={quotation} /> */}
-          <PDFDownloadButton quotation={quotation} client={quotation.enquiry.client} items={items} />
+        <div className="flex items-center gap-3">
+           {status === "APPROVED" && (
+             <Button asChild className="rounded-2xl bg-slate-100 hover:bg-slate-200 text-[#1D3534] font-bold text-xs px-6 h-12 shadow-sm border border-slate-200/60 transition-all">
+                <Link href={`/dashboard/invoices`}>
+                   <FileText className="h-4 w-4 mr-2 text-[#17686F]" /> Issue Proforma
+                </Link>
+             </Button>
+           )}
+
+           <div className="scale-90 origin-right">
+             <StatusChangeBadge currentStatus={quotation.status} />
+           </div>
+
+           <Button asChild className="rounded-2xl bg-[#1D3534] hover:bg-[#17686F] text-white font-bold text-xs px-6 h-12 shadow-xl shadow-[#1D3534]/10 transition-all">
+              <Link href={`/dashboard/quotations/${quotation.id}/pdf`} target="_blank">
+                 <FileText className="h-4 w-4 mr-2" /> Download Quotation (PDF)
+              </Link>
+           </Button>
         </div>
       </div>
 
-      {/* Main Content */}
-      <div className="grid gap-8 md:grid-cols-3">
-        {/* Line Items */}
-        <div className="md:col-span-2 space-y-8">
-          <Card className="rounded-[2rem] border-0 shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
-            <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-8 px-10">
-              <CardTitle className="text-[11px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
-                <FileText className="h-4 w-4 text-[#17686F]" /> Inventory Manifest · {items.length} Units
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-10">
+        
+        {/* Left Column (Items & Terms) */}
+        <div className="lg:col-span-2 space-y-10">
+          {/* Inventory Manifest */}
+          <Card className="rounded-[2.5rem] border-0 shadow-xl shadow-slate-200/50 bg-white overflow-hidden">
+            <CardHeader className="border-b border-slate-50 bg-[#F8F9FA]/50 py-6 px-10">
+              <CardTitle className="text-[10px] font-black uppercase tracking-[0.3em] text-slate-400 flex items-center gap-4">
+                <FileText className="h-4 w-4 text-[#17686F]" /> Inventory Manifest • {items.length} Units
               </CardTitle>
             </CardHeader>
             <CardContent className="p-0">
@@ -92,8 +105,8 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
                     <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 pl-10">Registry Code</TableHead>
                     <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16">Description</TableHead>
                     <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 text-right">Qty</TableHead>
-                    <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 text-right">Unit Price</TableHead>
-                    <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 text-right pr-10">Total Delta</TableHead>
+                    <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 text-right">Unit Price ({currency})</TableHead>
+                    <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-[0.2em] h-16 text-right pr-10">Total ({currency})</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -105,8 +118,8 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
                         {item.spec && <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-1">{item.spec}</p>}
                       </TableCell>
                       <TableCell className="text-right text-[12px] font-bold text-slate-500">{item.qty}</TableCell>
-                      <TableCell className="text-right text-[12px] font-bold text-slate-500">AED {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
-                      <TableCell className="text-right text-[13px] font-black text-[#1D3534] pr-10">AED {(item.qty * item.unitPrice).toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                      <TableCell className="text-right text-[12px] font-bold text-slate-500">{currency} {item.unitPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
+                      <TableCell className="text-right text-[13px] font-black text-[#1D3534] pr-10">{currency} {(item.qty * item.unitPrice).toLocaleString(undefined, { minimumFractionDigits: 2 })}</TableCell>
                     </TableRow>
                   ))}
                 </TableBody>
@@ -117,16 +130,16 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
                 <div className="w-80 space-y-4">
                   <div className="flex justify-between text-[10px] text-slate-400 font-black uppercase tracking-widest">
                     <span>Subtotal Protocol</span>
-                    <span className="text-slate-600 font-bold">AED {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    <span className="text-slate-600 font-bold">{currency} {subtotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="flex justify-between text-[10px] text-slate-400 font-black uppercase tracking-widest">
-                    <span>VAT (5% Standard)</span>
-                    <span className="text-slate-600 font-bold">AED {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    <span>VAT ({vatRate}% {vatRate === 0 ? "Overseas/Export" : "Standard"})</span>
+                    <span className="text-slate-600 font-bold">{currency} {vat.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                   <div className="h-px bg-slate-200 my-4" />
                   <div className="flex justify-between items-center bg-[#1D3534] rounded-2xl text-white p-6 shadow-xl shadow-[#1D3534]/20">
                     <span className="text-[11px] uppercase tracking-[0.3em] font-black text-[#17686F]">Total Value</span>
-                    <span className="text-2xl font-black tracking-tighter text-white">AED {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                    <span className="text-2xl font-black tracking-tighter text-white">{currency} {total.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                   </div>
                 </div>
               </div>
