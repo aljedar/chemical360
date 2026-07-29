@@ -803,10 +803,11 @@ export async function generateVendorBillJournalEntry(billId: string) {
     where: { accountNumber: { startsWith: '1250' }, type: 'ASSET', isActive: true, parentId: { not: null } },
     orderBy: { accountNumber: 'asc' }                      // first child under INVENTORY group
   });
-  // VAT Receivable (Input VAT) — using dedicated 1208x account
-  const vatReceivableAcc = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: { startsWith: '1208' }, type: 'ASSET', isActive: true, parentId: { not: null } },
-    orderBy: { accountNumber: 'asc' }
+  // VAT Purchase (Input VAT) — using dedicated 29090005 (VAT PURCHASE / INPUT REC) account
+  const vatPurchaseAcc = await prisma.ledgerAccount.findUnique({
+    where: { accountNumber: '29090005' }
+  }) || await prisma.ledgerAccount.findFirst({
+    where: { accountNumber: { startsWith: '1208' }, type: 'ASSET', isActive: true, parentId: { not: null } }
   });
   const apAcc = await prisma.ledgerAccount.findFirst({
     where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
@@ -855,10 +856,9 @@ export async function generateVendorBillJournalEntry(billId: string) {
             description: `Inventory — ${bill.billNumber} (${bill.vendorName})`,
             billId:      bill.id,
           },
-          // Line 2 — DR VAT Receivable (input tax)
-          // Falls back to Inventory account if VAT Receivable not in CoA
+          // Line 2 — DR VAT Purchase (input tax)
           {
-            accountId:   (vatReceivableAcc ?? inventoryAcc).id,
+            accountId:   (vatPurchaseAcc ?? inventoryAcc).id,
             debit:       vatAmount,
             credit:      0,
             description: `VAT Input — ${bill.billNumber}`,
