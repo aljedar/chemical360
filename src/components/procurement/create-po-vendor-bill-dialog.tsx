@@ -109,8 +109,8 @@ export function CreatePOVendorBillDialog({ po, accounts }: CreatePOVendorBillDia
   const watchItems = form.watch("items")
   const watchVat = form.watch("vatAmount")
 
-  React.useEffect(() => {
-    if (open) {
+  const handleOpenChange = (isOpen: boolean) => {
+    if (isOpen) {
       const freshItems = po.items.map(item => ({
         description: item.description || "PO Item",
         quantity: Number(item.qty) || 1,
@@ -132,7 +132,8 @@ export function CreatePOVendorBillDialog({ po, accounts }: CreatePOVendorBillDia
         items: freshItems.length > 0 ? freshItems : [{ description: "PO Items", quantity: 1, unitPrice: calcSubtotal, total: calcSubtotal }]
       })
     }
-  }, [open, po, defaultAccountId, form])
+    setOpen(isOpen)
+  }
 
   React.useEffect(() => {
     watchItems.forEach((item, index) => {
@@ -175,7 +176,7 @@ export function CreatePOVendorBillDialog({ po, accounts }: CreatePOVendorBillDia
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
         <Button className="w-full rounded-2xl h-16 bg-emerald-600 hover:bg-emerald-700 text-white font-black uppercase text-[11px] tracking-widest shadow-xl shadow-emerald-600/20 flex items-center justify-center gap-3 border-0 transition-all active:scale-[0.98]">
           <Receipt className="h-5 w-5" /> Log Supplier Tax Invoice / Vendor Bill
