@@ -36,7 +36,7 @@ import { cn } from "@/lib/utils"
 export const dynamic = "force-dynamic"
 
 export default async function StockDashboardPage() {
-  const [registry, movements, grnReports, minReports, employees] = await Promise.all([
+  const [registry, movements, grnReports, minReports, adjustmentReports, employees] = await Promise.all([
     getInventoryRegistry(),
     prisma.stockMovement.findMany({
       orderBy: { date: 'desc' },
@@ -61,6 +61,17 @@ export default async function StockDashboardPage() {
       }
     }),
     prisma.materialIssueNotice.findMany({
+      orderBy: { date: 'desc' },
+      take: 50,
+      include: {
+        items: {
+          include: {
+            item: true
+          }
+        }
+      }
+    }),
+    prisma.stockAdjustment.findMany({
       orderBy: { date: 'desc' },
       take: 50,
       include: {
@@ -103,11 +114,11 @@ export default async function StockDashboardPage() {
                 </Button>
               } />
            </div>
-           <RegisterMaterialDialog customTrigger={
+           <Link href="/dashboard/item-master">
              <Button className="rounded-2xl h-12 border border-slate-200 bg-white text-slate-400 font-black uppercase tracking-widest text-[9px] px-8 hover:text-[#17686F] hover:border-[#17686F]/30 transition-all shadow-sm">
                 Register SKU
              </Button>
-           } />
+           </Link>
         </div>
       </PageHeader>
 
@@ -151,10 +162,11 @@ export default async function StockDashboardPage() {
                           <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-2">Historical Records</p>
                        </div>
                     </div>
-                    <TabsList className="bg-slate-100/50 p-1 rounded-2xl border border-slate-100 mb-6">
-                       <TabsTrigger value="grn" className="rounded-xl px-8 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-[#17686F] data-[state=active]:text-white transition-all">GRN Reports</TabsTrigger>
-                       <TabsTrigger value="min" className="rounded-xl px-8 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-[#17686F] data-[state=active]:text-white transition-all">MIN Reports</TabsTrigger>
-                    </TabsList>
+                     <TabsList className="bg-slate-100/50 p-1 rounded-2xl border border-slate-100 mb-6">
+                        <TabsTrigger value="grn" className="rounded-xl px-6 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-[#17686F] data-[state=active]:text-white transition-all">GRN Reports</TabsTrigger>
+                        <TabsTrigger value="min" className="rounded-xl px-6 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-[#17686F] data-[state=active]:text-white transition-all">MIN Reports</TabsTrigger>
+                        <TabsTrigger value="adj" className="rounded-xl px-6 text-[10px] font-black uppercase tracking-widest data-[state=active]:bg-[#17686F] data-[state=active]:text-white transition-all">Adjustments</TabsTrigger>
+                     </TabsList>
                  </div>
 
                  <TabsContent value="grn" className="m-0">
@@ -220,6 +232,33 @@ export default async function StockDashboardPage() {
                        </TableBody>
                     </Table>
                  </TabsContent>
+
+                  <TabsContent value="adj" className="m-0">
+                     <Table>
+                        <TableHeader className="bg-slate-50/30">
+                           <TableRow className="hover:bg-transparent border-b border-slate-50 h-16">
+                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest pl-10">ADJ Ref</TableHead>
+                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest">Reason / Note</TableHead>
+                              <TableHead className="text-slate-400 font-black uppercase text-[9px] tracking-widest">Authorized By</TableHead>
+                              <TableHead className="text-right text-slate-400 font-black uppercase text-[9px] tracking-widest pr-10">Date</TableHead>
+                           </TableRow>
+                        </TableHeader>
+                        <TableBody>
+                           {adjustmentReports.map((report) => (
+                              <TableRow key={report.id} className="hover:bg-slate-50/50 transition-all border-b border-slate-50 group h-20">
+                                 <TableCell className="pl-10 font-black text-[12px] text-amber-600 tracking-tighter">{report.adjNumber}</TableCell>
+                                 <TableCell className="font-bold text-sm text-slate-600">{report.remarks || "Stock Re-alignment"}</TableCell>
+                                 <TableCell className="font-bold text-[11px] text-slate-400 uppercase tracking-tight">{report.issuedBy || "System"}</TableCell>
+                                 <TableCell className="text-right pr-10">
+                                    <span className="font-bold text-[11px] text-slate-300 uppercase">
+                                       {new Date(report.date).toLocaleDateString('en-GB')}
+                                    </span>
+                                 </TableCell>
+                              </TableRow>
+                           ))}
+                        </TableBody>
+                     </Table>
+                  </TabsContent>
               </Tabs>
            </div>
         </div>

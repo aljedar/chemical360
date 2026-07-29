@@ -33,7 +33,8 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
       s.name as "supplierName",
       s.country as "supplierCountry",
       s.email as "supplierEmail",
-      c.name as "clientName"
+      c.name as "clientName",
+      jo."jobOrderNumber" as "jobOrderNumber"
     FROM "PurchaseOrder" po
     LEFT JOIN "Supplier" s ON po."supplierId" = s.id
     LEFT JOIN "JobOrder" jo ON po."jobOrderId" = jo.id
@@ -70,7 +71,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
 
   const supplierName = po.supplierName || "UNDEFINED"
   const clientName = po.clientName || "UNSPECIFIED"
-  const joId = po.jobOrderId ? po.jobOrderId.slice(0, 8).toUpperCase() : "N/A"
+  const displayJoNumber = po.jobOrderNumber || (po.jobOrderId ? `JO-${po.jobOrderId.slice(0, 8).toUpperCase()}` : "N/A")
 
   return (
     <div className="space-y-12 py-4 px-2">
@@ -293,7 +294,7 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                   <div className="space-y-3">
                      <p className="text-2xl font-black uppercase text-slate-900 tracking-tight leading-tight">{clientName}</p>
                      <div className="flex items-center gap-3">
-                        <Badge className="bg-[#17686F]/10 text-[#17686F] rounded-lg border-0 font-black text-[9px] tracking-widest uppercase">JO-{joId}</Badge>
+                        <Badge className="bg-[#17686F]/10 text-[#17686F] rounded-lg border-0 font-black text-[9px] tracking-widest uppercase">{displayJoNumber}</Badge>
                         <span className="text-[10px] font-bold text-slate-300 uppercase tracking-widest">{po.type} Allocation</span>
                      </div>
                   </div>

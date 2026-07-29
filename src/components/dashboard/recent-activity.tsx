@@ -24,18 +24,18 @@ export async function RecentActivity() {
       orderBy: { createdAt: 'desc' },
       select: { id: true, enquiryNumber: true, status: true, createdAt: true }
     }),
-    prisma.quotation.findMany({ take: 4, orderBy: { sentAt: 'desc' }, select: { id: true, version: true, status: true, sentAt: true } }),
-    prisma.jobOrder.findMany({ take: 4, orderBy: { startDate: 'desc' }, select: { id: true, status: true, startDate: true } }),
-    prisma.purchaseOrder.findMany({ take: 4, select: { id: true, deliveryStatus: true } }),
-    prisma.invoice.findMany({ take: 4, orderBy: { issuedAt: 'desc' }, select: { id: true, status: true, issuedAt: true } }),
+    prisma.quotation.findMany({ take: 4, orderBy: { sentAt: 'desc' }, select: { id: true, quotationNumber: true, version: true, status: true, sentAt: true, createdAt: true } }),
+    prisma.jobOrder.findMany({ take: 4, orderBy: { startDate: 'desc' }, select: { id: true, jobOrderNumber: true, status: true, startDate: true } }),
+    prisma.purchaseOrder.findMany({ take: 4, orderBy: { createdAt: 'desc' }, select: { id: true, poNumber: true, deliveryStatus: true, createdAt: true } }),
+    prisma.invoice.findMany({ take: 4, orderBy: { issuedAt: 'desc' }, select: { id: true, invoiceNumber: true, status: true, issuedAt: true } }),
   ])
 
   const activities = [
-    ...recentEnquiries.map((e: any) => ({ type: 'Enquiry', typeCode: 'EN', title: e.enquiryNumber, status: e.status, date: e.createdAt, href: "/dashboard/enquiries", color: "text-[#17686F]", bg: "bg-[#17686F]/5" })),
-    ...recentQuotations.map((q: any) => ({ type: 'Quotation', typeCode: 'QT', title: `Quote v${q.version}`, status: q.status, date: q.sentAt || new Date(), href: "/dashboard/quotations", color: "text-violet-600", bg: "bg-violet-50" })),
-    ...recentJobs.map((j: any) => ({ type: 'Job Order', typeCode: 'JO', title: `Job ${j.id.slice(0, 6)}`, status: j.status, date: j.startDate || new Date(), href: "/dashboard/job-orders", color: "text-cyan-600", bg: "bg-cyan-50" })),
-    ...recentPOs.map((p: any) => ({ type: 'Purchase Order', typeCode: 'PO', title: `Order ${p.id.slice(0, 6)}`, status: p.deliveryStatus, date: new Date(), href: "/dashboard/procurement", color: "text-rose-600", bg: "bg-rose-50" })),
-    ...recentInvoices.map((i: any) => ({ type: 'Invoice', typeCode: 'IV', title: `Inv ${i.id.slice(0, 6)}`, status: i.status, date: i.issuedAt || new Date(), href: "/dashboard/invoices", color: "text-emerald-600", bg: "bg-emerald-50" })),
+    ...recentEnquiries.map((e: any) => ({ type: 'Enquiry', typeCode: 'EN', title: e.enquiryNumber || `ENQ-${e.id.slice(0, 6)}`, status: e.status, date: e.createdAt, href: "/dashboard/enquiries", color: "text-[#17686F]", bg: "bg-[#17686F]/5" })),
+    ...recentQuotations.map((q: any) => ({ type: 'Quotation', typeCode: 'QT', title: q.quotationNumber ? `${q.quotationNumber} (v${q.version})` : `Quote v${q.version}`, status: q.status, date: q.sentAt || q.createdAt || new Date(), href: "/dashboard/quotations", color: "text-violet-600", bg: "bg-violet-50" })),
+    ...recentJobs.map((j: any) => ({ type: 'Job Order', typeCode: 'JO', title: j.jobOrderNumber || `JO-${j.id.slice(0, 6)}`, status: j.status, date: j.startDate || new Date(), href: "/dashboard/job-orders", color: "text-cyan-600", bg: "bg-cyan-50" })),
+    ...recentPOs.map((p: any) => ({ type: 'Purchase Order', typeCode: 'PO', title: p.poNumber || `PO-${p.id.slice(0, 6)}`, status: p.deliveryStatus, date: p.createdAt || new Date(), href: "/dashboard/procurement", color: "text-rose-600", bg: "bg-rose-50" })),
+    ...recentInvoices.map((i: any) => ({ type: 'Invoice', typeCode: 'IV', title: i.invoiceNumber || `INV-${i.id.slice(0, 6)}`, status: i.status, date: i.issuedAt || new Date(), href: "/dashboard/invoices", color: "text-emerald-600", bg: "bg-emerald-50" })),
   ].sort((a, b) => b.date.getTime() - a.date.getTime()).slice(0, 10)
 
   return (
