@@ -838,7 +838,7 @@ export async function generateVendorBillJournalEntry(billId: string) {
   // ── Create POSTED journal with exactly 3 lines ────────────────────────────
   const entry = await prisma.journalEntry.create({
     data: {
-      date:        new Date(),
+      date:        bill.date,
       description: `Purchase Bill: ${bill.billNumber}`,
       reference:   bill.billNumber,
       status:      "POSTED",
