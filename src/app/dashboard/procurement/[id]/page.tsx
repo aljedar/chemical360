@@ -202,8 +202,8 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                       </TableCell>
                       <TableCell className="text-right pr-12">
                          <div className="flex flex-col items-end">
-                            <span className="text-[15px] font-black text-slate-900 leading-tight tracking-tighter">AED {item.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest mt-1">@{item.unitCost}</span>
+                            <span className="text-[15px] font-black text-slate-900 leading-tight tracking-tighter">{(po as any).currency || "AED"} {item.totalValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                            <span className="text-[9px] font-bold text-slate-300 uppercase tracking-widest mt-1">@{(po as any).currency || "AED"} {item.unitCost}</span>
                          </div>
                       </TableCell>
                     </TableRow>
@@ -215,9 +215,14 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
                  <div className="flex flex-col items-end gap-3">
                     <span className="text-[11px] font-black uppercase tracking-[0.5em] text-slate-300">Final Authorization</span>
                     <div className="text-5xl font-black tracking-tighter text-slate-900 flex items-baseline gap-4">
-                       <span className="text-xl text-[#17686F] opacity-30">AED</span>
+                       <span className="text-xl text-[#17686F] opacity-60">{(po as any).currency || "AED"}</span>
                        {po.totalCost.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                     </div>
+                    {(po as any).currency && (po as any).currency !== "AED" && (
+                       <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-1">
+                          Local Equivalent: AED {(po.totalCost * ((po as any).exchangeRate || 1.0)).toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                       </span>
+                    )}
                  </div>
               </div>
             </CardContent>

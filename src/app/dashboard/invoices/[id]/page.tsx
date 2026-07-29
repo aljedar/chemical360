@@ -176,7 +176,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             </div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400">Invoice Total</p>
-              <p className="text-lg font-black text-slate-900 font-mono">AED {invoice.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+              <p className="text-lg font-black text-slate-900 font-mono">{(invoice as any).currency || "AED"} {invoice.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
             </div>
           </div>
           <div className="bg-white rounded-2xl border border-emerald-100 shadow-sm p-5 flex items-center gap-4">
@@ -185,7 +185,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             </div>
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-emerald-500">Amount Paid</p>
-              <p className="text-lg font-black text-emerald-700 font-mono">AED {totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+              <p className="text-lg font-black text-emerald-700 font-mono">{(invoice as any).currency || "AED"} {totalPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
             </div>
           </div>
           <div className={`bg-white rounded-2xl border shadow-sm p-5 flex items-center gap-4 ${outstanding > 0 ? "border-red-100" : "border-slate-100"}`}>
@@ -197,7 +197,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
             <div>
               <p className={`text-[10px] font-black uppercase tracking-widest ${outstanding > 0 ? "text-red-400" : "text-slate-400"}`}>Outstanding</p>
               <p className={`text-lg font-black font-mono ${outstanding > 0 ? "text-red-600" : "text-slate-400"}`}>
-                AED {outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}
+                {(invoice as any).currency || "AED"} {outstanding.toLocaleString(undefined, { minimumFractionDigits: 2 })}
               </p>
             </div>
           </div>
@@ -259,7 +259,7 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                   {p.paymentMode}
                 </div>
                 <div className="text-right">
-                  <p className="font-bold text-[#1D3534] text-[13px] font-mono">AED {p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                  <p className="font-bold text-[#1D3534] text-[13px] font-mono">{(invoice as any).currency || "AED"} {p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
                 </div>
               </div>
             ))}
