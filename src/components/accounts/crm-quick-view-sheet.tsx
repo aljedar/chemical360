@@ -43,16 +43,8 @@ export function CRMQuickViewSheet({ crmId, crmType, triggerCode }: CRMQuickViewS
   }
 
   const shortCode = React.useMemo(() => {
-    if (!data?.profile?.name) return triggerCode
-    const clean = data.profile.name.replace(/[^a-zA-Z]/g, '').toUpperCase()
-    if (crmType === 'CLIENT') {
-      if (clean.length < 3) return clean.padEnd(3, 'X')
-      return clean.substring(0, 3)
-    } else {
-      if (clean.length < 4) return clean.padEnd(4, 'X')
-      return clean.substring(0, 4)
-    }
-  }, [data?.profile?.name, triggerCode, crmType])
+    return triggerCode
+  }, [triggerCode])
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
