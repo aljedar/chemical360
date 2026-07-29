@@ -41,9 +41,7 @@ export async function createInvoice(jobOrderId: string, remarks?: string) {
   let retries = 5;
   while (retries > 0) {
     try {
-      const yearStr = new Date().getFullYear().toString().slice(-2)
-      const randomSuffix = Math.floor(100 + Math.random() * 900).toString().padStart(3, '0')
-      const invoiceNumber = `JSF/TINV/${yearStr}/${randomSuffix}`
+      const invoiceNumber = await getNextSequenceValue("TAX_INVOICE")
 
       invoice = await prisma.invoice.create({
         data: {

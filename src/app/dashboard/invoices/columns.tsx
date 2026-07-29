@@ -97,7 +97,7 @@ export const columns: ColumnDef<InvoiceRow>[] = [
     cell: ({ row }) => {
       const inv = row.original
       const currency = (inv as any).currency || "AED"
-      const grandTotal = inv.amount + inv.vatAmount
+      const grandTotal = inv.amount // inv.amount already includes VAT
       
       return (
         <div className="flex flex-col py-1 whitespace-nowrap">
