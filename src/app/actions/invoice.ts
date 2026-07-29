@@ -591,6 +591,7 @@ export async function reviseProformaInvoice(id: string, updates: {
 }
 
 export async function reviseTaxInvoice(id: string, updates: { 
+  issuedAt?: Date
   paymentTerms?: string
   deliveryTerms?: string
   dueDate?: Date
@@ -649,12 +650,15 @@ export async function reviseTaxInvoice(id: string, updates: {
     ])
   }
 
+  const newIssuedAt = updates.issuedAt ?? existing.issuedAt
+
   const updatedInvoice = await prisma.invoice.update({
     where: { id },
     data: {
       revision: newRevision,
       amount: newAmount,
       vatAmount: newVatAmount,
+      issuedAt: newIssuedAt,
       dueDate: updates.dueDate ?? existing.dueDate,
       paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
       deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
@@ -664,6 +668,14 @@ export async function reviseTaxInvoice(id: string, updates: {
       ...(updates.authorizedBySignature && existing.status === "DRAFT" ? { status: "PENDING" } : {})
     }
   })
+
+  // Sync journal entry date if exists
+  if (updates.issuedAt) {
+    await prisma.journalEntry.updateMany({
+      where: { sourceType: "INVOICE", sourceId: id },
+      data: { date: updates.issuedAt }
+    })
+  }
 
   revalidatePath("/dashboard/invoices")
   revalidatePath(`/dashboard/invoices/${existing.id}`)

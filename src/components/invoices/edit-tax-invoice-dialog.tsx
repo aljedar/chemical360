@@ -21,9 +21,10 @@ function EditTaxInvoiceForm({ invoice, onClose }: { invoice: any, onClose: () =>
   const router = useRouter()
   const [isSubmitting, setIsSubmitting] = useState(false)
 
+  const [issuedAt, setIssuedAt] = useState<Date | undefined>(invoice.issuedAt ? new Date(invoice.issuedAt) : undefined)
   const [date, setDate] = useState<Date | undefined>(invoice.dueDate ? new Date(invoice.dueDate) : undefined)
   const [remarks, setRemarks] = useState(invoice.remarks || "")
-  
+
   const initialItems = React.useMemo(() => {
     return (invoice.items && invoice.items.length > 0)
       ? invoice.items.map((i: any) => ({
@@ -83,6 +84,7 @@ function EditTaxInvoiceForm({ invoice, onClose }: { invoice: any, onClose: () =>
     try {
       setIsSubmitting(true)
       const result: any = await reviseTaxInvoice(invoice.id, {
+        issuedAt,
         dueDate: date,
         remarks,
         authorizedByName,
@@ -122,6 +124,26 @@ function EditTaxInvoiceForm({ invoice, onClose }: { invoice: any, onClose: () =>
 
       <div className="p-8 space-y-6 max-h-[75vh] overflow-y-auto">
         <div className="grid grid-cols-2 gap-6">
+          {/* ISSUE DATE */}
+          <div className="col-span-2 md:col-span-1 space-y-2">
+            <Label className="text-xs font-bold uppercase text-slate-500">Invoice Date (Issue Date)</Label>
+            <Popover>
+              <PopoverTrigger asChild>
+                <Button
+                  variant={"outline"}
+                  className={cn("w-full justify-start text-left font-normal bg-slate-50", !issuedAt && "text-muted-foreground")}
+                >
+                  <CalendarIcon className="mr-2 h-4 w-4" />
+                  {issuedAt ? format(issuedAt, "dd/MM/yyyy") : <span>Pick an Issue Date</span>}
+                </Button>
+              </PopoverTrigger>
+              <PopoverContent className="w-auto p-0" align="start">
+                <Calendar mode="single" selected={issuedAt} onSelect={setIssuedAt} initialFocus />
+              </PopoverContent>
+            </Popover>
+          </div>
+
+          {/* DUE DATE */}
           <div className="col-span-2 md:col-span-1 space-y-2">
             <Label className="text-xs font-bold uppercase text-slate-500">New Due Date</Label>
             <Popover>
@@ -131,7 +153,7 @@ function EditTaxInvoiceForm({ invoice, onClose }: { invoice: any, onClose: () =>
                   className={cn("w-full justify-start text-left font-normal bg-slate-50", !date && "text-muted-foreground")}
                 >
                   <CalendarIcon className="mr-2 h-4 w-4" />
-                  {date ? format(date, "dd/MM/yyyy") : <span>Pick a date</span>}
+                  {date ? format(date, "dd/MM/yyyy") : <span>Pick a Due Date</span>}
                 </Button>
               </PopoverTrigger>
               <PopoverContent className="w-auto p-0" align="start">
