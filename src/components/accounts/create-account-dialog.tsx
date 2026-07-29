@@ -122,31 +122,8 @@ export function CreateAccountDialog({
   const isDebtorCategory = parentCode.startsWith("1205") || parentCode.startsWith("1200");
   const isCreditorCategory = parentCode.startsWith("2205") || parentCode.startsWith("2100");
 
-  const availableClients = React.useMemo(() => {
-    if (isDebtorCategory) {
-      return clients.filter(c => !c.clientCode);
-    }
-    if (isCreditorCategory) {
-      return clients.filter(c => {
-        const matchingSupplier = suppliers.find(s => s.name.toLowerCase() === c.name.toLowerCase() || (s.email && c.email && s.email.toLowerCase() === c.email.toLowerCase()));
-        return !matchingSupplier || !matchingSupplier.supplierCode;
-      });
-    }
-    return clients;
-  }, [clients, suppliers, isDebtorCategory, isCreditorCategory]);
-
-  const availableSuppliers = React.useMemo(() => {
-    if (isCreditorCategory) {
-      return suppliers.filter(s => !s.supplierCode);
-    }
-    if (isDebtorCategory) {
-      return suppliers.filter(s => {
-        const matchingClient = clients.find(c => c.name.toLowerCase() === s.name.toLowerCase() || (c.email && s.email && c.email.toLowerCase() === s.email.toLowerCase()));
-        return !matchingClient || !matchingClient.clientCode;
-      });
-    }
-    return suppliers;
-  }, [clients, suppliers, isDebtorCategory, isCreditorCategory]);
+  const availableClients = React.useMemo(() => clients, [clients]);
+  const availableSuppliers = React.useMemo(() => suppliers, [suppliers]);
 
 
   async function onSubmit(values: FormValues) {
