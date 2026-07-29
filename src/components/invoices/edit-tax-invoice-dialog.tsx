@@ -130,7 +130,7 @@ export function EditTaxInvoiceDialog({ invoice, admins = [], customTrigger }: { 
 
       setItems(freshItems)
     }
-  }, [open, invoice])
+  }, [open])
 
   const updateItem = (id: string, field: string, val: any) => {
     setItems(items.map((i: any) => i.id === id ? { ...i, [field]: val } : i))
