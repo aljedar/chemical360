@@ -516,12 +516,10 @@ export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date
     ? (Number(outputVatLines._sum.credit) || 0) - (Number(outputVatLines._sum.debit) || 0)
     : 0;
 
-  // ── Input VAT: DR balance on ALL accounts under the 1203 group ────────────
-  // 1203x is used as the VAT Receivable placeholder (PDC Received group).
-  // A dedicated VAT Input sub-account should be added under 1207 (Advances)
-  // or a new dedicated group for cleaner separation.
+  // ── Input VAT: DR balance on ALL accounts under the 1208 group ────────────
+  // 1208x is the dedicated VAT RECEIVABLE (INPUT VAT) account group.
   const vatReceivableAccIds = (await prisma.ledgerAccount.findMany({
-    where: { accountNumber: { startsWith: "1203" } },
+    where: { accountNumber: { startsWith: "1208" } },
     select: { id: true }
   })).map(a => a.id);
 

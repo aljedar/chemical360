@@ -41,6 +41,7 @@ const PARENTS: ParentDef[] = [
   { code: '1203', name: 'PDC RECEIVED',                   type: 'ASSET',     subType: 'CURRENT_ASSET'         },
   { code: '1205', name: 'DEBTORS (Accounts Receivable)',  type: 'ASSET',     subType: 'CURRENT_ASSET'         },
   { code: '1207', name: 'ADVANCES & OTHER RECEIVABLE',    type: 'ASSET',     subType: 'CURRENT_ASSET'         },
+  { code: '1208', name: 'VAT RECEIVABLE (INPUT VAT)',     type: 'ASSET',     subType: 'CURRENT_ASSET'         },
   { code: '1215', name: 'LABOUR GUARANTEE',               type: 'ASSET',     subType: 'CURRENT_ASSET'         },
   { code: '1228', name: 'PREPAID EXPENSES',               type: 'ASSET',     subType: 'CURRENT_ASSET'         },
   { code: '1229', name: 'PREPAID INTEREST',               type: 'ASSET',     subType: 'CURRENT_ASSET'         },
@@ -103,6 +104,8 @@ const CHILDREN: ChildDef[] = [
   { code: '12050001', name: 'EMILE MOUCHANTEF',                         parentCode: '1205' },
   // ── 1207 ADVANCES & OTHER RECEIVABLE ─────────────────────────────────────
   { code: '12070001', name: 'CASH ADVANCE - RANIE',                     parentCode: '1207' },
+  // ── 1208 VAT RECEIVABLE (INPUT VAT) ───────────────────────────────────────
+  { code: '12080001', name: 'VAT RECEIVABLE (INPUT VAT)',               parentCode: '1208' },
   // ── 1215 LABOUR GUARANTEE ─────────────────────────────────────────────────
   { code: '12150001', name: 'LABOUR GUARANTEE (BANK)',                   parentCode: '1215' },
   // ── 1228 PREPAID EXPENSES ─────────────────────────────────────────────────

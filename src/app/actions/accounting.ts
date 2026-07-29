@@ -803,11 +803,9 @@ export async function generateVendorBillJournalEntry(billId: string) {
     where: { accountNumber: { startsWith: '1250' }, type: 'ASSET', isActive: true, parentId: { not: null } },
     orderBy: { accountNumber: 'asc' }                      // first child under INVENTORY group
   });
-  // VAT Receivable (Input VAT) — using 1203x group as placeholder
-  // Add a dedicated sub-account under 1207 (Advances) or create a new 1203 sub-account
-  // for proper input-VAT tracking
+  // VAT Receivable (Input VAT) — using dedicated 1208x account
   const vatReceivableAcc = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: { startsWith: '1203' }, type: 'ASSET', isActive: true, parentId: { not: null } },
+    where: { accountNumber: { startsWith: '1208' }, type: 'ASSET', isActive: true, parentId: { not: null } },
     orderBy: { accountNumber: 'asc' }
   });
   const apAcc = await prisma.ledgerAccount.findFirst({
