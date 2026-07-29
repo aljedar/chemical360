@@ -18,7 +18,14 @@ export async function getBankAccounts(): Promise<BankAccountSummary[]> {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   const accounts = await prisma.ledgerAccount.findMany({
-    where: { subType: { in: ["BANK", "CASH", "CURRENT_ASSET"] } },
+    where: {
+      isActive: true,
+      isControlAccount: false,
+      OR: [
+        { subType: { in: ["BANK", "CASH"] } },
+        { accountNumber: { in: ["12030001", "1201"] } }
+      ]
+    },
     include: {
       journalLines: {
         include: { journalEntry: true }
