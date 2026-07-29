@@ -105,7 +105,7 @@ const CHILDREN: ChildDef[] = [
   // ── 1207 ADVANCES & OTHER RECEIVABLE ─────────────────────────────────────
   { code: '12070001', name: 'CASH ADVANCE - RANIE',                     parentCode: '1207' },
   // ── 1208 VAT RECEIVABLE (INPUT VAT) ───────────────────────────────────────
-  { code: '12080001', name: 'VAT RECEIVABLE (INPUT VAT)',               parentCode: '1208' },
+  { code: '12080001', name: 'VAT INPUT',                                parentCode: '1208' },
   // ── 1215 LABOUR GUARANTEE ─────────────────────────────────────────────────
   { code: '12150001', name: 'LABOUR GUARANTEE (BANK)',                   parentCode: '1215' },
   // ── 1228 PREPAID EXPENSES ─────────────────────────────────────────────────
@@ -137,7 +137,7 @@ const CHILDREN: ChildDef[] = [
   // ── 2305 PROVISION FOR EXPENSES ───────────────────────────────────────────
   { code: '23050001', name: 'Provision for Expenses',                   parentCode: '2305' },
   // ── 2909 VAT ACCOUNT ──────────────────────────────────────────────────────
-  { code: '29090001', name: 'Federal Tax Authority',                    parentCode: '2909' },
+  { code: '29090001', name: 'VAT SALES',                                parentCode: '2909' },
   // ── 2910 CORPORATE TAX ────────────────────────────────────────────────────
   { code: '29100001', name: 'Corporate Tax Account Cr',                 parentCode: '2910' },
   // ── 3101 CAPITAL ──────────────────────────────────────────────────────────
