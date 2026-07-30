@@ -342,8 +342,23 @@ export async function generateInvoiceJournalEntry(invoiceId: string) {
   let arAcc = null;
   if (clientId) {
     const client = await prisma.client.findUnique({ where: { id: clientId } });
-    if (client && client.clientCode) {
-      arAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+    if (client) {
+      if (client.clientCode) {
+        arAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+      }
+      if (!arAcc) {
+        arAcc = await prisma.ledgerAccount.findFirst({
+          where: {
+            parentId: { not: null },
+            type: 'ASSET',
+            isActive: true,
+            OR: [
+              { name: { equals: client.name, mode: 'insensitive' } },
+              { name: { contains: client.name, mode: 'insensitive' } }
+            ]
+          }
+        });
+      }
     }
   }
   if (!arAcc) {
@@ -1276,8 +1291,23 @@ export async function generateCreditNoteJournalEntry(invoiceId: string) {
   let arAcc = null;
   if (clientId) {
     const client = await prisma.client.findUnique({ where: { id: clientId } });
-    if (client && client.clientCode) {
-      arAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+    if (client) {
+      if (client.clientCode) {
+        arAcc = await prisma.ledgerAccount.findUnique({ where: { accountNumber: client.clientCode } });
+      }
+      if (!arAcc) {
+        arAcc = await prisma.ledgerAccount.findFirst({
+          where: {
+            parentId: { not: null },
+            type: 'ASSET',
+            isActive: true,
+            OR: [
+              { name: { equals: client.name, mode: 'insensitive' } },
+              { name: { contains: client.name, mode: 'insensitive' } }
+            ]
+          }
+        });
+      }
     }
   }
   if (!arAcc) {
