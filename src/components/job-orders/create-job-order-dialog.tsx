@@ -351,7 +351,6 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                               className={inputStyle} 
                               {...field} 
                               value={field.value || ""}
-                              disabled={isPoDisabled}
                             />
                           </FormControl>
                           <FormMessage className="text-red-500 font-bold text-[10px] ml-1" />
