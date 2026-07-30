@@ -837,10 +837,29 @@ export async function generateVendorBillJournalEntry(billId: string) {
   const vatPurchaseAcc = await prisma.ledgerAccount.findUnique({
     where: { accountNumber: '29090005' }
   });
-  const apAcc = await prisma.ledgerAccount.findFirst({
-    where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
-    orderBy: { accountNumber: 'asc' }                      // first child under CREDITORS group
-  });
+  // ── Resolve Accounts Payable Account for Supplier (Matches Vendor Name or Supplier ID) ──
+  let apAcc: any = null;
+  const vendorSearchName = bill.vendorName || bill.supplier?.name;
+  if (vendorSearchName) {
+    apAcc = await prisma.ledgerAccount.findFirst({
+      where: {
+        parentId: { not: null },
+        type: 'LIABILITY',
+        isActive: true,
+        OR: [
+          { name: { equals: vendorSearchName, mode: 'insensitive' } },
+          { name: { contains: vendorSearchName, mode: 'insensitive' } }
+        ]
+      }
+    });
+  }
+
+  if (!apAcc) {
+    apAcc = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }                      // first child under CREDITORS group
+    });
+  }
 
   if (!inventoryAcc || !apAcc) {
     console.error(

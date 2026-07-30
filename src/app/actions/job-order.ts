@@ -1,5 +1,6 @@
-import { sanitizeClientCode } from "@/lib/utils";
 "use server"
+
+import { sanitizeClientCode } from "@/lib/utils";
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
