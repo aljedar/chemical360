@@ -1,3 +1,4 @@
+import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 "use server"
 
 import { prisma } from "@/lib/prisma"
@@ -265,24 +266,22 @@ export async function updatePurchaseOrder(id: string, data: {
 
     return await prisma.$transaction(async (tx) => {
       const existingPO = await tx.purchaseOrder.findUnique({ where: { id } });
-      const isEverApprovedOrBilled = ['APPROVED', 'BILLED', 'SENT_FOR_APPROVAL'].includes(existingPO?.controlStatus || '');
+      const gov = evaluateDocumentRevisionState({
+        controlStatus: existingPO?.controlStatus,
+        revision: existingPO?.revision,
+        authorizedBy: existingPO?.authorizedBy,
+        authorizedBySignature: existingPO?.authorizedBySignature,
+        approvedBy: existingPO?.approvedBy,
+        approvedBySignature: existingPO?.approvedBySignature,
+        deliveryStatus: existingPO?.deliveryStatus
+      });
       
-      let newRevision = existingPO?.revision || 0;
-      let newControlStatus = existingPO?.controlStatus || 'DRAFT';
-      let authBy = data.authorizedBy !== undefined ? data.authorizedBy : (existingPO?.authorizedBy || null);
-      let authSig = data.authorizedBySignature !== undefined ? data.authorizedBySignature : (existingPO?.authorizedBySignature || null);
-      let appBy = existingPO?.approvedBy || null;
-      let appSig = existingPO?.approvedBySignature || null;
-
-      // If it was approved/billed, bump revision, drop to DRAFT for re-approval, clear all signatures
-      if (isEverApprovedOrBilled) {
-        newRevision += 1;
-        newControlStatus = 'DRAFT';
-        authBy = null;
-        authSig = null;
-        appBy = null;
-        appSig = null;
-      }
+      let newRevision = gov.nextRevision;
+      let newControlStatus = gov.isApprovedOrIssued ? 'DRAFT' : (existingPO?.controlStatus || 'DRAFT');
+      let authBy = gov.isApprovedOrIssued ? null : (data.authorizedBy !== undefined ? data.authorizedBy : (existingPO?.authorizedBy || null));
+      let authSig = gov.isApprovedOrIssued ? null : (data.authorizedBySignature !== undefined ? data.authorizedBySignature : (existingPO?.authorizedBySignature || null));
+      let appBy = gov.isApprovedOrIssued ? null : (existingPO?.approvedBy || null);
+      let appSig = gov.isApprovedOrIssued ? null : (existingPO?.approvedBySignature || null);
 
       // 1. Update PO core data (PRESERVES existing deliveryStatus)
       await tx.purchaseOrder.update({

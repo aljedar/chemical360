@@ -1,3 +1,4 @@
+import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 "use server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
@@ -610,9 +611,14 @@ export async function reviseTaxInvoice(id: string, updates: {
 
   if (!existing) throw new Error("Invoice not found")
 
-  const isEverApprovedOrIssued = ["ISSUED", "SENT", "APPROVED", "AUTHORIZED", "PAID"].includes(existing.status) || !!existing.authorizedBySignature
-  const newRevision = isEverApprovedOrIssued ? existing.revision + 1 : existing.revision
-  const resetSignatures = isEverApprovedOrIssued && !updates.authorizedBySignature
+  const gov = evaluateDocumentRevisionState({
+    status: existing.status,
+    revision: existing.revision,
+    authorizedByName: existing.authorizedByName,
+    authorizedBySignature: existing.authorizedBySignature
+  });
+  const newRevision = gov.nextRevision;
+  const resetSignatures = gov.isApprovedOrIssued && !updates.authorizedBySignature;
 
   let newAmount = existing.amount
   let newVatAmount = existing.vatAmount
