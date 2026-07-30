@@ -265,22 +265,26 @@ export async function updatePurchaseOrder(id: string, data: {
 
     return await prisma.$transaction(async (tx) => {
       const existingPO = await tx.purchaseOrder.findUnique({ where: { id } });
-      const wasApproved = existingPO?.controlStatus === 'APPROVED' || existingPO?.controlStatus === 'SENT_FOR_APPROVAL';
+      const isEverApprovedOrBilled = ['APPROVED', 'BILLED', 'SENT_FOR_APPROVAL'].includes(existingPO?.controlStatus || '');
       
       let newRevision = existingPO?.revision || 0;
       let newControlStatus = existingPO?.controlStatus || 'DRAFT';
-      let authBy = data.authorizedBy || existingPO?.authorizedBy || null;
-      let authSig = data.authorizedBySignature || existingPO?.authorizedBySignature || null;
+      let authBy = data.authorizedBy !== undefined ? data.authorizedBy : (existingPO?.authorizedBy || null);
+      let authSig = data.authorizedBySignature !== undefined ? data.authorizedBySignature : (existingPO?.authorizedBySignature || null);
+      let appBy = existingPO?.approvedBy || null;
+      let appSig = existingPO?.approvedBySignature || null;
 
-      // If it was already approved, we force a revision bump, drop to DRAFT, and clear the signature.
-      if (wasApproved) {
+      // If it was approved/billed, bump revision, drop to DRAFT for re-approval, clear all signatures
+      if (isEverApprovedOrBilled) {
         newRevision += 1;
         newControlStatus = 'DRAFT';
         authBy = null;
         authSig = null;
+        appBy = null;
+        appSig = null;
       }
 
-      // 1. Update PO core data
+      // 1. Update PO core data (PRESERVES existing deliveryStatus)
       await tx.purchaseOrder.update({
         where: { id },
         data: {
@@ -290,12 +294,14 @@ export async function updatePurchaseOrder(id: string, data: {
           type: data.type || "JOB_ORDER",
           totalCost,
           controlStatus: newControlStatus as any,
-          deliveryStatus: 'PENDING',
+          deliveryStatus: existingPO?.deliveryStatus || 'PENDING',
           paymentTerms: data.paymentTerms || null,
           leadTime: data.leadTime || null,
           generalRemarks: data.generalRemarks || null,
           authorizedBy: authBy,
           authorizedBySignature: authSig,
+          approvedBy: appBy,
+          approvedBySignature: appSig,
           revision: newRevision,
           updatedAt: new Date()
         }

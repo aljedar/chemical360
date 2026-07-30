@@ -146,7 +146,7 @@ export default async function JobOrderDetailPage({ params }: { params: { id: str
                   <div className="space-y-4">
                     <label className="text-[10px] text-slate-400 font-black uppercase tracking-[0.2em] block underline decoration-slate-200 underline-offset-8">Dispatch History</label>
                     <div className="space-y-3">
-                      {(jobOrder.deliveryOrders || []).map((doNode) => (
+                      {(jobOrder.deliveryOrders || []).filter((d: any) => d.status !== 'SUPERSEDED' && d.status !== 'REVISED').map((doNode: any) => (
                         <Link key={doNode.id} href={`/dashboard/delivery-orders/${doNode.id}`} className="block">
                            <div className="p-6 bg-slate-50 border border-slate-100 hover:border-[#17686F]/30 hover:bg-white transition-all group rounded-2xl flex items-center justify-between">
                                <div className="flex flex-col">
