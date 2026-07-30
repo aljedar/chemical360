@@ -1,5 +1,5 @@
-import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 "use server"
+import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"

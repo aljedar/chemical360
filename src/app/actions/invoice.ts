@@ -1,5 +1,5 @@
-import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 "use server"
+import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 
