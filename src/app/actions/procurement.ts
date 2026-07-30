@@ -13,6 +13,7 @@ export async function createPurchaseOrder(data: {
   supplierId: string
   jobOrderId?: string
   type?: string
+  date?: string
   currency?: string
   exchangeRate?: number
   vatRate?: number
@@ -226,6 +227,7 @@ export async function updatePurchaseOrder(id: string, data: {
   supplierId: string
   jobOrderId?: string
   type?: string
+  date?: string
   items: { 
     id?: string,
     description: string, 
@@ -282,6 +284,7 @@ export async function updatePurchaseOrder(id: string, data: {
       await tx.purchaseOrder.update({
         where: { id },
         data: {
+          ...(data.date ? { createdAt: new Date(data.date) } : {}),
           supplierId: data.supplierId,
           jobOrderId: data.jobOrderId || null,
           type: data.type || "JOB_ORDER",

@@ -24,7 +24,7 @@ import {
 } from "@/components/ui/table"
 import { createPurchaseOrder, updatePurchaseOrder } from "@/app/actions/procurement"
 import { SignatureSelector } from "@/components/signatures/signature-selector"
-import { PlusCircle, Trash2, ShoppingBag, ShieldCheck, ArrowRight, Info, Search, X, Check, Activity, CreditCard, Clock, FileText } from "lucide-react"
+import { Calendar as CalendarIcon, PlusCircle, Trash2, ShoppingBag, ShieldCheck, ArrowRight, Info, Search, X, Check, Activity, CreditCard, Clock, FileText } from "lucide-react"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
 import {
@@ -63,6 +63,7 @@ const itemSchema = z.object({
 
 const formSchema = z.object({
   supplierId: z.string().min(1, "Select a supplier"),
+  date: z.string().optional(),
   jobOrderId: z.string().optional(),
   type: z.enum(["JOB_ORDER", "MRO", "STOCK"]),
   paymentTerms: z.string().optional(),
@@ -102,6 +103,7 @@ export function PurchaseOrderForm({
     resolver: zodResolver(formSchema) as any,
     defaultValues: {
       supplierId: initialData?.supplierId || "",
+      date: initialData?.createdAt ? new Date(initialData.createdAt).toISOString().split("T")[0] : new Date().toISOString().split("T")[0],
       jobOrderId: initialData?.jobOrderId || "",
       type: initialData?.type || "JOB_ORDER",
       paymentTerms: initialData?.paymentTerms || "",
@@ -437,7 +439,16 @@ export function PurchaseOrderForm({
 
              {/* BOX 3: PAYMENT TERMS, DELIVERY TERMS & LEADTIME */}
              <div className="bg-white p-10 rounded-[2.5rem] border-0 shadow-xl shadow-slate-200/50">
-                <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
+                   <div className="space-y-4">
+                      <div className="flex items-center gap-4">
+                         <div className="h-8 w-8 rounded-lg bg-[#17686F]/5 flex items-center justify-center text-[#17686F]">
+                            <CalendarIcon className="h-4 w-4" />
+                         </div>
+                         <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">PO Date</span>
+                      </div>
+                      <input type="date" {...form.register("date")} className={inputStyle + " w-full h-14 rounded-2xl bg-slate-50 border-0 font-bold text-xs text-[#1D3534] px-4"} />
+                   </div>
                    <div className="space-y-4">
                       <div className="flex items-center gap-4">
                          <div className="h-8 w-8 rounded-lg bg-[#17686F]/5 flex items-center justify-center text-[#17686F]">
