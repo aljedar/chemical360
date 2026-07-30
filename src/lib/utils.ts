@@ -39,3 +39,20 @@ export function formatDate(date: any, fallback: string = "—"): string {
   const year = d.getFullYear();
   return `${day}/${month}/${year}`;
 }
+
+export function sanitizeClientCode(code: string | null | undefined, clientName?: string | null): string {
+  const trimmed = code ? code.trim() : ""
+  // If code is numeric (e.g. 12050004) or empty, derive 3-letter uppercase prefix from client name
+  if (!trimmed || /^\d+$/.test(trimmed)) {
+    if (!clientName) return "GEN"
+    const words = clientName
+      .trim()
+      .split(/\s+/)
+      .filter(w => !['llc', 'l.l.c', 'inc', 'ltd', 'co', 'corp', 'fze', 'fz-llc', 'fzc', 'group', 'trading'].includes(w.toLowerCase()))
+    if (words.length >= 3) return (words[0][0] + words[1][0] + words[2][0]).toUpperCase()
+    if (words.length === 2) return (words[0].slice(0, 2) + words[1][0]).toUpperCase()
+    if (words.length === 1 && words[0].length >= 3) return words[0].slice(0, 3).toUpperCase()
+    return "GEN"
+  }
+  return trimmed.toUpperCase()
+}

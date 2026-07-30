@@ -1,3 +1,4 @@
+import { sanitizeClientCode } from "@/lib/utils";
 "use server"
 
 import { prisma } from "@/lib/prisma"
@@ -123,12 +124,14 @@ export async function createJobOrder(data: {
     const q = await prisma.quotation.findUnique({ where: { id: data.quotationId }, include: { enquiry: { include: { client: true } } } })
     if (q) {
       resolvedClientId = q.enquiry.clientId
-      if (q.enquiry.client.clientCode) clientCode = q.enquiry.client.clientCode
+      clientCode = sanitizeClientCode(q.enquiry.client.clientCode, q.enquiry.client.name)
       if (!finalPurchaseOrder && q.clientPurchaseOrder) finalPurchaseOrder = q.clientPurchaseOrder
     }
   } else if (data.clientId) {
     const c = await prisma.client.findUnique({ where: { id: data.clientId } })
-    if (c?.clientCode) clientCode = c.clientCode
+    if (c) {
+      clientCode = sanitizeClientCode(c.clientCode, c.name)
+    }
   }
 
   const count = await prisma.jobOrder.count({ where: { clientId: resolvedClientId } })
