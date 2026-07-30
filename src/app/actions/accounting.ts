@@ -809,10 +809,30 @@ export async function generateVendorBillJournalEntry(billId: string) {
 
   // Safety net: validate the lines we are about to post
   // ── Look up accounts by code (immune to name changes after seeding) ────────
+  let targetDebitAccount: any = null;
+  if (bill.accountId) {
+    const specifiedAcc = await prisma.ledgerAccount.findUnique({ where: { id: bill.accountId } });
+    if (specifiedAcc) {
+      if (specifiedAcc.isControlAccount) {
+        const childAcc = await prisma.ledgerAccount.findFirst({
+          where: { parentId: specifiedAcc.id, isActive: true },
+          orderBy: { accountNumber: 'asc' }
+        });
+        targetDebitAccount = childAcc || specifiedAcc;
+      } else {
+        targetDebitAccount = specifiedAcc;
+      }
+    }
+  }
+
   const inventoryAcc = await prisma.ledgerAccount.findFirst({
     where: { accountNumber: { startsWith: '1250' }, type: 'ASSET', isActive: true, parentId: { not: null } },
     orderBy: { accountNumber: 'asc' }                      // first child under INVENTORY group
   });
+  if (!targetDebitAccount) {
+    targetDebitAccount = inventoryAcc;
+  }
+
   // VAT Purchase (Input VAT) — using dedicated 29090005 (VAT PURCHASE / INPUT REC) account
   const vatPurchaseAcc = await prisma.ledgerAccount.findUnique({
     where: { accountNumber: '29090005' }
@@ -858,10 +878,10 @@ export async function generateVendorBillJournalEntry(billId: string) {
         create: [
           // Line 1 — DR Inventory Account (subtotal excl. VAT)
           {
-            accountId:   inventoryAcc.id,
+            accountId:   targetDebitAccount.id,
             debit:       subtotal,
             credit:      0,
-            description: `Inventory — ${bill.billNumber} (${bill.vendorName})`,
+            description: `${targetDebitAccount.name} — ${bill.billNumber} (${bill.vendorName})`,
             billId:      bill.id,
           },
           // Line 2 — DR VAT Purchase (input tax)
