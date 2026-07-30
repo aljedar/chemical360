@@ -143,10 +143,35 @@ export async function recordVendorPayment(data: {
   const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
   if (!bankAccount) throw new Error("Bank / Cash account not found");
 
-  // ── AP account by name, not hardcoded number ───────────────────────────────
-  const apAccount = await prisma.ledgerAccount.findFirst({
-    where: { name: { contains: "Accounts Payable", mode: "insensitive" }, isActive: true }
-  });
+  // ── Dynamic Supplier AP account resolution (Matches exact Supplier) ────────
+  let apAccount: any = null;
+  const vendorSearchName = bill.vendorName || bill.supplier?.name;
+  if (vendorSearchName) {
+    apAccount = await prisma.ledgerAccount.findFirst({
+      where: {
+        parentId: { not: null },
+        type: 'LIABILITY',
+        isActive: true,
+        OR: [
+          { name: { equals: vendorSearchName, mode: 'insensitive' } },
+          { name: { contains: vendorSearchName, mode: 'insensitive' } }
+        ]
+      }
+    });
+  }
+
+  if (!apAccount && bill.supplier?.supplierCode) {
+    apAccount = await prisma.ledgerAccount.findUnique({
+      where: { accountNumber: bill.supplier.supplierCode }
+    });
+  }
+
+  if (!apAccount) {
+    apAccount = await prisma.ledgerAccount.findFirst({
+      where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
+      orderBy: { accountNumber: 'asc' }
+    });
+  }
   if (!apAccount) throw new Error("Accounts Payable account not found in Chart of Accounts.");
 
   // ── Double-entry: DR AP / CR Bank ─────────────────────────────────────────
