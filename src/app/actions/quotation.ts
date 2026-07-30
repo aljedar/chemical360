@@ -264,6 +264,9 @@ export async function modifyQuotation(quotationId: string, items: QuotationItem[
         status: "DRAFT",
         finalStatus: "PENDING",
         submittedBy: session?.user?.email,
+        preparedBySignature: null,
+        approvedBy: null,
+        approvedBySignature: null,
         quotationNumber: oldQuotation.quotationNumber ? `${oldQuotation.quotationNumber.split(' REV')[0]} REV${oldQuotation.version}` : undefined,
         quotationItems: {
           create: items.map(item => ({

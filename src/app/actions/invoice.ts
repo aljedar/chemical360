@@ -610,8 +610,9 @@ export async function reviseTaxInvoice(id: string, updates: {
 
   if (!existing) throw new Error("Invoice not found")
 
-  const isIssued = ["ISSUED", "SENT", "APPROVED", "PAID"].includes(existing.status)
-  const newRevision = isIssued ? existing.revision + 1 : existing.revision
+  const isEverApprovedOrIssued = ["ISSUED", "SENT", "APPROVED", "AUTHORIZED", "PAID"].includes(existing.status) || !!existing.authorizedBySignature
+  const newRevision = isEverApprovedOrIssued ? existing.revision + 1 : existing.revision
+  const resetSignatures = isEverApprovedOrIssued && !updates.authorizedBySignature
 
   let newAmount = existing.amount
   let newVatAmount = existing.vatAmount
@@ -663,8 +664,9 @@ export async function reviseTaxInvoice(id: string, updates: {
       paymentTerms: updates.paymentTerms !== undefined ? updates.paymentTerms : existing.paymentTerms,
       deliveryTerms: updates.deliveryTerms !== undefined ? updates.deliveryTerms : existing.deliveryTerms,
       remarks: updates.remarks !== undefined ? updates.remarks : existing.remarks,
-      authorizedByName: updates.authorizedByName,
-      authorizedBySignature: updates.authorizedBySignature,
+      authorizedByName: resetSignatures ? null : (updates.authorizedByName !== undefined ? updates.authorizedByName : existing.authorizedByName),
+      authorizedBySignature: resetSignatures ? null : (updates.authorizedBySignature !== undefined ? updates.authorizedBySignature : existing.authorizedBySignature),
+      ...(resetSignatures ? { status: "DRAFT" } : {}),
       ...(updates.authorizedBySignature && existing.status === "DRAFT" ? { status: "PENDING" } : {})
     }
   })
