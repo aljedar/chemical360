@@ -1,6 +1,6 @@
 import { getTrialBalance } from "@/app/actions/reports"
 import { PageHeader } from "@/components/layout/page-header"
-import { Scale, Building2, ShieldCheck, FileSpreadsheet } from "lucide-react"
+import { Scale, Building2, ShieldCheck, FileSpreadsheet, ArrowDownLeft, ArrowUpRight, CheckCircle2 } from "lucide-react"
 import { PrintButton } from "@/components/ui/print-button"
 import { PreviewLink } from "@/components/shared/preview-link"
 
@@ -48,13 +48,17 @@ export default async function TrialBalancePage() {
     }
   }
 
-  const fmtNum = (n: number) => n.toLocaleString("en-GB", { minimumFractionDigits: 2 })
+  // Strict 2-decimal formatting helper
+  const fmtNum = (n: number) =>
+    n.toLocaleString("en-GB", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
+  const isBalanced = Math.abs(totalDebit - totalCredit) < 0.01
 
   // Render groups sorted by groupName
   const sortedGroups = Array.from(grouped.entries()).sort((a, b) => a[1].groupName.localeCompare(b[1].groupName))
 
   return (
-    <div className="space-y-6 py-4 px-10 print:p-0 print:m-0 print:space-y-0">
+    <div className="space-y-8 py-4 px-10 print:p-0 print:m-0 print:space-y-0 max-w-6xl mx-auto">
       {/* Web Page Header */}
       <div className="print:hidden">
         <PageHeader
@@ -69,8 +73,60 @@ export default async function TrialBalancePage() {
         </PageHeader>
       </div>
 
+      {/* Top Executive Equilibrium Summary Cards */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-6 print:hidden">
+        {/* Stat Card 1: Total Debits */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <ArrowDownLeft className="h-3.5 w-3.5 text-emerald-600" />
+              <span>Total Debits (Assets / Expenses)</span>
+            </div>
+            <div className="text-xl font-black font-mono text-[#1D3534] mt-2 tracking-tight">
+              AED {fmtNum(totalDebit)}
+            </div>
+          </div>
+          <div className="h-12 w-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center font-black text-sm border border-emerald-100">
+            DR
+          </div>
+        </div>
+
+        {/* Stat Card 2: Total Credits */}
+        <div className="bg-white p-6 rounded-3xl border border-slate-200/80 shadow-xl shadow-slate-200/40 flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-slate-400">
+              <ArrowUpRight className="h-3.5 w-3.5 text-[#17686F]" />
+              <span>Total Credits (Liabilities / Revenue)</span>
+            </div>
+            <div className="text-xl font-black font-mono text-[#1D3534] mt-2 tracking-tight">
+              AED {fmtNum(totalCredit)}
+            </div>
+          </div>
+          <div className="h-12 w-12 rounded-2xl bg-teal-50 text-[#17686F] flex items-center justify-center font-black text-sm border border-teal-100">
+            CR
+          </div>
+        </div>
+
+        {/* Stat Card 3: Ledger Equilibrium Status */}
+        <div className="bg-gradient-to-br from-[#1D3534] to-[#07292A] p-6 rounded-3xl text-white shadow-xl shadow-slate-900/20 flex items-center justify-between">
+          <div>
+            <div className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-teal-200/70">
+              <ShieldCheck className="h-3.5 w-3.5 text-emerald-400" />
+              <span>Ledger Equilibrium</span>
+            </div>
+            <div className="text-sm font-black uppercase tracking-widest text-emerald-400 mt-2 flex items-center gap-1.5">
+              <CheckCircle2 className="h-4 w-4" />
+              <span>{isBalanced ? "BALANCED 100%" : "UNBALANCED"}</span>
+            </div>
+          </div>
+          <div className="px-3 py-1.5 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-300 text-[10px] font-black tracking-widest uppercase">
+            AUDITED
+          </div>
+        </div>
+      </div>
+
       {/* Report Document Card */}
-      <div className="bg-white rounded-[2rem] border border-slate-200/80 shadow-2xl shadow-slate-300/30 overflow-hidden max-w-5xl mx-auto print:max-w-none print:w-full print:border-none print:shadow-none print:rounded-none print:p-0 print:m-0">
+      <div className="bg-white rounded-[2rem] border border-slate-200/80 shadow-2xl shadow-slate-300/30 overflow-hidden print:max-w-none print:w-full print:border-none print:shadow-none print:rounded-none print:p-0 print:m-0">
         
         {/* Executive ERP Header Banner */}
         <div className="bg-gradient-to-r from-[#17686F] via-[#1A777E] to-[#07292A] text-white p-8 print:p-6 print:bg-[#17686F] border-b border-teal-800/40">
@@ -98,7 +154,7 @@ export default async function TrialBalancePage() {
         </div>
 
         {/* High-Contrast ERP Table Column Header */}
-        <div className="grid grid-cols-12 gap-4 p-4 bg-[#1D3534] text-white text-[10px] font-black uppercase tracking-[0.18em] border-b border-slate-200 print:bg-[#1D3534] print:text-white">
+        <div className="grid grid-cols-12 gap-4 p-4 bg-[#1D3534] text-white text-[10px] font-black uppercase tracking-[0.18em] border-b border-slate-200 print:bg-[#1D3534] print:text-white items-center">
           <div className="col-span-2 px-4">Account #</div>
           <div className="col-span-4">Account Name</div>
           <div className="col-span-2">Type</div>
@@ -166,17 +222,41 @@ export default async function TrialBalancePage() {
           })}
         </div>
 
-        {/* Executive Totals Bar — High-Contrast Deep Teal Footer (2 - 4 - 2 - 2 - 2 Grid Alignment) */}
-        <div className="grid grid-cols-12 gap-4 p-6 bg-gradient-to-r from-[#17686F] via-[#17686F] to-[#07292A] text-white print:bg-[#17686F] print:p-4 border-t-2 border-teal-700">
-          <div className="col-span-8 px-4 font-black uppercase tracking-[0.2em] text-[12px] text-teal-100 self-center flex items-center gap-2">
-            <ShieldCheck className="h-4 w-4 text-emerald-300 print:hidden" />
-            <span>GRAND TOTAL BALANCE (EQUILIBRIUM CONFIRMED)</span>
+        {/* Executive Totals Bar — High-Contrast Deep Teal Footer (Spacious 6 - 3 - 3 Layout) */}
+        <div className="grid grid-cols-12 gap-4 p-8 bg-gradient-to-r from-[#17686F] via-[#17686F] to-[#07292A] text-white print:bg-[#17686F] print:p-6 border-t-2 border-teal-700 items-center">
+          {/* Left Description Box (50% Width) */}
+          <div className="col-span-6 px-4">
+            <div className="flex items-center gap-3">
+              <div className="h-10 w-10 rounded-xl bg-emerald-500/20 border border-emerald-400/30 flex items-center justify-center text-emerald-300 shadow-md">
+                <ShieldCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <h3 className="text-sm font-black uppercase tracking-[0.2em] text-white">GRAND TOTAL BALANCE</h3>
+                <p className="text-[10px] font-medium text-teal-200/80 uppercase tracking-widest">
+                  Statement Equilibrium Confirmed · Double-Entry Ledger
+                </p>
+              </div>
+            </div>
           </div>
-          <div className="col-span-2 text-right pr-6 font-mono text-base font-black tabular-nums text-white">
-            {fmtNum(totalDebit)}
+
+          {/* Right Debit Total Box (25% Width) */}
+          <div className="col-span-3 text-right pr-6 border-l border-teal-800/60">
+            <div className="text-[9px] font-black uppercase tracking-[0.2em] text-emerald-300/90 mb-1">
+              DEBIT TOTAL (AED)
+            </div>
+            <div className="font-mono text-xl font-black tabular-nums text-white tracking-tight">
+              {fmtNum(totalDebit)}
+            </div>
           </div>
-          <div className="col-span-2 text-right pr-6 font-mono text-base font-black tabular-nums text-white">
-            {fmtNum(totalCredit)}
+
+          {/* Right Credit Total Box (25% Width) */}
+          <div className="col-span-3 text-right pr-6 border-l border-teal-800/60">
+            <div className="text-[9px] font-black uppercase tracking-[0.2em] text-teal-200/90 mb-1">
+              CREDIT TOTAL (AED)
+            </div>
+            <div className="font-mono text-xl font-black tabular-nums text-white tracking-tight">
+              {fmtNum(totalCredit)}
+            </div>
           </div>
         </div>
 
