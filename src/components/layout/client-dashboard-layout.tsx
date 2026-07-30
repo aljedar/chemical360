@@ -165,7 +165,7 @@ export function ClientDashboardLayout({
         </main>
       </div>
       <TeamChatWidget currentUserEmail={session?.user?.email} />
-      <AutoRefresh intervalMs={10000} />
+      <AutoRefresh intervalMs={30000} />
     </div>
     </PreviewProvider>
   )
