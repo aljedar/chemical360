@@ -1,5 +1,7 @@
 "use client"
 
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+
 import * as React from "react"
 import { format } from "date-fns"
 import { Button } from "@/components/ui/button"
@@ -44,12 +46,15 @@ type JournalLineWithEntry = {
 export function ReconciliationClient({ 
   accountId, 
   initialUnreconciled, 
-  initialReconciled 
+  initialReconciled,
+  allBankAccounts = []
 }: { 
   accountId: string, 
   initialUnreconciled: JournalLineWithEntry[],
-  initialReconciled: JournalLineWithEntry[]
+  initialReconciled: JournalLineWithEntry[],
+  allBankAccounts?: { id: string; name: string; accountNumber: string }[]
 }) {
+  const [targetBanks, setTargetBanks] = React.useState<Record<string, string>>({})
   const [selectedIds, setSelectedIds] = React.useState<Set<string>>(new Set())
   const [isSubmitting, setIsSubmitting] = React.useState(false)
   const router = useRouter()
@@ -134,6 +139,7 @@ export function ReconciliationClient({
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Date</TableHead>
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Reference</TableHead>
                 <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Description</TableHead>
+                <TableHead className="font-black text-slate-500 uppercase tracking-widest text-[10px]">Target Bank / Account</TableHead>
                 <TableHead className="text-right font-black text-emerald-600 uppercase tracking-widest text-[10px]">In (Debit)</TableHead>
                 <TableHead className="text-right font-black text-red-600 uppercase tracking-widest text-[10px]">Out (Credit)</TableHead>
               </TableRow>
@@ -141,7 +147,7 @@ export function ReconciliationClient({
             <TableBody>
               {initialUnreconciled.length === 0 ? (
                 <TableRow>
-                  <TableCell colSpan={6} className="text-center py-10 text-slate-400 font-medium">All caught up! No unreconciled transactions.</TableCell>
+                  <TableCell colSpan={7} className="text-center py-10 text-slate-400 font-medium">All caught up! No unreconciled transactions.</TableCell>
                 </TableRow>
               ) : (
                 initialUnreconciled.map((row) => (
@@ -175,6 +181,23 @@ export function ReconciliationClient({
                           <span className="font-bold text-slate-700">Vendor:</span> {row.journalEntry.vendorPayment.bill?.vendorName || (row as any).resolvedContactName}
                         </div>
                       )}
+                    </TableCell>
+                    <TableCell onClick={e => e.stopPropagation()}>
+                      <Select 
+                        value={targetBanks[row.id] || accountId} 
+                        onValueChange={(val) => setTargetBanks(prev => ({ ...prev, [row.id]: val }))}
+                      >
+                        <SelectTrigger className="h-8 w-44 rounded-xl border border-slate-200 bg-white text-[11px] font-bold text-slate-900 shadow-sm focus:ring-1 focus:ring-[#17686F]">
+                          <SelectValue placeholder="Select Bank Account..." />
+                        </SelectTrigger>
+                        <SelectContent>
+                          {allBankAccounts.map((b) => (
+                            <SelectItem key={b.id} value={b.id} className="text-[11px] font-bold">
+                              {b.name} ({b.accountNumber})
+                            </SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </TableCell>
                     <TableCell className="text-right font-mono font-bold text-emerald-600">{row.debit > 0 ? row.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>
                     <TableCell className="text-right font-mono font-bold text-red-500">{row.credit > 0 ? row.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "-"}</TableCell>

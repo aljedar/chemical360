@@ -17,6 +17,18 @@ export default async function BankReconciliationPage({ params }: { params: { acc
   const unreconciled = await getUnreconciledLines(params.accountId);
   const reconciled = await getReconciledLines(params.accountId);
 
+    const allBankAccounts = await prisma.ledgerAccount.findMany({
+    where: {
+      isActive: true,
+      isControlAccount: false,
+      OR: [
+        { subType: { in: ["BANK", "CASH"] } },
+        { accountNumber: "1201" }
+      ]
+    },
+    select: { id: true, name: true, accountNumber: true }
+  });
+
   return (
     <div className="space-y-6 py-4 px-10">
       <div className="flex items-center gap-4">
@@ -33,7 +45,12 @@ export default async function BankReconciliationPage({ params }: { params: { acc
         />
       </div>
 
-      <ReconciliationClient accountId={account.id} initialUnreconciled={unreconciled} initialReconciled={reconciled} />
+      <ReconciliationClient 
+        accountId={account.id} 
+        initialUnreconciled={unreconciled} 
+        initialReconciled={reconciled} 
+        allBankAccounts={allBankAccounts}
+      />
     </div>
   )
 }
