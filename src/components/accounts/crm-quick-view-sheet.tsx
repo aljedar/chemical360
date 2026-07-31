@@ -43,6 +43,8 @@ export function CRMQuickViewSheet({ crmId, crmType, triggerCode }: CRMQuickViewS
   }
 
   const shortCode = React.useMemo(() => {
+    if (!triggerCode) return "CRM"
+    if (/^\d+$/.test(triggerCode.trim())) return "CRM"
     return triggerCode
   }, [triggerCode])
 
