@@ -23,7 +23,7 @@ export async function getBankAccounts(): Promise<BankAccountSummary[]> {
       isControlAccount: false,
       OR: [
         { subType: { in: ["BANK", "CASH"] } },
-        { accountNumber: { in: ["12030001", "1201"] } }
+        { accountNumber: "1201" }
       ]
     },
     include: {
