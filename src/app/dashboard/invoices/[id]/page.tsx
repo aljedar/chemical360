@@ -1,3 +1,4 @@
+import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { prisma } from "@/lib/prisma"
 export const dynamic = "force-dynamic"
@@ -321,6 +322,10 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
           </div>
         </div>
       )}
+      {/* ── Activity Timeline ── */}
+      <div className="print:hidden mt-8">
+        <ActivityTimeline entityId={invoice.id} />
+      </div>
     </div>
   )
 }

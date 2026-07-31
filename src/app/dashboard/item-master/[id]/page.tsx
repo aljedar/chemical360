@@ -1,3 +1,4 @@
+import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 import { prisma } from "@/lib/prisma"
 import { notFound } from "next/navigation"
 import { ArrowLeft, FileText, ShoppingCart, Tag, Activity, History, Percent } from "lucide-react"
@@ -264,6 +265,11 @@ export default async function ItemMasterDetailsPage({ params }: { params: { id: 
                     )}
                 </div>
             </div>
+        </div>
+
+        {/* Activity Timeline */}
+        <div className="mt-8">
+          <ActivityTimeline entityId={item.id} />
         </div>
       </div>
     </div>

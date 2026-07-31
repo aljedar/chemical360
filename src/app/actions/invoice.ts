@@ -1,4 +1,5 @@
 "use server"
+import { logActivity } from "@/lib/services/audit-service"
 import { evaluateDocumentRevisionState } from "@/lib/revision-governance"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
@@ -716,6 +717,17 @@ export async function signInvoice(id: string, data: { authorizedByName: string; 
         status: "ISSUED"
       }
     })
+
+    await logActivity({
+      entityType: "INVOICE",
+      entityId: id,
+      action: "SIGNED_AND_ISSUED",
+      previousState: existing?.status || "DRAFT",
+      newState: "ISSUED",
+      userName: data.authorizedByName,
+      comments: `Digitally signed and issued by ${data.authorizedByName}`
+    })
+
     revalidatePath("/dashboard/invoices")
     revalidatePath(`/dashboard/invoices/${id}`)
     return { success: true, invoice: updated }
