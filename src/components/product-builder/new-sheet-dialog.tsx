@@ -26,7 +26,8 @@ import { Form, FormControl, FormField, FormItem, FormMessage } from "@/component
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { toast } from "sonner"
 import { useRouter } from "next/navigation"
-import { getProducts, getServices, getBOQItems, getNextSheetNumber, createManufacturingSheet, getManufacturingSheet } from "@/app/actions/product-builder"
+import { getProducts, getServices, getBOQItems, getNextSheetNumber, createManufacturingSheet, updateManufacturingSheet, getManufacturingSheet } from "@/app/actions/product-builder"
+import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 import { Badge } from "@/components/ui/badge"
 import { cn } from "@/lib/utils"
 import { FileText } from "lucide-react"
@@ -156,13 +157,18 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
 
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
-      await createManufacturingSheet(values)
-      toast.success("Manufacturing Sheet saved successfully")
+      if (editId) {
+        await updateManufacturingSheet(editId, values)
+        toast.success("Manufacturing Sheet updated successfully")
+      } else {
+        await createManufacturingSheet(values)
+        toast.success("Manufacturing Sheet created successfully")
+      }
       setOpen(false)
       form.reset()
       router.refresh()
     } catch (err: any) {
-      toast.error("Failed to save Manufacturing Sheet")
+      toast.error(err?.message || "Failed to save Manufacturing Sheet")
     }
   }
 
@@ -523,6 +529,16 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
                 </div>
               </div>
             </div>
+
+            {/* ACTIVITY TIMELINE HISTORY */}
+            {editId && (
+              <div className="px-12 py-8 bg-slate-50 border-t border-slate-100">
+                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
+                  <h4 className="text-xs font-black uppercase tracking-widest text-[#1D3534] mb-4">Sheet Change History & Activity Timeline</h4>
+                  <ActivityTimeline entityId={editId} />
+                </div>
+              </div>
+            )}
 
             {/* FOOTER ACTIONS */}
             <div className="px-12 py-10 bg-white border-t border-slate-100 flex items-center justify-between z-30 shadow-[0_-20px_50px_-20px_rgba(0,0,0,0.05)]">
