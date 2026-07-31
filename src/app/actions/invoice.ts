@@ -639,8 +639,9 @@ export async function reviseTaxInvoice(id: string, updates: {
       }
     })
 
-    newAmount = sanitizedItems.reduce((sum, i) => sum + i.total, 0)
-    newVatAmount = sanitizedItems.reduce((sum, i) => sum + (i.total * 0.05), 0)
+    const subtotal = sanitizedItems.reduce((sum, i) => sum + i.total, 0)
+    newVatAmount = Math.round((subtotal * 0.05) * 100) / 100
+    newAmount = Math.round((subtotal + newVatAmount) * 100) / 100
 
     await prisma.$transaction([
       prisma.invoiceItem.deleteMany({ where: { invoiceId: id } }),
