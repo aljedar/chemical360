@@ -11,7 +11,7 @@ export default async function VendorPaymentsPage() {
 
   // Fetch data for the dialog
   const bills = await prisma.vendorBill.findMany({
-    where: { status: { in: ["OPEN", "PARTIAL"] } },
+    where: { status: { in: ["POSTED", "OPEN", "PARTIAL", "BILLED", "APPROVED"] } },
     select: { id: true, billNumber: true, amount: true, amountPaid: true, vendorName: true },
     orderBy: { date: 'desc' }
   });

@@ -11,7 +11,7 @@ export default async function PaymentsReceivedPage() {
 
   // Fetch data for the dialog
   const invoices = await prisma.invoice.findMany({
-    where: { status: { in: ["DRAFT", "SENT", "PARTIAL"] } },
+    where: { status: { in: ["ISSUED", "SENT", "PARTIAL", "DRAFT", "AUTHORIZED", "APPROVED"] } },
     select: { id: true, invoiceNumber: true, amount: true, amountPaid: true, clientName: true },
     orderBy: { issuedAt: 'desc' }
   });
