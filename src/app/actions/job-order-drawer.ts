@@ -1,8 +1,12 @@
 "use server"
 
+import { getServerSession } from "next-auth"
+import { authOptions } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 
 export async function getJobOrderDetailsForDrawer(id: string) {
+  const session = await getServerSession(authOptions)
+  if (!session) throw new Error("Unauthorized")
   const jobOrder = await prisma.jobOrder.findUnique({
     where: { id },
     include: {

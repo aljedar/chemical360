@@ -1,11 +1,10 @@
+"use server"
 import { prisma } from "@/lib/prisma"
 import { generateUniqueShortcode } from "@/lib/shortcode"
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 
 export async function migrateEnquiryNumbers() {
-    const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
+    await requireAdmin();
   try {
     const clients = await prisma.client.findMany({
       where: { isDeleted: false },
