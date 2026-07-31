@@ -1,5 +1,6 @@
-import { logActivity } from "@/lib/services/audit-service"
 "use server"
+
+import { logActivity } from "@/lib/services/audit-service"
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath as nextRevalidatePath } from "next/cache"
