@@ -135,7 +135,7 @@ export async function processGRN(data: {
           }
         }
 
-        const newDeliveryStatus = allDelivered ? "DELIVERED" : (anyReceived ? "PARTIAL" : "PENDING")
+        const newDeliveryStatus = allDelivered ? "DELIVERED" : (anyReceived ? "PARTIAL_DELIVERY" : "PENDING")
         
         if (po.deliveryStatus !== newDeliveryStatus) {
           await tx.purchaseOrder.update({
