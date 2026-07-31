@@ -530,13 +530,21 @@ export function NewSheetDialog({ customTrigger, editId }: { customTrigger?: Reac
               </div>
             </div>
 
-            {/* ACTIVITY TIMELINE HISTORY */}
+            {/* ACTIVITY TIMELINE HISTORY (Collapsible - Default Closed to preserve form input space) */}
             {editId && (
-              <div className="px-12 py-8 bg-slate-50 border-t border-slate-100">
-                <div className="bg-white p-6 rounded-2xl border border-slate-100 shadow-sm">
-                  <h4 className="text-xs font-black uppercase tracking-widest text-[#1D3534] mb-4">Sheet Change History & Activity Timeline</h4>
-                  <ActivityTimeline entityId={editId} />
-                </div>
+              <div className="px-12 py-4 bg-slate-50 border-t border-slate-100">
+                <details className="group rounded-2xl bg-white border border-slate-200 overflow-hidden shadow-sm">
+                  <summary className="px-6 py-4 cursor-pointer flex items-center justify-between font-black text-xs uppercase tracking-widest text-[#1D3534] hover:bg-slate-50 transition-colors select-none">
+                    <span className="flex items-center gap-2">
+                      <History className="h-4 w-4 text-[#17686F]" />
+                      Sheet Change History & Activity Timeline
+                    </span>
+                    <span className="text-[10px] font-bold text-slate-400 group-open:rotate-180 transition-transform">▼</span>
+                  </summary>
+                  <div className="p-6 border-t border-slate-100 bg-white max-h-60 overflow-y-auto">
+                    <ActivityTimeline entityId={editId} />
+                  </div>
+                </details>
               </div>
             )}
 
