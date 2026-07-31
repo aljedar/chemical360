@@ -184,10 +184,74 @@ export default function VATReturnPage() {
         </div>
       </div>
 
-      {/* Date picker */}
+      {/* Date picker with Quick Presets */}
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
-        <div className="p-6 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-          <div className="flex items-center gap-6">
+        <div className="p-6 border-b border-slate-100 space-y-4 bg-slate-50">
+          {/* Presets Bar */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-2">Quick Tax Period:</span>
+            <button
+              onClick={() => {
+                const s = startOfMonth(new Date());
+                const e = endOfMonth(new Date());
+                setStartDate(s); setEndDate(e);
+                generateVATReturn(s, e).then(setData);
+              }}
+              className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
+            >
+              Current Month ({format(new Date(), "MMM yyyy")})
+            </button>
+
+            <button
+              onClick={() => {
+                const s = startOfMonth(subMonths(new Date(), 1));
+                const e = endOfMonth(subMonths(new Date(), 1));
+                setStartDate(s); setEndDate(e);
+                generateVATReturn(s, e).then(setData);
+              }}
+              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
+            >
+              Previous Month ({format(subMonths(new Date(), 1), "MMM yyyy")})
+            </button>
+
+            <button
+              onClick={() => {
+                const s = new Date(new Date().getFullYear(), 3, 1);
+                const e = new Date(new Date().getFullYear(), 5, 30);
+                setStartDate(s); setEndDate(e);
+                generateVATReturn(s, e).then(setData);
+              }}
+              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
+            >
+              Q2 (Apr – Jun)
+            </button>
+
+            <button
+              onClick={() => {
+                const s = new Date(new Date().getFullYear(), 6, 1);
+                const e = new Date(new Date().getFullYear(), 8, 30);
+                setStartDate(s); setEndDate(e);
+                generateVATReturn(s, e).then(setData);
+              }}
+              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
+            >
+              Q3 (Jul – Sep)
+            </button>
+
+            <button
+              onClick={() => {
+                const s = new Date(new Date().getFullYear(), 0, 1);
+                const e = new Date(new Date().getFullYear(), 11, 31);
+                setStartDate(s); setEndDate(e);
+                generateVATReturn(s, e).then(setData);
+              }}
+              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
+            >
+              Full Year {new Date().getFullYear()}
+            </button>
+          </div>
+
+          <div className="flex items-center gap-6 pt-2 border-t border-slate-200/60">
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Tax Period Start</p>
               <input
