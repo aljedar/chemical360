@@ -40,10 +40,11 @@ export function sliceDataByPageRange<T>(data: T[], options?: ExportOptions): { s
 function addCorporateHeader(
   sheet: ExcelJS.Worksheet,
   reportTitle: string,
-  periodInfo: string
+  periodInfo: string,
+  maxColLetter: string = "G"
 ) {
   // Company Title Row
-  sheet.mergeCells("A1:G1");
+  sheet.mergeCells(`A1:${maxColLetter}1`);
   const compCell = sheet.getCell("A1");
   compCell.value = "JEDAR STEEL FACTORY L.L.C";
   compCell.font = { name: "Calibri", size: 16, bold: true, color: { argb: "FFFFFFFF" } };
@@ -51,7 +52,7 @@ function addCorporateHeader(
   compCell.alignment = { horizontal: "center", vertical: "middle" };
 
   // Subtitle / TRN Row
-  sheet.mergeCells("A2:G2");
+  sheet.mergeCells(`A2:${maxColLetter}2`);
   const subCell = sheet.getCell("A2");
   subCell.value = "JSF ERP FINANCIAL SYSTEM · TRN: 100287463900003";
   subCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE0F2F1" } };
@@ -59,14 +60,14 @@ function addCorporateHeader(
   subCell.alignment = { horizontal: "center", vertical: "middle" };
 
   // Report Name Row
-  sheet.mergeCells("A3:G3");
+  sheet.mergeCells(`A3:${maxColLetter}3`);
   const titleCell = sheet.getCell("A3");
   titleCell.value = reportTitle.toUpperCase();
   titleCell.font = { name: "Calibri", size: 14, bold: true, color: { argb: "FF1D3534" } };
   titleCell.alignment = { horizontal: "center", vertical: "middle" };
 
   // Date / Period Row
-  sheet.mergeCells("A4:G4");
+  sheet.mergeCells(`A4:${maxColLetter}4`);
   const periodCell = sheet.getCell("A4");
   periodCell.value = periodInfo;
   periodCell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF555555" } };
@@ -577,7 +578,13 @@ export async function exportSubledgerExcel(
    5. VAT RETURN EXPORT (Structured Box Banners & Breakdown)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportVatReturnExcel(
-  vatData: any,
+  vatData: {
+    sales?: { amount: number; vat: number; lines?: any[] };
+    purchases?: { amount: number; vat: number; lines?: any[] };
+    outputVat?: number;
+    inputVat?: number;
+    netVatDue?: number;
+  },
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
@@ -588,56 +595,221 @@ export async function exportVatReturnExcel(
     options?.startDate ? new Date(options.startDate).toLocaleDateString("en-GB") : "Start"
   } to ${options?.endDate ? new Date(options.endDate).toLocaleDateString("en-GB") : "End"}`;
 
-  const sheet = workbook.addWorksheet("VAT Return Form 201");
-  addCorporateHeader(sheet, "UAE Federal Tax Authority (FTA) VAT Return Form 201", periodStr);
+  const salesAmount = vatData.sales?.amount ?? 0;
+  const salesVat = vatData.sales?.vat ?? vatData.outputVat ?? 0;
+  const salesLines = vatData.sales?.lines || [];
 
-  const addBoxBanner = (title: string) => {
-    const row = sheet.addRow([`▶ ${title}`, "", ""]);
-    sheet.mergeCells(`A${row.number}:C${row.number}`);
+  const purchasesAmount = vatData.purchases?.amount ?? 0;
+  const purchasesVat = vatData.purchases?.vat ?? vatData.inputVat ?? 0;
+  const purchasesLines = vatData.purchases?.lines || [];
+
+  const netVatDue = vatData.netVatDue ?? (salesVat - purchasesVat);
+
+  const isMultiTab = options?.mode === "multi-tab";
+
+  // Corporate banner generator for 6 columns (A:F)
+  const addBoxBanner = (sheet: ExcelJS.Worksheet, title: string) => {
+    const row = sheet.addRow([`▶ ${title}`, "", "", "", "", ""]);
+    sheet.mergeCells(`A${row.number}:F${row.number}`);
     row.height = 24;
     const c = row.getCell(1);
     c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+    c.alignment = { vertical: "middle", horizontal: "left" };
   };
 
-  const addHeader = () => {
-    const row = sheet.addRow(["FTA Box #", "Description / Classification", "Amount (AED)"]);
+  const addSummaryHeader = (sheet: ExcelJS.Worksheet) => {
+    const row = sheet.addRow(["FTA Box #", "Description / Classification", "", "", "Base Amount (AED)", "VAT Amount (AED)"]);
+    sheet.mergeCells(`B${row.number}:D${row.number}`);
+    row.height = 22;
+    row.eachCell((c) => {
+      c.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
+      c.alignment = { vertical: "middle" };
+    });
+    row.getCell(5).alignment = { horizontal: "right", vertical: "middle" };
+    row.getCell(6).alignment = { horizontal: "right", vertical: "middle" };
+  };
+
+  const addTxHeader = (sheet: ExcelJS.Worksheet, vatLabel: string) => {
+    const row = sheet.addRow(["Date", "Reference", "Description", "Source", "Base Amount (AED)", `${vatLabel} (AED)`]);
     row.height = 20;
     row.eachCell((c) => {
-      c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
+      c.font = { name: "Calibri", size: 9, bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF334155" } };
+      c.alignment = { vertical: "middle" };
     });
+    row.getCell(5).alignment = { horizontal: "right", vertical: "middle" };
+    row.getCell(6).alignment = { horizontal: "right", vertical: "middle" };
   };
 
+  const setColumnWidths = (sheet: ExcelJS.Worksheet) => {
+    sheet.columns = [
+      { width: 14 }, // Date / FTA Box #
+      { width: 22 }, // Reference / Description
+      { width: 45 }, // Description / Details
+      { width: 18 }, // Source
+      { width: 22 }, // Base Amount
+      { width: 22 }  // VAT Amount
+    ];
+  };
+
+  // Sheet 1: Main VAT Return Summary + Embedded Transaction Drill-Down
+  const sheet = workbook.addWorksheet("VAT Return Form 201");
+  addCorporateHeader(sheet, "UAE Federal Tax Authority (FTA) VAT Return Form 201", periodStr, "F");
+  setColumnWidths(sheet);
+
   // Section 1: Output VAT
-  addBoxBanner("SECTION 1: OUTPUT VAT (SALES & OTHER OUTPUTS)");
-  addHeader();
-  const row1 = sheet.addRow(["Box 1a", "Standard rated supplies in UAE (5%)", vatData.outputVat || 0]);
-  row1.getCell(3).numFmt = "#,##0.00";
+  addBoxBanner(sheet, "SECTION 1: OUTPUT VAT (SALES & OTHER OUTPUTS)");
+  addSummaryHeader(sheet);
+
+  const row1 = sheet.addRow(["Box 1a", "Standard rated supplies in UAE (5%)", "", "", salesAmount, salesVat]);
+  sheet.mergeCells(`B${row1.number}:D${row1.number}`);
+  row1.height = 22;
+  row1.getCell(1).font = { name: "Calibri", size: 10, bold: true };
+  row1.getCell(5).numFmt = "#,##0.00";
+  row1.getCell(6).numFmt = "#,##0.00";
+  row1.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+  row1.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFDC2626" } };
+
+  // Output VAT Transactions list
+  if (salesLines.length > 0 && !isMultiTab) {
+    sheet.addRow([]);
+    const subTitleRow = sheet.addRow(["OUTPUT VAT TRANSACTIONS DRILL-DOWN", "", "", "", "", ""]);
+    sheet.mergeCells(`A${subTitleRow.number}:F${subTitleRow.number}`);
+    subTitleRow.getCell(1).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF17686F" } };
+
+    const { slicedData: slicedSales } = sliceDataByPageRange(salesLines, options);
+    addTxHeader(sheet, "Output VAT");
+
+    slicedSales.forEach((l: any) => {
+      const dateStr = l.date ? new Date(l.date).toLocaleDateString("en-GB") : "—";
+      const sourceStr = l.invoiceNumber ? `Invoice ${l.invoiceNumber}` : (l.sourceType || "MANUAL");
+      const r = sheet.addRow([dateStr, l.reference || "—", l.description || "—", sourceStr, l.baseAmount || 0, l.vatAmount || 0]);
+      r.height = 19;
+      r.getCell(5).numFmt = "#,##0.00";
+      r.getCell(6).numFmt = "#,##0.00";
+      r.getCell(6).font = { color: { argb: "FFDC2626" } };
+    });
+
+    const totRow = sheet.addRow(["", "", "Total Output VAT (Period)", "", salesAmount, salesVat]);
+    totRow.height = 22;
+    totRow.getCell(3).font = { name: "Calibri", size: 10, bold: true };
+    totRow.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+    totRow.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFDC2626" } };
+    totRow.getCell(5).numFmt = "#,##0.00";
+    totRow.getCell(6).numFmt = "#,##0.00";
+  }
+
   sheet.addRow([]);
 
   // Section 2: Input VAT
-  addBoxBanner("SECTION 2: INPUT VAT (PURCHASES & RECOVERABLE EXPENSES)");
-  addHeader();
-  const row2 = sheet.addRow(["Box 9a", "Standard rated expenses in UAE (5%)", vatData.inputVat || 0]);
-  row2.getCell(3).numFmt = "#,##0.00";
+  addBoxBanner(sheet, "SECTION 2: INPUT VAT (PURCHASES & RECOVERABLE EXPENSES)");
+  addSummaryHeader(sheet);
+
+  const row2 = sheet.addRow(["Box 9a", "Standard rated expenses in UAE (5%)", "", "", purchasesAmount, purchasesVat]);
+  sheet.mergeCells(`B${row2.number}:D${row2.number}`);
+  row2.height = 22;
+  row2.getCell(1).font = { name: "Calibri", size: 10, bold: true };
+  row2.getCell(5).numFmt = "#,##0.00";
+  row2.getCell(6).numFmt = "#,##0.00";
+  row2.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+  row2.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF7C3AED" } };
+
+  // Input VAT Transactions list
+  if (purchasesLines.length > 0 && !isMultiTab) {
+    sheet.addRow([]);
+    const subTitleRow = sheet.addRow(["INPUT VAT TRANSACTIONS DRILL-DOWN", "", "", "", "", ""]);
+    sheet.mergeCells(`A${subTitleRow.number}:F${subTitleRow.number}`);
+    subTitleRow.getCell(1).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF17686F" } };
+
+    const { slicedData: slicedPurchases } = sliceDataByPageRange(purchasesLines, options);
+    addTxHeader(sheet, "Input VAT");
+
+    slicedPurchases.forEach((l: any) => {
+      const dateStr = l.date ? new Date(l.date).toLocaleDateString("en-GB") : "—";
+      const sourceStr = l.billNumber ? `Bill ${l.billNumber}` : (l.sourceType || "MANUAL");
+      const r = sheet.addRow([dateStr, l.reference || "—", l.description || "—", sourceStr, l.baseAmount || 0, l.vatAmount || 0]);
+      r.height = 19;
+      r.getCell(5).numFmt = "#,##0.00";
+      r.getCell(6).numFmt = "#,##0.00";
+      r.getCell(6).font = { color: { argb: "FF7C3AED" } };
+    });
+
+    const totRow = sheet.addRow(["", "", "Total Input VAT (Period)", "", purchasesAmount, purchasesVat]);
+    totRow.height = 22;
+    totRow.getCell(3).font = { name: "Calibri", size: 10, bold: true };
+    totRow.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+    totRow.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF7C3AED" } };
+    totRow.getCell(5).numFmt = "#,##0.00";
+    totRow.getCell(6).numFmt = "#,##0.00";
+  }
+
   sheet.addRow([]);
 
   // Section 3: Net VAT
-  addBoxBanner("SECTION 3: NET VAT DUE TO / (RECLAIMABLE FROM) FTA");
-  const netRow = sheet.addRow(["Box 12", "NET VAT PAYABLE / (RECLAIMABLE)", vatData.netVatDue || 0]);
+  addBoxBanner(sheet, "SECTION 3: NET VAT DUE TO / (RECLAIMABLE FROM) FTA");
+  const netRow = sheet.addRow(["Box 12", "NET VAT PAYABLE / (RECLAIMABLE)", "", "", "", netVatDue]);
+  sheet.mergeCells(`B${netRow.number}:E${netRow.number}`);
   netRow.height = 26;
   netRow.eachCell((c) => {
-    c.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
+    c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07292A" } };
+    c.alignment = { vertical: "middle" };
   });
-  netRow.getCell(3).numFmt = "#,##0.00";
+  netRow.getCell(6).alignment = { horizontal: "right", vertical: "middle" };
+  netRow.getCell(6).numFmt = "#,##0.00";
 
-  sheet.columns = [
-    { width: 16 },
-    { width: 55 },
-    { width: 25 }
-  ];
+  // If Multi-tab mode selected
+  if (isMultiTab) {
+    const salesSheet = workbook.addWorksheet("Output VAT (Sales)");
+    addCorporateHeader(salesSheet, "Output VAT (Sales) Transactions", periodStr, "F");
+    setColumnWidths(salesSheet);
+    addTxHeader(salesSheet, "Output VAT");
+
+    const { slicedData: slicedSales } = sliceDataByPageRange(salesLines, options);
+    slicedSales.forEach((l: any) => {
+      const dateStr = l.date ? new Date(l.date).toLocaleDateString("en-GB") : "—";
+      const sourceStr = l.invoiceNumber ? `Invoice ${l.invoiceNumber}` : (l.sourceType || "MANUAL");
+      const r = salesSheet.addRow([dateStr, l.reference || "—", l.description || "—", sourceStr, l.baseAmount || 0, l.vatAmount || 0]);
+      r.height = 19;
+      r.getCell(5).numFmt = "#,##0.00";
+      r.getCell(6).numFmt = "#,##0.00";
+      r.getCell(6).font = { color: { argb: "FFDC2626" } };
+    });
+
+    const totSalesRow = salesSheet.addRow(["", "", "Total Output VAT", "", salesAmount, salesVat]);
+    totSalesRow.height = 22;
+    totSalesRow.getCell(3).font = { name: "Calibri", size: 10, bold: true };
+    totSalesRow.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+    totSalesRow.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFDC2626" } };
+    totSalesRow.getCell(5).numFmt = "#,##0.00";
+    totSalesRow.getCell(6).numFmt = "#,##0.00";
+
+    const purchasesSheet = workbook.addWorksheet("Input VAT (Purchases)");
+    addCorporateHeader(purchasesSheet, "Input VAT (Purchases & Expenses) Transactions", periodStr, "F");
+    setColumnWidths(purchasesSheet);
+    addTxHeader(purchasesSheet, "Input VAT");
+
+    const { slicedData: slicedPurchases } = sliceDataByPageRange(purchasesLines, options);
+    slicedPurchases.forEach((l: any) => {
+      const dateStr = l.date ? new Date(l.date).toLocaleDateString("en-GB") : "—";
+      const sourceStr = l.billNumber ? `Bill ${l.billNumber}` : (l.sourceType || "MANUAL");
+      const r = purchasesSheet.addRow([dateStr, l.reference || "—", l.description || "—", sourceStr, l.baseAmount || 0, l.vatAmount || 0]);
+      r.height = 19;
+      r.getCell(5).numFmt = "#,##0.00";
+      r.getCell(6).numFmt = "#,##0.00";
+      r.getCell(6).font = { color: { argb: "FF7C3AED" } };
+    });
+
+    const totPurchasesRow = purchasesSheet.addRow(["", "", "Total Input VAT", "", purchasesAmount, purchasesVat]);
+    totPurchasesRow.height = 22;
+    totPurchasesRow.getCell(3).font = { name: "Calibri", size: 10, bold: true };
+    totPurchasesRow.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+    totPurchasesRow.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF7C3AED" } };
+    totPurchasesRow.getCell(5).numFmt = "#,##0.00";
+    totPurchasesRow.getCell(6).numFmt = "#,##0.00";
+  }
 
   await triggerDownload(workbook, options?.fileName || `VAT_Return_${new Date().toISOString().split("T")[0]}.xlsx`);
 }

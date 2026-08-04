@@ -169,9 +169,19 @@ export default function VATReturnPage() {
     if (!data) return
     await exportVatReturnExcel(
       {
+        sales: {
+          amount: data.sales.amount,
+          vat: data.sales.vat,
+          lines: data.sales.lines || []
+        },
+        purchases: {
+          amount: data.purchases.amount,
+          vat: data.purchases.vat,
+          lines: data.purchases.lines || []
+        },
+        netVatDue: data.netVatDue,
         outputVat: data.sales.vat,
-        inputVat: data.purchases.vat,
-        netVatDue: data.netVatDue
+        inputVat: data.purchases.vat
       },
       {
         ...options,
