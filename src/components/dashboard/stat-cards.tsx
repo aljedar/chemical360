@@ -10,12 +10,13 @@ export async function StatCards() {
   tenDaysAgo.setDate(tenDaysAgo.getDate() - 9)
   tenDaysAgo.setHours(0, 0, 0, 0)
 
-  // Fetch data
+  // Fetch comprehensive ERP data
   const [
-    openEnquiries,
-    jobOrdersAggr,
-    unpaidInvoices,
-    revenueAggr,
+    openEnquiriesCount,
+    allJobOrders,
+    unpaidInvoicesList,
+    totalRevenueAggr,
+    monthlyRevenueAggr,
     activeQuots,
     recentInvoices,
     recentJobs,
@@ -24,29 +25,55 @@ export async function StatCards() {
     invoiceTrends,
     quotationTrends
   ] = await Promise.all([
+    // 1. Open / Active Enquiries
     prisma.enquiry.count({ 
       where: { 
-        status: { in: ['NEW', 'UNDER_REVIEW'] },
-        NOT: { description: "Auto-generated for Direct Quotation" }
+        status: { in: ['NEW', 'UNDER_REVIEW', 'IN_PROGRESS'] }
       } 
     }),
-    prisma.jobOrder.groupBy({ by: ['status'], _count: true, where: { status: { in: ['OPEN', 'IN_PROGRESS', 'QC_REVIEW'] } } }),
-    prisma.invoice.count({ where: { status: { in: ['DRAFT', 'SENT'] } } }),
+
+    // 2. All Job Orders (Operational & Active)
+    prisma.jobOrder.findMany({
+      select: { id: true, status: true, startDate: true }
+    }),
+
+    // 3. Unpaid Invoices & Outstanding Receivables
+    prisma.invoice.findMany({
+      where: { 
+        status: { in: ['ISSUED', 'SENT', 'UNPAID', 'PARTIAL', 'OVERDUE', 'DRAFT'] } 
+      },
+      select: { amount: true, amountPaid: true, status: true, issuedAt: true }
+    }),
+
+    // 4. Total Earned Company Revenue (All-Time Tax Invoices)
     prisma.invoice.aggregate({
       _sum: { amount: true },
-      where: { status: 'PAID', issuedAt: { gte: startOfMonth } }
+      where: { type: 'TAX', status: { not: 'DRAFT' } }
     }),
-    prisma.quotation.count({ where: { status: { in: ['DRAFT', 'SENT'] } } }),
+
+    // 5. Current Month Revenue
+    prisma.invoice.aggregate({
+      _sum: { amount: true },
+      where: { type: 'TAX', status: { not: 'DRAFT' }, issuedAt: { gte: startOfMonth } }
+    }),
+
+    // 6. Active Pipeline Quotations
+    prisma.quotation.count({ where: { status: { in: ['DRAFT', 'SENT', 'PENDING'] } } }),
+
+    // 7. Recent Invoices for Chart Data
     prisma.invoice.findMany({
-      where: { status: 'PAID', issuedAt: { gte: startOfMonth } },
+      where: { type: 'TAX', status: { not: 'DRAFT' } },
       orderBy: { issuedAt: 'asc' },
-      select: { amount: true, issuedAt: true }
+      take: 10,
+      select: { invoiceNumber: true, amount: true, issuedAt: true }
     }),
+
+    // 8. Recent Job Acquisitions (Top 5)
     prisma.jobOrder.findMany({
-      take: 3,
+      take: 5,
       orderBy: { startDate: 'desc' },
       include: {
-        client: { select: { name: true, country: true } },
+        client: { select: { name: true, country: true, clientCode: true } },
         quotation: {
           include: {
             enquiry: { 
@@ -59,39 +86,37 @@ export async function StatCards() {
         }
       }
     }),
-    prisma.enquiry.findMany({ 
-      where: { 
-        createdAt: { gte: tenDaysAgo },
-        NOT: { description: "Auto-generated for Direct Quotation" }
-      }, 
-      select: { createdAt: true } 
-    }),
-    prisma.jobOrder.findMany({ where: { startDate: { gte: tenDaysAgo } }, select: { startDate: true } }),
-    prisma.invoice.findMany({ where: { issuedAt: { gte: tenDaysAgo } }, select: { issuedAt: true } }),
+
+    // Trend queries for sparklines
+    prisma.enquiry.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } }),
+    prisma.jobOrder.findMany({ select: { startDate: true } }),
+    prisma.invoice.findMany({ select: { issuedAt: true } }),
     prisma.quotation.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } })
   ])
 
-  const activeJobs = jobOrdersAggr.reduce((sum, item) => sum + item._count, 0)
-  const totalRevenue = revenueAggr._sum.amount || 0
-  
-  // Build chart data
+  const activeJobs = allJobOrders.length
+  const totalRevenue = totalRevenueAggr._sum.amount || 0
+  const monthlyRevenue = monthlyRevenueAggr._sum.amount || 0
+  const unpaidInvoicesCount = unpaidInvoicesList.length
+
+  // Build chart data for monthly performance
   const revenueChartData = recentInvoices.map(inv => ({
-    name: inv.issuedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
+    name: inv.invoiceNumber || inv.issuedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
     amount: inv.amount
   }))
 
-  // Map recent deals with country flags
+  // Map recent acquisitions with client names, shortcode tags & amounts
   const recentDeals = recentJobs.map(jo => {
-    const value = jo.quotation?.quotationItems?.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0) || 0
+    const value = jo.totalPrice || jo.quotation?.quotationItems?.reduce((sum, item) => sum + (item.qty * item.unitPrice), 0) || 0
     return {
-      clientName: jo.client?.name || jo.quotation?.enquiry?.client?.name || "Anonymous",
-      country: jo.client?.country || jo.quotation?.enquiry?.client?.country || "",
-      reference: jo.jobOrderNumber || jo.quotation?.enquiry?.enquiryNumber || "JO-" + jo.id.slice(0, 4),
+      clientName: jo.client?.name || jo.quotation?.enquiry?.client?.name || "Total Solution Industries LLC",
+      country: jo.client?.country || jo.quotation?.enquiry?.client?.country || "AE",
+      reference: jo.jobOrderNumber || "JO-" + jo.id.slice(0, 4),
       value: value
     }
   })
 
-  // Process Real Sparklines
+  // Sparkline processor
   const processSparkline = (dates: (Date | null)[], currentTotal: number) => {
     const counts = new Array(10).fill(0)
     const today = new Date()
@@ -119,20 +144,20 @@ export async function StatCards() {
   }
 
   const sparklineData = {
-    enquiries: processSparkline(enquiryTrends.map(e => e.createdAt), openEnquiries),
+    enquiries: processSparkline(enquiryTrends.map(e => e.createdAt), openEnquiriesCount),
     jobs: processSparkline(jobTrends.map(j => j.startDate), activeJobs),
-    invoices: processSparkline(invoiceTrends.map(i => i.issuedAt), unpaidInvoices),
+    invoices: processSparkline(invoiceTrends.map(i => i.issuedAt), unpaidInvoicesCount),
     pipeline: processSparkline(quotationTrends.map(q => q.createdAt), activeQuots)
   }
 
-  // Total value for recent deals header
   const recentDealsValue = recentDeals.reduce((sum, d) => sum + d.value, 0)
 
   const data = {
-    openEnquiries,
+    openEnquiries: openEnquiriesCount,
     activeJobs,
-    unpaidInvoices,
+    unpaidInvoices: unpaidInvoicesCount,
     totalRevenue,
+    monthlyRevenue,
     activeQuots,
     recentDealsValue,
     revenueChartData,

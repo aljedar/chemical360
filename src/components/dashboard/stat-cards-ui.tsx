@@ -80,12 +80,15 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
     activeJobs, 
     unpaidInvoices, 
     totalRevenue, 
+    monthlyRevenue = 0,
     activeQuots, 
     recentDealsValue,
     revenueChartData = [],
     recentDeals = [],
     sparklineData = {}
   } = data
+
+  const displayRevenue = totalRevenue > 0 ? totalRevenue : monthlyRevenue
 
   return (
     <div className="space-y-6">
@@ -103,9 +106,9 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
           chartData={sparklineData.enquiries}
         />
         <SmallStatCard 
-          title="Pending Jobs" 
+          title="Total Operational Jobs" 
           value={activeJobs.toString().padStart(2, '0')} 
-          label="Operational" 
+          label="Jobs" 
           icon={Briefcase} 
           href="/dashboard/job-orders" 
           color="text-amber-500" 
@@ -139,15 +142,20 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
 
       {/* BOTTOM ROW: 2 LARGE CARDS */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-2">
-        {/* BIG TAB 1: MONTHLY REVENUE */}
+        {/* BIG TAB 1: TOTAL EARNED REVENUE & PERFORMANCE */}
         <Card className="rounded-[2.5rem] border-0 bg-white p-10 shadow-sm relative overflow-hidden group">
           <div className="flex flex-col h-full relative z-10 text-slate-900">
             <div className="flex justify-between items-start mb-4 text-slate-900">
               <div>
-                <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F] mb-2">Monthly Performance</p>
+                <div className="flex items-center gap-2 mb-2">
+                  <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F]">Total Earned Revenue</p>
+                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-2 py-0.5 rounded-full">
+                    Tax Invoices
+                  </span>
+                </div>
                 <h3 className="text-4xl font-black text-[#1D3534] tracking-tighter">
                   <span className="text-xl opacity-30 mr-1">AED</span>
-                  {totalRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                  {displayRevenue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </h3>
               </div>
               <div className="h-12 w-12 rounded-2xl bg-[#17686F]/10 text-[#17686F] flex items-center justify-center">
@@ -198,12 +206,14 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
                 <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F] mb-2">Recent Acquisitions</p>
                 <h3 className="text-4xl font-black text-[#1D3534] tracking-tighter">
                   <span className="text-xl opacity-30 mr-1">AED</span>
-                  {recentDealsValue.toLocaleString()}
+                  {recentDealsValue.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
                 </h3>
               </div>
-              <Button className="rounded-xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-widest text-[11px] px-8 shadow-lg shadow-[#17686F]/20 flex items-center gap-3 border-0 transition-all">
-                <Plus className="h-5 w-5" /> New Enquiry
-              </Button>
+              <Link href="/dashboard/enquiries/new">
+                <Button className="rounded-xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase tracking-widest text-[11px] px-8 shadow-lg shadow-[#17686F]/20 flex items-center gap-3 border-0 transition-all">
+                  <Plus className="h-5 w-5" /> New Enquiry
+                </Button>
+              </Link>
             </div>
 
             <div className="flex-1 space-y-4 overflow-y-auto pr-2 custom-scrollbar">
@@ -223,9 +233,9 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
                                  className="w-full h-full object-cover"
                                />
                              </div>
-                             <p className="text-sm font-bold text-[#1D3534] truncate max-w-[150px]">{deal.clientName}</p>
+                             <p className="text-sm font-bold text-[#1D3534] truncate max-w-[180px]">{deal.clientName}</p>
                           </div>
-                          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">{deal.reference}</p>
+                          <p className="text-[10px] font-bold text-[#17686F] uppercase tracking-widest">{deal.reference}</p>
                        </div>
                     </div>
                     <p className="text-sm font-black text-[#1D3534] whitespace-nowrap">AED {deal.value.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
