@@ -1,11 +1,11 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import { prisma } from "@/lib/prisma"
-import { ClientsTable } from "@/components/contacts/../../components/clients/clients-table"
+import { ClientsTable } from "@/components/clients/clients-table"
 
 export default async function ClientsPage() {
   try {
-    // We use Raw SQL because the current Prisma Client is out of sync and keeps trying to fetch the dropped 'contact' column.
-    // This SQL query manual retrieves exactly what we need for the table.
+    // Calculates authentic Client Revenue directly from non-draft TAX Invoices,
+    // excluding Proforma duplicates and preventing double-counting from multiple CustomerTransactions.
     const clientsRaw = await prisma.$queryRaw`
       SELECT 
         c.id, 
@@ -19,12 +19,19 @@ export default async function ClientsPage() {
         c.website, 
         c.address,
         c."createdAt",
-          COALESCE((
-            SELECT SUM(i.amount)
-            FROM "CustomerTransaction" t
-            JOIN "Invoice" i ON t."invoiceId" = i.id
-            WHERE t."clientId" = c.id AND i.status = 'PAID'
-          ), 0) as revenue
+        COALESCE((
+          SELECT SUM(i.amount)
+          FROM "Invoice" i
+          LEFT JOIN "JobOrder" jo ON i."jobOrderId" = jo.id
+          LEFT JOIN "Quotation" q ON (i."quotationId" = q.id OR jo."quotationId" = q.id)
+          LEFT JOIN "Enquiry" e ON q."enquiryId" = e.id
+          WHERE (
+            LOWER(i."clientName") = LOWER(c.name)
+            OR e."clientId" = c.id
+          )
+          AND i.type = 'TAX'
+          AND i.status != 'DRAFT'
+        ), 0) as revenue
       FROM "Client" c
       WHERE c."isDeleted" = false
       ORDER BY c."createdAt" DESC
