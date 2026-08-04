@@ -8,6 +8,8 @@ import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { toast } from "sonner"
 import { PreviewLink } from "@/components/shared/preview-link"
+import { ExportReportModal } from "@/components/reports/export-report-modal"
+import { exportVatReturnExcel, ExportOptions } from "@/lib/utils/excel-export"
 
 /* ─── VAT Transaction detail table ─────────────────────────────────── */
 function VATSectionRow({ 
@@ -163,6 +165,22 @@ export default function VATReturnPage() {
 
   const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2 })
 
+  const handleExcelExport = async (options: ExportOptions) => {
+    if (!data) return
+    await exportVatReturnExcel(
+      {
+        outputVat: data.sales.vat,
+        inputVat: data.purchases.vat,
+        netVatDue: data.netVatDue
+      },
+      {
+        ...options,
+        startDate,
+        endDate
+      }
+    )
+  }
+
   return (
     <div className="space-y-6 py-4 px-10">
       <div className="flex items-center gap-4">
@@ -178,6 +196,16 @@ export default function VATReturnPage() {
           icon={Calculator}
         />
         <div className="ml-auto flex items-center gap-2">
+          {data && (
+            <ExportReportModal
+              title="VAT Return Report"
+              totalRecords={(data.sales.lines?.length || 0) + (data.purchases.lines?.length || 0) + 3}
+              pageSize={50}
+              startDate={startDate}
+              endDate={endDate}
+              onExport={handleExcelExport}
+            />
+          )}
           <Button variant="outline" onClick={() => window.print()} className="h-10 rounded-xl gap-2 font-bold text-xs uppercase tracking-widest text-slate-600">
             <Download className="h-4 w-4" /> Export PDF
           </Button>

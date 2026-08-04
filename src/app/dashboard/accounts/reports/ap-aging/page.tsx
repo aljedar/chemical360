@@ -10,6 +10,10 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
+import { ApAgingExportButton } from "./ap-aging-export"
+
+export const dynamic = "force-dynamic"
+
 export default async function APAgingReportPage() {
   const { data, totals } = await getAPAgingReport();
 
@@ -20,7 +24,11 @@ export default async function APAgingReportPage() {
         title="AP Aging Report"
         description="View outstanding vendor bills and liabilities categorized by days overdue."
         icon={Clock}
-      />
+      >
+        <div className="flex items-center gap-3">
+          <ApAgingExportButton data={data} totals={totals} />
+        </div>
+      </PageHeader>
 
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden p-8">
         <Table>

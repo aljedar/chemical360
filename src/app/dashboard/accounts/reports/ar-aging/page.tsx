@@ -10,6 +10,8 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
+import { ArAgingExportButton } from "./ar-aging-export"
+
 export const dynamic = "force-dynamic"
 
 const BUCKET_STYLE: Record<string, string> = {
@@ -32,7 +34,11 @@ export default async function ARAgingReportPage() {
         title="AR Aging Report"
         description="Outstanding customer balances grouped by days outstanding from due date."
         icon={Clock}
-      />
+      >
+        <div className="flex items-center gap-3">
+          <ArAgingExportButton details={details} summary={summary} />
+        </div>
+      </PageHeader>
 
       {/* Summary cards */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-4">

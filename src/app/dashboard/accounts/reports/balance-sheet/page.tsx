@@ -6,6 +6,8 @@ import Link from "next/link"
 import { PreviewLink } from "@/components/shared/preview-link"
 import type { AccountBalance } from "@/app/actions/reports"
 
+import { BalanceSheetExportButton } from "./balance-sheet-export"
+
 export const dynamic = "force-dynamic"
 
 function fmtNum(n: number) {
@@ -147,6 +149,7 @@ export default async function BalanceSheetPage() {
         icon={Building2}
       >
         <div className="flex items-center gap-3">
+          <BalanceSheetExportButton bsData={bs} />
           <PrintButton />
         </div>
       </PageHeader>

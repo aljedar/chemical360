@@ -14,6 +14,9 @@ import { getSubledgerSummary, SubledgerSummaryItem } from "@/app/actions/reports
 import { toast } from "sonner"
 import { usePreview } from "@/components/shared/preview-context"
 
+import { ExportReportModal } from "@/components/reports/export-report-modal"
+import { exportSubledgerExcel, ExportOptions } from "@/lib/utils/excel-export"
+
 export function SubledgerClient() {
   const { setPreviewUrl } = usePreview()
   const [startDate, setStartDate] = React.useState<Date>()
@@ -47,6 +50,28 @@ export function SubledgerClient() {
     } catch (e) {
       toast.error("Failed to download PDF")
     }
+  }
+
+  const handleExcelExport = async (options: ExportOptions) => {
+    if (!data) return
+    const formattedTxs = data.map((item) => ({
+      date: new Date(),
+      reference: item.accountNumber,
+      description: item.name,
+      debit: item.totalDebit,
+      credit: item.totalCredit,
+      runningBalance: item.closingBalance
+    }))
+    await exportSubledgerExcel(
+      { accountNumber: "SUMMARY", name: "Subledger Summary Report" },
+      formattedTxs,
+      0,
+      {
+        ...options,
+        startDate: startDate ? startDate.toISOString() : undefined,
+        endDate: endDate ? endDate.toISOString() : undefined
+      }
+    )
   }
 
   return (
@@ -105,7 +130,7 @@ export function SubledgerClient() {
           </Popover>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex gap-2 items-center">
           <Button 
             onClick={handleGenerate} 
             disabled={loading}
@@ -115,6 +140,17 @@ export function SubledgerClient() {
             {loading ? "Loading..." : "View Report"}
           </Button>
           
+          {data && (
+            <ExportReportModal
+              title="Subledger Report"
+              totalRecords={data.length}
+              pageSize={50}
+              startDate={startDate}
+              endDate={endDate}
+              onExport={handleExcelExport}
+            />
+          )}
+
           <Button 
             onClick={handleDownload} 
             disabled={!data}

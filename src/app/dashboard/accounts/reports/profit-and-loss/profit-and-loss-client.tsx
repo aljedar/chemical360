@@ -8,6 +8,9 @@ import { PrintButton } from "@/components/ui/print-button"
 import Link from "next/link"
 import { PreviewLink } from "@/components/shared/preview-link"
 
+import { ExportReportModal } from "@/components/reports/export-report-modal"
+import { exportProfitAndLossExcel, ExportOptions } from "@/lib/utils/excel-export"
+
 function fmtNum(n: number) {
   return n.toLocaleString("en-GB", { minimumFractionDigits: 2 })
 }
@@ -89,6 +92,19 @@ export function ProfitAndLossClient({
   const fmtStart = fmtDate(startStr)
   const fmtEnd   = fmtDate(endStr)
 
+  const totalRecords =
+    (pnl.incomeAccounts?.length || pnl.revenues?.length || 0) +
+    (pnl.cogs?.length || 0) +
+    (pnl.operatingExpenses?.length || 0)
+
+  const handleExport = async (options: ExportOptions) => {
+    await exportProfitAndLossExcel(pnl, {
+      ...options,
+      startDate: startStr,
+      endDate: endStr
+    })
+  }
+
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader
@@ -98,6 +114,14 @@ export function ProfitAndLossClient({
         icon={TrendingUp}
       >
         <div className="flex items-center gap-3 print:hidden">
+          <ExportReportModal
+            title="Profit & Loss Report"
+            totalRecords={totalRecords}
+            pageSize={50}
+            startDate={startStr}
+            endDate={endStr}
+            onExport={handleExport}
+          />
           <PrintButton />
         </div>
       </PageHeader>

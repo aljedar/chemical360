@@ -4,6 +4,8 @@ import { Scale, Building2, ShieldCheck, FileSpreadsheet, ArrowDownLeft, ArrowUpR
 import { PrintButton } from "@/components/ui/print-button"
 import { PreviewLink } from "@/components/shared/preview-link"
 
+import { TrialBalanceExportButton } from "./trial-balance-export"
+
 export const dynamic = "force-dynamic"
 
 export default async function TrialBalancePage() {
@@ -68,6 +70,7 @@ export default async function TrialBalancePage() {
           icon={Scale}
         >
           <div className="flex items-center gap-3">
+            <TrialBalanceExportButton balances={activeBalances} />
             <PrintButton className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 bg-[#17686F] text-white hover:bg-[#13545A] shadow-lg shadow-[#17686F]/20 flex items-center gap-2 border-0" />
           </div>
         </PageHeader>
