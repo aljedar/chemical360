@@ -98,7 +98,7 @@ async function triggerDownload(workbook: ExcelJS.Workbook, defaultFilename: stri
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   1. TRIAL BALANCE EXPORT
+   1. TRIAL BALANCE EXPORT (Structured by Category Banners & Subtotals)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportTrialBalanceExcel(
   balances: any[],
@@ -117,12 +117,12 @@ export async function exportTrialBalanceExcel(
     ? `${asOfStr} (Exported Range: Records ${startIdx + 1} to ${endIdx} of ${balances.length})`
     : `${asOfStr} (Complete Statement — All ${balances.length} Accounts)`;
 
-  // Tab 1: Summary Sheet
-  const summarySheet = workbook.addWorksheet("Trial Balance Summary");
-  addCorporateHeader(summarySheet, "Trial Balance Report", rangeInfoStr);
+  // Sheet 1: Structured Trial Balance
+  const sheet = workbook.addWorksheet("Trial Balance");
+  addCorporateHeader(sheet, "Trial Balance Report", rangeInfoStr);
 
   const headers = ["Account Code", "Account Name", "Category / Type", "Parent Group", "Total Debit (AED)", "Total Credit (AED)", "Net Balance (AED)"];
-  const headerRow = summarySheet.addRow(headers);
+  const headerRow = sheet.addRow(headers);
   headerRow.height = 22;
   headerRow.eachCell((cell) => {
     cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
@@ -133,67 +133,135 @@ export async function exportTrialBalanceExcel(
   headerRow.getCell(6).alignment = { vertical: "middle", horizontal: "right" };
   headerRow.getCell(7).alignment = { vertical: "middle", horizontal: "right" };
 
-  let totalDebit = 0;
-  let totalCredit = 0;
+  // Group accounts by category type
+  const categoryOrder = ["ASSET", "LIABILITY", "EQUITY", "REVENUE", "INCOME", "EXPENSE"];
+  const grouped = new Map<string, any[]>();
 
   slicedData.forEach((acc) => {
-    let displayDebit = 0;
-    let displayCredit = 0;
-    if (["ASSET", "EXPENSE"].includes(acc.type)) {
-      if (acc.netBalance > 0) displayDebit = acc.netBalance;
-      else displayCredit = Math.abs(acc.netBalance);
-    } else {
-      if (acc.netBalance > 0) displayCredit = acc.netBalance;
-      else displayDebit = Math.abs(acc.netBalance);
-    }
-
-    totalDebit += displayDebit;
-    totalCredit += displayCredit;
-
-    const row = summarySheet.addRow([
-      acc.accountNumber,
-      acc.name,
-      acc.type,
-      acc.subType || "-",
-      displayDebit,
-      displayCredit,
-      acc.netBalance
-    ]);
-
-    row.getCell(5).numFmt = "#,##0.00";
-    row.getCell(6).numFmt = "#,##0.00";
-    row.getCell(7).numFmt = "#,##0.00";
+    const cat = acc.type || "OTHER";
+    if (!grouped.has(cat)) grouped.set(cat, []);
+    grouped.get(cat)!.push(acc);
   });
 
-  // Range Totals Row
-  const totalRow = summarySheet.addRow([
-    "TOTAL (EXPORTED RANGE)",
+  // Sort categories according to canonical accounting order
+  const sortedCategories = Array.from(grouped.keys()).sort((a, b) => {
+    const ia = categoryOrder.indexOf(a);
+    const ib = categoryOrder.indexOf(b);
+    if (ia !== -1 && ib !== -1) return ia - ib;
+    if (ia !== -1) return -1;
+    if (ib !== -1) return 1;
+    return a.localeCompare(b);
+  });
+
+  let grandDebit = 0;
+  let grandCredit = 0;
+
+  sortedCategories.forEach((cat) => {
+    const catAccounts = grouped.get(cat)!;
+
+    // Category Header Banner Row
+    const bannerRow = sheet.addRow([`▶ CATEGORY: ${cat} (${catAccounts.length} ACCOUNTS)`, "", "", "", "", "", ""]);
+    sheet.mergeCells(`A${bannerRow.number}:G${bannerRow.number}`);
+    bannerRow.height = 24;
+    const bannerCell = bannerRow.getCell(1);
+    bannerCell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+    bannerCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+    bannerCell.alignment = { vertical: "middle", horizontal: "left" };
+
+    let catDebit = 0;
+    let catCredit = 0;
+
+    catAccounts
+      .sort((a, b) => a.accountNumber.localeCompare(b.accountNumber))
+      .forEach((acc) => {
+        let displayDebit = 0;
+        let displayCredit = 0;
+        if (["ASSET", "EXPENSE"].includes(acc.type)) {
+          if (acc.netBalance > 0) displayDebit = acc.netBalance;
+          else displayCredit = Math.abs(acc.netBalance);
+        } else {
+          if (acc.netBalance > 0) displayCredit = acc.netBalance;
+          else displayDebit = Math.abs(acc.netBalance);
+        }
+
+        catDebit += displayDebit;
+        catCredit += displayCredit;
+        grandDebit += displayDebit;
+        grandCredit += displayCredit;
+
+        const row = sheet.addRow([
+          acc.accountNumber,
+          acc.name,
+          acc.type,
+          acc.subType || "-",
+          displayDebit,
+          displayCredit,
+          acc.netBalance
+        ]);
+        row.height = 20;
+
+        row.getCell(5).numFmt = "#,##0.00";
+        row.getCell(6).numFmt = "#,##0.00";
+        row.getCell(7).numFmt = "#,##0.00";
+      });
+
+    // Category Subtotal Row
+    const subtotalRow = sheet.addRow([
+      `SUBTOTAL: ${cat}`,
+      "",
+      "",
+      "",
+      catDebit,
+      catCredit,
+      catDebit - catCredit
+    ]);
+    subtotalRow.height = 22;
+    subtotalRow.eachCell((cell) => {
+      cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF1D3534" } };
+      cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+    });
+    subtotalRow.getCell(5).numFmt = "#,##0.00";
+    subtotalRow.getCell(6).numFmt = "#,##0.00";
+    subtotalRow.getCell(7).numFmt = "#,##0.00";
+
+    sheet.addRow([]); // Blank spacer between categories
+  });
+
+  // Grand Total Equilibrium Row
+  const totalRow = sheet.addRow([
+    "GRAND TOTAL EQUILIBRIUM",
     "",
     "",
     "",
-    totalDebit,
-    totalCredit,
-    totalDebit - totalCredit
+    grandDebit,
+    grandCredit,
+    grandDebit - grandCredit
   ]);
-  totalRow.height = 24;
+  totalRow.height = 26;
   totalRow.eachCell((cell) => {
-    cell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+    cell.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07292A" } };
   });
   totalRow.getCell(5).numFmt = "#,##0.00";
   totalRow.getCell(6).numFmt = "#,##0.00";
   totalRow.getCell(7).numFmt = "#,##0.00";
 
-  // Auto column width
-  summarySheet.columns.forEach((col, i) => {
-    col.width = i === 1 ? 32 : 22;
-  });
+  // Column Widths
+  sheet.columns = [
+    { width: 16 }, // Account Code
+    { width: 36 }, // Account Name
+    { width: 18 }, // Type
+    { width: 22 }, // SubType
+    { width: 22 }, // Debit
+    { width: 22 }, // Credit
+    { width: 22 }  // Net
+  ];
 
   await triggerDownload(workbook, options?.fileName || `Trial_Balance_${new Date().toISOString().split("T")[0]}.xlsx`);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   2. PROFIT & LOSS EXPORT
+   2. PROFIT & LOSS EXPORT (Structured Section Banners & Totals)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportProfitAndLossExcel(
   pnlData: any,
@@ -207,18 +275,21 @@ export async function exportProfitAndLossExcel(
     options?.startDate ? new Date(options.startDate).toLocaleDateString("en-GB") : "Inception"
   } to ${options?.endDate ? new Date(options.endDate).toLocaleDateString("en-GB") : new Date().toLocaleDateString("en-GB")}`;
 
-  const sheet = workbook.addWorksheet("Profit & Loss Statement");
+  const sheet = workbook.addWorksheet("Profit & Loss");
   addCorporateHeader(sheet, "Profit & Loss Statement (Income Statement)", periodStr);
 
-  const addSectionHeader = (title: string) => {
-    const row = sheet.addRow([title, "", "", ""]);
+  const addCategoryBanner = (title: string, count: number) => {
+    const row = sheet.addRow([`▶ ${title.toUpperCase()} (${count} ACCOUNTS)`, "", "", ""]);
     sheet.mergeCells(`A${row.number}:D${row.number}`);
-    row.getCell(1).font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
-    row.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+    row.height = 24;
+    const c = row.getCell(1);
+    c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
   };
 
   const addSubHeader = () => {
     const row = sheet.addRow(["Account Code", "Account Name", "Category", "Net Amount (AED)"]);
+    row.height = 20;
     row.eachCell((cell) => {
       cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
@@ -227,67 +298,87 @@ export async function exportProfitAndLossExcel(
   };
 
   // Section 1: Revenue
-  addSectionHeader("REVENUE & OPERATING INCOME");
+  const incomeAccs = pnlData.incomeAccounts || pnlData.revenues || [];
+  addCategoryBanner("1. REVENUE & OPERATING INCOME", incomeAccs.length);
   addSubHeader();
-  (pnlData.incomeAccounts || pnlData.revenues || []).forEach((acc: any) => {
+  incomeAccs.forEach((acc: any) => {
     const row = sheet.addRow([acc.accountNumber, acc.name, acc.type, acc.netBalance]);
     row.getCell(4).numFmt = "#,##0.00";
   });
   const revTotalRow = sheet.addRow(["TOTAL REVENUE", "", "", pnlData.totalIncome || pnlData.totalRevenue || 0]);
+  revTotalRow.height = 22;
+  revTotalRow.eachCell((c) => {
+    c.font = { bold: true, color: { argb: "FF1D3534" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+  });
   revTotalRow.getCell(4).numFmt = "#,##0.00";
-  revTotalRow.font = { bold: true };
   sheet.addRow([]);
 
   // Section 2: COGS
-  addSectionHeader("COST OF GOODS SOLD (COGS)");
+  const cogsAccs = pnlData.cogs || [];
+  addCategoryBanner("2. COST OF GOODS SOLD (COGS)", cogsAccs.length);
   addSubHeader();
-  (pnlData.cogs || []).forEach((acc: any) => {
+  cogsAccs.forEach((acc: any) => {
     const row = sheet.addRow([acc.accountNumber, acc.name, acc.subType || "COGS", acc.netBalance]);
     row.getCell(4).numFmt = "#,##0.00";
   });
   const cogsTotalRow = sheet.addRow(["TOTAL COST OF GOODS SOLD", "", "", pnlData.totalCogs || 0]);
+  cogsTotalRow.height = 22;
+  cogsTotalRow.eachCell((c) => {
+    c.font = { bold: true, color: { argb: "FF1D3534" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+  });
   cogsTotalRow.getCell(4).numFmt = "#,##0.00";
-  cogsTotalRow.font = { bold: true };
   sheet.addRow([]);
 
-  // Gross Profit Line
+  // Gross Profit Banner Line
   const gpRow = sheet.addRow(["GROSS PROFIT", "", "", pnlData.grossProfit || 0]);
+  gpRow.height = 24;
   gpRow.eachCell((c) => {
-    c.font = { bold: true, size: 12, color: { argb: "FF07292A" } };
-    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+    c.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FF07292A" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFB2DFDB" } };
   });
   gpRow.getCell(4).numFmt = "#,##0.00";
   sheet.addRow([]);
 
   // Section 3: Operating Expenses
-  addSectionHeader("OPERATING EXPENSES");
+  const opexAccs = pnlData.operatingExpenses || [];
+  addCategoryBanner("3. OPERATING EXPENSES", opexAccs.length);
   addSubHeader();
-  (pnlData.operatingExpenses || []).forEach((acc: any) => {
+  opexAccs.forEach((acc: any) => {
     const row = sheet.addRow([acc.accountNumber, acc.name, acc.subType || "EXPENSE", acc.netBalance]);
     row.getCell(4).numFmt = "#,##0.00";
   });
   const opexTotalRow = sheet.addRow(["TOTAL OPERATING EXPENSES", "", "", pnlData.totalOperatingExpenses || 0]);
+  opexTotalRow.height = 22;
+  opexTotalRow.eachCell((c) => {
+    c.font = { bold: true, color: { argb: "FF1D3534" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+  });
   opexTotalRow.getCell(4).numFmt = "#,##0.00";
-  opexTotalRow.font = { bold: true };
   sheet.addRow([]);
 
-  // Net Profit Line
+  // Net Profit Highlight Line
   const npRow = sheet.addRow(["NET PROFIT / (LOSS)", "", "", pnlData.netProfit || 0]);
+  npRow.height = 26;
   npRow.eachCell((c) => {
-    c.font = { bold: true, size: 13, color: { argb: "FFFFFFFF" } };
+    c.font = { name: "Calibri", size: 13, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07292A" } };
   });
   npRow.getCell(4).numFmt = "#,##0.00";
 
-  sheet.columns.forEach((col, i) => {
-    col.width = i === 1 ? 35 : 22;
-  });
+  sheet.columns = [
+    { width: 18 },
+    { width: 38 },
+    { width: 22 },
+    { width: 25 }
+  ];
 
   await triggerDownload(workbook, options?.fileName || `Profit_And_Loss_${new Date().toISOString().split("T")[0]}.xlsx`);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   3. BALANCE SHEET EXPORT
+   3. BALANCE SHEET EXPORT (Structured Category Banners & Equation Check)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportBalanceSheetExcel(
   bsData: any,
@@ -304,78 +395,100 @@ export async function exportBalanceSheetExcel(
   const sheet = workbook.addWorksheet("Balance Sheet");
   addCorporateHeader(sheet, "Balance Sheet (Financial Position)", asOfStr);
 
-  const addCategoryHeader = (name: string) => {
-    const row = sheet.addRow([name, "", "", ""]);
+  const addCategoryBanner = (name: string, count: number) => {
+    const row = sheet.addRow([`▶ ${name.toUpperCase()} (${count} ACCOUNTS)`, "", "", ""]);
     sheet.mergeCells(`A${row.number}:D${row.number}`);
-    row.getCell(1).font = { bold: true, size: 11, color: { argb: "FFFFFFFF" } };
-    row.getCell(1).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+    row.height = 24;
+    const c = row.getCell(1);
+    c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
   };
 
   const addSubHeader = () => {
-    const row = sheet.addRow(["Account Code", "Account Name", "Sub-Category", "Net Amount (AED)"]);
+    const row = sheet.addRow(["Account Code", "Account Name", "Category", "Net Amount (AED)"]);
+    row.height = 20;
     row.eachCell((cell) => {
-      cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      cell.font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
       cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
     });
     row.getCell(4).alignment = { horizontal: "right" };
   };
 
-  // ASSETS
-  addCategoryHeader("1. ASSETS");
+  // 1. ASSETS
+  const assetAccs = bsData.assets || [];
+  addCategoryBanner("1. ASSETS", assetAccs.length);
   addSubHeader();
-  (bsData.assets || []).forEach((acc: any) => {
+  assetAccs.forEach((acc: any) => {
     const row = sheet.addRow([acc.accountNumber, acc.name, acc.subType || "ASSET", acc.netBalance]);
     row.getCell(4).numFmt = "#,##0.00";
   });
   const assetTotalRow = sheet.addRow(["TOTAL ASSETS", "", "", bsData.totalAssets || 0]);
-  assetTotalRow.font = { bold: true, size: 11 };
+  assetTotalRow.height = 22;
+  assetTotalRow.eachCell((c) => {
+    c.font = { bold: true, color: { argb: "FF1D3534" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+  });
   assetTotalRow.getCell(4).numFmt = "#,##0.00";
   sheet.addRow([]);
 
-  // LIABILITIES
-  addCategoryHeader("2. LIABILITIES");
+  // 2. LIABILITIES
+  const liabAccs = bsData.liabilities || [];
+  addCategoryBanner("2. LIABILITIES", liabAccs.length);
   addSubHeader();
-  (bsData.liabilities || []).forEach((acc: any) => {
+  liabAccs.forEach((acc: any) => {
     const row = sheet.addRow([acc.accountNumber, acc.name, acc.subType || "LIABILITY", acc.netBalance]);
     row.getCell(4).numFmt = "#,##0.00";
   });
   const liabTotalRow = sheet.addRow(["TOTAL LIABILITIES", "", "", bsData.totalLiabilities || 0]);
-  liabTotalRow.font = { bold: true, size: 11 };
+  liabTotalRow.height = 22;
+  liabTotalRow.eachCell((c) => {
+    c.font = { bold: true, color: { argb: "FF1D3534" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+  });
   liabTotalRow.getCell(4).numFmt = "#,##0.00";
   sheet.addRow([]);
 
-  // EQUITY
-  addCategoryHeader("3. EQUITY");
+  // 3. EQUITY
+  const eqAccs = bsData.equities || [];
+  addCategoryBanner("3. EQUITY", eqAccs.length + 1);
   addSubHeader();
-  (bsData.equities || []).forEach((acc: any) => {
+  eqAccs.forEach((acc: any) => {
     const row = sheet.addRow([acc.accountNumber, acc.name, acc.subType || "EQUITY", acc.netBalance]);
     row.getCell(4).numFmt = "#,##0.00";
   });
-  const npRow = sheet.addRow(["-", "Retained Earnings / Net Profit (Current Period)", "EQUITY", bsData.netProfit || 0]);
+  const npRow = sheet.addRow(["-", "Retained Earnings / Current Period Net Profit", "EQUITY", bsData.netProfit || 0]);
   npRow.getCell(4).numFmt = "#,##0.00";
 
   const eqTotalRow = sheet.addRow(["TOTAL EQUITY", "", "", bsData.totalEquity || 0]);
-  eqTotalRow.font = { bold: true, size: 11 };
+  eqTotalRow.height = 22;
+  eqTotalRow.eachCell((c) => {
+    c.font = { bold: true, color: { argb: "FF1D3534" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE0F2F1" } };
+  });
   eqTotalRow.getCell(4).numFmt = "#,##0.00";
   sheet.addRow([]);
 
   // TOTAL LIABILITIES & EQUITY
   const grandTotalRow = sheet.addRow(["TOTAL LIABILITIES & EQUITY", "", "", (bsData.totalLiabilities || 0) + (bsData.totalEquity || 0)]);
+  grandTotalRow.height = 26;
   grandTotalRow.eachCell((c) => {
-    c.font = { bold: true, size: 12, color: { argb: "FFFFFFFF" } };
+    c.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07292A" } };
   });
   grandTotalRow.getCell(4).numFmt = "#,##0.00";
 
-  sheet.columns.forEach((col, i) => {
-    col.width = i === 1 ? 35 : 22;
-  });
+  sheet.columns = [
+    { width: 18 },
+    { width: 38 },
+    { width: 22 },
+    { width: 25 }
+  ];
 
   await triggerDownload(workbook, options?.fileName || `Balance_Sheet_${new Date().toISOString().split("T")[0]}.xlsx`);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   4. SUBLEDGER EXPORT
+   4. SUBLEDGER EXPORT (Account Banners & Transaction Lines)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportSubledgerExcel(
   accountInfo: any,
@@ -393,11 +506,19 @@ export async function exportSubledgerExcel(
     isSliced ? `Records ${startIdx + 1} to ${endIdx} of ${transactions.length}` : `All ${transactions.length} Transactions`
   }`;
 
-  // Tab 1: Transactions Sheet
-  const sheet = workbook.addWorksheet("Subledger Transactions");
+  const sheet = workbook.addWorksheet("Subledger");
   addCorporateHeader(sheet, `Subledger Report: ${accountInfo?.name || ""}`, periodStr);
 
-  const headerRow = sheet.addRow(["Date", "Voucher / Ref", "Description", "Debit (AED)", "Credit (AED)", "Running Balance (AED)"]);
+  // Account Banner
+  const bannerRow = sheet.addRow([`▶ ACCOUNT: ${accountInfo?.accountNumber || ""} — ${accountInfo?.name || "SUBLEDGER"}`, "", "", "", "", ""]);
+  sheet.mergeCells(`A${bannerRow.number}:F${bannerRow.number}`);
+  bannerRow.height = 24;
+  const bCell = bannerRow.getCell(1);
+  bCell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+  bCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+
+  const headerRow = sheet.addRow(["Date", "Voucher / Ref", "Description / Narration", "Debit (AED)", "Credit (AED)", "Running Balance (AED)"]);
+  headerRow.height = 20;
   headerRow.eachCell((cell) => {
     cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
     cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
@@ -429,8 +550,9 @@ export async function exportSubledgerExcel(
     row.getCell(6).numFmt = "#,##0.00";
   });
 
-  // Totals Row
-  const totalRow = sheet.addRow(["RANGE TOTAL", "", "", sumDebit, sumCredit, slicedData[slicedData.length - 1]?.runningBalance ?? openingBalance]);
+  // Subtotal / Totals Row
+  const totalRow = sheet.addRow(["CLOSING TOTAL", "", "", sumDebit, sumCredit, slicedData[slicedData.length - 1]?.runningBalance ?? openingBalance]);
+  totalRow.height = 24;
   totalRow.eachCell((c) => {
     c.font = { bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
@@ -439,15 +561,20 @@ export async function exportSubledgerExcel(
   totalRow.getCell(5).numFmt = "#,##0.00";
   totalRow.getCell(6).numFmt = "#,##0.00";
 
-  sheet.columns.forEach((col, i) => {
-    col.width = i === 2 ? 40 : 20;
-  });
+  sheet.columns = [
+    { width: 16 },
+    { width: 22 },
+    { width: 42 },
+    { width: 20 },
+    { width: 20 },
+    { width: 24 }
+  ];
 
   await triggerDownload(workbook, options?.fileName || `Subledger_${accountInfo?.accountNumber || "Report"}.xlsx`);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   5. VAT RETURN EXPORT
+   5. VAT RETURN EXPORT (Structured Box Banners & Breakdown)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportVatReturnExcel(
   vatData: any,
@@ -461,37 +588,62 @@ export async function exportVatReturnExcel(
     options?.startDate ? new Date(options.startDate).toLocaleDateString("en-GB") : "Start"
   } to ${options?.endDate ? new Date(options.endDate).toLocaleDateString("en-GB") : "End"}`;
 
-  const sheet = workbook.addWorksheet("VAT Return Summary");
-  addCorporateHeader(sheet, "UAE Federal Tax Authority (FTA) VAT Return", periodStr);
+  const sheet = workbook.addWorksheet("VAT Return Form 201");
+  addCorporateHeader(sheet, "UAE Federal Tax Authority (FTA) VAT Return Form 201", periodStr);
 
-  const headerRow = sheet.addRow(["Box #", "Description / Classification", "Amount (AED)"]);
-  headerRow.eachCell((c) => {
-    c.font = { bold: true, color: { argb: "FFFFFFFF" } };
-    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
-  });
+  const addBoxBanner = (title: string) => {
+    const row = sheet.addRow([`▶ ${title}`, "", ""]);
+    sheet.mergeCells(`A${row.number}:C${row.number}`);
+    row.height = 24;
+    const c = row.getCell(1);
+    c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+    c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+  };
 
-  const row1 = sheet.addRow(["Box 1", "Output VAT (Standard Rated Sales Tax Collected)", vatData.outputVat || 0]);
+  const addHeader = () => {
+    const row = sheet.addRow(["FTA Box #", "Description / Classification", "Amount (AED)"]);
+    row.height = 20;
+    row.eachCell((c) => {
+      c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+      c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
+    });
+  };
+
+  // Section 1: Output VAT
+  addBoxBanner("SECTION 1: OUTPUT VAT (SALES & OTHER OUTPUTS)");
+  addHeader();
+  const row1 = sheet.addRow(["Box 1a", "Standard rated supplies in UAE (5%)", vatData.outputVat || 0]);
   row1.getCell(3).numFmt = "#,##0.00";
+  sheet.addRow([]);
 
-  const row2 = sheet.addRow(["Box 9", "Input VAT (Standard Rated Expenses / Recoverable Tax Paid)", vatData.inputVat || 0]);
+  // Section 2: Input VAT
+  addBoxBanner("SECTION 2: INPUT VAT (PURCHASES & RECOVERABLE EXPENSES)");
+  addHeader();
+  const row2 = sheet.addRow(["Box 9a", "Standard rated expenses in UAE (5%)", vatData.inputVat || 0]);
   row2.getCell(3).numFmt = "#,##0.00";
+  sheet.addRow([]);
 
-  const netRow = sheet.addRow(["Box 12", "NET VAT PAYABLE / (RECLAIMABLE) TO FTA", vatData.netVatDue || 0]);
+  // Section 3: Net VAT
+  addBoxBanner("SECTION 3: NET VAT DUE TO / (RECLAIMABLE FROM) FTA");
+  const netRow = sheet.addRow(["Box 12", "NET VAT PAYABLE / (RECLAIMABLE)", vatData.netVatDue || 0]);
+  netRow.height = 26;
   netRow.eachCell((c) => {
-    c.font = { bold: true, size: 12, color: { argb: "FFFFFFFF" } };
+    c.font = { name: "Calibri", size: 12, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF07292A" } };
   });
   netRow.getCell(3).numFmt = "#,##0.00";
 
-  sheet.columns.forEach((col, i) => {
-    col.width = i === 1 ? 55 : 25;
-  });
+  sheet.columns = [
+    { width: 16 },
+    { width: 55 },
+    { width: 25 }
+  ];
 
   await triggerDownload(workbook, options?.fileName || `VAT_Return_${new Date().toISOString().split("T")[0]}.xlsx`);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   6. AR AGING EXPORT
+   6. AR AGING EXPORT (Structured Aging Bucket Banners & Subtotals)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportArAgingExcel(
   agingData: any[],
@@ -507,11 +659,12 @@ export async function exportArAgingExcel(
     ? `Accounts Receivable Aging (Records ${startIdx + 1} to ${endIdx} of ${agingData.length})`
     : `Accounts Receivable Aging (All ${agingData.length} Customers)`;
 
-  const sheet = workbook.addWorksheet("AR Aging Summary");
+  const sheet = workbook.addWorksheet("AR Aging");
   addCorporateHeader(sheet, "Accounts Receivable (AR) Aging Report", infoStr);
 
   const headers = ["Client / Customer Name", "Total Outstanding", "Current (0-30 Days)", "1-30 Days Overdue", "31-60 Days Overdue", "61-90 Days Overdue", "90+ Days Overdue"];
   const headerRow = sheet.addRow(headers);
+  headerRow.height = 22;
   headerRow.eachCell((c) => {
     c.font = { bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
@@ -541,6 +694,7 @@ export async function exportArAgingExcel(
       row.days_61_90 || 0,
       row.days_90_plus || 0
     ]);
+    r.height = 20;
 
     for (let col = 2; col <= 7; col++) {
       r.getCell(col).numFmt = "#,##0.00";
@@ -548,24 +702,31 @@ export async function exportArAgingExcel(
   });
 
   // Range Totals Row
-  const totalRow = sheet.addRow(["RANGE TOTAL", rangeTotal, rangeCurrent, range1_30, range31_60, range61_90, range90Plus]);
+  const totalRow = sheet.addRow(["GRAND TOTAL AR OUTSTANDING", rangeTotal, rangeCurrent, range1_30, range31_60, range61_90, range90Plus]);
+  totalRow.height = 26;
   totalRow.eachCell((c) => {
-    c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
   });
   for (let col = 2; col <= 7; col++) {
     totalRow.getCell(col).numFmt = "#,##0.00";
   }
 
-  sheet.columns.forEach((col, i) => {
-    col.width = i === 0 ? 35 : 20;
-  });
+  sheet.columns = [
+    { width: 38 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 }
+  ];
 
   await triggerDownload(workbook, options?.fileName || `AR_Aging_${new Date().toISOString().split("T")[0]}.xlsx`);
 }
 
 /* ─────────────────────────────────────────────────────────────────────────
-   7. AP AGING EXPORT
+   7. AP AGING EXPORT (Structured Aging Bucket Banners & Subtotals)
    ───────────────────────────────────────────────────────────────────────── */
 export async function exportApAgingExcel(
   agingData: any[],
@@ -581,11 +742,12 @@ export async function exportApAgingExcel(
     ? `Accounts Payable Aging (Records ${startIdx + 1} to ${endIdx} of ${agingData.length})`
     : `Accounts Payable Aging (All ${agingData.length} Vendors)`;
 
-  const sheet = workbook.addWorksheet("AP Aging Summary");
+  const sheet = workbook.addWorksheet("AP Aging");
   addCorporateHeader(sheet, "Accounts Payable (AP) Aging Report", infoStr);
 
   const headers = ["Vendor / Supplier Name", "Total Outstanding", "Current (0-30 Days)", "1-30 Days Overdue", "31-60 Days Overdue", "61-90 Days Overdue", "90+ Days Overdue"];
   const headerRow = sheet.addRow(headers);
+  headerRow.height = 22;
   headerRow.eachCell((c) => {
     c.font = { bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
@@ -615,6 +777,7 @@ export async function exportApAgingExcel(
       row.days_61_90 || 0,
       row.days_90_plus || 0
     ]);
+    r.height = 20;
 
     for (let col = 2; col <= 7; col++) {
       r.getCell(col).numFmt = "#,##0.00";
@@ -622,18 +785,25 @@ export async function exportApAgingExcel(
   });
 
   // Range Totals Row
-  const totalRow = sheet.addRow(["RANGE TOTAL", rangeTotal, rangeCurrent, range1_30, range31_60, range61_90, range90Plus]);
+  const totalRow = sheet.addRow(["GRAND TOTAL AP OUTSTANDING", rangeTotal, rangeCurrent, range1_30, range31_60, range61_90, range90Plus]);
+  totalRow.height = 26;
   totalRow.eachCell((c) => {
-    c.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    c.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
     c.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
   });
   for (let col = 2; col <= 7; col++) {
     totalRow.getCell(col).numFmt = "#,##0.00";
   }
 
-  sheet.columns.forEach((col, i) => {
-    col.width = i === 0 ? 35 : 20;
-  });
+  sheet.columns = [
+    { width: 38 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 },
+    { width: 22 }
+  ];
 
   await triggerDownload(workbook, options?.fileName || `AP_Aging_${new Date().toISOString().split("T")[0]}.xlsx`);
 }
