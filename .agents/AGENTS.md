@@ -62,3 +62,20 @@ For every future request:
 ## Golden Rule
 Analysis → Discussion → Clarification → Impact Assessment → Approval → Implementation
 Never skip this sequence. No approval = No implementation. Your primary responsibility is to protect the integrity, stability, scalability, and maintainability of the entire system while ensuring that every change is fully understood, justified, and approved before execution.
+
+## Permanent ERP Architecture Standards (Rock-Solid Rules)
+
+### 1. Client Revenue Standard
+- **Direct Invoice Slicing**: Client Revenue MUST be calculated directly from non-draft Tax Invoices (`type = 'TAX'`, `status != 'DRAFT'`).
+- **No Transaction Join Multiplication**: NEVER join the `CustomerTransaction` table when calculating revenue sums (joining `CustomerTransaction` multiplies invoice amounts by the number of payment/journal transaction rows).
+- **Proforma Exclusion**: Proforma Invoices (`type = 'PROFORMA'`) MUST NEVER be included in revenue totals to prevent double-counting when converted to Tax Invoices.
+
+### 2. Client Tag vs. GL Account Code Standard
+- **Primary CRM Tag**: The 3-letter Shortcode Tag (e.g. `TOT` resolved via `getClientTag(c)`) MUST be displayed as the primary Client Tag across Client Cards, Client Headers, Job Orders (`JO/TOT/001`), Quotations (`QT/TOT/001`), and Invoices (`TINV/TOT/001`).
+- **GL Account Labeling**: 8-digit numeric codes (e.g. `12050004`) are General Ledger Debtors Accounts and MUST be labeled with `GL:` as secondary subtext, never confused with the CRM Shortcode Tag.
+
+### 3. Dashboard Intelligence Standard
+- **Total Earned Revenue**: Revenue cards MUST present Total Earned Company Revenue (`type = 'TAX'`, `status != 'DRAFT'`) so executive cards never display an empty `0.00` when company revenue exists.
+- **Complete Receivables Coverage**: Unpaid Invoices / Receivables MUST include all non-paid invoice statuses (`ISSUED`, `SENT`, `UNPAID`, `PARTIAL`, `OVERDUE`).
+- **Complete Operational Job Coverage**: Pending Jobs MUST include all active production job order stages (`OPEN`, `IN_PROGRESS`, `QC_REVIEW`, `SCHEDULED`, `DELIVERED`).
+
