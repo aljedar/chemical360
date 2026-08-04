@@ -208,8 +208,16 @@ export default async function ClientDetailPage({ params }: { params: { id: strin
                   {client.category || "General Partner"}
                </Badge>
             </div>
-            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em]">
-               Client ID: <span className="text-slate-600 ml-1">{crmCode}</span>
+            <p className="text-slate-400 text-[10px] font-bold uppercase tracking-[0.3em] flex items-center gap-2">
+               <span>Client Tag:</span>
+               <span className="text-[#17686F] font-black bg-[#17686F]/10 px-2 py-0.5 rounded-md border border-[#17686F]/20">
+                 TAG: {crmCode}
+               </span>
+               {client.clientCode && /^\d+$/.test(client.clientCode) && (
+                 <span className="text-slate-500 font-mono text-[10px] font-semibold">
+                   · GL: {client.clientCode}
+                 </span>
+               )}
             </p>
           </div>
         </div>

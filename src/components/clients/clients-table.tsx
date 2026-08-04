@@ -33,6 +33,8 @@ interface ClientsTableProps {
 
 import { PageHeader } from "../layout/page-header"
 
+import { getClientTag } from "@/lib/shortcode"
+
 export function ClientsTable({ clients }: ClientsTableProps) {
   const [search, setSearch] = React.useState("")
   const [deletingId, setDeletingId] = React.useState<string | null>(null)
@@ -58,15 +60,14 @@ export function ClientsTable({ clients }: ClientsTableProps) {
 
   const filtered = clients.filter(c => {
     const searchLower = search.toLowerCase()
+    const { shortcode, glCode } = getClientTag(c)
     const nameMatch = c.name.toLowerCase().includes(searchLower)
-    const codeMatch = (c.clientCode || "").toLowerCase().includes(searchLower)
+    const tagMatch = shortcode.toLowerCase().includes(searchLower)
+    const glMatch = (glCode || "").toLowerCase().includes(searchLower)
     const trnMatch = (c.trn || "").toLowerCase().includes(searchLower)
     const categoryMatch = (c.category || "").toLowerCase().includes(searchLower)
-    
-    const shortCode = c.clientCode || ""
-    const shortCodeMatch = shortCode.toLowerCase().includes(searchLower);
 
-    return nameMatch || codeMatch || trnMatch || categoryMatch || shortCodeMatch
+    return nameMatch || tagMatch || glMatch || trnMatch || categoryMatch
   })
 
   return (
@@ -94,7 +95,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
           type="text"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          placeholder="Search companies, IDs or TRN..."
+          placeholder="Search companies, tags, GL code or TRN..."
           className="w-full pl-12 pr-4 py-3 bg-white border border-slate-100 rounded-2xl text-sm font-medium focus:outline-none focus:ring-4 focus:ring-[#17686F]/5 focus:border-[#17686F]/40 transition-all shadow-sm"
         />
       </div>
@@ -114,7 +115,7 @@ export function ClientsTable({ clients }: ClientsTableProps) {
           </colgroup>
           <thead>
             <tr className="border-b border-slate-50">
-              <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] h-16 pl-10">Company & ID</th>
+              <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] h-16 pl-10">Company & Tag</th>
               <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] h-16">Country</th>
               <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] h-16">TRN / Tax ID</th>
               <th className="text-left text-[10px] font-black uppercase tracking-[0.2em] text-[#636E72] h-16">Industry</th>
@@ -124,24 +125,31 @@ export function ClientsTable({ clients }: ClientsTableProps) {
             </tr>
           </thead>
           <tbody>
-            {filtered.map((client) => (
-              <tr key={client.id} className="group hover:bg-[#F8F9FA] transition-colors h-24 border-b border-slate-50 last:border-0 -none">
-                <td className="pl-10">
-                  <div className="flex items-center gap-4 py-4">
-                    <div className="h-10 w-10 shrink-0 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-xs shadow-md shadow-[#17686F]/20 group-hover:scale-105 transition-transform">
-                      {client.name.substring(0, 2).toUpperCase()}
+            {filtered.map((client) => {
+              const { shortcode, glCode } = getClientTag(client)
+              return (
+                <tr key={client.id} className="group hover:bg-[#F8F9FA] transition-colors h-24 border-b border-slate-50 last:border-0 -none">
+                  <td className="pl-10">
+                    <div className="flex items-center gap-4 py-4">
+                      <div className="h-10 w-10 shrink-0 rounded-xl bg-[#17686F] flex items-center justify-center text-white font-black text-xs shadow-md shadow-[#17686F]/20 group-hover:scale-105 transition-transform">
+                        {client.name.substring(0, 2).toUpperCase()}
+                      </div>
+                      <div className="flex flex-col min-w-0">
+                        <span className="font-bold text-[14px] text-[#1D3534] tracking-tight leading-tight break-words">{client.name}</span>
+                        <div className="flex items-center gap-2 mt-1 flex-wrap">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#17686F]/10 text-[#17686F] text-[10px] font-black uppercase tracking-widest border border-[#17686F]/20">
+                            <Hash className="h-3 w-3" />
+                            TAG: {shortcode}
+                          </span>
+                          {glCode && (
+                            <span className="text-[10px] font-semibold text-slate-400 font-mono" title="GL Accounting Account">
+                              GL: {glCode}
+                            </span>
+                          )}
+                        </div>
+                      </div>
                     </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-bold text-[14px] text-[#1D3534] tracking-tight leading-tight break-words">{client.name}</span>
-                      <span className="flex items-center gap-1.5 mt-1">
-                        <Hash className="h-3 w-3 text-[#17686F]" />
-                        <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">
-                          ID: {client.clientCode || "PENDING"}
-                        </span>
-                      </span>
-                    </div>
-                  </div>
-                </td>
+                  </td>
 
                 {/* COUNTRY */}
                 <td>
@@ -236,7 +244,8 @@ export function ClientsTable({ clients }: ClientsTableProps) {
                   </div>
                 </td>
               </tr>
-            ))}
+            )
+          })}
             
             {filtered.length === 0 && (
               <tr>

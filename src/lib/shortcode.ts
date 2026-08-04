@@ -40,3 +40,22 @@ export function generateUniqueShortcode(name: string, takenCodes: Set<string>): 
   
   return clean.substring(0, 3);
 }
+
+/**
+ * Resolves Client Shortcode Tag and GL Account Code for UI display.
+ * If clientCode is numeric (e.g. 12050004), it derives the 3-letter Shortcode Tag (e.g. TOT).
+ */
+export function getClientTag(client: { name: string; clientCode?: string | null }, takenCodes: Set<string> = new Set()): { shortcode: string; glCode: string | null } {
+  const code = client.clientCode?.trim() || "";
+  const isNumeric = /^\d+$/.test(code);
+
+  if (code && !isNumeric) {
+    return { shortcode: code.toUpperCase(), glCode: null };
+  }
+
+  const shortcode = generateUniqueShortcode(client.name || "CLIENT", takenCodes);
+  return {
+    shortcode,
+    glCode: isNumeric ? code : null
+  };
+}
