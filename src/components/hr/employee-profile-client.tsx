@@ -62,6 +62,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const approvedAnnual = employee.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
   const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
   const approvedMaternity = employee.leaveRequests?.filter((r: any) => r.type === "Maternity Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
+  const approvedUnpaid = employee.leaveRequests?.filter((r: any) => r.type === "Unpaid Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
 
   const balanceAnnual = Math.max(0, employee.maxAnnualLeave - approvedAnnual)
   const balanceSick = Math.max(0, employee.maxSickLeave - approvedSick)
@@ -748,26 +749,31 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   )}
 
                   {/* Balances Banner */}
-                  <div className="bg-slate-50/50 border rounded-2xl p-4 grid grid-cols-4 gap-3 mb-4">
-                    <div className="text-center border-r border-slate-200 pr-2">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Annual</p>
-                      <p className="text-lg font-black text-indigo-600">{employee.maxAnnualLeave} Days</p>
-                      <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceAnnual} Days</p>
+                  <div className="bg-slate-50/50 border rounded-2xl p-4 grid grid-cols-5 gap-2 mb-4">
+                    <div className="text-center border-r border-slate-200 pr-1">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Annual</p>
+                      <p className="text-base font-black text-indigo-600">{employee.maxAnnualLeave} Days</p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">Bal: {balanceAnnual}d</p>
                     </div>
-                    <div className="text-center border-r border-slate-200 pr-2">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Paid Due</p>
-                      <p className="text-lg font-black text-emerald-600">{employee.paidLeavesDue || 0} Days</p>
-                      <p className="text-[10px] font-bold text-slate-500 mt-1">Accumulated</p>
+                    <div className="text-center border-r border-slate-200 pr-1">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Paid Due</p>
+                      <p className="text-base font-black text-emerald-600">{employee.paidLeavesDue || 0} Days</p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">Acc. Unused</p>
                     </div>
-                    <div className="text-center border-r border-slate-200 pr-2">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
-                      <p className="text-lg font-black text-rose-500">{employee.maxSickLeave} Days</p>
-                      <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceSick} Days</p>
+                    <div className="text-center border-r border-slate-200 pr-1">
+                      <p className="text-[9px] font-bold text-amber-700 uppercase tracking-widest mb-1">Unpaid</p>
+                      <p className="text-base font-black text-amber-600">{approvedUnpaid} Days</p>
+                      <p className="text-[9px] font-bold text-amber-700 mt-1">Deductible</p>
+                    </div>
+                    <div className="text-center border-r border-slate-200 pr-1">
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
+                      <p className="text-base font-black text-rose-500">{employee.maxSickLeave} Days</p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">Bal: {balanceSick}d</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Maternity</p>
-                      <p className="text-lg font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
-                      <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceMaternity} Days</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Maternity</p>
+                      <p className="text-base font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">Bal: {balanceMaternity}d</p>
                     </div>
                   </div>
 
@@ -823,7 +829,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               </Dialog>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Annual</p>
                   <p className="text-2xl font-black text-indigo-700">{employee.maxAnnualLeave} Days</p>
@@ -843,6 +849,11 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                       Rollover
                     </Button>
                   </div>
+                </div>
+                <div className="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/90 shadow-sm text-center flex flex-col justify-center">
+                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Unpaid Leave</p>
+                  <p className="text-2xl font-black text-amber-800">{approvedUnpaid} Days</p>
+                  <p className="text-[10px] font-bold text-amber-600 mt-1">Salary Deductible</p>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Sick</p>
