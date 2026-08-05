@@ -137,8 +137,20 @@ function AccountColumn({
   )
 }
 
-export default async function BalanceSheetPage() {
-  const bs = await getBalanceSheet()
+import { ReportToolbar } from "@/components/reports/report-toolbar"
+
+export default async function BalanceSheetPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+}) {
+  const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
+  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
+  const bs = await getBalanceSheet(asOfDate)
+
+  const formattedAsOfDate = asOfDate
+    ? asOfDate.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })
+    : new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -149,8 +161,11 @@ export default async function BalanceSheetPage() {
         icon={Building2}
       >
         <div className="flex items-center gap-3">
+          <ReportToolbar
+            reportType="as-of-date"
+            pdfEndpoint="/dashboard/accounts/reports/balance-sheet/pdf"
+          />
           <BalanceSheetExportButton bsData={bs} />
-          <PrintButton />
         </div>
       </PageHeader>
 
@@ -158,7 +173,7 @@ export default async function BalanceSheetPage() {
         <div className="p-8 text-center border-b border-slate-100">
           <h2 className="text-2xl font-black tracking-tight text-[#1D3534]">Balance Sheet</h2>
           <p className="text-slate-400 font-medium mt-1">
-            As of {new Date().toLocaleDateString("en-GB")}
+            As of {formattedAsOfDate}
           </p>
         </div>
 

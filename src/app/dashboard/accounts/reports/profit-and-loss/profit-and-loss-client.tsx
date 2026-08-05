@@ -11,6 +11,8 @@ import { PreviewLink } from "@/components/shared/preview-link"
 import { ExportReportModal } from "@/components/reports/export-report-modal"
 import { exportProfitAndLossExcel, ExportOptions } from "@/lib/utils/excel-export"
 
+import { ReportToolbar } from "@/components/reports/report-toolbar"
+
 function fmtNum(n: number) {
   return n.toLocaleString("en-GB", { minimumFractionDigits: 2 })
 }
@@ -58,20 +60,17 @@ function AccountSection({
               className="flex justify-between py-2 text-sm rounded-lg hover:bg-[#17686F]/5 px-2 group transition-colors"
             >
               <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] transition-colors flex items-center gap-2">
-                <span className="font-mono text-[11px] text-slate-400">{acc.accountNumber}</span>
+                <span className="font-mono text-[11px] text-slate-400 font-normal">{acc.accountNumber}</span>
                 {acc.name}
-                <span className="opacity-0 group-hover:opacity-50 text-[10px] text-[#17686F] transition-opacity">↗</span>
               </div>
-              <div className={`font-mono font-bold tabular-nums ${Math.abs(acc.netBalance) < 0.005 ? "text-slate-300" : "text-slate-600"}`}>
-                {fmtNum(acc.netBalance)}
-              </div>
+              <div className="font-mono text-[#2D3436] font-bold tabular-nums">{fmtNum(acc.netBalance)}</div>
             </PreviewLink>
           ))
         )}
 
-        <div className="flex justify-between py-3 border-t border-slate-100 font-black text-sm text-[#17686F] uppercase tracking-widest">
-          <div>{totalLabel}</div>
-          <div className="font-mono tabular-nums">{fmtNum(total)}</div>
+        <div className="flex justify-between py-2 border-t border-slate-200 font-black text-sm text-[#1D3534] mt-2">
+          <span>{totalLabel}</span>
+          <span className="font-mono tabular-nums">{fmtNum(total)}</span>
         </div>
       </div>
     </div>
@@ -114,6 +113,10 @@ export function ProfitAndLossClient({
         icon={TrendingUp}
       >
         <div className="flex items-center gap-3 print:hidden">
+          <ReportToolbar
+            reportType="date-range"
+            pdfEndpoint="/dashboard/accounts/reports/profit-and-loss/pdf"
+          />
           <ExportReportModal
             title="Profit & Loss Report"
             totalRecords={totalRecords}
@@ -122,7 +125,6 @@ export function ProfitAndLossClient({
             endDate={endStr}
             onExport={handleExport}
           />
-          <PrintButton />
         </div>
       </PageHeader>
 

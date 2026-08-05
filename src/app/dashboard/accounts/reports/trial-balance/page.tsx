@@ -5,11 +5,18 @@ import { PrintButton } from "@/components/ui/print-button"
 import { PreviewLink } from "@/components/shared/preview-link"
 
 import { TrialBalanceExportButton } from "./trial-balance-export"
+import { ReportToolbar } from "@/components/reports/report-toolbar"
 
 export const dynamic = "force-dynamic"
 
-export default async function TrialBalancePage() {
-  const allBalances = await getTrialBalance()
+export default async function TrialBalancePage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+}) {
+  const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
+  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
+  const allBalances = await getTrialBalance(asOfDate)
 
   // Use all balances that have non-zero net balance
   const activeBalances = allBalances.filter(
@@ -70,8 +77,11 @@ export default async function TrialBalancePage() {
           icon={Scale}
         >
           <div className="flex items-center gap-3">
+            <ReportToolbar
+              reportType="as-of-date"
+              pdfEndpoint="/dashboard/accounts/reports/trial-balance/pdf"
+            />
             <TrialBalanceExportButton balances={activeBalances} />
-            <PrintButton className="rounded-xl h-12 font-bold uppercase tracking-widest text-[11px] px-8 bg-[#17686F] text-white hover:bg-[#13545A] shadow-lg shadow-[#17686F]/20 flex items-center gap-2 border-0" />
           </div>
         </PageHeader>
       </div>
