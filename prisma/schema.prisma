@@ -714,6 +714,7 @@ model Employee {
 
   leaveAllowance Float @default(30.0)
   leaveBalance   Float @default(30.0)
+  paidLeavesDue  Float @default(0.0) // Accumulated unused leave carried forward from prior anniversary cycles
 
   // High-Fidelity HR Fields
   contractNumber    String? // JSF Contract Reference

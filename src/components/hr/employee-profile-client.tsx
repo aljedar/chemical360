@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
-import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix } from "@/app/actions/hr"
+import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover } from "@/app/actions/hr"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -66,6 +66,14 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const balanceAnnual = Math.max(0, employee.maxAnnualLeave - approvedAnnual)
   const balanceSick = Math.max(0, employee.maxSickLeave - approvedSick)
   const balanceMaternity = Math.max(0, employee.maxMaternityLeave - approvedMaternity)
+
+  // Probation check (6-month rule)
+  const isUnderProbation = (() => {
+    if (!employee.joiningDate) return false
+    const sixMonthsAgo = new Date()
+    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
+    return new Date(employee.joiningDate) > sixMonthsAgo
+  })()
   
   // Handlers
   const handleUpdateBanking = async () => {
@@ -160,6 +168,23 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     const res = await rejectLeaveRequest(id)
     if (res.success) toast.success("Leave rejected")
     else toast.error(res.message || "Failed to reject")
+  }
+
+  const handleEncash = async () => {
+    const input = prompt(`Enter number of days to encash from accumulated balance (${employee.paidLeavesDue || 0} Days available):`)
+    if (!input) return
+    const days = parseFloat(input)
+    if (isNaN(days) || days <= 0) return toast.error("Invalid number of days")
+    const res = await encashPaidLeavesDue(employee.id, days)
+    if (res.success) toast.success(`Successfully encashed ${days} days`)
+    else toast.error(res.message || "Failed to encash leaves")
+  }
+
+  const handleRollover = async () => {
+    if (!confirm("Process Anniversary Rollover? Unused annual leave days will be transferred to Paid Leaves Due.")) return
+    const res = await processAnnualLeaveRollover(employee.id)
+    if (res.success) toast.success(`Anniversary rollover completed! Rolled over ${res.rolledOverDays} days.`)
+    else toast.error(res.message || "Failed to process rollover")
   }
 
   const handleDownloadLeaveForm = (id: string) => {
@@ -709,14 +734,32 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     </DialogDescription>
                   </DialogHeader>
                   
+                  {/* Probation Warning Banner */}
+                  {isUnderProbation && (
+                    <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 mb-4 flex items-center gap-3 text-amber-800">
+                      <ShieldAlert className="h-5 w-5 text-amber-600 shrink-0" />
+                      <div className="text-xs">
+                        <p className="font-bold">6-Month Probation Active</p>
+                        <p className="text-[11px] text-amber-700">
+                          Joined on {employee.joiningDate ? new Date(employee.joiningDate).toLocaleDateString('en-GB') : 'N/A'}. Annual Leave is disabled during probation.
+                        </p>
+                      </div>
+                    </div>
+                  )}
+
                   {/* Balances Banner */}
-                  <div className="bg-slate-50/50 border rounded-2xl p-4 grid grid-cols-3 gap-4 mb-4">
-                    <div className="text-center border-r last:border-0 border-slate-200">
+                  <div className="bg-slate-50/50 border rounded-2xl p-4 grid grid-cols-4 gap-3 mb-4">
+                    <div className="text-center border-r border-slate-200 pr-2">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Annual</p>
                       <p className="text-lg font-black text-indigo-600">{employee.maxAnnualLeave} Days</p>
                       <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceAnnual} Days</p>
                     </div>
-                    <div className="text-center border-r last:border-0 border-slate-200">
+                    <div className="text-center border-r border-slate-200 pr-2">
+                      <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Paid Due</p>
+                      <p className="text-lg font-black text-emerald-600">{employee.paidLeavesDue || 0} Days</p>
+                      <p className="text-[10px] font-bold text-slate-500 mt-1">Accumulated</p>
+                    </div>
+                    <div className="text-center border-r border-slate-200 pr-2">
                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
                       <p className="text-lg font-black text-rose-500">{employee.maxSickLeave} Days</p>
                       <p className="text-[10px] font-bold text-slate-500 mt-1">Bal: {balanceSick} Days</p>
@@ -732,10 +775,15 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     <div className="grid grid-cols-1 gap-6">
                       <div className="space-y-2">
                         <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Leave Category</Label>
-                        <Select value={leaveForm.type} onValueChange={(val) => setLeaveForm(p => ({...p, type: val}))}>
+                        <Select
+                          value={isUnderProbation && leaveForm.type === "Annual Leave" ? "Sick Leave" : leaveForm.type}
+                          onValueChange={(val) => setLeaveForm(p => ({...p, type: val}))}
+                        >
                           <SelectTrigger className="h-12 rounded-xl bg-slate-50 border-slate-200 font-bold"><SelectValue/></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Annual Leave">Annual Leave</SelectItem>
+                            <SelectItem value="Annual Leave" disabled={isUnderProbation}>
+                              Annual Leave {isUnderProbation ? "(Disabled - Probation Active)" : ""}
+                            </SelectItem>
                             <SelectItem value="Sick Leave">Sick Leave</SelectItem>
                             <SelectItem value="Maternity Leave">Maternity Leave</SelectItem>
                             <SelectItem value="Unpaid Leave">Unpaid Leave</SelectItem>
@@ -775,11 +823,26 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               </Dialog>
             </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-3 gap-4 mb-8">
+              <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Annual</p>
                   <p className="text-2xl font-black text-indigo-700">{employee.maxAnnualLeave} Days</p>
                   <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceAnnual} Days</p>
+                </div>
+                <div className="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80 shadow-sm text-center flex flex-col justify-between">
+                  <div>
+                    <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest">Paid Leaves Due</p>
+                    <p className="text-2xl font-black text-emerald-800">{employee.paidLeavesDue || 0} Days</p>
+                    <p className="text-[10px] font-bold text-emerald-600 mt-0.5">Accumulated Unused</p>
+                  </div>
+                  <div className="flex gap-1.5 justify-center mt-2">
+                    <Button size="sm" onClick={handleEncash} disabled={!(employee.paidLeavesDue > 0)} className="h-7 text-[10px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-2">
+                      Encash
+                    </Button>
+                    <Button size="sm" onClick={handleRollover} variant="outline" className="h-7 text-[10px] font-bold border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg px-2">
+                      Rollover
+                    </Button>
+                  </div>
                 </div>
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
                   <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Sick</p>

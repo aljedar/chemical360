@@ -580,6 +580,16 @@ export async function submitLeaveRequest(data: {
     })
 
     if (!employee) throw new Error("Employee not found")
+
+    // Check 6-month probation rule for Annual Leave
+    if ((data.type === "Annual Leave" || !data.type) && employee.joiningDate) {
+      const sixMonthsAgo = new Date()
+      sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
+      if (new Date(employee.joiningDate) > sixMonthsAgo) {
+        throw new Error("Annual Leave is disabled during the 6-month probation period.")
+      }
+    }
+
     if (employee.leaveBalance < data.days) {
       throw new Error(`Insufficient leave balance. Remaining: ${employee.leaveBalance} days.`)
     }
@@ -608,6 +618,89 @@ export async function submitLeaveRequest(data: {
   } catch (error: any) {
     console.error("Error submitting leave request:", error)
     return { success: false, message: error.message || "Failed to submit leave request." }
+  }
+}
+
+export async function encashPaidLeavesDue(employeeId: string, daysToEncash: number) {
+  await requireHROrAdmin();
+  try {
+    const employee = await prisma.employee.findUnique({ where: { id: employeeId } })
+    if (!employee) throw new Error("Employee not found")
+    if (daysToEncash <= 0) throw new Error("Days to encash must be greater than 0")
+    if ((employee.paidLeavesDue || 0) < daysToEncash) {
+      throw new Error(`Insufficient paid leaves due. Available: ${employee.paidLeavesDue || 0} days.`)
+    }
+
+    const newPaidLeavesDue = (employee.paidLeavesDue || 0) - daysToEncash
+
+    await prisma.$transaction([
+      prisma.employee.update({
+        where: { id: employeeId },
+        data: { paidLeavesDue: newPaidLeavesDue }
+      }),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "LEAVE_ENCASHED",
+          category: "LEAVE",
+          title: `Encashed ${daysToEncash} Days Paid Leave`,
+          details: `Encashed ${daysToEncash} days from Paid Leaves Due bucket. Remaining accumulated balance: ${newPaidLeavesDue} days.`,
+          performedBy: "System HR"
+        }
+      })
+    ])
+
+    revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${employeeId}`)
+    return { success: true }
+  } catch (error: any) {
+    console.error("Error encashing paid leaves due:", error)
+    return { success: false, message: error.message || "Failed to encash paid leaves." }
+  }
+}
+
+export async function processAnnualLeaveRollover(employeeId: string) {
+  await requireHROrAdmin();
+  try {
+    const employee = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      include: { leaveRequests: true }
+    })
+    if (!employee) throw new Error("Employee not found")
+
+    const approvedAnnual = employee.leaveRequests
+      ?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED")
+      .reduce((sum: number, r: any) => sum + r.days, 0) || 0
+
+    const unusedAnnual = Math.max(0, employee.maxAnnualLeave - approvedAnnual)
+    const newPaidLeavesDue = (employee.paidLeavesDue || 0) + unusedAnnual
+
+    await prisma.$transaction([
+      prisma.employee.update({
+        where: { id: employeeId },
+        data: {
+          paidLeavesDue: newPaidLeavesDue,
+          leaveBalance: employee.maxAnnualLeave
+        }
+      }),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "ANNIVERSARY_ROLLOVER",
+          category: "LEAVE",
+          title: `Anniversary Leave Rollover Processed`,
+          details: `Rolled over ${unusedAnnual} unused annual leave days to Paid Leaves Due. New accumulated balance: ${newPaidLeavesDue} days.`,
+          performedBy: "System HR"
+        }
+      })
+    ])
+
+    revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${employeeId}`)
+    return { success: true, rolledOverDays: unusedAnnual, newPaidLeavesDue }
+  } catch (error: any) {
+    console.error("Error processing annual leave rollover:", error)
+    return { success: false, message: error.message || "Failed to process anniversary rollover." }
   }
 }
 
