@@ -26,11 +26,11 @@ export async function GET(request: Request) {
       <ProfitAndLossDocument
         revenues={pnl.revenues}
         cogs={pnl.cogs}
-        expenses={pnl.expenses}
+        expenses={pnl.operatingExpenses}
         totalRevenue={pnl.totalRevenue}
         totalCogs={pnl.totalCogs}
         grossProfit={pnl.grossProfit}
-        totalExpenses={pnl.totalExpenses}
+        totalExpenses={pnl.totalOperatingExpenses}
         netProfit={pnl.netProfit}
         startDate={startDate}
         endDate={endDate}

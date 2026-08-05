@@ -165,6 +165,8 @@ export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?
     // Legacy aliases so existing UI pages don't break
     revenues:     incomeAccounts,
     totalRevenue: totalIncome,
+    expenses:     operatingExpenses,
+    totalExpenses: totalOperatingExpenses,
   };
 }
 
