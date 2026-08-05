@@ -23,7 +23,7 @@ export async function GET(request: Request) {
       <BalanceSheetDocument
         assets={bs.assets}
         liabilities={bs.liabilities}
-        equity={bs.equity}
+        equity={bs.equities}
         totalAssets={bs.totalAssets}
         totalLiabilities={bs.totalLiabilities}
         totalEquity={bs.totalEquity}
