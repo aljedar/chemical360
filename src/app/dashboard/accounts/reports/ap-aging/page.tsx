@@ -10,12 +10,20 @@ import {
   TableRow,
 } from "@/components/ui/table"
 
+import { getApAgingReport } from "@/app/actions/reports"
 import { ApAgingExportButton } from "./ap-aging-export"
+import { ReportToolbar } from "@/components/reports/report-toolbar"
 
 export const dynamic = "force-dynamic"
 
-export default async function APAgingReportPage() {
-  const { data, totals } = await getAPAgingReport();
+export default async function APAgingReportPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+}) {
+  const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
+  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
+  const { data, totals } = await getAPAgingReport(asOfDate)
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -26,6 +34,10 @@ export default async function APAgingReportPage() {
         icon={Clock}
       >
         <div className="flex items-center gap-3">
+          <ReportToolbar
+            reportType="as-of-date"
+            pdfEndpoint="/dashboard/accounts/reports/ap-aging/pdf"
+          />
           <ApAgingExportButton data={data} totals={totals} />
         </div>
       </PageHeader>

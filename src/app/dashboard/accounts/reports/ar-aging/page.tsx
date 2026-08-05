@@ -11,6 +11,7 @@ import {
 } from "@/components/ui/table"
 
 import { ArAgingExportButton } from "./ar-aging-export"
+import { ReportToolbar } from "@/components/reports/report-toolbar"
 
 export const dynamic = "force-dynamic"
 
@@ -21,8 +22,14 @@ const BUCKET_STYLE: Record<string, string> = {
   "Overdue 90+":    "bg-rose-50 text-rose-700 border-rose-200",
 }
 
-export default async function ARAgingReportPage() {
-  const { details, summary } = await getArAgingReport()
+export default async function ARAgingReportPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+}) {
+  const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
+  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
+  const { details, summary } = await getArAgingReport(asOfDate)
 
   const fmt = (n: number) =>
     "AED " + n.toLocaleString(undefined, { minimumFractionDigits: 2 })
@@ -36,6 +43,10 @@ export default async function ARAgingReportPage() {
         icon={Clock}
       >
         <div className="flex items-center gap-3">
+          <ReportToolbar
+            reportType="as-of-date"
+            pdfEndpoint="/dashboard/accounts/reports/ar-aging/pdf"
+          />
           <ArAgingExportButton details={details} summary={summary} />
         </div>
       </PageHeader>

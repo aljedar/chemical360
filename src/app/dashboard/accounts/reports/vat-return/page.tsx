@@ -216,8 +216,16 @@ export default function VATReturnPage() {
               onExport={handleExcelExport}
             />
           )}
-          <Button variant="outline" onClick={() => window.print()} className="h-10 rounded-xl gap-2 font-bold text-xs uppercase tracking-widest text-slate-600">
-            <Download className="h-4 w-4" /> Export PDF
+          <Button
+            onClick={() => {
+              const url = new URL('/dashboard/accounts/reports/vat-return/pdf', window.location.origin)
+              if (startDate) url.searchParams.set('startDate', format(startDate, 'yyyy-MM-dd'))
+              if (endDate) url.searchParams.set('endDate', format(endDate, 'yyyy-MM-dd'))
+              window.open(url.toString(), '_blank')
+            }}
+            className="h-10 bg-[#17686F] hover:bg-[#1D3534] text-white font-bold text-xs shadow-md shadow-[#17686F]/20"
+          >
+            <Download className="mr-1.5 h-4 w-4" /> Export PDF
           </Button>
         </div>
       </div>

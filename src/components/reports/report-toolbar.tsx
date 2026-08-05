@@ -190,15 +190,6 @@ export function ReportToolbar({ reportType, pdfEndpoint, onExportExcel }: Report
         <Download className="mr-1.5 h-4 w-4" />
         Export PDF
       </Button>
-
-      <Button
-        variant="outline"
-        onClick={() => window.print()}
-        className="h-10 text-slate-600 border-slate-200 hover:bg-slate-50 text-xs font-semibold"
-      >
-        <Printer className="mr-1.5 h-4 w-4 text-slate-400" />
-        Print
-      </Button>
     </div>
   )
 }

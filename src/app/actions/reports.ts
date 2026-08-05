@@ -394,10 +394,10 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
   return summary;
 }
 
-export async function getArAgingReport() {
+export async function getArAgingReport(asOfDateRaw?: Date | string) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
-  const today = getUaeEndOfDay(new Date());
+  const today = asOfDateRaw ? getUaeEndOfDay(asOfDateRaw) : getUaeEndOfDay(new Date());
   
 
   const invoices = await prisma.invoice.findMany({
@@ -482,6 +482,65 @@ export async function getArAgingReport() {
 
 // Legacy alias so existing callers using getARAgingReport still work
 export const getARAgingReport = getArAgingReport;
+
+export async function getApAgingReport(asOfDateRaw?: Date | string) {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+  const today = asOfDateRaw ? getUaeEndOfDay(asOfDateRaw) : getUaeEndOfDay(new Date());
+
+  const bills = await prisma.vendorBill.findMany({
+    where: { status: { notIn: ["DRAFT", "PAID"] } },
+    include: { supplier: { select: { id: true, name: true } } },
+    orderBy: { date: "desc" }
+  });
+
+  const outstanding = bills.filter(b => b.amountPaid < b.amount - 0.01);
+
+  const details = outstanding.map(b => {
+    const balance = b.amount - b.amountPaid;
+    const vendorName = b.supplier?.name || "Unknown Supplier";
+    const referenceDate = b.dueDate || b.date;
+    const daysOutstanding = Math.floor(
+      (today.getTime() - new Date(referenceDate).getTime()) / (1000 * 3600 * 24)
+    );
+
+    let bucket: string;
+    if (daysOutstanding <= 30)      bucket = "Current (0-30)";
+    else if (daysOutstanding <= 60) bucket = "Overdue 31-60";
+    else if (daysOutstanding <= 90) bucket = "Overdue 61-90";
+    else                            bucket = "Overdue 90+";
+
+    return {
+      billNumber: b.billNumber,
+      vendorName,
+      supplierName: vendorName,
+      issueDate: b.date,
+      dueDate: b.dueDate,
+      amount: b.amount,
+      amountPaid: b.amountPaid,
+      balance,
+      daysOutstanding,
+      bucket,
+    };
+  });
+
+  const summary: Record<string, number> = {
+    "Current (0-30)": 0,
+    "Overdue 31-60":  0,
+    "Overdue 61-90":  0,
+    "Overdue 90+":    0,
+    "Total":          0,
+  };
+
+  details.forEach(d => {
+    summary[d.bucket] += d.balance;
+    summary["Total"]  += d.balance;
+  });
+
+  return { details, summary, data: details, totals: summary };
+}
+
+export const getAPAgingReport = getApAgingReport;
 
 export async function getVatReturn(startDateRaw: Date | string, endDateRaw: Date | string) {
     const session = await getServerSession(authOptions);

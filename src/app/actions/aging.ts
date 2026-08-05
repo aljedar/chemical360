@@ -17,7 +17,7 @@ export type AgingEntry = {
   days_90_plus: number;
 }
 
-export async function getARAgingReport(): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
+export async function getARAgingReport(asOfDateRaw?: Date | string): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   // All non-DRAFT invoices with outstanding balance — include all chains to resolve client name
@@ -44,7 +44,7 @@ export async function getARAgingReport(): Promise<{ data: AgingEntry[], totals: 
     }
   });
 
-  const now = new Date();
+  const now = asOfDateRaw ? new Date(asOfDateRaw) : new Date();
   const customerMap = new Map<string, AgingEntry>();
 
   invoices.forEach(inv => {
@@ -99,7 +99,7 @@ export async function getARAgingReport(): Promise<{ data: AgingEntry[], totals: 
   return { data, totals };
 }
 
-export async function getAPAgingReport(): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
+export async function getAPAgingReport(asOfDateRaw?: Date | string): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   // Get all outstanding Vendor Bills
@@ -107,7 +107,7 @@ export async function getAPAgingReport(): Promise<{ data: AgingEntry[], totals: 
     where: { status: { in: ["OPEN", "PARTIAL", "OVERDUE"] } }
   });
 
-  const now = new Date();
+  const now = asOfDateRaw ? new Date(asOfDateRaw) : new Date();
   const vendorMap = new Map<string, AgingEntry>();
 
   bills.forEach(bill => {
