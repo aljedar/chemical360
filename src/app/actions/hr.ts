@@ -753,3 +753,53 @@ export async function rejectLeaveRequest(id: string) {
     return { success: false, message: "Failed to reject leave request." }
   }
 }
+
+export async function deleteLeaveRequest(id: string) {
+  await requireHROrAdmin();
+
+  try {
+    const leaveRequest = await prisma.leaveRequest.findUnique({
+      where: { id },
+      include: { employee: true }
+    })
+
+    if (!leaveRequest) throw new Error("Leave request not found")
+
+    const employeeId = leaveRequest.employeeId
+
+    const dbOperations: any[] = [
+      prisma.leaveRequest.delete({
+        where: { id }
+      }),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "LEAVE_DELETED",
+          category: "LEAVE",
+          title: `Deleted Leave Request (${leaveRequest.referenceNumber || leaveRequest.type})`,
+          details: `Deleted ${leaveRequest.status} ${leaveRequest.type} of ${leaveRequest.days} days.`,
+          performedBy: "System HR"
+        }
+      })
+    ]
+
+    if (leaveRequest.status === "APPROVED" && (leaveRequest.type === "Annual Leave" || !leaveRequest.type)) {
+      const restoredBalance = (leaveRequest.employee.leaveBalance || 0) + leaveRequest.days
+      dbOperations.push(
+        prisma.employee.update({
+          where: { id: employeeId },
+          data: { leaveBalance: restoredBalance }
+        })
+      )
+    }
+
+    await prisma.$transaction(dbOperations)
+
+    revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${employeeId}`)
+    return { success: true }
+  } catch (error: any) {
+    console.error("Error deleting leave request:", error)
+    return { success: false, message: error.message || "Failed to delete leave request." }
+  }
+}

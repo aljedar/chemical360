@@ -9,7 +9,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
-import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover } from "@/app/actions/hr"
+import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover, deleteLeaveRequest } from "@/app/actions/hr"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -169,6 +169,13 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     const res = await rejectLeaveRequest(id)
     if (res.success) toast.success("Leave rejected")
     else toast.error(res.message || "Failed to reject")
+  }
+
+  const handleDeleteLeave = async (id: string) => {
+    if (!confirm("Are you sure you want to delete/revoke this leave request? This will restore any deducted leave balances.")) return
+    const res = await deleteLeaveRequest(id)
+    if (res.success) toast.success("Leave request deleted")
+    else toast.error(res.message || "Failed to delete leave request")
   }
 
   const handleEncash = async () => {
@@ -905,6 +912,10 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           </Button>
                         </>
                       )}
+
+                      <Button variant="outline" size="sm" onClick={() => handleDeleteLeave(req.id)} title="Delete / Revoke Leave Request" className="h-8 w-8 p-0 text-slate-400 hover:text-rose-600 border-slate-200 hover:bg-rose-50">
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
                     </div>
                   </div>
                 ))}
