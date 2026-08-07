@@ -32,8 +32,11 @@ export async function StatCards() {
       } 
     }),
 
-    // 2. All Job Orders (Operational & Active)
+    // 2. Ongoing Operational Job Orders (Excluding COMPLETED, DELIVERED, CLOSED, CANCELLED)
     prisma.jobOrder.findMany({
+      where: {
+        status: { notIn: ['DELIVERED', 'COMPLETED', 'CLOSED', 'CANCELLED'] }
+      },
       select: { id: true, status: true, startDate: true }
     }),
 
@@ -89,7 +92,7 @@ export async function StatCards() {
 
     // Trend queries for sparklines
     prisma.enquiry.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } }),
-    prisma.jobOrder.findMany({ select: { startDate: true } }),
+    prisma.jobOrder.findMany({ where: { status: { notIn: ['DELIVERED', 'COMPLETED', 'CLOSED', 'CANCELLED'] } }, select: { startDate: true } }),
     prisma.invoice.findMany({ select: { issuedAt: true } }),
     prisma.quotation.findMany({ where: { createdAt: { gte: tenDaysAgo } }, select: { createdAt: true } })
   ])

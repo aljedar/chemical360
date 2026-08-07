@@ -88,7 +88,7 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
     sparklineData = {}
   } = data
 
-  const displayRevenue = totalRevenue > 0 ? totalRevenue : monthlyRevenue
+  const displayRevenue = monthlyRevenue
 
   return (
     <div className="space-y-6">
@@ -108,7 +108,7 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
         <SmallStatCard 
           title="Total Operational Jobs" 
           value={activeJobs.toString().padStart(2, '0')} 
-          label="Jobs" 
+          label="Ongoing" 
           icon={Briefcase} 
           href="/dashboard/job-orders" 
           color="text-amber-500" 
@@ -150,7 +150,7 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
                 <div className="flex items-center gap-2 mb-2">
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F]">Total Earned Revenue</p>
                   <span className="text-[9px] font-bold uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-2 py-0.5 rounded-full">
-                    Tax Invoices
+                    This Month
                   </span>
                 </div>
                 <h3 className="text-4xl font-black text-[#1D3534] tracking-tighter">
