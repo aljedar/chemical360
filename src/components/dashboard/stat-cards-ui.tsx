@@ -84,11 +84,15 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
     activeQuots, 
     recentDealsValue,
     revenueChartData = [],
+    monthlyRevenueChartData = [],
     recentDeals = [],
     sparklineData = {}
   } = data
 
-  const displayRevenue = monthlyRevenue
+  const [revenuePeriod, setRevenuePeriod] = React.useState<"month" | "all">("month")
+
+  const displayRevenue = revenuePeriod === "month" ? monthlyRevenue : totalRevenue
+  const activeRevenueChartData = revenuePeriod === "month" ? monthlyRevenueChartData : revenueChartData
 
   return (
     <div className="space-y-6">
@@ -149,9 +153,32 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
               <div>
                 <div className="flex items-center gap-2 mb-2">
                   <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#17686F]">Total Earned Revenue</p>
-                  <span className="text-[9px] font-bold uppercase tracking-widest text-[#17686F] bg-[#17686F]/10 px-2 py-0.5 rounded-full">
-                    This Month
-                  </span>
+                  <div className="flex items-center bg-slate-100 p-0.5 rounded-full border border-slate-200/60">
+                    <button
+                      type="button"
+                      onClick={() => setRevenuePeriod("month")}
+                      className={cn(
+                        "text-[9px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full transition-all cursor-pointer",
+                        revenuePeriod === "month" 
+                          ? "bg-[#17686F] text-white shadow-sm" 
+                          : "text-slate-500 hover:text-slate-800"
+                      )}
+                    >
+                      This Month
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setRevenuePeriod("all")}
+                      className={cn(
+                        "text-[9px] font-bold uppercase tracking-widest px-2.5 py-0.5 rounded-full transition-all cursor-pointer",
+                        revenuePeriod === "all" 
+                          ? "bg-[#17686F] text-white shadow-sm" 
+                          : "text-slate-500 hover:text-slate-800"
+                      )}
+                    >
+                      All Time
+                    </button>
+                  </div>
                 </div>
                 <h3 className="text-4xl font-black text-[#1D3534] tracking-tighter">
                   <span className="text-xl opacity-30 mr-1">AED</span>
@@ -165,7 +192,7 @@ export function StatCardsUI({ data }: { data: any }) { // eslint-disable-line @t
 
             <div className="h-[260px] w-full relative">
               <ResponsiveContainer width="100%" height="100%" minWidth={0} minHeight={0}>
-                <BarChart data={revenueChartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
+                <BarChart data={activeRevenueChartData} margin={{ top: 10, right: 10, left: 10, bottom: 0 }}>
                   <CartesianGrid strokeDasharray="4 4" vertical={false} stroke="#17686F" opacity={0.1} />
                   <XAxis 
                     dataKey="name" 

@@ -19,6 +19,7 @@ export async function StatCards() {
     monthlyRevenueAggr,
     activeQuots,
     recentInvoices,
+    monthlyInvoices,
     recentJobs,
     enquiryTrends,
     jobTrends,
@@ -63,9 +64,16 @@ export async function StatCards() {
     // 6. Active Pipeline Quotations
     prisma.quotation.count({ where: { status: { in: ['DRAFT', 'SENT', 'PENDING'] } } }),
 
-    // 7. Recent Invoices for Chart Data
+    // 7. Recent Invoices for Chart Data (All Time & Current Month)
     prisma.invoice.findMany({
       where: { type: 'TAX', status: { not: 'DRAFT' } },
+      orderBy: { issuedAt: 'asc' },
+      take: 10,
+      select: { invoiceNumber: true, amount: true, issuedAt: true }
+    }),
+
+    prisma.invoice.findMany({
+      where: { type: 'TAX', status: { not: 'DRAFT' }, issuedAt: { gte: startOfMonth } },
       orderBy: { issuedAt: 'asc' },
       take: 10,
       select: { invoiceNumber: true, amount: true, issuedAt: true }
@@ -102,8 +110,13 @@ export async function StatCards() {
   const monthlyRevenue = monthlyRevenueAggr._sum.amount || 0
   const unpaidInvoicesCount = unpaidInvoicesList.length
 
-  // Build chart data for monthly performance
-  const revenueChartData = recentInvoices.map(inv => ({
+  // Build chart data for all time and monthly performance
+  const allTimeRevenueChartData = recentInvoices.map(inv => ({
+    name: inv.invoiceNumber || inv.issuedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
+    amount: inv.amount
+  }))
+
+  const monthlyRevenueChartData = monthlyInvoices.map(inv => ({
     name: inv.invoiceNumber || inv.issuedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
     amount: inv.amount
   }))
@@ -163,7 +176,8 @@ export async function StatCards() {
     monthlyRevenue,
     activeQuots,
     recentDealsValue,
-    revenueChartData,
+    revenueChartData: allTimeRevenueChartData,
+    monthlyRevenueChartData,
     recentDeals,
     sparklineData
   }
