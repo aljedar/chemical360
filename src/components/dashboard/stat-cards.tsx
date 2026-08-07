@@ -18,8 +18,7 @@ export async function StatCards() {
     totalRevenueAggr,
     monthlyRevenueAggr,
     activeQuots,
-    recentInvoices,
-    monthlyInvoices,
+    allTaxInvoices,
     recentJobs,
     enquiryTrends,
     jobTrends,
@@ -64,19 +63,10 @@ export async function StatCards() {
     // 6. Active Pipeline Quotations
     prisma.quotation.count({ where: { status: { in: ['DRAFT', 'SENT', 'PENDING'] } } }),
 
-    // 7. Recent Invoices for Chart Data (All Time & Current Month)
+    // 7. All Tax Invoices for Month-Wise Breakdown
     prisma.invoice.findMany({
       where: { type: 'TAX', status: { not: 'DRAFT' } },
-      orderBy: { issuedAt: 'asc' },
-      take: 10,
-      select: { invoiceNumber: true, amount: true, issuedAt: true }
-    }),
-
-    prisma.invoice.findMany({
-      where: { type: 'TAX', status: { not: 'DRAFT' }, issuedAt: { gte: startOfMonth } },
-      orderBy: { issuedAt: 'asc' },
-      take: 10,
-      select: { invoiceNumber: true, amount: true, issuedAt: true }
+      select: { amount: true, issuedAt: true }
     }),
 
     // 8. Recent Job Acquisitions (Top 5)
@@ -110,16 +100,39 @@ export async function StatCards() {
   const monthlyRevenue = monthlyRevenueAggr._sum.amount || 0
   const unpaidInvoicesCount = unpaidInvoicesList.length
 
-  // Build chart data for all time and monthly performance
-  const allTimeRevenueChartData = recentInvoices.map(inv => ({
-    name: inv.invoiceNumber || inv.issuedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
-    amount: inv.amount
-  }))
+  // Build Month-Wise Revenue Aggregation Engine
+  const monthlyRevenueMap: Record<string, { monthName: string; amount: number; count: number }> = {}
 
-  const monthlyRevenueChartData = monthlyInvoices.map(inv => ({
-    name: inv.invoiceNumber || inv.issuedAt.toLocaleDateString(undefined, { day: '2-digit', month: 'short' }),
-    amount: inv.amount
-  }))
+  // 1. Populate rolling 12-month window
+  const now = new Date()
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    const monthName = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' })
+    monthlyRevenueMap[key] = { monthName, amount: 0, count: 0 }
+  }
+
+  // 2. Aggregate all tax invoices into their respective month buckets
+  allTaxInvoices.forEach(inv => {
+    if (!inv.issuedAt) return
+    const d = new Date(inv.issuedAt)
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`
+    const monthName = d.toLocaleDateString('en-US', { month: 'short', year: '2-digit' })
+    if (!monthlyRevenueMap[key]) {
+      monthlyRevenueMap[key] = { monthName, amount: 0, count: 0 }
+    }
+    monthlyRevenueMap[key].amount += inv.amount || 0
+    monthlyRevenueMap[key].count += 1
+  })
+
+  // 3. Sort chronologically and format chart data
+  const revenueChartData = Object.keys(monthlyRevenueMap)
+    .sort()
+    .map(key => ({
+      name: monthlyRevenueMap[key].monthName,
+      amount: monthlyRevenueMap[key].amount,
+      count: monthlyRevenueMap[key].count
+    }))
 
   // Map recent acquisitions with client names, shortcode tags & amounts
   const recentDeals = recentJobs.map(jo => {
@@ -176,8 +189,7 @@ export async function StatCards() {
     monthlyRevenue,
     activeQuots,
     recentDealsValue,
-    revenueChartData: allTimeRevenueChartData,
-    monthlyRevenueChartData,
+    revenueChartData,
     recentDeals,
     sparklineData
   }
