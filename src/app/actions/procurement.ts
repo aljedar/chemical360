@@ -9,6 +9,7 @@ import crypto from "node:crypto"
 
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { sendEmail, emailTemplates } from "@/lib/mail"
 
 export async function createPurchaseOrder(data: {
   supplierId: string
@@ -545,5 +546,78 @@ export async function sendPOForApproval(id: string, name: string, signature: str
   } catch (error) {
     console.error("Failed to send PO for approval:", error)
     return { success: false, message: "Failed to send for approval" }
+  }
+}
+
+export async function sendPurchaseOrderToSupplier(poId: string, customCc?: string[]) {
+  const sessionAuth = await getServerSession(authOptions)
+  if (!sessionAuth) return { success: false, message: "Unauthorized" }
+
+  const session: any = await getServerSession(authOptions)
+
+  try {
+    const po = await prisma.purchaseOrder.findUnique({
+      where: { id: poId },
+      include: {
+        supplier: true,
+        items: true
+      }
+    })
+
+    if (!po) return { success: false, message: "Purchase Order not found" }
+
+    const supplierEmail = po.supplier?.email
+    const contactName = po.supplier?.name || "Supplier Contact"
+
+    if (!supplierEmail) {
+      return { success: false, message: "No registered supplier email address found." }
+    }
+
+    const template = emailTemplates.purchaseOrderToSupplier({
+      contactName,
+      poNumber: po.poNumber,
+      revision: po.revision ?? 0
+    })
+
+    const finalCc = customCc && customCc.length > 0 ? customCc : template.defaultCc
+
+    const mailRes = await sendEmail({
+      to: supplierEmail,
+      cc: finalCc,
+      from: 'Jedar Steel Factory <info@jsf.ae>',
+      subject: template.subject,
+      html: template.html,
+    })
+
+    if (!mailRes.success && !mailRes.mock) {
+      return { success: false, message: "Failed to dispatch email to supplier." }
+    }
+
+    await prisma.purchaseOrder.update({
+      where: { id: poId },
+      data: {
+        controlStatus: "SENT",
+        updatedAt: new Date()
+      }
+    })
+
+    await prisma.auditLog.create({
+      data: {
+        entityType: "PURCHASE_ORDER",
+        entityId: poId,
+        action: "SEND_TO_SUPPLIER",
+        previousState: po.controlStatus,
+        newState: "SENT",
+        userId: session?.user?.id || "SYSTEM",
+        userName: session?.user?.name || "System"
+      }
+    })
+
+    revalidatePath(`/dashboard/procurement/${poId}`)
+    revalidatePath(`/dashboard/procurement`)
+    return { success: true }
+  } catch (error: any) {
+    console.error("Failed to send PO to supplier:", error)
+    return { success: false, message: error.message || "Failed to send PO" }
   }
 }

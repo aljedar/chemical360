@@ -527,27 +527,60 @@ export async function rejectQuotation(quotationId: string, comments: string) {
   return { success: true }
 }
 
-export async function sendQuotationToClient(quotationId: string) {
+export async function sendQuotationToClient(quotationId: string, customCc?: string[]) {
   const session: any = await getServerSession(authOptions)
-  if (session?.user?.role !== "ADMIN") {
-    throw new Error("Only Administrators can send quotations to clients")
+  if (!session) {
+    return { success: false, message: "Unauthorized" }
   }
   
   const quotation = await prisma.quotation.findUnique({
     where: { id: quotationId },
     include: {
-      enquiry: { include: { client: true } },
+      enquiry: { include: { client: { include: { contacts: true } } } },
       quotationItems: true
     }
   })
 
-  if (!quotation) throw new Error("Quotation not found")
-  if (quotation.status !== "APPROVED") throw new Error("Quotation must be approved before sending to client")
+  if (!quotation) return { success: false, message: "Quotation not found" }
+
+  const client = quotation.enquiry?.client
+  const primaryContact = client?.contacts?.[0]
+  const contactName = primaryContact?.name || client?.name || "Customer Contact"
+  const recipientEmail = primaryContact?.email || client?.email
+
+  if (!recipientEmail) {
+    return { success: false, message: "No registered client email address found." }
+  }
+
+  const qtnNoRaw = quotation.quotationNumber || quotation.enquiry?.enquiryNumber || quotation.id.substring(0, 8).toUpperCase()
+  const qtnNo = qtnNoRaw.split(/ REV/i)[0]
+  const revision = quotation.version ? Math.max(0, quotation.version - 1) : 0
+
+  const template = emailTemplates.quotationToClient({
+    contactName,
+    quotationNumber: qtnNo,
+    revision
+  })
+
+  const finalCc = customCc && customCc.length > 0 ? customCc : template.defaultCc
+
+  const mailRes = await sendEmail({
+    to: recipientEmail,
+    cc: finalCc,
+    from: 'Jedar Steel Factory <info@jsf.ae>',
+    subject: template.subject,
+    html: template.html,
+  })
+
+  if (!mailRes.success && !mailRes.mock) {
+    return { success: false, message: "Failed to dispatch email to client." }
+  }
 
   await prisma.$transaction(async (tx) => {
     await tx.quotation.update({
       where: { id: quotationId },
       data: { 
+        status: "SENT",
         finalStatus: "SENT",
         sentAt: new Date()
       }
@@ -558,7 +591,7 @@ export async function sendQuotationToClient(quotationId: string) {
         entityType: "QUOTATION",
         entityId: quotationId,
         action: "SEND_TO_CLIENT",
-        previousState: "APPROVED",
+        previousState: quotation.status,
         newState: "SENT",
         userId: session?.user?.id,
         userName: session?.user?.name
@@ -566,19 +599,8 @@ export async function sendQuotationToClient(quotationId: string) {
     })
   })
 
-  // Send Email Notification
-  if (quotation.enquiry.client.email) {
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const total = quotation.quotationItems.reduce((acc: number, item: any) => acc + (item.qty * item.unitPrice), 0)
-    const template = emailTemplates.quotationSent(`QUT-${quotation.id.slice(0, 8).toUpperCase()}`, total)
-    await sendEmail({
-      to: quotation.enquiry.client.email,
-      subject: template.subject,
-      html: template.html
-    })
-  }
-
   revalidatePath(`/dashboard/quotations/${quotationId}`)
+  revalidatePath(`/dashboard/quotations`)
   return { success: true }
 }
 

@@ -31,11 +31,15 @@ import {
   updateQuotationClientResponse
 } from "@/app/actions/quotation"
 import { SignatureSelector } from "@/components/signatures/signature-selector"
+import { SendEmailDialog } from "@/components/common/send-email-dialog"
 import { toast } from "sonner"
 import Link from "next/link"
 
 interface QuotationWorkflowActionsProps {
   quotationId: string
+  quotationNumber?: string
+  clientName?: string
+  clientEmail?: string
   currentStatus: string
   finalStatus: string
   clientResponseStatus: string | null
@@ -48,6 +52,9 @@ interface QuotationWorkflowActionsProps {
 
 export function QuotationWorkflowActions({ 
   quotationId, 
+  quotationNumber,
+  clientName,
+  clientEmail,
   currentStatus, 
   finalStatus,
   clientResponseStatus,
@@ -123,12 +130,42 @@ export function QuotationWorkflowActions({
     setIsClientResponseDialogOpen(false)
   }
 
-  const handleSendToClient = () => {
-    handleAction(() => sendQuotationToClient(quotationId), "Quotation sent to client")
+  const [isSendEmailDialogOpen, setIsSendEmailDialogOpen] = useState(false)
+
+  const revIndex = version ? Math.max(0, version - 1) : 0
+  const qtnNo = quotationNumber || "JSF/QTN/26/001"
+
+  const qtnSubject = `[JSF] – Quotation – ${qtnNo} [REV${revIndex}]`
+  const qtnBodyText = `Dear ${clientName || "Customer Contact"},
+
+Thank you very much for your enquiry and for giving us the opportunity to submit our quotation.
+
+Please find attached our quotation under the reference code ${qtnNo} [REV${revIndex}]. The quotation has been prepared based on the requirements and information provided in your enquiry.
+
+Should you have any questions, require clarification, or wish to discuss any aspect of our quotation, please do not hesitate to contact us.
+
+This is an automatically generated message for your information.`
+
+  const defaultQuotationCc = ["raphael@jsf.ae", "engineering@jsf.ae", "accounts@jsf.ae"]
+
+  const handleConfirmSendToClient = async (ccEmails: string[]) => {
+    return await sendQuotationToClient(quotationId, ccEmails)
   }
 
   return (
     <div className="space-y-4">
+      <SendEmailDialog
+        open={isSendEmailDialogOpen}
+        onOpenChange={setIsSendEmailDialogOpen}
+        title="Send Quotation to Client"
+        documentRef={`${qtnNo} [REV${revIndex}]`}
+        recipientName={clientName || "Customer Contact"}
+        recipientEmail={clientEmail || ""}
+        defaultCc={defaultQuotationCc}
+        subject={qtnSubject}
+        bodyText={qtnBodyText}
+        onConfirm={handleConfirmSendToClient}
+      />
       {/* Draft Stage */}
       {(currentStatus === "DRAFT" || currentStatus === "REJECTED") && (
         <div className="flex flex-col gap-3">
@@ -390,7 +427,7 @@ export function QuotationWorkflowActions({
       {currentStatus === "APPROVED" && finalStatus !== "SENT" && (
         <div className="flex flex-col gap-3">
           <Button 
-            onClick={handleSendToClient}
+            onClick={() => setIsSendEmailDialogOpen(true)}
             disabled={isPending}
             className="w-full h-14 bg-[#1D3534] hover:bg-[#2A4B4A] text-white font-black uppercase text-[10px] tracking-[0.2em] rounded-2xl shadow-xl shadow-[#1D3534]/30 border-0"
           >

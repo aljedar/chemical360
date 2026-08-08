@@ -254,6 +254,9 @@ export default async function QuotationDetailPage({ params }: { params: { id: st
               <div className="text-red-500 font-bold mb-4">DEBUG STATUS: '{quotation.status}'</div>
               <QuotationWorkflowActions 
                 quotationId={quotation.id}
+                quotationNumber={quotation.quotationNumber || quotation.enquiry?.enquiryNumber}
+                clientName={quotation.enquiry?.client?.name}
+                clientEmail={quotation.enquiry?.client?.email || undefined}
                 currentStatus={quotation.status}
                 finalStatus={quotation.finalStatus}
                 clientResponseStatus={quotation.clientResponse}

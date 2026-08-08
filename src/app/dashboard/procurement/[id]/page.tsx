@@ -15,6 +15,7 @@ import { POApprovalActions } from "@/components/procurement/po-approval-actions"
 import { POSendApprovalAction } from "@/components/procurement/po-send-approval-action"
 import { PODownloadButton } from "@/components/procurement/po-download-button"
 import { POPDFViewButton } from "@/components/procurement/po-pdf-view-button"
+import { POSendToSupplierButton } from "@/components/procurement/po-send-supplier-button"
 import { ActivityTimeline } from "@/components/ui/ActivityTimeline"
 import { CreatePOVendorBillDialog } from "@/components/procurement/create-po-vendor-bill-dialog"
 
@@ -124,6 +125,14 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
           </div>
           {po.jobOrderId && (
             <div className="flex items-center gap-3">
+              <POSendToSupplierButton 
+                poId={po.id}
+                poNumber={po.poNumber}
+                revision={po.revision ?? 0}
+                supplierName={supplierName}
+                supplierEmail={po.supplierEmail || ""}
+                controlStatus={po.controlStatus}
+              />
               <POPDFViewButton poId={po.id} />
               <PODownloadButton 
                 poId={po.id} 
@@ -145,6 +154,14 @@ export default async function PurchaseOrderDetailPage({ params }: { params: { id
           )}
           {!po.jobOrderId && (
              <div className="flex items-center gap-3">
+                <POSendToSupplierButton 
+                  poId={po.id}
+                  poNumber={po.poNumber}
+                  revision={po.revision ?? 0}
+                  supplierName={supplierName}
+                  supplierEmail={po.supplierEmail || ""}
+                  controlStatus={po.controlStatus}
+                />
                 <POPDFViewButton poId={po.id} />
                 <PODownloadButton 
                   poId={po.id} 
