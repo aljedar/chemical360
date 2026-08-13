@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 const prisma = new PrismaClient();
 
 async function main() {
-  const newPassword = "Jsf@2026";
+  const newPassword = "jsf@2026";
   const hashedPassword = await bcrypt.hash(newPassword, 10);
 
   const existingUser = await prisma.user.findFirst({
