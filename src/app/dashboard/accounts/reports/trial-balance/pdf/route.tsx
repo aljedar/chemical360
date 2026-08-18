@@ -14,10 +14,12 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const asOfDateParam = searchParams.get('asOfDate')
-    const asOfDate = asOfDateParam ? new Date(asOfDateParam) : undefined
+    const startDateParam = searchParams.get('startDate')
+    const endDateParam = searchParams.get('endDate')
+    const startDate = startDateParam ? new Date(startDateParam) : undefined
+    const endDate = endDateParam ? new Date(endDateParam) : undefined
 
-    const allBalances = await getTrialBalance(asOfDate)
+    const allBalances = await getTrialBalance(startDate, endDate)
     const activeBalances = allBalances.filter(b => Math.abs(b.netBalance) > 0.01)
 
     let totalDebit = 0
@@ -38,7 +40,7 @@ export async function GET(request: Request) {
     const stream = await renderToStream(
       <TrialBalanceDocument
         balances={activeBalances}
-        asOfDate={asOfDate}
+        asOfDate={endDate || startDate}
         totalDebit={totalDebit}
         totalCredit={totalCredit}
         isBalanced={isBalanced}

@@ -12,11 +12,14 @@ export const dynamic = "force-dynamic"
 export default async function TrialBalancePage({
   searchParams,
 }: {
-  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+  searchParams?: Promise<{ startDate?: string, endDate?: string }> | { startDate?: string, endDate?: string }
 }) {
   const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
-  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
-  const allBalances = await getTrialBalance(asOfDate)
+  const startDateStr = resolvedParams.startDate || "2025-01-01";
+  const endDateStr = resolvedParams.endDate || "2025-12-31";
+  const startDate = startDateStr ? new Date(startDateStr) : undefined;
+  const endDate = endDateStr ? new Date(endDateStr) : undefined;
+  const allBalances = await getTrialBalance(startDate, endDate)
 
   // Use all balances that have non-zero net balance
   const activeBalances = allBalances.filter(
@@ -78,10 +81,13 @@ export default async function TrialBalancePage({
         >
           <div className="flex items-center gap-3">
             <ReportToolbar
-              reportType="as-of-date"
+              reportType="date-range"
               pdfEndpoint="/dashboard/accounts/reports/trial-balance/pdf"
-            />
-            <TrialBalanceExportButton balances={activeBalances} />
+              defaultStartDate="2025-01-01"
+              defaultEndDate="2025-12-31"
+            >
+              <TrialBalanceExportButton balances={activeBalances} />
+            </ReportToolbar>
           </div>
         </PageHeader>
       </div>
@@ -160,7 +166,9 @@ export default async function TrialBalancePage({
 
             <div className="text-left md:text-right bg-white/10 backdrop-blur-md p-4 rounded-2xl border border-white/15 print:bg-transparent print:p-0 print:border-none">
               <div className="text-[10px] font-black uppercase tracking-widest text-teal-200/80">Statement Period</div>
-              <div className="text-base font-black text-white font-mono mt-0.5">As of {new Date().toLocaleDateString("en-GB")}</div>
+              <div className="text-base font-black text-white font-mono mt-0.5">
+                {startDate ? startDate.toLocaleDateString("en-GB") : "Start"} to {endDate ? endDate.toLocaleDateString("en-GB") : "End"}
+              </div>
               <div className="text-[10px] font-semibold text-teal-100/70 mt-1 uppercase tracking-wider">Currency: AED (United Arab Emirates Dirham)</div>
             </div>
           </div>
@@ -206,7 +214,7 @@ export default async function TrialBalancePage({
                     return (
                       <PreviewLink
                         key={acc.id}
-                        href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}`}
+                        href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}?from=${startDateStr || ''}&to=${endDateStr || ''}`}
                         className={`grid grid-cols-12 gap-4 p-4 hover:bg-[#17686F]/5 transition-colors group border-b border-slate-100 last:border-0 cursor-pointer print:py-2.5 print:border-slate-200 ${index % 2 === 1 ? 'bg-slate-50/40' : 'bg-white'}`}
                       >
                         <div className="col-span-2 px-4 font-mono text-[#17686F] font-bold text-[12px] group-hover:underline">

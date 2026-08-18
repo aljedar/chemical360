@@ -8,9 +8,8 @@ interface Props {
 }
 
 export default async function ProfitAndLossPage({ searchParams }: Props) {
-  const now = new Date()
-  const defaultStart = `${now.getFullYear()}-01-01`
-  const defaultEnd   = `${now.getFullYear()}-12-31`
+  const defaultStart = "2025-01-01"
+  const defaultEnd   = "2025-12-31"
 
   const startStr = searchParams.start || defaultStart
   const endStr   = searchParams.end   || defaultEnd

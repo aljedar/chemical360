@@ -19,11 +19,14 @@ export const dynamic = "force-dynamic"
 export default async function APAgingReportPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+  searchParams?: Promise<{ startDate?: string, endDate?: string }> | { startDate?: string, endDate?: string }
 }) {
   const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
-  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
-  const { data, totals } = await getAPAgingReport(asOfDate)
+  const startDateStr = resolvedParams.startDate;
+  const endDateStr = resolvedParams.endDate;
+  const startDate = startDateStr ? new Date(startDateStr) : undefined;
+  const endDate = endDateStr ? new Date(endDateStr) : undefined;
+  const { data, totals } = await getAPAgingReport(startDate, endDate)
 
   return (
     <div className="space-y-6 py-4 px-10">
@@ -35,10 +38,11 @@ export default async function APAgingReportPage({
       >
         <div className="flex items-center gap-3">
           <ReportToolbar
-            reportType="as-of-date"
+            reportType="date-range"
             pdfEndpoint="/dashboard/accounts/reports/ap-aging/pdf"
-          />
-          <ApAgingExportButton data={data} totals={totals} />
+          >
+            <ApAgingExportButton data={data} totals={totals} />
+          </ReportToolbar>
         </div>
       </PageHeader>
 

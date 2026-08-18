@@ -16,17 +16,21 @@ import { cn } from "@/lib/utils"
 interface ReportToolbarProps {
   reportType: "as-of-date" | "date-range"
   pdfEndpoint: string
+  defaultStartDate?: string
+  defaultEndDate?: string
+  defaultAsOfDate?: string
   onExportExcel?: () => void
+  children?: React.ReactNode
 }
 
-export function ReportToolbar({ reportType, pdfEndpoint, onExportExcel }: ReportToolbarProps) {
+export function ReportToolbar({ reportType, pdfEndpoint, defaultStartDate, defaultEndDate, defaultAsOfDate, onExportExcel, children }: ReportToolbarProps) {
   const router = useRouter()
   const pathname = usePathname()
   const searchParams = useSearchParams()
 
-  const asOfParam = searchParams.get("asOfDate")
-  const startParam = searchParams.get("startDate")
-  const endParam = searchParams.get("endDate")
+  const asOfParam = searchParams.get("asOfDate") || defaultAsOfDate
+  const startParam = searchParams.get("startDate") || defaultStartDate
+  const endParam = searchParams.get("endDate") || defaultEndDate
 
   const [asOfDate, setAsOfDate] = React.useState<Date | undefined>(
     asOfParam ? new Date(asOfParam) : undefined
@@ -82,7 +86,7 @@ export function ReportToolbar({ reportType, pdfEndpoint, onExportExcel }: Report
   }
 
   return (
-    <div className="flex flex-wrap items-center gap-3">
+    <div className="flex flex-row items-center gap-3">
       {/* Date Pickers */}
       {reportType === "as-of-date" ? (
         <Popover>
@@ -190,6 +194,7 @@ export function ReportToolbar({ reportType, pdfEndpoint, onExportExcel }: Report
         <Download className="mr-1.5 h-4 w-4" />
         Export PDF
       </Button>
+      {children}
     </div>
   )
 }

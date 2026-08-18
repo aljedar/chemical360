@@ -17,12 +17,14 @@ export type AccountBalance = {
   netBalance: number;
 };
 
-export async function getTrialBalance(asOfDateRaw?: Date | string) {
+export async function getTrialBalance(startDateRaw?: Date | string, endDateRaw?: Date | string) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   let asOfDate: Date | undefined;
-  if (asOfDateRaw) {
-    asOfDate = getUaeEndOfDay(asOfDateRaw);
+  if (endDateRaw) {
+    asOfDate = getUaeEndOfDay(endDateRaw);
+  } else if (startDateRaw) {
+    asOfDate = getUaeEndOfDay(startDateRaw);
   }
 
   // Fetch all accounts
@@ -170,14 +172,21 @@ export async function getProfitAndLoss(startDateRaw?: Date | string, endDateRaw?
   };
 }
 
-export async function getBalanceSheet(asOfDate?: Date | string) {
+export async function getBalanceSheet(startDateRaw?: Date | string, endDateRaw?: Date | string) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
-  const trialBalance = await getTrialBalance(asOfDate);
+  const trialBalance = await getTrialBalance(startDateRaw, endDateRaw);
   
   const assets = trialBalance.filter(b => b.type === "ASSET");
   const liabilities = trialBalance.filter(b => b.type === "LIABILITY");
   const equities = trialBalance.filter(b => b.type === "EQUITY");
+
+  let asOfDate: Date | undefined;
+  if (endDateRaw) {
+    asOfDate = getUaeEndOfDay(endDateRaw);
+  } else if (startDateRaw) {
+    asOfDate = getUaeEndOfDay(startDateRaw);
+  }
 
   // Calculate Net Profit to add to Retained Earnings
   const pnl = await getProfitAndLoss(undefined, asOfDate);
@@ -394,9 +403,10 @@ export async function getSubledgerSummary(startDateRaw?: Date | string, endDateR
   return summary;
 }
 
-export async function getArAgingReport(asOfDateRaw?: Date | string) {
+export async function getArAgingReport(startDateRaw?: Date | string, endDateRaw?: Date | string) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
+  let asOfDateRaw = endDateRaw || startDateRaw;
   const today = asOfDateRaw ? getUaeEndOfDay(asOfDateRaw) : getUaeEndOfDay(new Date());
   
 
@@ -483,9 +493,10 @@ export async function getArAgingReport(asOfDateRaw?: Date | string) {
 // Legacy alias so existing callers using getARAgingReport still work
 export const getARAgingReport = getArAgingReport;
 
-export async function getApAgingReport(asOfDateRaw?: Date | string) {
+export async function getApAgingReport(startDateRaw?: Date | string, endDateRaw?: Date | string) {
   const session = await getServerSession(authOptions);
   if (!session) throw new Error("Unauthorized");
+  let asOfDateRaw = endDateRaw || startDateRaw;
   const today = asOfDateRaw ? getUaeEndOfDay(asOfDateRaw) : getUaeEndOfDay(new Date());
 
   const bills = await prisma.vendorBill.findMany({

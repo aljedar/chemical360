@@ -17,9 +17,10 @@ export type AgingEntry = {
   days_90_plus: number;
 }
 
-export async function getARAgingReport(asOfDateRaw?: Date | string): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
+export async function getARAgingReport(startDateRaw?: Date | string, endDateRaw?: Date | string): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
+  let asOfDateRaw = endDateRaw || startDateRaw;
   // All non-DRAFT invoices with outstanding balance — include all chains to resolve client name
   const invoices = await prisma.invoice.findMany({
     where: { status: { notIn: ["DRAFT", "PAID"] } },
@@ -99,9 +100,10 @@ export async function getARAgingReport(asOfDateRaw?: Date | string): Promise<{ d
   return { data, totals };
 }
 
-export async function getAPAgingReport(asOfDateRaw?: Date | string): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
+export async function getAPAgingReport(startDateRaw?: Date | string, endDateRaw?: Date | string): Promise<{ data: AgingEntry[], totals: Omit<AgingEntry, 'id' | 'name'> }> {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
+  let asOfDateRaw = endDateRaw || startDateRaw;
   // Get all outstanding Vendor Bills
   const bills = await prisma.vendorBill.findMany({
     where: { status: { in: ["OPEN", "PARTIAL", "OVERDUE"] } }

@@ -14,16 +14,18 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const asOfDateParam = searchParams.get('asOfDate')
-    const asOfDate = asOfDateParam ? new Date(asOfDateParam) : undefined
+    const startDateParam = searchParams.get('startDate')
+    const endDateParam = searchParams.get('endDate')
+    const startDate = startDateParam ? new Date(startDateParam) : undefined
+    const endDate = endDateParam ? new Date(endDateParam) : undefined
 
-    const { details, summary } = await getArAgingReport(asOfDate)
+    const { details, summary } = await getArAgingReport(startDate, endDate)
 
     const stream = await renderToStream(
       <ArAgingDocument
         details={details}
         summary={summary}
-        asOfDate={asOfDate}
+        asOfDate={endDate || startDate}
         generatedAt={new Date()}
       />
     )

@@ -48,11 +48,15 @@ function AccountColumn({
   accounts,
   total,
   totalLabel,
+  startDateStr,
+  endDateStr,
 }: {
   title: string
   accounts: AccountBalance[]
   total: number
   totalLabel: string
+  startDateStr?: string
+  endDateStr?: string
 }) {
   const { grouped, ungrouped, parentInfo } = groupAccounts(accounts)
 
@@ -88,7 +92,7 @@ function AccountColumn({
               .map(child => (
                 <PreviewLink
                   key={child.id}
-                  href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
+                  href={`/dashboard/accounts/reports/ledger/${child.accountNumber}?from=${startDateStr || ''}&to=${endDateStr || ''}`}
                   className="flex justify-between py-1 text-sm border-b border-slate-50 pl-4 hover:bg-[#17686F]/5 rounded-lg group transition-colors"
                 >
                   <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] transition-colors flex items-center gap-1">
@@ -115,7 +119,7 @@ function AccountColumn({
       {ungrouped.map(child => (
         <PreviewLink
           key={child.id}
-          href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
+          href={`/dashboard/accounts/reports/ledger/${child.accountNumber}?from=${startDateStr || ''}&to=${endDateStr || ''}`}
           className="flex justify-between py-1 text-sm border-b border-slate-50 hover:bg-[#17686F]/5 rounded-lg group transition-colors"
         >
           <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] transition-colors flex items-center gap-1">
@@ -142,14 +146,18 @@ import { ReportToolbar } from "@/components/reports/report-toolbar"
 export default async function BalanceSheetPage({
   searchParams,
 }: {
-  searchParams?: Promise<{ asOfDate?: string }> | { asOfDate?: string }
+  searchParams?: Promise<{ startDate?: string, endDate?: string }> | { startDate?: string, endDate?: string }
 }) {
   const resolvedParams = searchParams ? await Promise.resolve(searchParams) : {}
-  const asOfDate = resolvedParams.asOfDate ? new Date(resolvedParams.asOfDate) : undefined
-  const bs = await getBalanceSheet(asOfDate)
+  const startDateStr = resolvedParams.startDate || "2025-01-01";
+  const endDateStr = resolvedParams.endDate || "2025-12-31";
+  const startDate = startDateStr ? new Date(startDateStr) : undefined;
+  const endDate = endDateStr ? new Date(endDateStr) : undefined;
+  const bs = await getBalanceSheet(startDate, endDate)
 
-  const formattedAsOfDate = asOfDate
-    ? asOfDate.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })
+  const effectiveAsOf = endDate || startDate;
+  const formattedAsOfDate = effectiveAsOf
+    ? effectiveAsOf.toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })
     : new Date().toLocaleDateString("en-GB", { day: "2-digit", month: "2-digit", year: "numeric" })
 
   return (
@@ -162,10 +170,13 @@ export default async function BalanceSheetPage({
       >
         <div className="flex items-center gap-3">
           <ReportToolbar
-            reportType="as-of-date"
+            reportType="date-range"
             pdfEndpoint="/dashboard/accounts/reports/balance-sheet/pdf"
-          />
-          <BalanceSheetExportButton bsData={bs} />
+            defaultStartDate="2025-01-01"
+            defaultEndDate="2025-12-31"
+          >
+            <BalanceSheetExportButton bsData={bs} />
+          </ReportToolbar>
         </div>
       </PageHeader>
 
@@ -173,7 +184,7 @@ export default async function BalanceSheetPage({
         <div className="p-8 text-center border-b border-slate-100">
           <h2 className="text-2xl font-black tracking-tight text-[#1D3534]">Balance Sheet</h2>
           <p className="text-slate-400 font-medium mt-1">
-            As of {formattedAsOfDate}
+            Period: {startDate ? startDate.toLocaleDateString("en-GB") : "Start"} to {endDate ? endDate.toLocaleDateString("en-GB") : "End"}
           </p>
         </div>
 
@@ -185,6 +196,8 @@ export default async function BalanceSheetPage({
             accounts={bs.assets}
             total={bs.totalAssets}
             totalLabel="Total Assets"
+            startDateStr={startDateStr}
+            endDateStr={endDateStr}
           />
 
           {/* RIGHT — LIABILITIES & EQUITY */}
@@ -211,7 +224,7 @@ export default async function BalanceSheetPage({
                               <span>{parent.accountNumber} — {parent.name}</span>
                             </div>
                             {children.sort((a,b) => a.accountNumber.localeCompare(b.accountNumber)).map(child => (
-                              <PreviewLink key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
+                              <PreviewLink key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}?from=${startDateStr || ''}&to=${endDateStr || ''}`}
                                 className="flex justify-between py-1 text-sm border-b border-slate-50 pl-4 hover:bg-[#17686F]/5 rounded-lg group transition-colors">
                                 <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] transition-colors flex items-center gap-1">
                                   <span className="font-mono text-[11px] text-slate-400 mr-1">{child.accountNumber}</span>
@@ -229,7 +242,7 @@ export default async function BalanceSheetPage({
                         )
                       })}
                       {ungrouped.map(child => (
-                        <PreviewLink key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}`}
+                        <PreviewLink key={child.id} href={`/dashboard/accounts/reports/ledger/${child.accountNumber}?from=${startDateStr || ''}&to=${endDateStr || ''}`}
                           className="flex justify-between py-1 text-sm border-b border-slate-50 hover:bg-[#17686F]/5 rounded-lg group transition-colors">
                           <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] flex items-center gap-1">
                             <span className="font-mono text-[11px] text-slate-400 mr-1">{child.accountNumber}</span>
@@ -262,7 +275,7 @@ export default async function BalanceSheetPage({
                       <div className="font-mono text-slate-600 tabular-nums">{fmtNum(acc.netBalance)}</div>
                     </div>
                   ) : (
-                    <PreviewLink key={acc.id} href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}`}
+                    <PreviewLink key={acc.id} href={`/dashboard/accounts/reports/ledger/${acc.accountNumber}?from=${startDateStr || ''}&to=${endDateStr || ''}`}
                       className="flex justify-between py-1 text-sm border-b border-slate-50 pl-4 hover:bg-[#17686F]/5 rounded-lg group transition-colors">
                       <div className="font-medium text-[#2D3436] group-hover:text-[#17686F] flex items-center gap-1">
                         <span className="font-mono text-[11px] text-slate-400 mr-1">{acc.accountNumber}</span>

@@ -14,10 +14,12 @@ export async function GET(request: Request) {
     }
 
     const { searchParams } = new URL(request.url)
-    const asOfDateParam = searchParams.get('asOfDate')
-    const asOfDate = asOfDateParam ? new Date(asOfDateParam) : undefined
+    const startDateParam = searchParams.get('startDate')
+    const endDateParam = searchParams.get('endDate')
+    const startDate = startDateParam ? new Date(startDateParam) : undefined
+    const endDate = endDateParam ? new Date(endDateParam) : undefined
 
-    const bs = await getBalanceSheet(asOfDate)
+    const bs = await getBalanceSheet(startDate, endDate)
 
     const stream = await renderToStream(
       <BalanceSheetDocument
@@ -27,7 +29,7 @@ export async function GET(request: Request) {
         totalAssets={bs.totalAssets}
         totalLiabilities={bs.totalLiabilities}
         totalEquity={bs.totalEquity}
-        asOfDate={asOfDate}
+        asOfDate={endDate || startDate}
         generatedAt={new Date()}
       />
     )
