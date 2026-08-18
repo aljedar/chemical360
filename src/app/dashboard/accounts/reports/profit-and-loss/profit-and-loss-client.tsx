@@ -116,6 +116,8 @@ export function ProfitAndLossClient({
           <ReportToolbar
             reportType="date-range"
             pdfEndpoint="/dashboard/accounts/reports/profit-and-loss/pdf"
+            defaultStartDate={startStr}
+            defaultEndDate={endStr}
           />
           <ExportReportModal
             title="Profit & Loss Report"
