@@ -718,7 +718,7 @@ export async function processAnnualLeaveRollover(employeeId: string) {
   }
 }
 
-export async function approveLeaveRequest(id: string, managerSignature: string) {
+export async function approveLeaveRequest(id: string, managerSignature: string, managerName?: string) {
   await requireHROrAdmin();
 
   try {
@@ -744,7 +744,11 @@ export async function approveLeaveRequest(id: string, managerSignature: string) 
     await prisma.$transaction([
       prisma.leaveRequest.update({
         where: { id },
-        data: { status: "APPROVED", managerSignature }
+        data: { 
+          status: "APPROVED", 
+          managerSignature,
+          ...(managerName ? { managerName } : {})
+        }
       }),
       ...(Object.keys(updateEmployeeData).length > 0 ? [
         prisma.employee.update({

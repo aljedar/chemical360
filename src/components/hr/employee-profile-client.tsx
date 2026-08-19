@@ -176,7 +176,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const handleApproveLeave = async () => {
     if (!leaveToApprove || !managerSignatureImage) return
     setIsApproving(true)
-    const res = await approveLeaveRequest(leaveToApprove, managerSignatureImage)
+    const res = await approveLeaveRequest(leaveToApprove, managerSignatureImage, authorizedManagerId)
     if (res.success) {
       toast.success("Leave approved")
       setIsApproveDialogOpen(false)

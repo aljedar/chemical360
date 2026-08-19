@@ -170,8 +170,8 @@ export const LeaveDocument = ({
               <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
                 <Image src={leaveRequest.managerSignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally Approved</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally Approved by {leaveRequest.managerName || "Manager"}</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date(leaveRequest.updatedAt))}</Text>
                 </View>
               </View>
             ) : (
