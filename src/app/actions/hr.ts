@@ -704,10 +704,12 @@ export async function processAnnualLeaveRollover(employeeId: string) {
   }
 }
 
-export async function approveLeaveRequest(id: string) {
+export async function approveLeaveRequest(id: string, managerSignature: string) {
   await requireHROrAdmin();
 
   try {
+    if (!managerSignature) throw new Error("Manager signature is required for approval");
+
     const leaveRequest = await prisma.leaveRequest.findUnique({
       where: { id },
       include: { employee: true }
@@ -722,7 +724,7 @@ export async function approveLeaveRequest(id: string) {
     await prisma.$transaction([
       prisma.leaveRequest.update({
         where: { id },
-        data: { status: "APPROVED" }
+        data: { status: "APPROVED", managerSignature }
       }),
       prisma.employee.update({
         where: { id: leaveRequest.employeeId },

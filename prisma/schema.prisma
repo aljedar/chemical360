@@ -813,6 +813,7 @@ model LeaveRequest {
   status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
   appliedAt       DateTime @default(now())
   signature       String? // Base64 Signature Data URI (paperless signing)
+  managerSignature String? // Base64 Signature Data URI for manager approval
   createdAt       DateTime @default(now())
   employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }

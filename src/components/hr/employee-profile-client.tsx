@@ -1,6 +1,7 @@
 "use client"
 
 import React, { useState } from "react"
+import { format } from "date-fns"
 import { ArrowLeft, Edit2, ShieldAlert, Building, Save, Briefcase, Download, Trash2, Plus, PenTool, Upload, Check, X, FileText, History, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -23,6 +24,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { SignaturePad } from "@/components/ui/signature-pad"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
 
 export function EmployeeProfileClient({ employee }: { employee: any }) {
   const [bankingForm, setBankingForm] = useState({
@@ -58,6 +60,13 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const [isUpdatingBank, setIsUpdatingBank] = useState(false)
   const [isUpdatingContract, setIsUpdatingContract] = useState(false)
   
+  // Signature Dialog State
+  const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
+  const [leaveToApprove, setLeaveToApprove] = useState<string | null>(null)
+  const [managerSignatureImage, setManagerSignatureImage] = useState<string | null>(null)
+  const [authorizedManagerId, setAuthorizedManagerId] = useState<string>("")
+  const [isApproving, setIsApproving] = useState(false)
+
   // Calculate leave balances
   const approvedAnnual = employee.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
   const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
@@ -157,11 +166,24 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     else toast.error(res.message || "Failed to request leave")
   }
 
-  const handleApproveLeave = async (id: string) => {
-    if (!confirm("Approve this leave request? This will deduct the balance.")) return
-    const res = await approveLeaveRequest(id)
-    if (res.success) toast.success("Leave approved")
-    else toast.error(res.message || "Failed to approve")
+  const openApproveDialog = (id: string) => {
+    setLeaveToApprove(id)
+    setManagerSignatureImage(null)
+    setAuthorizedManagerId("")
+    setIsApproveDialogOpen(true)
+  }
+
+  const handleApproveLeave = async () => {
+    if (!leaveToApprove || !managerSignatureImage) return
+    setIsApproving(true)
+    const res = await approveLeaveRequest(leaveToApprove, managerSignatureImage)
+    if (res.success) {
+      toast.success("Leave approved")
+      setIsApproveDialogOpen(false)
+    } else {
+      toast.error(res.message || "Failed to approve")
+    }
+    setIsApproving(false)
   }
 
   const handleRejectLeave = async (id: string) => {
@@ -891,7 +913,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                         <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">{req.referenceNumber || "PENDING"}</span>
                       </div>
                       <p className="text-[11px] text-slate-500 font-medium mt-1">
-                        {new Date(req.startDate).toLocaleDateString()} to {new Date(req.endDate).toLocaleDateString()} 
+                        {format(new Date(req.startDate), "dd/MM/yyyy")} to {format(new Date(req.endDate), "dd/MM/yyyy")} 
                         <span className="font-black text-indigo-500 ml-2">({req.days} days)</span>
                       </p>
                       <p className="text-[10px] text-slate-400 mt-1 italic">"{req.reason}"</p>
@@ -904,7 +926,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                       
                       {req.status === 'PENDING' && (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => handleApproveLeave(req.id)} className="h-8 text-xs font-bold gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
+                          <Button variant="outline" size="sm" onClick={() => openApproveDialog(req.id)} className="h-8 text-xs font-bold gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
                             <Check className="h-3 w-3" /> Approve
                           </Button>
                           <Button variant="outline" size="sm" onClick={() => handleRejectLeave(req.id)} className="h-8 w-8 p-0 text-rose-600 border-rose-200 hover:bg-rose-50">
@@ -924,6 +946,44 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
           </Card>
         </div>
       </div>
+      <Dialog open={isApproveDialogOpen} onOpenChange={setIsApproveDialogOpen}>
+        <DialogContent className="sm:max-w-[540px] rounded-[2.5rem] border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
+          <div className="p-10">
+            <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
+               <DialogTitle className="text-2xl font-extrabold text-[#1D3534] tracking-tight">Management Authorization</DialogTitle>
+               <p className="text-[10px] text-[#17686F] uppercase font-bold tracking-[0.2em] mt-2">Leave Request Approval</p>
+            </DialogHeader>
+            
+            <div className="space-y-8">
+               <div>
+                  <SignatureSelector 
+                    value={authorizedManagerId} 
+                    onChange={setAuthorizedManagerId} 
+                    onSignatureChange={(val) => setManagerSignatureImage(val || "")}
+                    className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
+                    placeholder="SELECT AUTHORIZED PERSON..."
+                    label="Authorized Manager Name"
+                    previewLabel="Signature Preview"
+                    largePreview={true}
+                  />
+               </div>
+
+               <div className="flex flex-col gap-3 pt-4">
+                 <Button 
+                   onClick={handleApproveLeave} 
+                   disabled={isApproving || !authorizedManagerId || !managerSignatureImage} 
+                   className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0"
+                 >
+                   {isApproving ? "Approving..." : "Authorize & Set Approved"}
+                 </Button>
+                 <Button variant="ghost" onClick={() => setIsApproveDialogOpen(false)} className="h-10 font-bold text-[10px] uppercase tracking-widest text-slate-300 hover:text-slate-500 hover:bg-transparent transition-all">
+                   Discard Authorization
+                 </Button>
+               </div>
+            </div>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   )
 }

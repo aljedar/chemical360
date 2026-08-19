@@ -1,6 +1,7 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import React from "react"
 import { formatSignatureDate } from "@/lib/utils/format-signature-date"
+import { format } from "date-fns"
 import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/renderer"
 
 const styles = StyleSheet.create({
@@ -17,8 +18,9 @@ const styles = StyleSheet.create({
     position: "absolute",
     top: 0,
     left: 0,
-    width: 595,
+    right: 0,
     height: 107,
+    objectFit: "contain",
   },
   footerImage: {
     position: "absolute",
@@ -99,7 +101,7 @@ export const LeaveDocument = ({
     <Document>
       <Page size="A4" style={styles.page}>
         {/* Use the new leave header image without cropping */}
-        {headerUrl && <Image src={headerUrl} style={{ position: "absolute", top: 0, left: 0, width: 595, height: 107 }} fixed />}
+        {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
         
         <Text style={{ ...styles.title, marginTop: -20 }}>LEAVE APPLICATION FORM</Text>
 
@@ -130,11 +132,11 @@ export const LeaveDocument = ({
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>Start Date:</Text>
-            <Text style={styles.value}>{new Date(leaveRequest.startDate).toLocaleDateString()}</Text>
+            <Text style={styles.value}>{leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : ""}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>End Date:</Text>
-            <Text style={styles.value}>{new Date(leaveRequest.endDate).toLocaleDateString()}</Text>
+            <Text style={styles.value}>{leaveRequest.endDate ? format(new Date(leaveRequest.endDate), "dd/MM/yyyy") : ""}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.label}>Total Days:</Text>
@@ -164,7 +166,17 @@ export const LeaveDocument = ({
             </View>
           </View>
           <View>
-            <View style={{ height: 50 }} />
+            {leaveRequest.managerSignature ? (
+              <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
+                <Image src={leaveRequest.managerSignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+                <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally Approved</Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date())}</Text>
+                </View>
+              </View>
+            ) : (
+              <View style={{ height: 50 }} />
+            )}
             <View style={styles.signatureBox}>
               <Text>Manager Approval</Text>
             </View>
