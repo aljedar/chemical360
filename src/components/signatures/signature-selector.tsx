@@ -103,7 +103,7 @@ export function SignatureSelector({
           setDrawnSignature(null)
         } else {
           try {
-            setDrawnSignature(sigCanvas.current.getTrimmedCanvas().toDataURL('image/png'))
+            setDrawnSignature(sigCanvas.current.getCanvas().toDataURL('image/png'))
           } catch (e) {
             console.error("Signature canvas error:", e)
           }
