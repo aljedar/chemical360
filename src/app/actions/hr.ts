@@ -576,13 +576,16 @@ export async function submitLeaveRequest(data: {
 
     // Fetch employee leave balance
     const employee = await prisma.employee.findUnique({
-      where: { id: data.employeeId }
+      where: { id: data.employeeId },
+      include: { leaveRequests: true }
     })
 
     if (!employee) throw new Error("Employee not found")
 
+    const type = data.type || "Annual Leave"
+
     // Check 6-month probation rule for Annual Leave
-    if ((data.type === "Annual Leave" || !data.type) && employee.joiningDate) {
+    if (type === "Annual Leave" && employee.joiningDate) {
       const sixMonthsAgo = new Date()
       sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
       if (new Date(employee.joiningDate) > sixMonthsAgo) {
@@ -590,8 +593,19 @@ export async function submitLeaveRequest(data: {
       }
     }
 
-    if (employee.leaveBalance < data.days) {
-      throw new Error(`Insufficient leave balance. Remaining: ${employee.leaveBalance} days.`)
+    if (type !== "Unpaid Leave") {
+      const approvedLeaveOfSameType = employee.leaveRequests
+        ?.filter((r: any) => r.type === type && (r.status === "APPROVED" || r.status === "PENDING"))
+        .reduce((sum: number, r: any) => sum + r.days, 0) || 0
+
+      let balance = 0
+      if (type === "Annual Leave") balance = employee.maxAnnualLeave - approvedLeaveOfSameType
+      else if (type === "Sick Leave") balance = employee.maxSickLeave - approvedLeaveOfSameType
+      else if (type === "Maternity Leave") balance = employee.maxMaternityLeave - approvedLeaveOfSameType
+
+      if (balance < data.days) {
+        throw new Error(`Insufficient ${type} balance. Remaining: ${balance} days.`)
+      }
     }
 
     // Generate unique reference number
@@ -718,18 +732,26 @@ export async function approveLeaveRequest(id: string, managerSignature: string) 
     if (!leaveRequest) throw new Error("Leave request not found")
     if (leaveRequest.status === "APPROVED") throw new Error("Leave request already approved")
 
-    // Deduct leave balance
-    const newBalance = Math.max(0, leaveRequest.employee.leaveBalance - leaveRequest.days)
+    const type = leaveRequest.type || "Annual Leave"
+    let updateEmployeeData: any = {}
+
+    // Deduct leave balance only if it's Annual Leave, since leaveBalance field is specifically for Annual Leave
+    if (type === "Annual Leave") {
+      const newBalance = Math.max(0, leaveRequest.employee.leaveBalance - leaveRequest.days)
+      updateEmployeeData = { leaveBalance: newBalance }
+    }
 
     await prisma.$transaction([
       prisma.leaveRequest.update({
         where: { id },
         data: { status: "APPROVED", managerSignature }
       }),
-      prisma.employee.update({
-        where: { id: leaveRequest.employeeId },
-        data: { leaveBalance: newBalance }
-      })
+      ...(Object.keys(updateEmployeeData).length > 0 ? [
+        prisma.employee.update({
+          where: { id: leaveRequest.employeeId },
+          data: updateEmployeeData
+        })
+      ] : [])
     ])
 
     revalidatePath("/dashboard/hr")
