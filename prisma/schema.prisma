@@ -816,6 +816,7 @@ model LeaveRequest {
   managerSignature String? // Base64 Signature Data URI for manager approval
   managerName     String? // Name of the manager who approved
   createdAt       DateTime @default(now())
+  updatedAt       DateTime @default(now()) @updatedAt
   employee        Employee @relation(fields: [employeeId], references: [id], onDelete: Cascade)
 }
 
