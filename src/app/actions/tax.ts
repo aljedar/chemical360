@@ -35,7 +35,7 @@ export type VATReturnData = {
   netVatDue: number
 }
 
-export async function generateVATReturn(startDateRaw: Date, endDateRaw: Date): Promise<VATReturnData> {
+export async function generateVATReturn(startDateRaw: Date | string, endDateRaw: Date | string): Promise<VATReturnData> {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
   const startDate = getUaeStartOfDay(startDateRaw);

@@ -146,13 +146,18 @@ export default function VATReturnPage() {
   const [data, setData] = React.useState<VATReturnData | null>(null)
   const [loading, setLoading] = React.useState(false)
 
-  const [startDate, setStartDate] = React.useState<Date>(startOfMonth(subMonths(new Date(), 1)))
-  const [endDate,   setEndDate]   = React.useState<Date>(endOfMonth(subMonths(new Date(), 1)))
+  // Default to previous month
+  const defaultStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
+  const defaultEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
 
-  const fetchReport = async () => {
+  const [startDateStr, setStartDateStr] = React.useState<string>(defaultStart)
+  const [endDateStr, setEndDateStr] = React.useState<string>(defaultEnd)
+  const [selectedYear, setSelectedYear] = React.useState<number>(new Date().getFullYear())
+
+  const fetchReport = async (sStr = startDateStr, eStr = endDateStr) => {
     setLoading(true)
     try {
-      const result = await generateVATReturn(startDate, endDate)
+      const result = await generateVATReturn(sStr, eStr)
       setData(result)
     } catch {
       toast.error("Failed to generate VAT report")
@@ -161,9 +166,44 @@ export default function VATReturnPage() {
     }
   }
 
-  React.useEffect(() => { fetchReport() }, [])
+  React.useEffect(() => { 
+    fetchReport(defaultStart, defaultEnd) 
+  }, [])
 
   const fmt = (n: number) => n.toLocaleString(undefined, { minimumFractionDigits: 2 })
+
+  const applyPreset = (s: string, e: string) => {
+    setStartDateStr(s)
+    setEndDateStr(e)
+    fetchReport(s, e)
+  }
+
+  // Predefined presets calculation
+  const currentMonthStart = format(startOfMonth(new Date()), "yyyy-MM-dd")
+  const currentMonthEnd = format(endOfMonth(new Date()), "yyyy-MM-dd")
+  const prevMonthStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
+  const prevMonthEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
+
+  const q1Start = `${selectedYear}-01-01`
+  const q1End = `${selectedYear}-03-31`
+  const q2Start = `${selectedYear}-04-01`
+  const q2End = `${selectedYear}-06-30`
+  const q3Start = `${selectedYear}-07-01`
+  const q3End = `${selectedYear}-09-30`
+  const q4Start = `${selectedYear}-10-01`
+  const q4End = `${selectedYear}-12-31`
+  const fullYearStart = `${selectedYear}-01-01`
+  const fullYearEnd = `${selectedYear}-12-31`
+
+  // Detect active preset
+  const isCurrentMonth = startDateStr === currentMonthStart && endDateStr === currentMonthEnd
+  const isPrevMonth = startDateStr === prevMonthStart && endDateStr === prevMonthEnd
+  const isQ1 = startDateStr === q1Start && endDateStr === q1End
+  const isQ2 = startDateStr === q2Start && endDateStr === q2End
+  const isQ3 = startDateStr === q3Start && endDateStr === q3End
+  const isQ4 = startDateStr === q4Start && endDateStr === q4End
+  const isFullYear = startDateStr === fullYearStart && endDateStr === fullYearEnd
+  const isCustom = !isCurrentMonth && !isPrevMonth && !isQ1 && !isQ2 && !isQ3 && !isQ4 && !isFullYear
 
   const handleExcelExport = async (options: ExportOptions) => {
     if (!data) return
@@ -185,8 +225,8 @@ export default function VATReturnPage() {
       },
       {
         ...options,
-        startDate,
-        endDate
+        startDate: new Date(startDateStr),
+        endDate: new Date(endDateStr)
       }
     )
   }
@@ -211,16 +251,16 @@ export default function VATReturnPage() {
               title="VAT Return Report"
               totalRecords={(data.sales.lines?.length || 0) + (data.purchases.lines?.length || 0) + 3}
               pageSize={50}
-              startDate={startDate}
-              endDate={endDate}
+              startDate={new Date(startDateStr)}
+              endDate={new Date(endDateStr)}
               onExport={handleExcelExport}
             />
           )}
           <Button
             onClick={() => {
               const url = new URL('/dashboard/accounts/reports/vat-return/pdf', window.location.origin)
-              if (startDate) url.searchParams.set('startDate', format(startDate, 'yyyy-MM-dd'))
-              if (endDate) url.searchParams.set('endDate', format(endDate, 'yyyy-MM-dd'))
+              if (startDateStr) url.searchParams.set('startDate', startDateStr)
+              if (endDateStr) url.searchParams.set('endDate', endDateStr)
               window.open(url.toString(), '_blank')
             }}
             className="h-10 bg-[#17686F] hover:bg-[#1D3534] text-white font-bold text-xs shadow-md shadow-[#17686F]/20"
@@ -233,77 +273,132 @@ export default function VATReturnPage() {
       {/* Date picker with Quick Presets */}
       <div className="bg-white rounded-[2rem] border border-slate-100 shadow-xl shadow-slate-200/20 overflow-hidden">
         <div className="p-6 border-b border-slate-100 space-y-4 bg-slate-50">
-          {/* Presets Bar */}
-          <div className="flex items-center gap-2 flex-wrap">
-            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-2">Quick Tax Period:</span>
-            <button
-              onClick={() => {
-                const s = startOfMonth(new Date());
-                const e = endOfMonth(new Date());
-                setStartDate(s); setEndDate(e);
-                generateVATReturn(s, e).then(setData);
-              }}
-              className="px-3 py-1.5 bg-emerald-50 text-emerald-700 border border-emerald-200 hover:bg-emerald-100 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
-            >
-              Current Month ({format(new Date(), "MMM yyyy")})
-            </button>
+          
+          {/* Top Row: Year Switcher & Relative Presets */}
+          <div className="flex items-center justify-between gap-4 flex-wrap pb-3 border-b border-slate-200/60">
+            <div className="flex items-center gap-2">
+              <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-1">Tax Year:</span>
+              {[2024, 2025, 2026].map((yr) => (
+                <button
+                  key={yr}
+                  onClick={() => {
+                    setSelectedYear(yr)
+                    applyPreset(`${yr}-01-01`, `${yr}-12-31`)
+                  }}
+                  className={`px-3 py-1.5 rounded-lg font-black text-[11px] transition-all ${
+                    selectedYear === yr && isFullYear
+                      ? "bg-[#17686F] text-white shadow-md shadow-[#17686F]/20"
+                      : selectedYear === yr
+                      ? "bg-slate-200 text-slate-900"
+                      : "bg-white border border-slate-200 text-slate-600 hover:bg-slate-100"
+                  }`}
+                >
+                  {yr}
+                </button>
+              ))}
+            </div>
 
-            <button
-              onClick={() => {
-                const s = startOfMonth(subMonths(new Date(), 1));
-                const e = endOfMonth(subMonths(new Date(), 1));
-                setStartDate(s); setEndDate(e);
-                generateVATReturn(s, e).then(setData);
-              }}
-              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
-            >
-              Previous Month ({format(subMonths(new Date(), 1), "MMM yyyy")})
-            </button>
+            <div className="flex items-center gap-2">
+              <button
+                onClick={() => applyPreset(currentMonthStart, currentMonthEnd)}
+                className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                  isCurrentMonth
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                Current Month ({format(new Date(), "MMM yyyy")})
+              </button>
 
-            <button
-              onClick={() => {
-                const s = new Date(new Date().getFullYear(), 3, 1);
-                const e = new Date(new Date().getFullYear(), 5, 30);
-                setStartDate(s); setEndDate(e);
-                generateVATReturn(s, e).then(setData);
-              }}
-              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
-            >
-              Q2 (Apr – Jun)
-            </button>
-
-            <button
-              onClick={() => {
-                const s = new Date(new Date().getFullYear(), 6, 1);
-                const e = new Date(new Date().getFullYear(), 8, 30);
-                setStartDate(s); setEndDate(e);
-                generateVATReturn(s, e).then(setData);
-              }}
-              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
-            >
-              Q3 (Jul – Sep)
-            </button>
-
-            <button
-              onClick={() => {
-                const s = new Date(new Date().getFullYear(), 0, 1);
-                const e = new Date(new Date().getFullYear(), 11, 31);
-                setStartDate(s); setEndDate(e);
-                generateVATReturn(s, e).then(setData);
-              }}
-              className="px-3 py-1.5 bg-slate-100 text-slate-700 border border-slate-200 hover:bg-slate-200 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all"
-            >
-              Full Year {new Date().getFullYear()}
-            </button>
+              <button
+                onClick={() => applyPreset(prevMonthStart, prevMonthEnd)}
+                className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                  isPrevMonth
+                    ? "bg-emerald-600 text-white shadow-sm"
+                    : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                }`}
+              >
+                Previous Month ({format(subMonths(new Date(), 1), "MMM yyyy")})
+              </button>
+            </div>
           </div>
 
-          <div className="flex items-center gap-6 pt-2 border-t border-slate-200/60">
+          {/* Second Row: Quarters for selected year */}
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-2">
+              {selectedYear} Quarters &amp; Period:
+            </span>
+
+            <button
+              onClick={() => applyPreset(q1Start, q1End)}
+              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                isQ1
+                  ? "bg-[#17686F] text-white shadow-sm"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+              }`}
+            >
+              Q1 (Jan – Mar {selectedYear})
+            </button>
+
+            <button
+              onClick={() => applyPreset(q2Start, q2End)}
+              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                isQ2
+                  ? "bg-[#17686F] text-white shadow-sm"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+              }`}
+            >
+              Q2 (Apr – Jun {selectedYear})
+            </button>
+
+            <button
+              onClick={() => applyPreset(q3Start, q3End)}
+              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                isQ3
+                  ? "bg-[#17686F] text-white shadow-sm"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+              }`}
+            >
+              Q3 (Jul – Sep {selectedYear})
+            </button>
+
+            <button
+              onClick={() => applyPreset(q4Start, q4End)}
+              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                isQ4
+                  ? "bg-[#17686F] text-white shadow-sm"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+              }`}
+            >
+              Q4 (Oct – Dec {selectedYear})
+            </button>
+
+            <button
+              onClick={() => applyPreset(fullYearStart, fullYearEnd)}
+              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+                isFullYear
+                  ? "bg-[#17686F] text-white shadow-sm"
+                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+              }`}
+            >
+              Full Year {selectedYear}
+            </button>
+
+            {isCustom && (
+              <span className="px-3 py-1.5 bg-amber-50 text-amber-800 border border-amber-200 rounded-lg font-black text-[10px] uppercase tracking-wider">
+                ● Custom Date Range
+              </span>
+            )}
+          </div>
+
+          {/* Third Row: Manual Date Inputs */}
+          <div className="flex items-center gap-6 pt-2 border-t border-slate-200/60 flex-wrap">
             <div>
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Tax Period Start</p>
               <input
                 type="date"
-                value={format(startDate, "yyyy-MM-dd")}
-                onChange={e => setStartDate(new Date(e.target.value))}
+                value={startDateStr}
+                onChange={e => setStartDateStr(e.target.value)}
                 className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#17686F]/20"
               />
             </div>
@@ -311,13 +406,13 @@ export default function VATReturnPage() {
               <p className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-1">Tax Period End</p>
               <input
                 type="date"
-                value={format(endDate, "yyyy-MM-dd")}
-                onChange={e => setEndDate(new Date(e.target.value))}
+                value={endDateStr}
+                onChange={e => setEndDateStr(e.target.value)}
                 className="bg-white border border-slate-200 rounded-lg px-3 py-1.5 text-sm font-medium text-slate-700 outline-none focus:ring-2 focus:ring-[#17686F]/20"
               />
             </div>
             <Button
-              onClick={fetchReport}
+              onClick={() => fetchReport(startDateStr, endDateStr)}
               disabled={loading}
               className="mt-5 h-9 bg-slate-900 hover:bg-slate-800 text-white rounded-lg text-xs font-bold uppercase tracking-widest px-6"
             >
