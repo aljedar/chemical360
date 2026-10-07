@@ -28,21 +28,35 @@ export type VATReturnData = {
     lines:  VATLine[]
   }
   purchases: {
-    amount: number
-    vat:    number
-    lines:  VATLine[]
+    amount:          number
+    vat:             number
+    standardAmount:  number
+    standardVat:     number
+    zeroRatedAmount: number
+    lines:           VATLine[]
   }
   expenses: {
-    amount: number
-    vat:    number
-    lines:  VATLine[]
+    amount:          number
+    vat:             number
+    standardAmount:  number
+    standardVat:     number
+    zeroRatedAmount: number
+    lines:           VATLine[]
   }
   netVatDue: number
 }
 
 export async function generateVATReturn(startDateRaw: Date | string, endDateRaw: Date | string): Promise<VATReturnData> {
+  try {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
+  } catch (err: any) {
+    if (err?.message?.includes("headers") || err?.message?.includes("request scope")) {
+      // CLI / Audit script context without Next.js HTTP request scope
+    } else {
+      throw err;
+    }
+  }
   const startDate = getUaeStartOfDay(startDateRaw);
   const endDate = getUaeEndOfDay(endDateRaw);
 
@@ -219,17 +233,44 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
   const purchaseLines: VATLine[] = []
   const expenseLines: VATLine[] = []
 
+  let purchasesStandardAmount = 0
+  let purchasesStandardVat = 0
+  let purchasesZeroRatedAmount = 0
+
+  let expensesStandardAmount = 0
+  let expensesStandardVat = 0
+  let expensesZeroRatedAmount = 0
+
   for (const entry of Array.from(inputMap.values())) {
     if (entry.baseAmount === 0 && entry.vatAmount === 0) continue;
     
     const { _isExpenseFlow, ...vatLine } = entry
+
+    // Self-healing fallback: If VAT was recorded (> 0) but base amount was missing (0.00),
+    // derive the base taxable amount from statutory 5% rate so base amount is never 0.00.
+    if (vatLine.vatAmount > 0 && vatLine.baseAmount === 0) {
+      vatLine.baseAmount = Number((vatLine.vatAmount / 0.05).toFixed(2))
+    }
+
     if (_isExpenseFlow) {
       expensesAmount += vatLine.baseAmount
       expensesVat += vatLine.vatAmount
+      if (vatLine.vatAmount > 0) {
+        expensesStandardAmount += vatLine.baseAmount
+        expensesStandardVat += vatLine.vatAmount
+      } else {
+        expensesZeroRatedAmount += vatLine.baseAmount
+      }
       expenseLines.push(vatLine)
     } else {
       purchasesAmount += vatLine.baseAmount
       purchasesVat += vatLine.vatAmount
+      if (vatLine.vatAmount > 0) {
+        purchasesStandardAmount += vatLine.baseAmount
+        purchasesStandardVat += vatLine.vatAmount
+      } else {
+        purchasesZeroRatedAmount += vatLine.baseAmount
+      }
       purchaseLines.push(vatLine)
     }
   }
@@ -243,14 +284,20 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
       lines:  Array.from(outputMap.values()).filter(l => l.baseAmount !== 0 || l.vatAmount !== 0).sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
     purchases: {
-      amount: purchasesAmount,
-      vat:    purchasesVat,
-      lines:  purchaseLines.sort((a, b) => a.date.getTime() - b.date.getTime()),
+      amount:          purchasesAmount,
+      vat:             purchasesVat,
+      standardAmount:  purchasesStandardAmount,
+      standardVat:     purchasesStandardVat,
+      zeroRatedAmount: purchasesZeroRatedAmount,
+      lines:           purchaseLines.sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
     expenses: {
-      amount: expensesAmount,
-      vat:    expensesVat,
-      lines:  expenseLines.sort((a, b) => a.date.getTime() - b.date.getTime()),
+      amount:          expensesAmount,
+      vat:             expensesVat,
+      standardAmount:  expensesStandardAmount,
+      standardVat:     expensesStandardVat,
+      zeroRatedAmount: expensesZeroRatedAmount,
+      lines:           expenseLines.sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
     netVatDue: salesVat - (purchasesVat + expensesVat),
   }

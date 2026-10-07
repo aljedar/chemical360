@@ -74,6 +74,18 @@ const styles = StyleSheet.create({
   },
   colDesc: { width: '50%' },
   colNum: { width: '25%', textAlign: 'right' },
+  noteBox: {
+    backgroundColor: '#f8fafc',
+    borderLeftWidth: 2,
+    borderLeftColor: '#17686F',
+    padding: 4,
+    marginTop: 4,
+    marginBottom: 4
+  },
+  noteText: {
+    fontSize: 7,
+    color: '#64748b'
+  },
   totalRow: {
     flexDirection: 'row',
     backgroundColor: '#17686F',
@@ -133,7 +145,7 @@ export const VATReturnDocument: React.FC<VATReturnDocumentProps> = ({ data, gene
           <Text style={styles.colNum}>VAT Amount (AED)</Text>
         </View>
         <View style={styles.tableRow}>
-          <Text style={styles.colDesc}>Standard rated supplies in Dubai / UAE (5%)</Text>
+          <Text style={styles.colDesc}>1a. Standard rated supplies in Dubai / UAE (5%)</Text>
           <Text style={styles.colNum}>{fmt(data.sales.amount)}</Text>
           <Text style={styles.colNum}>{fmt(data.sales.vat)}</Text>
         </View>
@@ -146,9 +158,22 @@ export const VATReturnDocument: React.FC<VATReturnDocumentProps> = ({ data, gene
           <Text style={styles.colNum}>VAT Amount (AED)</Text>
         </View>
         <View style={styles.tableRow}>
-          <Text style={styles.colDesc}>Standard rated purchases in UAE (5%)</Text>
-          <Text style={styles.colNum}>{fmt(data.purchases.amount)}</Text>
-          <Text style={styles.colNum}>{fmt(data.purchases.vat)}</Text>
+          <Text style={styles.colDesc}>2a. Standard rated purchases in UAE (5%)</Text>
+          <Text style={styles.colNum}>{fmt(data.purchases.standardAmount)}</Text>
+          <Text style={styles.colNum}>{fmt(data.purchases.standardVat)}</Text>
+        </View>
+        <View style={styles.tableRow}>
+          <Text style={styles.colDesc}>2b. Zero-rated &amp; Exempt ocean freight, shipping &amp; customs (0%)</Text>
+          <Text style={styles.colNum}>{fmt(data.purchases.zeroRatedAmount)}</Text>
+          <Text style={styles.colNum}>{fmt(0)}</Text>
+        </View>
+        <View style={[styles.tableRow, { backgroundColor: '#f8fafc' }]}>
+          <Text style={[styles.colDesc, { fontWeight: 'bold' }]}>Total Purchases &amp; Input VAT</Text>
+          <Text style={[styles.colNum, { fontWeight: 'bold' }]}>{fmt(data.purchases.amount)}</Text>
+          <Text style={[styles.colNum, { fontWeight: 'bold' }]}>{fmt(data.purchases.vat)}</Text>
+        </View>
+        <View style={styles.noteBox}>
+          <Text style={styles.noteText}>FTA Note: Line 2a reflects 5% standard purchases. Line 2b reflects zero-rated/exempt ocean freight, shipping lines &amp; customs clearing under UAE VAT Articles 45 &amp; 46.</Text>
         </View>
 
         {/* Section 3: Expenses VAT */}
@@ -159,9 +184,22 @@ export const VATReturnDocument: React.FC<VATReturnDocumentProps> = ({ data, gene
           <Text style={styles.colNum}>VAT Amount (AED)</Text>
         </View>
         <View style={styles.tableRow}>
-          <Text style={styles.colDesc}>Standard rated expenses in UAE (5%)</Text>
-          <Text style={styles.colNum}>{fmt(data.expenses.amount)}</Text>
-          <Text style={styles.colNum}>{fmt(data.expenses.vat)}</Text>
+          <Text style={styles.colDesc}>3a. Standard rated expenses in UAE (5%)</Text>
+          <Text style={styles.colNum}>{fmt(data.expenses.standardAmount)}</Text>
+          <Text style={styles.colNum}>{fmt(data.expenses.standardVat)}</Text>
+        </View>
+        <View style={styles.tableRow}>
+          <Text style={styles.colDesc}>3b. Zero-rated &amp; Exempt government fees, permits &amp; utilities (0%)</Text>
+          <Text style={styles.colNum}>{fmt(data.expenses.zeroRatedAmount)}</Text>
+          <Text style={styles.colNum}>{fmt(0)}</Text>
+        </View>
+        <View style={[styles.tableRow, { backgroundColor: '#f8fafc' }]}>
+          <Text style={[styles.colDesc, { fontWeight: 'bold' }]}>Total Expenses &amp; Input VAT</Text>
+          <Text style={[styles.colNum, { fontWeight: 'bold' }]}>{fmt(data.expenses.amount)}</Text>
+          <Text style={[styles.colNum, { fontWeight: 'bold' }]}>{fmt(data.expenses.vat)}</Text>
+        </View>
+        <View style={styles.noteBox}>
+          <Text style={styles.noteText}>FTA Note: Line 3a reflects 5% standard expenses. Line 3b reflects non-taxable government authority fees (electrical load deposit, civil defense, permits) with 0% VAT.</Text>
         </View>
 
         {/* Section 4: Net VAT Payable / Refundable */}

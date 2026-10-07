@@ -6,7 +6,8 @@
     "dev": "next dev -p 3001",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "next lint",
+    "audit:vat": "npx tsx scripts/verify-vat-integrity.ts"
   },
   "dependencies": {
     "@auth/prisma-adapter": "^2.11.1",

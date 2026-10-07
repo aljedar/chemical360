@@ -2,7 +2,7 @@
 
 import * as React from "react"
 import { format, subMonths, startOfMonth, endOfMonth } from "date-fns"
-import { Calculator, Download, Calendar, ArrowLeft, ExternalLink, ChevronDown, ChevronUp } from "lucide-react"
+import { Calculator, Download, Calendar, ArrowLeft, ExternalLink, ChevronDown, ChevronUp, Info } from "lucide-react"
 import { generateVATReturn, VATReturnData, VATLine } from "@/app/actions/tax"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
@@ -504,18 +504,32 @@ export default function VATReturnPage() {
                     <tbody className="divide-y divide-slate-100">
                       <VATSectionRow 
                         title="2a. Standard rated purchases in UAE (5%)"
-                        lines={data.purchases.lines}
-                        amount={data.purchases.amount}
-                        vat={data.purchases.vat}
+                        lines={data.purchases.lines.filter(l => l.vatAmount > 0)}
+                        amount={data.purchases.standardAmount}
+                        vat={data.purchases.standardVat}
                         type="input"
                       />
-                      <tr className="bg-slate-50">
-                        <td className="p-4 font-black text-slate-900 text-right">Total Purchase Input VAT</td>
-                        <td className="p-4"></td>
+                      <VATSectionRow 
+                        title="2b. Zero-rated &amp; Exempt ocean freight, shipping &amp; customs (0%)"
+                        lines={data.purchases.lines.filter(l => l.vatAmount === 0)}
+                        amount={data.purchases.zeroRatedAmount}
+                        vat={0}
+                        type="input"
+                      />
+                      <tr className="bg-slate-50 font-black text-slate-900">
+                        <td className="p-4 text-right">Total Purchases &amp; Input VAT</td>
+                        <td className="p-4 text-right font-mono font-bold text-slate-700">{fmt(data.purchases.amount)}</td>
                         <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{fmt(data.purchases.vat)}</td>
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                <div className="mt-3 p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl flex items-start gap-2.5 text-xs text-slate-600">
+                  <Info className="h-4 w-4 text-[#17686F] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800">FTA Compliance Note:</span> Line 2a reflects standard 5% taxable machinery, inventory, and materials where 5% VAT exactly applies. Line 2b reflects zero-rated / exempt international ocean freight, shipping lines, and import customs clearing (0% VAT pursuant to UAE VAT Executive Regulations Articles 45 &amp; 46).
+                  </div>
                 </div>
               </div>
             </div>
@@ -540,18 +554,32 @@ export default function VATReturnPage() {
                     <tbody className="divide-y divide-slate-100">
                       <VATSectionRow 
                         title="3a. Standard rated expenses in UAE (5%)"
-                        lines={data.expenses.lines}
-                        amount={data.expenses.amount}
-                        vat={data.expenses.vat}
+                        lines={data.expenses.lines.filter(l => l.vatAmount > 0)}
+                        amount={data.expenses.standardAmount}
+                        vat={data.expenses.standardVat}
                         type="input"
                       />
-                      <tr className="bg-slate-50">
-                        <td className="p-4 font-black text-slate-900 text-right">Total Expense Input VAT</td>
-                        <td className="p-4"></td>
+                      <VATSectionRow 
+                        title="3b. Zero-rated &amp; Exempt government fees, permits &amp; utilities (0%)"
+                        lines={data.expenses.lines.filter(l => l.vatAmount === 0)}
+                        amount={data.expenses.zeroRatedAmount}
+                        vat={0}
+                        type="input"
+                      />
+                      <tr className="bg-slate-50 font-black text-slate-900">
+                        <td className="p-4 text-right">Total Expenses &amp; Input VAT</td>
+                        <td className="p-4 text-right font-mono font-bold text-slate-700">{fmt(data.expenses.amount)}</td>
                         <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{fmt(data.expenses.vat)}</td>
                       </tr>
                     </tbody>
                   </table>
+                </div>
+
+                <div className="mt-3 p-3 bg-slate-50/80 border border-slate-200/80 rounded-xl flex items-start gap-2.5 text-xs text-slate-600">
+                  <Info className="h-4 w-4 text-[#17686F] shrink-0 mt-0.5" />
+                  <div>
+                    <span className="font-bold text-slate-800">FTA Compliance Note:</span> Line 3a reflects standard 5% taxable operating expenses (bank charges, merchant fees) where 5% VAT exactly applies. Line 3b reflects non-taxable / exempt government authority fees (factory electrical load deposit, civil defense approvals, chamber of commerce, trade license renewals) where 0% VAT applies.
+                  </div>
                 </div>
               </div>
             </div>
