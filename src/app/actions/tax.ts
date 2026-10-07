@@ -94,8 +94,31 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
                              (lineDesc.includes("VAT") || accountName.includes("VAT"))
 
     const isRevenue       = accNo.startsWith("4")
-    // Purchases include Direct Costs (5xxx) and Assets/Inventory (1xxx)
-    const isPurchase      = (accNo.startsWith("5") || accNo.startsWith("1")) && sourceType !== "INVOICE" && !isVatReceivable && !isVatPayable && !accNo.startsWith("10") && !accNo.startsWith("11") && !accNo.startsWith("12")
+
+    // Exclude monetary and financial accounts (Cash, Bank, Debtors, PDC, Guarantee, Advances)
+    const isMonetaryAsset = accNo.startsWith("10") || 
+                            accNo === "1100" || 
+                            accNo.startsWith("1201") || 
+                            accNo.startsWith("1202") || 
+                            accNo.startsWith("1203") || 
+                            accNo.startsWith("1200") || 
+                            accNo.startsWith("1205") || 
+                            accNo.startsWith("1207") || 
+                            accNo.startsWith("1215") ||
+                            accountName.includes("BANK") ||
+                            accountName.includes("CASH")
+
+    // Purchases include Direct Costs (5xxx), Fixed Assets / Machineries (11xx), and Inventory (1250, 13xx)
+    const isPurchase      = sourceType !== "INVOICE" && 
+                            !isVatReceivable && 
+                            !isVatPayable && 
+                            !isBillVatLine && 
+                            !accNo.startsWith("6") && 
+                            !accNo.startsWith("2") && 
+                            !accNo.startsWith("3") && 
+                            !accNo.startsWith("4") && 
+                            ((sourceType === "BILL" || line.billId != null) || (!isMonetaryAsset && (accNo.startsWith("5") || accNo.startsWith("1"))))
+
     // Expenses include Operating Expenses (6xxx)
     const isExpense       = accNo.startsWith("6") && sourceType !== "INVOICE"
 
@@ -150,7 +173,11 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
 
     // ── Input VAT: debit side of VAT Purchase / Expense accounts ─
     if ((isVatReceivable || isBillVatLine) && line.debit > 0) {
-      getInputEntry().vatAmount += line.debit
+      const entry = getInputEntry()
+      entry.vatAmount += line.debit
+      if (accNo === "29090004" || accountName.includes("EXPENSE")) {
+        entry._isExpenseFlow = true
+      }
     }
 
     // ── Revenue totals (sales base excl. VAT) ────────────────────────────────
