@@ -4,6 +4,8 @@ import { prisma } from "@/lib/prisma"
 import { getUaeStartOfDay, getUaeEndOfDay } from "@/lib/date-utils"
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
+import { sendEmail, emailTemplates } from "@/lib/mail";
+import { format } from "date-fns";
 
 export type VATLine = {
   journalEntryId: string
@@ -301,4 +303,64 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
     },
     netVatDue: salesVat - (purchasesVat + expensesVat),
   }
+}
+
+export async function sendVatReturnReminderAction(startDateRaw: string, endDateRaw: string, customRecipient?: string) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session) throw new Error("Unauthorized");
+  } catch (err: any) {
+    if (!err?.message?.includes("headers") && !err?.message?.includes("request scope")) {
+      throw err;
+    }
+  }
+
+  const startDate = new Date(startDateRaw);
+  const endDate = new Date(endDateRaw);
+  const data = await generateVATReturn(startDate, endDate);
+
+  // In UAE VAT, deadline is the 28th of the month following the end of the tax period
+  const endMonth = endDate.getMonth();
+  const endYear = endDate.getFullYear();
+  const deadlineDateObj = new Date(endYear, endMonth + 1, 28);
+  const deadlineStr = format(deadlineDateObj, "dd MMMM yyyy");
+
+  const now = new Date();
+  const diffTime = deadlineDateObj.getTime() - now.getTime();
+  const daysLeft = Math.max(0, Math.ceil(diffTime / (1000 * 60 * 60 * 24)));
+
+  const startFormatted = format(startDate, "dd/MM/yyyy");
+  const endFormatted = format(endDate, "dd/MM/yyyy");
+  const periodName = `${startFormatted} – ${endFormatted}`;
+
+  const recipient = (customRecipient && customRecipient.trim().length > 0)
+    ? customRecipient.trim()
+    : "accounts@jedar.ae";
+
+  const template = emailTemplates.vatFilingReminder({
+    periodName,
+    startDate: startFormatted,
+    endDate: endFormatted,
+    deadlineDate: deadlineStr,
+    salesVat: data.sales.vat,
+    purchasesVat: data.purchases.vat,
+    expensesVat: data.expenses.vat,
+    netVatDue: data.netVatDue,
+    daysLeft,
+  });
+
+  const result = await sendEmail({
+    to: recipient,
+    subject: template.subject,
+    html: template.html,
+  });
+
+  return {
+    success: result.success,
+    recipient,
+    periodName,
+    deadlineDate: deadlineStr,
+    daysLeft,
+    netVatDue: data.netVatDue,
+  };
 }

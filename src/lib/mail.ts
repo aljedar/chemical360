@@ -145,5 +145,101 @@ export const emailTemplates = {
       <p>Invoice <strong>${invoiceNumber}</strong> for <strong>AED ${amount.toFixed(2)}</strong> has been issued.</p>
       <p>Payment terms apply as per the agreed contract.</p>
     `
-  })
+  }),
+  vatFilingReminder: ({
+    periodName,
+    startDate,
+    endDate,
+    deadlineDate,
+    salesVat,
+    purchasesVat,
+    expensesVat,
+    netVatDue,
+    daysLeft,
+  }: {
+    periodName: string
+    startDate: string
+    endDate: string
+    deadlineDate: string
+    salesVat: number
+    purchasesVat: number
+    expensesVat: number
+    netVatDue: number
+    daysLeft: number
+  }) => {
+    const isRefundable = netVatDue < 0
+    const netFormatted = Math.abs(netVatDue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    const appUrl = process.env.NEXTAUTH_URL || 'https://arcsystem.jsfgroups.com'
+    const reportUrl = `${appUrl}/dashboard/accounts/reports/vat-return`
+
+    return {
+      subject: `[REMINDER] UAE VAT Return Filing Due in ${daysLeft} Days (${periodName}) – Jedar Steel Factory`,
+      html: `
+        <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
+          <div style="background-color: #17686F; color: white; padding: 24px; text-align: center;">
+            <h1 style="margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">UAE VAT Return 201 Reminder</h1>
+            <p style="margin: 6px 0 0; font-size: 13px; opacity: 0.9;">Jedar Steel Factory L.L.C • TRN: 100293847500003</p>
+          </div>
+          
+          <div style="padding: 28px 24px; color: #1e293b; line-height: 1.6;">
+            <div style="background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 14px 18px; margin-bottom: 20px;">
+              <p style="margin: 0; font-weight: bold; color: #92400e; font-size: 14px;">
+                ⚠️ Statutory Filing Deadline: <span style="text-decoration: underline;">${deadlineDate}</span> (${daysLeft} days remaining)
+              </p>
+              <p style="margin: 4px 0 0; font-size: 12px; color: #b45309;">
+                Tax Period: <strong>${startDate}</strong> to <strong>${endDate}</strong> (${periodName})
+              </p>
+            </div>
+
+            <p style="font-size: 14px; margin-top: 0;">
+              Dear Accounts Team,
+            </p>
+            <p style="font-size: 13px; color: #475569;">
+              This is an official automated reminder that the quarterly UAE VAT Return Form 201 for <strong>${periodName}</strong> is due for submission to the Federal Tax Authority (FTA) within <strong>${daysLeft} days</strong>.
+            </p>
+
+            <div style="background-color: #f8fafc; border: 1px solid #e2e8f0; border-radius: 8px; padding: 16px; margin: 20px 0;">
+              <table style="width: 100%; border-collapse: collapse; font-size: 13px;">
+                <tr>
+                  <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Output VAT (Sales):</td>
+                  <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">AED ${salesVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Input VAT (Purchases):</td>
+                  <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">AED ${purchasesVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+                <tr>
+                  <td style="padding: 8px 0; color: #64748b; font-weight: 600;">Input VAT (Expenses):</td>
+                  <td style="padding: 8px 0; text-align: right; font-weight: 700; color: #0f172a;">AED ${expensesVat.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                </tr>
+                <tr style="border-top: 2px solid #cbd5e1;">
+                  <td style="padding: 12px 0 4px; font-weight: 800; font-size: 14px; color: #0f172a;">
+                    ${isRefundable ? 'Net VAT Refundable:' : 'Net VAT Payable to FTA:'}
+                  </td>
+                  <td style="padding: 12px 0 4px; text-align: right; font-weight: 800; font-size: 16px; color: ${isRefundable ? '#16a34a' : '#dc2626'};">
+                    AED ${netFormatted} ${isRefundable ? '(Refund)' : ''}
+                  </td>
+                </tr>
+              </table>
+            </div>
+
+            <div style="text-align: center; margin: 28px 0 16px;">
+              <a href="${reportUrl}" 
+                 style="background-color: #17686F; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">
+                Open VAT Return in ARC System
+              </a>
+            </div>
+
+            <p style="font-size: 12px; color: #94a3b8; text-align: center; margin-top: 20px;">
+              Please review all posted journals, export the official FTA Form 201 PDF, and complete submission on the EmaraTax portal before the deadline to prevent statutory late penalties.
+            </p>
+          </div>
+
+          <div style="background-color: #f8fafc; padding: 14px; text-align: center; color: #94a3b8; font-size: 11px; border-top: 1px solid #e2e8f0;">
+            © 2026 Jedar Steel Factory L.L.C · ARC Taxation &amp; Compliance Engine
+          </div>
+        </div>
+      `
+    }
+  }
 }

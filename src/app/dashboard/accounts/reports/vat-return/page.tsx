@@ -2,8 +2,8 @@
 
 import * as React from "react"
 import { format, subMonths, startOfMonth, endOfMonth } from "date-fns"
-import { Calculator, Download, Calendar, ArrowLeft, ExternalLink, ChevronDown, ChevronUp, Info } from "lucide-react"
-import { generateVATReturn, VATReturnData, VATLine } from "@/app/actions/tax"
+import { Calculator, Download, Calendar, ArrowLeft, ExternalLink, ChevronDown, ChevronUp, Info, Mail } from "lucide-react"
+import { generateVATReturn, sendVatReturnReminderAction, VATReturnData, VATLine } from "@/app/actions/tax"
 import { Button } from "@/components/ui/button"
 import { PageHeader } from "@/components/layout/page-header"
 import { toast } from "sonner"
@@ -145,14 +145,15 @@ function VATSectionRow({
 export default function VATReturnPage() {
   const [data, setData] = React.useState<VATReturnData | null>(null)
   const [loading, setLoading] = React.useState(false)
+  const [sendingEmail, setSendingEmail] = React.useState(false)
 
-  // Default to previous month
-  const defaultStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
-  const defaultEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
+  // Default to JSF's active filing quarter: Jun 01 - Aug 31
+  const defaultStart = "2026-06-01"
+  const defaultEnd = "2026-08-31"
 
   const [startDateStr, setStartDateStr] = React.useState<string>(defaultStart)
   const [endDateStr, setEndDateStr] = React.useState<string>(defaultEnd)
-  const [selectedYear, setSelectedYear] = React.useState<number>(new Date().getFullYear())
+  const [selectedYear, setSelectedYear] = React.useState<number>(2026)
 
   const fetchReport = async (sStr = startDateStr, eStr = endDateStr) => {
     setLoading(true)
@@ -178,20 +179,43 @@ export default function VATReturnPage() {
     fetchReport(s, e)
   }
 
+  const handleSendReminderEmail = async () => {
+    if (!startDateStr || !endDateStr) return
+    setSendingEmail(true)
+    try {
+      const res = await sendVatReturnReminderAction(startDateStr, endDateStr, "accounts@jedar.ae")
+      if (res.success) {
+        toast.success(`VAT filing reminder sent to ${res.recipient} (${res.daysLeft} days to deadline)`)
+      } else {
+        toast.error("Failed to dispatch reminder email")
+      }
+    } catch (err: any) {
+      toast.error(err?.message || "Failed to send reminder email")
+    } finally {
+      setSendingEmail(false)
+    }
+  }
+
   // Predefined presets calculation
   const currentMonthStart = format(startOfMonth(new Date()), "yyyy-MM-dd")
   const currentMonthEnd = format(endOfMonth(new Date()), "yyyy-MM-dd")
   const prevMonthStart = format(startOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
   const prevMonthEnd = format(endOfMonth(subMonths(new Date(), 1)), "yyyy-MM-dd")
 
-  const q1Start = `${selectedYear}-01-01`
-  const q1End = `${selectedYear}-03-31`
-  const q2Start = `${selectedYear}-04-01`
-  const q2End = `${selectedYear}-06-30`
-  const q3Start = `${selectedYear}-07-01`
-  const q3End = `${selectedYear}-09-30`
-  const q4Start = `${selectedYear}-10-01`
-  const q4End = `${selectedYear}-12-31`
+  // Jedar Steel Factory (JSF) UAE FTA Cycle 3 Quarterly Tax Periods:
+  // Q1: Dec 01 (prev year) – Feb 28/29
+  // Q2: Mar 01 – May 31
+  // Q3: Jun 01 – Aug 31 (Active filing period!)
+  // Q4: Sep 01 – Nov 30
+  const febDays = new Date(selectedYear, 2, 0).getDate() // 28 or 29
+  const q1Start = `${selectedYear - 1}-12-01`
+  const q1End = `${selectedYear}-02-${String(febDays).padStart(2, "0")}`
+  const q2Start = `${selectedYear}-03-01`
+  const q2End = `${selectedYear}-05-31`
+  const q3Start = `${selectedYear}-06-01`
+  const q3End = `${selectedYear}-08-31`
+  const q4Start = `${selectedYear}-09-01`
+  const q4End = `${selectedYear}-11-30`
   const fullYearStart = `${selectedYear}-01-01`
   const fullYearEnd = `${selectedYear}-12-31`
 
@@ -251,6 +275,17 @@ export default function VATReturnPage() {
           icon={Calculator}
         />
         <div className="ml-auto flex items-center gap-2">
+          <Button
+            onClick={handleSendReminderEmail}
+            disabled={sendingEmail || !data}
+            variant="outline"
+            className="h-10 border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs"
+            title="Send formal VAT filing reminder and summary to accounts@jedar.ae"
+          >
+            <Mail className="mr-1.5 h-4 w-4 text-[#17686F]" />
+            {sendingEmail ? "Sending..." : "Send Reminder (accounts@jedar.ae)"}
+          </Button>
+
           {data && (
             <ExportReportModal
               title="VAT Return Report"
@@ -328,10 +363,10 @@ export default function VATReturnPage() {
             </div>
           </div>
 
-          {/* Second Row: Quarters for selected year */}
+          {/* Second Row: FTA Cycle 3 Quarters for selected year */}
           <div className="flex items-center gap-2 flex-wrap">
             <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mr-2">
-              {selectedYear} Quarters &amp; Period:
+              {selectedYear} FTA Quarters:
             </span>
 
             <button
@@ -342,7 +377,7 @@ export default function VATReturnPage() {
                   : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
-              Q1 (Jan – Mar {selectedYear})
+              Q1 (Dec – Feb {selectedYear})
             </button>
 
             <button
@@ -353,18 +388,21 @@ export default function VATReturnPage() {
                   : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
-              Q2 (Apr – Jun {selectedYear})
+              Q2 (Mar – May {selectedYear})
             </button>
 
             <button
               onClick={() => applyPreset(q3Start, q3End)}
-              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all ${
+              className={`px-3 py-1.5 rounded-lg font-black text-[10px] uppercase tracking-wider transition-all flex items-center gap-1.5 ${
                 isQ3
-                  ? "bg-[#17686F] text-white shadow-sm"
-                  : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
+                  ? "bg-[#17686F] text-white shadow-sm ring-2 ring-[#17686F]/30"
+                  : "bg-white text-slate-700 border border-emerald-500/50 hover:bg-slate-100"
               }`}
             >
-              Q3 (Jul – Sep {selectedYear})
+              <span>Q3 (Jun – Aug {selectedYear})</span>
+              <span className={`text-[8px] px-1.5 py-0.5 rounded font-black uppercase ${isQ3 ? "bg-amber-400 text-slate-900" : "bg-emerald-100 text-emerald-800"}`}>
+                Current Filing
+              </span>
             </button>
 
             <button
@@ -375,7 +413,7 @@ export default function VATReturnPage() {
                   : "bg-white text-slate-700 border border-slate-200 hover:bg-slate-100"
               }`}
             >
-              Q4 (Oct – Dec {selectedYear})
+              Q4 (Sep – Nov {selectedYear})
             </button>
 
             <button
