@@ -219,9 +219,14 @@ export default function VATReturnPage() {
           vat: data.purchases.vat,
           lines: data.purchases.lines || []
         },
+        expenses: {
+          amount: data.expenses.amount,
+          vat: data.expenses.vat,
+          lines: data.expenses.lines || []
+        },
         netVatDue: data.netVatDue,
         outputVat: data.sales.vat,
-        inputVat: data.purchases.vat
+        inputVat: data.purchases.vat + data.expenses.vat
       },
       {
         ...options,
@@ -249,7 +254,7 @@ export default function VATReturnPage() {
           {data && (
             <ExportReportModal
               title="VAT Return Report"
-              totalRecords={(data.sales.lines?.length || 0) + (data.purchases.lines?.length || 0) + 3}
+              totalRecords={(data.sales.lines?.length || 0) + (data.purchases.lines?.length || 0) + (data.expenses.lines?.length || 0) + 4}
               pageSize={50}
               startDate={new Date(startDateStr)}
               endDate={new Date(endDateStr)}
@@ -498,14 +503,14 @@ export default function VATReturnPage() {
                     </thead>
                     <tbody className="divide-y divide-slate-100">
                       <VATSectionRow 
-                        title="2a. Standard rated expenses in UAE (5%)"
+                        title="2a. Standard rated purchases in UAE (5%)"
                         lines={data.purchases.lines}
                         amount={data.purchases.amount}
                         vat={data.purchases.vat}
                         type="input"
                       />
                       <tr className="bg-slate-50">
-                        <td className="p-4 font-black text-slate-900 text-right">Total Input VAT Recoverable</td>
+                        <td className="p-4 font-black text-slate-900 text-right">Total Purchase Input VAT</td>
                         <td className="p-4"></td>
                         <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{fmt(data.purchases.vat)}</td>
                       </tr>
@@ -515,10 +520,46 @@ export default function VATReturnPage() {
               </div>
             </div>
 
-            {/* Box 3 — Net VAT */}
-            <div>
+            {/* Box 3 — Input VAT Expenses */}
+            <div className="mb-8">
               <h3 className="text-sm font-black uppercase tracking-widest text-[#17686F] mb-4 flex items-center gap-2">
                 <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center text-xs">3</div>
+                Input Expense VAT (Operating Expenses)
+              </h3>
+              {/* Full-width bordered box wrapping the entire section */}
+              <div style={{ border: "1px solid #e2e8f0", borderRadius: 8, padding: 16 }}>
+                <div className="rounded-xl overflow-hidden">
+                  <table className="w-full text-sm">
+                    <thead className="bg-slate-50 border-b border-slate-200">
+                      <tr>
+                        <th className="text-left font-black uppercase tracking-widest text-[10px] text-slate-500 p-4">Description</th>
+                        <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-44">Amount (AED)</th>
+                        <th className="text-right font-black uppercase tracking-widest text-[10px] text-slate-500 p-4 w-44">VAT (AED)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      <VATSectionRow 
+                        title="3a. Standard rated expenses in UAE (5%)"
+                        lines={data.expenses.lines}
+                        amount={data.expenses.amount}
+                        vat={data.expenses.vat}
+                        type="input"
+                      />
+                      <tr className="bg-slate-50">
+                        <td className="p-4 font-black text-slate-900 text-right">Total Expense Input VAT</td>
+                        <td className="p-4"></td>
+                        <td className="p-4 text-right font-mono font-black text-slate-900 text-lg">{fmt(data.expenses.vat)}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            {/* Box 4 — Net VAT */}
+            <div>
+              <h3 className="text-sm font-black uppercase tracking-widest text-[#17686F] mb-4 flex items-center gap-2">
+                <div className="h-6 w-6 rounded-full bg-[#17686F]/10 flex items-center justify-center text-xs">4</div>
                 Net VAT Due
               </h3>
               <div className={`border-2 rounded-2xl p-6 flex items-center justify-between ${
@@ -529,7 +570,7 @@ export default function VATReturnPage() {
                     {data.netVatDue > 0 ? "Net VAT Payable to FTA" : "Net VAT Refundable from FTA"}
                   </p>
                   <p className="text-xs font-medium text-slate-500">
-                    Output VAT {fmt(data.sales.vat)} − Input VAT {fmt(data.purchases.vat)}
+                    Output VAT {fmt(data.sales.vat)} − Input VAT {fmt(data.purchases.vat + data.expenses.vat)}
                   </p>
                 </div>
                 <div className={`text-4xl font-black font-mono tracking-tighter ${

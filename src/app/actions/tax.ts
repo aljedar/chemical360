@@ -32,6 +32,11 @@ export type VATReturnData = {
     vat:    number
     lines:  VATLine[]
   }
+  expenses: {
+    amount: number
+    vat:    number
+    lines:  VATLine[]
+  }
   netVatDue: number
 }
 
@@ -69,9 +74,11 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
   let salesVat        = 0
   let purchasesAmount = 0
   let purchasesVat    = 0
+  let expensesAmount  = 0
+  let expensesVat     = 0
 
   const outputMap = new Map<string, VATLine>()
-  const inputMap  = new Map<string, VATLine>()
+  const inputMap  = new Map<string, VATLine & { _isExpenseFlow?: boolean }>()
 
   for (const line of lines) {
     const accountName = line.account.name.toUpperCase()
@@ -87,15 +94,18 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
                              (lineDesc.includes("VAT") || accountName.includes("VAT"))
 
     const isRevenue       = accNo.startsWith("4")
-    const isExpense       = (accNo.startsWith("5") || accNo.startsWith("6")) && sourceType !== "INVOICE"
+    // Purchases include Direct Costs (5xxx) and Assets/Inventory (1xxx)
+    const isPurchase      = (accNo.startsWith("5") || accNo.startsWith("1")) && sourceType !== "INVOICE" && !isVatReceivable && !isVatPayable && !accNo.startsWith("10") && !accNo.startsWith("11") && !accNo.startsWith("12")
+    // Expenses include Operating Expenses (6xxx)
+    const isExpense       = accNo.startsWith("6") && sourceType !== "INVOICE"
 
     // Resolve billId / invoiceId — use line FK first, fall back to journalEntry.sourceId
     const resolvedInvoiceId = line.invoiceId ?? (sourceType === "INVOICE" ? line.journalEntry.sourceId : null)
     const resolvedBillId    = line.billId    ?? (sourceType === "BILL"    ? line.journalEntry.sourceId : null)
 
-    const getMapEntry = (map: Map<string, VATLine>) => {
-      if (!map.has(line.journalEntry.id)) {
-        map.set(line.journalEntry.id, {
+    const getOutputEntry = () => {
+      if (!outputMap.has(line.journalEntry.id)) {
+        outputMap.set(line.journalEntry.id, {
           journalEntryId: line.journalEntry.id,
           reference:      line.journalEntry.reference,
           date:           line.journalEntry.date,
@@ -109,43 +119,91 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
           billNumber:     line.bill?.billNumber ?? null,
         })
       }
-      return map.get(line.journalEntry.id)!
+      return outputMap.get(line.journalEntry.id)!
+    }
+
+    const getInputEntry = () => {
+      if (!inputMap.has(line.journalEntry.id)) {
+        inputMap.set(line.journalEntry.id, {
+          journalEntryId: line.journalEntry.id,
+          reference:      line.journalEntry.reference,
+          date:           line.journalEntry.date,
+          description:    line.description,
+          baseAmount:     0,
+          vatAmount:      0,
+          sourceType:     sourceType,
+          invoiceId:      resolvedInvoiceId,
+          invoiceNumber:  line.invoice?.invoiceNumber ?? null,
+          billId:         resolvedBillId,
+          billNumber:     line.bill?.billNumber ?? null,
+          _isExpenseFlow: false,
+        })
+      }
+      return inputMap.get(line.journalEntry.id)!
     }
 
     // ── Output VAT (Sales): credit side of VAT Output / Sales accounts ────────
     if ((isVatPayable || sourceType === "INVOICE") && line.credit > 0 && (accNo.startsWith("2909") || accountName.includes("VAT"))) {
       salesVat += line.credit
-      getMapEntry(outputMap).vatAmount += line.credit
+      getOutputEntry().vatAmount += line.credit
     }
 
-    // ── Input VAT (Purchases): debit side of VAT Purchase / Expense accounts ─
+    // ── Input VAT: debit side of VAT Purchase / Expense accounts ─
     if ((isVatReceivable || isBillVatLine) && line.debit > 0) {
-      purchasesVat += line.debit
-      getMapEntry(inputMap).vatAmount += line.debit
+      getInputEntry().vatAmount += line.debit
     }
 
     // ── Revenue totals (sales base excl. VAT) ────────────────────────────────
     if (isRevenue) {
       if (line.credit > 0) {
         salesAmount += line.credit
-        getMapEntry(outputMap).baseAmount += line.credit
+        getOutputEntry().baseAmount += line.credit
       }
       if (line.debit  > 0) {
         salesAmount -= line.debit
-        getMapEntry(outputMap).baseAmount -= line.debit
+        getOutputEntry().baseAmount -= line.debit
       }
     }
 
-    // ── Expense / purchase base amount (Excludes Sales Invoice COGS lines) ───
-    if (isExpense) {
+    // ── Purchases base amount ────────────────────────────────────────────────
+    if (isPurchase) {
+      const entry = getInputEntry()
       if (line.debit  > 0) {
-        purchasesAmount += line.debit
-        getMapEntry(inputMap).baseAmount += line.debit
+        entry.baseAmount += line.debit
       }
       if (line.credit > 0) {
-        purchasesAmount -= line.credit
-        getMapEntry(inputMap).baseAmount -= line.credit
+        entry.baseAmount -= line.credit
       }
+    }
+
+    // ── Expenses base amount ─────────────────────────────────────────────────
+    if (isExpense) {
+      const entry = getInputEntry()
+      entry._isExpenseFlow = true // Mark this journal as primarily an expense
+      if (line.debit  > 0) {
+        entry.baseAmount += line.debit
+      }
+      if (line.credit > 0) {
+        entry.baseAmount -= line.credit
+      }
+    }
+  }
+
+  const purchaseLines: VATLine[] = []
+  const expenseLines: VATLine[] = []
+
+  for (const entry of Array.from(inputMap.values())) {
+    if (entry.baseAmount === 0 && entry.vatAmount === 0) continue;
+    
+    const { _isExpenseFlow, ...vatLine } = entry
+    if (_isExpenseFlow) {
+      expensesAmount += vatLine.baseAmount
+      expensesVat += vatLine.vatAmount
+      expenseLines.push(vatLine)
+    } else {
+      purchasesAmount += vatLine.baseAmount
+      purchasesVat += vatLine.vatAmount
+      purchaseLines.push(vatLine)
     }
   }
 
@@ -160,8 +218,13 @@ export async function generateVATReturn(startDateRaw: Date | string, endDateRaw:
     purchases: {
       amount: purchasesAmount,
       vat:    purchasesVat,
-      lines:  Array.from(inputMap.values()).filter(l => l.baseAmount !== 0 || l.vatAmount !== 0).sort((a, b) => a.date.getTime() - b.date.getTime()),
+      lines:  purchaseLines.sort((a, b) => a.date.getTime() - b.date.getTime()),
     },
-    netVatDue: salesVat - purchasesVat,
+    expenses: {
+      amount: expensesAmount,
+      vat:    expensesVat,
+      lines:  expenseLines.sort((a, b) => a.date.getTime() - b.date.getTime()),
+    },
+    netVatDue: salesVat - (purchasesVat + expensesVat),
   }
 }

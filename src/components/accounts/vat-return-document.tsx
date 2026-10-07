@@ -146,13 +146,26 @@ export const VATReturnDocument: React.FC<VATReturnDocumentProps> = ({ data, gene
           <Text style={styles.colNum}>VAT Amount (AED)</Text>
         </View>
         <View style={styles.tableRow}>
-          <Text style={styles.colDesc}>Standard rated expenses / purchases (5%)</Text>
+          <Text style={styles.colDesc}>Standard rated purchases in UAE (5%)</Text>
           <Text style={styles.colNum}>{fmt(data.purchases.amount)}</Text>
           <Text style={styles.colNum}>{fmt(data.purchases.vat)}</Text>
         </View>
 
-        {/* Section 3: Net VAT Payable / Refundable */}
-        <Text style={styles.sectionHeader}>3. Net VAT Payable / (Refundable)</Text>
+        {/* Section 3: Expenses VAT */}
+        <Text style={styles.sectionHeader}>3. Input VAT (Operating Expenses)</Text>
+        <View style={styles.tableHeader}>
+          <Text style={styles.colDesc}>Description</Text>
+          <Text style={styles.colNum}>Amount (AED)</Text>
+          <Text style={styles.colNum}>VAT Amount (AED)</Text>
+        </View>
+        <View style={styles.tableRow}>
+          <Text style={styles.colDesc}>Standard rated expenses in UAE (5%)</Text>
+          <Text style={styles.colNum}>{fmt(data.expenses.amount)}</Text>
+          <Text style={styles.colNum}>{fmt(data.expenses.vat)}</Text>
+        </View>
+
+        {/* Section 4: Net VAT Payable / Refundable */}
+        <Text style={styles.sectionHeader}>4. Net VAT Payable / (Refundable)</Text>
         <View style={styles.totalRow}>
           <Text style={[styles.colDesc, styles.totalText]}>Total Net VAT Payable / (Refundable)</Text>
           <Text style={[styles.colNum, styles.totalText]}></Text>

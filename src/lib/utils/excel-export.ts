@@ -581,6 +581,7 @@ export async function exportVatReturnExcel(
   vatData: {
     sales?: { amount: number; vat: number; lines?: any[] };
     purchases?: { amount: number; vat: number; lines?: any[] };
+    expenses?: { amount: number; vat: number; lines?: any[] };
     outputVat?: number;
     inputVat?: number;
     netVatDue?: number;
@@ -600,10 +601,15 @@ export async function exportVatReturnExcel(
   const salesLines = vatData.sales?.lines || [];
 
   const purchasesAmount = vatData.purchases?.amount ?? 0;
-  const purchasesVat = vatData.purchases?.vat ?? vatData.inputVat ?? 0;
+  const purchasesVat = vatData.purchases?.vat ?? 0;
   const purchasesLines = vatData.purchases?.lines || [];
 
-  const netVatDue = vatData.netVatDue ?? (salesVat - purchasesVat);
+  const expensesAmount = vatData.expenses?.amount ?? 0;
+  const expensesVat = vatData.expenses?.vat ?? 0;
+  const expensesLines = vatData.expenses?.lines || [];
+
+  const totalInputVat = vatData.inputVat ?? (purchasesVat + expensesVat);
+  const netVatDue = vatData.netVatDue ?? (salesVat - totalInputVat);
 
   const isMultiTab = options?.mode === "multi-tab";
 
@@ -672,7 +678,6 @@ export async function exportVatReturnExcel(
   row1.getCell(5).font = { name: "Calibri", size: 10, bold: true };
   row1.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FFDC2626" } };
 
-  // Output VAT Transactions list
   if (salesLines.length > 0 && !isMultiTab) {
     sheet.addRow([]);
     const subTitleRow = sheet.addRow(["OUTPUT VAT TRANSACTIONS DRILL-DOWN", "", "", "", "", ""]);
@@ -704,10 +709,10 @@ export async function exportVatReturnExcel(
   sheet.addRow([]);
 
   // Section 2: Input VAT
-  addBoxBanner(sheet, "SECTION 2: INPUT VAT (PURCHASES & RECOVERABLE EXPENSES)");
+  addBoxBanner(sheet, "SECTION 2: INPUT VAT (PURCHASES & OTHER INPUTS)");
   addSummaryHeader(sheet);
 
-  const row2 = sheet.addRow(["Box 9a", "Standard rated expenses in UAE (5%)", "", "", purchasesAmount, purchasesVat]);
+  const row2 = sheet.addRow(["Box 9a", "Standard rated purchases in UAE (5%)", "", "", purchasesAmount, purchasesVat]);
   sheet.mergeCells(`B${row2.number}:D${row2.number}`);
   row2.height = 22;
   row2.getCell(1).font = { name: "Calibri", size: 10, bold: true };
@@ -716,7 +721,6 @@ export async function exportVatReturnExcel(
   row2.getCell(5).font = { name: "Calibri", size: 10, bold: true };
   row2.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF7C3AED" } };
 
-  // Input VAT Transactions list
   if (purchasesLines.length > 0 && !isMultiTab) {
     sheet.addRow([]);
     const subTitleRow = sheet.addRow(["INPUT VAT TRANSACTIONS DRILL-DOWN", "", "", "", "", ""]);
@@ -724,7 +728,7 @@ export async function exportVatReturnExcel(
     subTitleRow.getCell(1).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF17686F" } };
 
     const { slicedData: slicedPurchases } = sliceDataByPageRange(purchasesLines, options);
-    addTxHeader(sheet, "Input VAT");
+    addTxHeader(sheet, "Purchase VAT");
 
     slicedPurchases.forEach((l: any) => {
       const dateStr = l.date ? new Date(l.date).toLocaleDateString("en-GB") : "—";
@@ -736,7 +740,7 @@ export async function exportVatReturnExcel(
       r.getCell(6).font = { color: { argb: "FF7C3AED" } };
     });
 
-    const totRow = sheet.addRow(["", "", "Total Input VAT (Period)", "", purchasesAmount, purchasesVat]);
+    const totRow = sheet.addRow(["", "", "Total Purchase VAT (Period)", "", purchasesAmount, purchasesVat]);
     totRow.height = 22;
     totRow.getCell(3).font = { name: "Calibri", size: 10, bold: true };
     totRow.getCell(5).font = { name: "Calibri", size: 10, bold: true };
@@ -747,8 +751,51 @@ export async function exportVatReturnExcel(
 
   sheet.addRow([]);
 
-  // Section 3: Net VAT
-  addBoxBanner(sheet, "SECTION 3: NET VAT DUE TO / (RECLAIMABLE FROM) FTA");
+  // Section 3: Expenses VAT
+  addBoxBanner(sheet, "SECTION 3: INPUT VAT (OPERATING EXPENSES)");
+  addSummaryHeader(sheet);
+
+  const row3 = sheet.addRow(["Box 9b", "Standard rated expenses in UAE (5%)", "", "", expensesAmount, expensesVat]);
+  sheet.mergeCells(`B${row3.number}:D${row3.number}`);
+  row3.height = 22;
+  row3.getCell(1).font = { name: "Calibri", size: 10, bold: true };
+  row3.getCell(5).numFmt = "#,##0.00";
+  row3.getCell(6).numFmt = "#,##0.00";
+  row3.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+  row3.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF7C3AED" } };
+
+  if (expensesLines.length > 0 && !isMultiTab) {
+    sheet.addRow([]);
+    const subTitleRow = sheet.addRow(["EXPENSE VAT TRANSACTIONS DRILL-DOWN", "", "", "", "", ""]);
+    sheet.mergeCells(`A${subTitleRow.number}:F${subTitleRow.number}`);
+    subTitleRow.getCell(1).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF17686F" } };
+
+    const { slicedData: slicedExpenses } = sliceDataByPageRange(expensesLines, options);
+    addTxHeader(sheet, "Expense VAT");
+
+    slicedExpenses.forEach((l: any) => {
+      const dateStr = l.date ? new Date(l.date).toLocaleDateString("en-GB") : "—";
+      const sourceStr = l.billNumber ? `Bill ${l.billNumber}` : (l.sourceType || "MANUAL");
+      const r = sheet.addRow([dateStr, l.reference || "—", l.description || "—", sourceStr, l.baseAmount || 0, l.vatAmount || 0]);
+      r.height = 19;
+      r.getCell(5).numFmt = "#,##0.00";
+      r.getCell(6).numFmt = "#,##0.00";
+      r.getCell(6).font = { color: { argb: "FF7C3AED" } };
+    });
+
+    const totRow = sheet.addRow(["", "", "Total Expense VAT (Period)", "", expensesAmount, expensesVat]);
+    totRow.height = 22;
+    totRow.getCell(3).font = { name: "Calibri", size: 10, bold: true };
+    totRow.getCell(5).font = { name: "Calibri", size: 10, bold: true };
+    totRow.getCell(6).font = { name: "Calibri", size: 10, bold: true, color: { argb: "FF7C3AED" } };
+    totRow.getCell(5).numFmt = "#,##0.00";
+    totRow.getCell(6).numFmt = "#,##0.00";
+  }
+
+  sheet.addRow([]);
+
+  // Section 4: Net VAT
+  addBoxBanner(sheet, "SECTION 4: NET VAT DUE TO / (RECLAIMABLE FROM) FTA");
   const netRow = sheet.addRow(["Box 12", "NET VAT PAYABLE / (RECLAIMABLE)", "", "", "", netVatDue]);
   sheet.mergeCells(`B${netRow.number}:E${netRow.number}`);
   netRow.height = 26;
