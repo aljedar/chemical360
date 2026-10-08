@@ -975,6 +975,41 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               </div>
             </CardContent>
           </Card>
+
+          {/* Audit & Modification History Card */}
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Modification History</CardTitle>
+              <CardDescription>Audit log of changes and actions performed</CardDescription>
+            </CardHeader>
+            <CardContent>
+              <div className="space-y-6 relative before:absolute before:inset-0 before:ml-5 before:-translate-x-px md:before:mx-auto md:before:translate-x-0 before:h-full before:w-0.5 before:bg-gradient-to-b before:from-transparent before:via-slate-200 before:to-transparent">
+                {!employee.auditLogs || employee.auditLogs.length === 0 ? (
+                  <p className="text-center text-slate-400 text-sm py-4 italic relative z-10">No modification history found</p>
+                ) : (
+                  employee.auditLogs.map((log: any) => (
+                    <div key={log.id} className="relative flex items-center justify-between md:justify-normal md:odd:flex-row-reverse group is-active">
+                      <div className="flex items-center justify-center w-10 h-10 rounded-full border-4 border-white bg-slate-50 text-slate-400 shadow shrink-0 md:order-1 md:group-odd:-translate-x-1/2 md:group-even:translate-x-1/2 relative z-10">
+                        <Clock className="h-4 w-4" />
+                      </div>
+                      <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-2xl border shadow-sm transition-all hover:shadow-md hover:border-slate-300">
+                        <div className="flex items-center justify-between mb-1">
+                          <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">{log.action}</span>
+                          <span className="text-[10px] text-slate-400 font-bold">{new Date(log.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                        </div>
+                        <p className="text-sm font-bold text-slate-800">{log.title}</p>
+                        {log.details && <p className="text-[11px] text-slate-500 mt-1.5">{log.details}</p>}
+                        <div className="mt-3 pt-3 border-t flex justify-between items-center text-[10px]">
+                          <span className="text-slate-400 font-bold uppercase tracking-widest">{log.category}</span>
+                          <span className="text-slate-500 font-medium">By {log.performedBy}</span>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
+              </div>
+            </CardContent>
+          </Card>
         </div>
       </div>
       <Dialog open={isApproveDialogOpen} onOpenChange={setIsApproveDialogOpen}>
