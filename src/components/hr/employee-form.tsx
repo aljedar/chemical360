@@ -59,6 +59,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     salary: initialData?.salary || 0,
     insuranceCost: initialData?.insuranceCost || 0,
     insuranceDetails: initialData?.insuranceDetails || "",
+    insuranceExpiryDate: formatDateForInput(initialData?.insuranceExpiryDate),
     leaveAllowance: initialData?.leaveAllowance || 30,
     leaveTaken: initialData?.leaveTaken || 0,
     ticketEntitlement: initialData?.ticketEntitlement || "None",
@@ -381,9 +382,15 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                       </div>
                     </div>
 
-                    <div className="space-y-2">
-                      <Label htmlFor="insuranceDetails" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Health Details</Label>
-                      <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
+                    <div className="grid grid-cols-2 gap-4">
+                      <div className="space-y-2">
+                        <Label htmlFor="insuranceDetails" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Health Details</Label>
+                        <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="insuranceExpiryDate" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Expiry Date</Label>
+                        <Input id="insuranceExpiryDate" type="date" value={empForm.insuranceExpiryDate} onChange={e => setEmpForm(p => ({ ...p, insuranceExpiryDate: e.target.value }))} />
+                      </div>
                     </div>
 
                     {/* Salary Allowances Breakdown */}

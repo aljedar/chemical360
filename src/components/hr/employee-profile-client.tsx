@@ -226,7 +226,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   return (
     <div className="space-y-6 py-4 px-10">
       <PageHeader 
-        tagline={`Employee ID: ${employee.employeeCode}`}
+        tagline={`Employee ID: ${employee.internalId || employee.employeeCode}`}
         title={`${employee.name} ${employee.lastName || ""}`}
         description={`${employee.designation || "Employee"} | ${employee.department} | ${employee.location}`}
         icon={Briefcase}
@@ -391,6 +391,37 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 </div>
                 <span className="text-xs font-mono font-bold text-slate-700">
                   {employee.eidExpiryDate ? new Date(employee.eidExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+            </CardContent>
+          </Card>
+
+          {/* Health Insurance Card */}
+          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0">
+            <CardHeader>
+              <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Health Insurance</CardTitle>
+            </CardHeader>
+            <CardContent className="space-y-3">
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Provider & Details</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.insuranceDetails || "No Provider Added"}</p>
+                </div>
+              </div>
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Monthly Premium</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  AED {employee.insuranceCost?.toLocaleString() || "0.00"}
+                </span>
+              </div>
+              <div className="flex justify-between items-center pb-1">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">Expiry Date</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.insuranceExpiryDate ? new Date(employee.insuranceExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                 </span>
               </div>
             </CardContent>
