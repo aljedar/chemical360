@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { format } from "date-fns"
-import { ArrowLeft, Edit2, ShieldAlert, Building, Save, Briefcase, Download, Trash2, Plus, PenTool, Upload, Check, X, FileText, History, Clock } from "lucide-react"
+import { ArrowLeft, Edit2, ShieldAlert, Building, Save, Briefcase, Download, Trash2, Plus, PenTool, Upload, Check, X, FileText, Clock } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -732,51 +732,6 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
             </CardContent>
           </Card>
 
-          {/* Audit & Change History Timeline Card */}
-          <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-white mb-8">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div>
-                <CardTitle className="text-sm font-black uppercase tracking-widest text-slate-800 flex items-center gap-2">
-                  <History className="h-4 w-4 text-[#17686F]" /> Change & Audit History Timeline
-                </CardTitle>
-                <CardDescription>System log of profile updates, salary increases, and record changes</CardDescription>
-              </div>
-            </CardHeader>
-            <CardContent>
-              {(!employee.auditLogs || employee.auditLogs.length === 0) ? (
-                <div className="text-center py-6 text-slate-400 bg-slate-50/50 rounded-2xl border border-dashed">
-                  <Clock className="h-8 w-8 mx-auto mb-2 opacity-30 text-slate-400" />
-                  <p className="text-xs font-bold uppercase tracking-wider">No modification logs recorded yet</p>
-                  <p className="text-[10px] text-slate-400 mt-1">Changes to salary, banking, or corporate info will be logged here automatically.</p>
-                </div>
-              ) : (
-                <div className="relative border-l-2 border-slate-100 ml-4 pl-6 space-y-6">
-                  {employee.auditLogs.map((log: any) => (
-                    <div key={log.id} className="relative group">
-                      <div className="absolute -left-[31px] top-0.5 h-4 w-4 rounded-full bg-white border-4 border-[#17686F] shadow-sm group-hover:scale-125 transition-transform" />
-                      <div>
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-black text-slate-900">{log.title}</span>
-                          <Badge variant="outline" className="text-[9px] bg-slate-50 text-slate-600 border-slate-200 font-bold uppercase">
-                            {log.category}
-                          </Badge>
-                        </div>
-                        {log.details && (
-                          <p className="text-xs text-slate-600 font-medium mt-1">{log.details}</p>
-                        )}
-                        <p className="text-[10px] font-mono text-slate-400 mt-1 flex items-center gap-2">
-                          <span>{new Date(log.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
-                          <span>•</span>
-                          <span className="font-bold text-slate-500">{log.performedBy || "System HR"}</span>
-                        </p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </CardContent>
-          </Card>
-
           <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-gradient-to-br from-indigo-50 to-white">
             <CardHeader className="flex flex-row items-center justify-between">
               <div>
@@ -995,7 +950,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                       <div className="w-[calc(100%-4rem)] md:w-[calc(50%-2.5rem)] bg-white p-4 rounded-2xl border shadow-sm transition-all hover:shadow-md hover:border-slate-300">
                         <div className="flex items-center justify-between mb-1">
                           <span className="text-[10px] font-black uppercase tracking-widest text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-full">{log.action}</span>
-                          <span className="text-[10px] text-slate-400 font-bold">{new Date(log.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                          <span className="text-[10px] text-slate-400 font-bold">{new Date(log.createdAt).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</span>
                         </div>
                         <p className="text-sm font-bold text-slate-800">{log.title}</p>
                         {log.details && <p className="text-[11px] text-slate-500 mt-1.5">{log.details}</p>}
