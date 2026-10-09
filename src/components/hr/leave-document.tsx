@@ -170,15 +170,27 @@ export const LeaveDocument = ({
               <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
                 <Image src={leaveRequest.managerSignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally Approved by {leaveRequest.managerName || "Manager"}</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(new Date(leaveRequest.updatedAt))}</Text>
+                  <Text style={{ fontSize: 6.5, fontWeight: "bold", color: leaveRequest.status === "REJECTED" ? "#dc2626" : "#0f172a" }}>
+                    {leaveRequest.status === "REJECTED" ? "Digitally Reviewed / Rejected by " : "Digitally Approved by "}
+                    {leaveRequest.managerName || "Manager"}
+                  </Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>
+                    Date: {formatSignatureDate(new Date(leaveRequest.updatedAt || leaveRequest.createdAt))}
+                  </Text>
                 </View>
               </View>
             ) : (
-              <View style={{ height: 50 }} />
+              <View style={{ height: 50, justifyContent: "center", alignItems: "center" }}>
+                {leaveRequest.status === "PENDING" && (
+                  <Text style={{ fontSize: 7, color: "#94a3b8", fontStyle: "italic" }}>Pending Management Authorization</Text>
+                )}
+                {leaveRequest.status === "REJECTED" && (
+                  <Text style={{ fontSize: 7, color: "#ef4444", fontStyle: "italic" }}>Application Rejected</Text>
+                )}
+              </View>
             )}
             <View style={styles.signatureBox}>
-              <Text>Manager Approval</Text>
+              <Text>{leaveRequest.status === "REJECTED" ? "Management Review" : "Manager Approval"}</Text>
             </View>
           </View>
         </View>

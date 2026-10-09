@@ -25,6 +25,7 @@ import { Label } from "@/components/ui/label"
 import { Textarea } from "@/components/ui/textarea"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { SignatureSelector } from "@/components/signatures/signature-selector"
+import { Switch } from "@/components/ui/switch"
 
 export function EmployeeProfileClient({ employee }: { employee: any }) {
   const [bankingForm, setBankingForm] = useState({
@@ -48,6 +49,11 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     amount: 0
   })
 
+  const [isLeaveDialogOpen, setIsLeaveDialogOpen] = useState(false)
+  const [directApproval, setDirectApproval] = useState(false)
+  const [directManagerName, setDirectManagerName] = useState("")
+  const [directManagerSignature, setDirectManagerSignature] = useState<string | null>(null)
+
   const [leaveForm, setLeaveForm] = useState({
     type: "Annual Leave",
     startDate: "",
@@ -63,6 +69,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   // Signature Dialog State
   const [isApproveDialogOpen, setIsApproveDialogOpen] = useState(false)
   const [leaveToApprove, setLeaveToApprove] = useState<string | null>(null)
+  const [managementActionType, setManagementActionType] = useState<"APPROVE" | "REJECT">("APPROVE")
   const [managerSignatureImage, setManagerSignatureImage] = useState<string | null>(null)
   const [authorizedManagerId, setAuthorizedManagerId] = useState<string>("")
   const [isApproving, setIsApproving] = useState(false)
@@ -144,7 +151,10 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
 
   const handleRequestLeave = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!leaveForm.signature) return toast.error("Signature required")
+    if (!leaveForm.signature) return toast.error("Employee signature required")
+    if (directApproval && (!directManagerSignature || !directManagerName)) {
+      return toast.error("Manager name and signature are required for direct approval")
+    }
     
     const sDate = new Date(leaveForm.startDate)
     const eDate = new Date(leaveForm.endDate)
@@ -159,38 +169,60 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
       endDate: leaveForm.endDate,
       days,
       reason: leaveForm.reason,
-      signature: leaveForm.signature
+      signature: leaveForm.signature,
+      managerSignature: directApproval ? directManagerSignature : null,
+      managerName: directApproval ? directManagerName : null
     })
 
-    if (res.success) toast.success("Leave requested successfully")
-    else toast.error(res.message || "Failed to request leave")
+    if (res.success) {
+      toast.success(directApproval ? "Leave authorized & approved directly" : "Leave requested successfully")
+      setIsLeaveDialogOpen(false)
+      setLeaveForm({
+        type: "Annual Leave",
+        startDate: "",
+        endDate: "",
+        reason: "",
+        signature: null
+      })
+      setDirectApproval(false)
+      setDirectManagerSignature(null)
+      setDirectManagerName("")
+    } else {
+      toast.error(res.message || "Failed to request leave")
+    }
   }
 
-  const openApproveDialog = (id: string) => {
+  const openManagementDialog = (id: string, action: "APPROVE" | "REJECT") => {
     setLeaveToApprove(id)
+    setManagementActionType(action)
     setManagerSignatureImage(null)
     setAuthorizedManagerId("")
     setIsApproveDialogOpen(true)
   }
 
-  const handleApproveLeave = async () => {
-    if (!leaveToApprove || !managerSignatureImage) return
+  const handleManagementDecision = async () => {
+    if (!leaveToApprove || !managerSignatureImage) {
+      return toast.error("Manager digital signature is required")
+    }
     setIsApproving(true)
-    const res = await approveLeaveRequest(leaveToApprove, managerSignatureImage, authorizedManagerId)
-    if (res.success) {
-      toast.success("Leave approved")
-      setIsApproveDialogOpen(false)
+    if (managementActionType === "APPROVE") {
+      const res = await approveLeaveRequest(leaveToApprove, managerSignatureImage, authorizedManagerId)
+      if (res.success) {
+        toast.success("Leave approved and digitally signed")
+        setIsApproveDialogOpen(false)
+      } else {
+        toast.error(res.message || "Failed to approve")
+      }
     } else {
-      toast.error(res.message || "Failed to approve")
+      const res = await rejectLeaveRequest(leaveToApprove, managerSignatureImage, authorizedManagerId)
+      if (res.success) {
+        toast.success("Leave rejected and digitally endorsed")
+        setIsApproveDialogOpen(false)
+      } else {
+        toast.error(res.message || "Failed to reject")
+      }
     }
     setIsApproving(false)
-  }
-
-  const handleRejectLeave = async (id: string) => {
-    if (!confirm("Reject this leave request?")) return
-    const res = await rejectLeaveRequest(id)
-    if (res.success) toast.success("Leave rejected")
-    else toast.error(res.message || "Failed to reject")
   }
 
   const handleDeleteLeave = async (id: string) => {
@@ -738,11 +770,11 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 <CardTitle className="text-sm font-black uppercase tracking-widest text-indigo-700">Leave Registration</CardTitle>
                 <CardDescription>Track yearly leave balances and requests</CardDescription>
               </div>
-              <Dialog>
+              <Dialog open={isLeaveDialogOpen} onOpenChange={setIsLeaveDialogOpen}>
                 <DialogTrigger asChild>
                   <Button className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">Request Leave</Button>
                 </DialogTrigger>
-                <DialogContent className="max-w-2xl bg-white rounded-[2rem] p-8 border-0 shadow-2xl">
+                <DialogContent className="max-w-2xl bg-white rounded-[2rem] p-8 border-0 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
                   <DialogHeader className="mb-2">
                     <DialogTitle className="text-2xl font-black text-slate-800 tracking-tight">Register Leave Application</DialogTitle>
                     <DialogDescription className="text-slate-500">
@@ -835,9 +867,45 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                         <SignaturePad value={leaveForm.signature} onChange={(data) => setLeaveForm(p => ({...p, signature: data}))} />
                       </div>
                     </div>
+
+                    <div className="pt-2 border-t border-slate-100 space-y-3">
+                      <div className="flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+                        <div>
+                          <Label className="text-xs font-bold text-slate-800 cursor-pointer">Direct Manager Approval</Label>
+                          <p className="text-[10px] text-slate-500 font-medium">Pre-authorize & sign now (Paperless direct approval)</p>
+                        </div>
+                        <Switch
+                          checked={directApproval}
+                          onCheckedChange={setDirectApproval}
+                        />
+                      </div>
+
+                      {directApproval && (
+                        <div className="p-4 rounded-2xl bg-[#17686F]/5 border border-[#17686F]/20 space-y-4 animate-in fade-in-50 duration-200">
+                          <p className="text-[10px] font-black uppercase tracking-widest text-[#17686F]">Manager Digital Endorsement</p>
+                          <SignatureSelector
+                            value={directManagerName}
+                            onChange={setDirectManagerName}
+                            onSignatureChange={(val) => setDirectManagerSignature(val || null)}
+                            className="rounded-xl h-12 bg-white border border-slate-200 text-[#1D3534] font-bold text-xs"
+                            placeholder="SELECT AUTHORIZED MANAGER..."
+                            label="Manager Signatory Name"
+                            previewLabel="Manager Signature Preview"
+                            largePreview={false}
+                          />
+                        </div>
+                      )}
+                    </div>
                     
-                    <Button type="submit" className="w-full bg-[#17686F] hover:bg-[#125358] h-14 rounded-2xl text-xs font-black tracking-widest uppercase text-white shadow-xl shadow-[#17686F]/20 transition-all hover:scale-[1.02]">
-                      Submit JSF Leave Form
+                    <Button 
+                      type="submit" 
+                      className={`w-full h-14 rounded-2xl text-xs font-black tracking-widest uppercase text-white shadow-xl transition-all hover:scale-[1.01] ${
+                        directApproval 
+                          ? "bg-gradient-to-r from-emerald-600 to-[#17686F] hover:from-emerald-700 hover:to-[#125358] shadow-emerald-700/20" 
+                          : "bg-[#17686F] hover:bg-[#125358] shadow-[#17686F]/20"
+                      }`}
+                    >
+                      {directApproval ? "Submit & Directly Authorize Leave" : "Submit JSF Leave Form"}
                     </Button>
                   </form>
                 </DialogContent>
@@ -912,11 +980,11 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                       
                       {req.status === 'PENDING' && (
                         <>
-                          <Button variant="outline" size="sm" onClick={() => openApproveDialog(req.id)} className="h-8 text-xs font-bold gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
+                          <Button variant="outline" size="sm" onClick={() => openManagementDialog(req.id, "APPROVE")} className="h-8 text-xs font-bold gap-2 text-emerald-600 border-emerald-200 hover:bg-emerald-50">
                             <Check className="h-3 w-3" /> Approve
                           </Button>
-                          <Button variant="outline" size="sm" onClick={() => handleRejectLeave(req.id)} className="h-8 w-8 p-0 text-rose-600 border-rose-200 hover:bg-rose-50">
-                            <X className="h-4 w-4" />
+                          <Button variant="outline" size="sm" onClick={() => openManagementDialog(req.id, "REJECT")} className="h-8 text-xs font-bold gap-2 text-rose-600 border-rose-200 hover:bg-rose-50">
+                            <X className="h-3 w-3" /> Reject
                           </Button>
                         </>
                       )}
@@ -971,8 +1039,12 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
         <DialogContent className="sm:max-w-[540px] rounded-[2.5rem] border-0 bg-white p-0 shadow-2xl overflow-hidden font-sans">
           <div className="p-10">
             <DialogHeader className="pb-6 border-b border-slate-50 mb-8 text-left">
-               <DialogTitle className="text-2xl font-extrabold text-[#1D3534] tracking-tight">Management Authorization</DialogTitle>
-               <p className="text-[10px] text-[#17686F] uppercase font-bold tracking-[0.2em] mt-2">Leave Request Approval</p>
+               <DialogTitle className={`text-2xl font-extrabold tracking-tight ${managementActionType === "REJECT" ? "text-rose-950" : "text-[#1D3534]"}`}>
+                 {managementActionType === "REJECT" ? "Management Rejection Sign-off" : "Management Authorization"}
+               </DialogTitle>
+               <p className={`text-[10px] uppercase font-bold tracking-[0.2em] mt-2 ${managementActionType === "REJECT" ? "text-rose-600" : "text-[#17686F]"}`}>
+                 {managementActionType === "REJECT" ? "Formally Endorse & Reject Leave Request" : "Leave Request Approval & Endorsement"}
+               </p>
             </DialogHeader>
             
             <div className="space-y-8">
@@ -982,7 +1054,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     onChange={setAuthorizedManagerId} 
                     onSignatureChange={(val) => setManagerSignatureImage(val || "")}
                     className="rounded-xl h-14 bg-white border border-slate-100 text-[#1D3534] font-bold text-xs focus:ring-[#17686F]/10 focus:border-[#17686F]/30 transition-all"
-                    placeholder="SELECT AUTHORIZED PERSON..."
+                    placeholder="SELECT AUTHORIZED MANAGER..."
                     label="Authorized Manager Name"
                     previewLabel="Signature Preview"
                     largePreview={true}
@@ -991,14 +1063,21 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
 
                <div className="flex flex-col gap-3 pt-4">
                  <Button 
-                   onClick={handleApproveLeave} 
+                   onClick={handleManagementDecision} 
                    disabled={isApproving || !authorizedManagerId || !managerSignatureImage} 
-                   className="w-full rounded-2xl h-14 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] text-white font-bold uppercase text-[12px] tracking-widest shadow-xl shadow-[#17686F]/30 transition-all border-0"
+                   className={`w-full rounded-2xl h-14 text-white font-bold uppercase text-[12px] tracking-widest shadow-xl transition-all border-0 ${
+                     managementActionType === "REJECT"
+                       ? "bg-gradient-to-r from-rose-600 to-rose-700 hover:from-rose-700 hover:to-rose-800 shadow-rose-600/30"
+                       : "bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] shadow-[#17686F]/30"
+                   }`}
                  >
-                   {isApproving ? "Approving..." : "Authorize & Set Approved"}
+                   {isApproving 
+                     ? (managementActionType === "REJECT" ? "Rejecting..." : "Approving...") 
+                     : (managementActionType === "REJECT" ? "Sign & Confirm Rejection" : "Authorize & Set Approved")
+                   }
                  </Button>
                  <Button variant="ghost" onClick={() => setIsApproveDialogOpen(false)} className="h-10 font-bold text-[10px] uppercase tracking-widest text-slate-300 hover:text-slate-500 hover:bg-transparent transition-all">
-                   Discard Authorization
+                   Discard Action
                  </Button>
                </div>
             </div>

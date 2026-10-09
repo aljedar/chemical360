@@ -565,6 +565,8 @@ export async function submitLeaveRequest(data: {
   days: number
   reason: string
   signature: string | null
+  managerSignature?: string | null
+  managerName?: string | null
 }) {
   await requireHROrAdmin();
 
@@ -612,19 +614,52 @@ export async function submitLeaveRequest(data: {
     const count = await prisma.leaveRequest.count()
     const referenceNumber = `LR-${new Date().getFullYear()}-${String(count + 1).padStart(4, '0')}`
 
-    const leaveRequest = await prisma.leaveRequest.create({
-      data: {
-        referenceNumber,
-        employeeId: data.employeeId,
-        type: data.type || "Annual Leave",
-        startDate: new Date(data.startDate),
-        endDate: new Date(data.endDate),
-        days: data.days,
-        reason: data.reason,
-        signature: data.signature,
-        status: "PENDING"
-      }
-    })
+    const isDirectlyApproved = Boolean(data.managerSignature)
+
+    const dbOperations: any[] = [
+      prisma.leaveRequest.create({
+        data: {
+          referenceNumber,
+          employeeId: data.employeeId,
+          type: data.type || "Annual Leave",
+          startDate: new Date(data.startDate),
+          endDate: new Date(data.endDate),
+          days: data.days,
+          reason: data.reason,
+          signature: data.signature,
+          managerSignature: data.managerSignature || null,
+          managerName: data.managerName || null,
+          status: isDirectlyApproved ? "APPROVED" : "PENDING"
+        }
+      })
+    ]
+
+    if (isDirectlyApproved && type === "Annual Leave") {
+      const newBalance = Math.max(0, employee.leaveBalance - data.days)
+      dbOperations.push(
+        prisma.employee.update({
+          where: { id: data.employeeId },
+          data: { leaveBalance: newBalance }
+        })
+      )
+    }
+
+    if (isDirectlyApproved) {
+      dbOperations.push(
+        prisma.employeeAuditLog.create({
+          data: {
+            employeeId: data.employeeId,
+            action: "LEAVE_APPROVED",
+            category: "LEAVE",
+            title: `Direct Leave Approval (${referenceNumber})`,
+            details: `Registered and approved ${type} of ${data.days} days by ${data.managerName || "Management"}.`,
+            performedBy: data.managerName || "Management"
+          }
+        })
+      )
+    }
+
+    const [leaveRequest] = await prisma.$transaction(dbOperations)
 
     revalidatePath("/dashboard/hr")
     revalidatePath(`/dashboard/hr/${data.employeeId}`)
@@ -755,10 +790,21 @@ export async function approveLeaveRequest(id: string, managerSignature: string, 
           where: { id: leaveRequest.employeeId },
           data: updateEmployeeData
         })
-      ] : [])
+      ] : []),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId: leaveRequest.employeeId,
+          action: "LEAVE_APPROVED",
+          category: "LEAVE",
+          title: `Leave Request Approved (${leaveRequest.referenceNumber || leaveRequest.type})`,
+          details: `Approved ${leaveRequest.type} of ${leaveRequest.days} days by ${managerName || "Management"}.`,
+          performedBy: managerName || "Management"
+        }
+      })
     ])
 
     revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${leaveRequest.employeeId}`)
     return { success: true }
   } catch (error: any) {
     console.error("Error approving leave request:", error)
@@ -766,19 +812,50 @@ export async function approveLeaveRequest(id: string, managerSignature: string, 
   }
 }
 
-export async function rejectLeaveRequest(id: string) {
+export async function rejectLeaveRequest(
+  id: string,
+  managerSignature?: string | null,
+  managerName?: string | null
+) {
   await requireHROrAdmin();
 
   try {
-    await prisma.leaveRequest.update({
+    const leaveRequest = await prisma.leaveRequest.findUnique({
       where: { id },
-      data: { status: "REJECTED" }
+      include: { employee: true }
     })
+
+    if (!leaveRequest) throw new Error("Leave request not found")
+
+    const updateData: any = {
+      status: "REJECTED"
+    }
+    if (managerSignature) updateData.managerSignature = managerSignature
+    if (managerName) updateData.managerName = managerName
+
+    await prisma.$transaction([
+      prisma.leaveRequest.update({
+        where: { id },
+        data: updateData
+      }),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId: leaveRequest.employeeId,
+          action: "LEAVE_REJECTED",
+          category: "LEAVE",
+          title: `Leave Request Rejected (${leaveRequest.referenceNumber || leaveRequest.type})`,
+          details: `Rejected ${leaveRequest.type} of ${leaveRequest.days} days by ${managerName || "Management"}.`,
+          performedBy: managerName || "Management"
+        }
+      })
+    ])
+
     revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${leaveRequest.employeeId}`)
     return { success: true }
   } catch (error: any) {
     console.error("Error rejecting leave request:", error)
-    return { success: false, message: "Failed to reject leave request." }
+    return { success: false, message: error.message || "Failed to reject leave request." }
   }
 }
 
