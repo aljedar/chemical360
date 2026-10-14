@@ -3,6 +3,7 @@ import os from "node:os"
 import path from "node:path"
 import puppeteer, { Browser } from "puppeteer-core"
 import chromium from "@sparticuz/chromium-min"
+import { NextResponse } from "next/server"
 
 // Singleton promise lock to avoid race-conditions when extracting Chromium on serverless
 let chromiumExtractionPromise: Promise<string> | null = null
@@ -99,3 +100,29 @@ export async function generatePdfFromUrl(url: string, cookieHeader?: string): Pr
     await browser.close().catch(() => {})
   }
 }
+
+export function sanitizeFilename(name: string): string {
+  return (name || "document")
+    .replace(/[/\\?%*:|"<>]/g, "-")
+    .replace(/\s+/g, "_")
+    .replace(/-+/g, "-")
+}
+
+export function createPdfResponse(buffer: Buffer, rawFileName: string) {
+  const sanitized = sanitizeFilename(rawFileName)
+  const cleanFileName = sanitized.endsWith(".pdf") ? sanitized : `${sanitized}.pdf`
+
+  return new NextResponse(buffer as any, {
+    status: 200,
+    headers: {
+      "Content-Type": "application/pdf",
+      "Content-Disposition": `attachment; filename="${cleanFileName}"; filename*=UTF-8''${encodeURIComponent(cleanFileName)}`,
+      "Content-Length": buffer.length.toString(),
+      "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
+      Pragma: "no-cache",
+      Expires: "0",
+    },
+  })
+}
+
+

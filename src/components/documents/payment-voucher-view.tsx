@@ -386,7 +386,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
           </button>
           <a
             href={`/dashboard/accounts/vendor-payments/${payment.id}/pdf`}
-            download
+            download={`PaymentVoucher-${payment.paymentNumber.replace(/[/\\?%*:|"<>]/g, "-")}.pdf`}
             className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-11 px-6 flex items-center shadow-lg shadow-[#17686F]/20 hover:bg-[#125358] transition-all active:scale-95"
           >
             <Download className="h-4 w-4" /> Download PDF

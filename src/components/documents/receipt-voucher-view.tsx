@@ -410,7 +410,7 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
           </button>
           <a
             href={`/dashboard/accounts/payments-received/${receipt.id}/pdf`}
-            download
+            download={`ReceiptVoucher-${receipt.receiptNumber.replace(/[/\\?%*:|"<>]/g, "-")}.pdf`}
             className="rounded-xl bg-[#17686F] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-11 px-6 flex items-center shadow-lg shadow-[#17686F]/20 hover:bg-[#125358] transition-all active:scale-95"
           >
             <Download className="h-4 w-4" /> Download PDF

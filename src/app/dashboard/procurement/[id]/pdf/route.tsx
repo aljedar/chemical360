@@ -4,7 +4,7 @@ export const maxDuration = 60 // Allow 60s for Puppeteer in Vercel Hobby
 import { NextResponse } from "next/server"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { generatePdfFromUrl } from "@/lib/pdf/get-browser"
+import { generatePdfFromUrl, createPdfResponse } from "@/lib/pdf/get-browser"
 
 export async function GET(
   req: Request,
@@ -42,19 +42,8 @@ export async function GET(
       cookieHeader
     )
 
-    const fileName = `PurchaseOrder-${po.poNumber}.pdf`
+    return createPdfResponse(buffer, `PurchaseOrder-${po.poNumber}.pdf`)
 
-    return new NextResponse(buffer as any, {
-      status: 200,
-      headers: {
-        "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="${fileName}"`,
-        "Content-Length": buffer.length.toString(),
-        "Cache-Control": "no-store, no-cache, must-revalidate, proxy-revalidate",
-        Pragma: "no-cache",
-        Expires: "0",
-      },
-    })
   } catch (error: unknown) {
     console.error("PDF Generation Error:", error)
     return new NextResponse(

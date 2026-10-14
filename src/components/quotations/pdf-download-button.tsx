@@ -7,13 +7,14 @@ import { FileDown } from "lucide-react"
 import { cn } from "@/lib/utils"
 
 export function PDFDownloadButton({ quotation }: { quotation: any, client?: any, items?: any[] }) {
-  // Now simply links to the server-side PDF route
   const pdfUrl = `/dashboard/quotations/${quotation.id}/pdf`
+  const safeQuotationNumber = (quotation.quotationNumber || "Quotation").replace(/[/\\?%*:|"<>]/g, "-")
+  const fileName = `Quotation-${safeQuotationNumber}.pdf`
 
   return (
     <a
       href={pdfUrl}
-      download
+      download={fileName}
       className={cn(
         buttonVariants({ variant: "outline" }),
         "rounded-none shadow-none border-primary text-primary hover:bg-primary/5 cursor-pointer no-underline"
@@ -23,3 +24,4 @@ export function PDFDownloadButton({ quotation }: { quotation: any, client?: any,
     </a>
   )
 }
+

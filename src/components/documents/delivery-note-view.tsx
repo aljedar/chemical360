@@ -164,7 +164,7 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
       <div className="px-12 mt-8 mb-4 flex justify-end print:hidden">
         <a 
           href={`/dashboard/delivery-orders/${deliveryOrder.id}/pdf`}
-          download
+          download={`DeliveryNote-${(deliveryOrder.doNumber || "DO").replace(/[/\\?%*:|"<>]/g, "-")}.pdf`}
           className="rounded-xl bg-[#093638] text-white font-black uppercase text-[10px] tracking-widest gap-2 h-12 px-8 flex items-center shadow-xl shadow-[#093638]/20 hover:scale-[1.02] active:scale-[0.98] transition-all"
         >
             <Printer className="h-4 w-4" /> Download PDF Delivery Note
