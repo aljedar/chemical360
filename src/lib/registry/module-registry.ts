@@ -24,7 +24,8 @@ import {
   Landmark,
   WalletCards,
   CalendarDays,
-  Activity
+  Activity,
+  CreditCard
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -201,6 +202,24 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   },
 
   // 5. Accountant
+  {
+    id: "finance.receipt_vouchers",
+    name: "Receipt Vouchers",
+    href: "/dashboard/accounts/payments-received",
+    icon: Receipt,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accountant",
+    status: "ACTIVE"
+  },
+  {
+    id: "finance.payment_vouchers",
+    name: "Payment Vouchers",
+    href: "/dashboard/accounts/vendor-payments",
+    icon: CreditCard,
+    roles: ["ADMIN", "FINANCE"],
+    section: "Accountant",
+    status: "ACTIVE"
+  },
   {
     id: "finance.chart_of_accounts",
     name: "Chart of Accounts",
