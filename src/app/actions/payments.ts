@@ -31,6 +31,40 @@ export async function getPaymentReceipts() {
   });
 }
 
+export async function getPaymentReceiptById(id: string) {
+  await requireAdmin();
+  return await prisma.paymentReceipt.findUnique({
+    where: { id },
+    include: {
+      invoice: {
+        include: {
+          items: true,
+          quotation: {
+            include: {
+              enquiry: {
+                include: { client: true }
+              }
+            }
+          }
+        }
+      },
+      account: {
+        select: { id: true, name: true, accountNumber: true, subType: true }
+      },
+      journalEntry: {
+        include: {
+          lines: {
+            include: {
+              account: { select: { id: true, name: true, accountNumber: true } }
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
+
 export async function recordPaymentReceipt(data: {
   invoiceId: string;
   amount: number;

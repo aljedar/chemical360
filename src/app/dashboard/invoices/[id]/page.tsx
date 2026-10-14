@@ -21,6 +21,7 @@ import { signInvoice } from "@/app/actions/invoice"
 import { ReviseInvoiceDialog } from "@/components/documents/revise-invoice-dialog"
 import { EditTaxInvoiceDialog } from "@/components/invoices/edit-tax-invoice-dialog"
 import { IssueCreditNoteDialog } from "@/components/documents/issue-credit-note-dialog"
+import { ReceiptVoucherDialog } from "@/components/documents/receipt-voucher-dialog"
 
 export default async function InvoiceDetailPage({ params }: { params: { id: string } }) {
   const invoice = await getInvoice(params.id)
@@ -261,6 +262,9 @@ export default async function InvoiceDetailPage({ params }: { params: { id: stri
                 </div>
                 <div className="text-right">
                   <p className="font-bold text-[#1D3534] text-[13px] font-mono">{(invoice as any).currency || "AED"} {p.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</p>
+                </div>
+                <div className="flex justify-end">
+                  <ReceiptVoucherDialog receiptId={p.id} />
                 </div>
               </div>
             ))}

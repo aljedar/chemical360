@@ -32,6 +32,7 @@ import {
 import { Receipt, Calendar, CreditCard, FileText, Hash, Banknote } from "lucide-react"
 import { recordPaymentReceipt } from "@/app/actions/payments"
 import { toast } from "sonner"
+import { ReceiptVoucherDialog } from "@/components/documents/receipt-voucher-dialog"
 
 const formSchema = z.object({
   invoiceId: z.string().min(1, "Invoice is required"),
@@ -97,17 +98,22 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
     }
   }, [selectedPaymentMode, accounts, form])
 
+  const [createdReceiptId, setCreatedReceiptId] = React.useState<string | null>(null)
+  const [voucherDialogOpen, setVoucherDialogOpen] = React.useState(false)
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setIsSubmitting(true)
-      await recordPaymentReceipt({
+      const receipt = await recordPaymentReceipt({
         ...values,
         date: new Date(values.date),
         dueDate: values.paymentMode === "CHEQUE" && values.dueDate ? new Date(values.dueDate) : undefined
       })
-      toast.success("Payment recorded successfully")
+      toast.success(`Payment recorded successfully (${receipt.receiptNumber})`)
+      setCreatedReceiptId(receipt.id)
       setOpen(false)
       form.reset()
+      setVoucherDialogOpen(true)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to record payment")
     } finally {
@@ -116,7 +122,8 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
           <Button className="bg-[#17686F] hover:bg-[#125358] text-white rounded-xl shadow-lg shadow-[#17686F]/20 font-black uppercase tracking-widest text-[11px] h-12 px-6">
@@ -330,5 +337,14 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
         </Form>
       </DialogContent>
     </Dialog>
+    {createdReceiptId && (
+      <ReceiptVoucherDialog
+        receiptId={createdReceiptId}
+        open={voucherDialogOpen}
+        onOpenChange={setVoucherDialogOpen}
+      />
+    )}
+  </>
   )
 }
+

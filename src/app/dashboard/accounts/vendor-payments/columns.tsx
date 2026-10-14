@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { ExternalLink, ChevronDown, ChevronUp } from "lucide-react"
 import { useState } from "react"
+import { PaymentVoucherDialog } from "@/components/documents/payment-voucher-dialog"
 
 type JournalLine = { id: string; debit: number; credit: number; account: { name: string; accountNumber: string } | null }
 
@@ -80,7 +81,14 @@ export const columns: ColumnDef<VendorPaymentRow>[] = [
     accessorKey: "paymentNumber",
     header: "Payment #",
     cell: ({ row }) => (
-      <div className="font-mono text-[#17686F] font-bold">{row.getValue("paymentNumber")}</div>
+      <PaymentVoucherDialog
+        paymentId={row.original.id}
+        trigger={
+          <button className="font-mono text-blue-700 font-bold hover:underline text-left cursor-pointer transition-colors">
+            {row.getValue("paymentNumber")}
+          </button>
+        }
+      />
     ),
   },
   {
@@ -152,4 +160,14 @@ export const columns: ColumnDef<VendorPaymentRow>[] = [
       )
     },
   },
+  {
+    id: "actions",
+    header: () => <div className="text-right">Action</div>,
+    cell: ({ row }) => (
+      <div className="flex justify-end">
+        <PaymentVoucherDialog paymentId={row.original.id} />
+      </div>
+    ),
+  },
 ]
+

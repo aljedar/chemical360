@@ -6,6 +6,7 @@ import { Badge } from "@/components/ui/badge"
 import Link from "next/link"
 import { ExternalLink, ChevronDown, ChevronUp } from "lucide-react"
 import { useState } from "react"
+import { ReceiptVoucherDialog } from "@/components/documents/receipt-voucher-dialog"
 
 export type PaymentReceiptRow = {
   id: string
@@ -84,9 +85,14 @@ export const columns: ColumnDef<PaymentReceiptRow>[] = [
     accessorKey: "receiptNumber",
     header: "Receipt #",
     cell: ({ row }) => (
-      <div className="font-mono text-[#17686F] font-bold">
-        {row.getValue("receiptNumber")}
-      </div>
+      <ReceiptVoucherDialog
+        receiptId={row.original.id}
+        trigger={
+          <button className="font-mono text-[#17686F] font-bold hover:underline text-left cursor-pointer transition-colors">
+            {row.getValue("receiptNumber")}
+          </button>
+        }
+      />
     ),
   },
   {
@@ -161,4 +167,14 @@ export const columns: ColumnDef<PaymentReceiptRow>[] = [
       )
     },
   },
+  {
+    id: "actions",
+    header: () => <div className="text-right">Action</div>,
+    cell: ({ row }) => (
+      <div className="flex justify-end">
+        <ReceiptVoucherDialog receiptId={row.original.id} />
+      </div>
+    ),
+  },
 ]
+

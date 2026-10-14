@@ -32,6 +32,7 @@ import {
 import { Receipt, Calendar, CreditCard, FileText, Hash, Banknote } from "lucide-react"
 import { recordVendorPayment } from "@/app/actions/vendor"
 import { toast } from "sonner"
+import { PaymentVoucherDialog } from "@/components/documents/payment-voucher-dialog"
 
 const formSchema = z.object({
   billId: z.string().min(1, "Bill is required"),
@@ -83,17 +84,22 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
     }
   }, [selectedBillId, unpaidBills, form])
 
+  const [createdPaymentId, setCreatedPaymentId] = React.useState<string | null>(null)
+  const [voucherDialogOpen, setVoucherDialogOpen] = React.useState(false)
+
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setIsSubmitting(true)
-      await recordVendorPayment({
+      const res = await recordVendorPayment({
         ...values,
         date: new Date(values.date),
         dueDate: values.paymentMode === "CHEQUE" && values.dueDate ? new Date(values.dueDate) : undefined
       })
-      toast.success("Payment recorded successfully")
+      toast.success(`Payment recorded successfully (${res.payment.paymentNumber})`)
+      setCreatedPaymentId(res.payment.id)
       setOpen(false)
       form.reset()
+      setVoucherDialogOpen(true)
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Failed to record payment")
     } finally {
@@ -102,7 +108,8 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
   }
 
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
+    <>
+      <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>
         {trigger || (
           <Button className="bg-[#17686F] hover:bg-[#125358] text-white rounded-xl shadow-lg shadow-[#17686F]/20 font-black uppercase tracking-widest text-[11px] h-12 px-6">
@@ -316,5 +323,14 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
         </Form>
       </DialogContent>
     </Dialog>
+    {createdPaymentId && (
+      <PaymentVoucherDialog
+        paymentId={createdPaymentId}
+        open={voucherDialogOpen}
+        onOpenChange={setVoucherDialogOpen}
+      />
+    )}
+  </>
   )
 }
+

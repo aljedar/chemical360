@@ -122,6 +122,35 @@ export async function getVendorPayments() {
   });
 }
 
+export async function getVendorPaymentById(id: string) {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+  return await prisma.vendorPayment.findUnique({
+    where: { id },
+    include: {
+      bill: {
+        include: {
+          supplier: true,
+          items: true,
+          purchaseOrder: true,
+        }
+      },
+      account: {
+        select: { id: true, name: true, accountNumber: true, subType: true }
+      },
+      journalEntry: {
+        include: {
+          lines: {
+            include: {
+              account: { select: { id: true, name: true, accountNumber: true } }
+            }
+          }
+        }
+      }
+    }
+  });
+}
+
 export async function recordVendorPayment(data: {
   billId: string;
   amount: number;
