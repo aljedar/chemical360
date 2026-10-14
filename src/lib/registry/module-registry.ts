@@ -115,15 +115,6 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     section: "Sales",
     status: "ACTIVE"
   },
-  {
-    id: "finance.payments.received",
-    name: "Payments Received",
-    href: "/dashboard/accounts/payments-received",
-    icon: Landmark,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Sales",
-    status: "ACTIVE"
-  },
 
   // 3. Engineering & Production
   {
@@ -169,15 +160,6 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Bills",
     href: "/dashboard/accounts/vendor-bills",
     icon: FileText,
-    roles: ["ADMIN", "FINANCE"],
-    section: "Supply Chain & Stock",
-    status: "ACTIVE"
-  },
-  {
-    id: "finance.vendor.payments",
-    name: "Payments Made",
-    href: "/dashboard/accounts/vendor-payments",
-    icon: Receipt,
     roles: ["ADMIN", "FINANCE"],
     section: "Supply Chain & Stock",
     status: "ACTIVE"
