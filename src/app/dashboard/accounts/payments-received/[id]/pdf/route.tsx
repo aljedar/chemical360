@@ -2,10 +2,9 @@ export const dynamic = "force-dynamic"
 export const maxDuration = 60
 
 import { NextResponse } from "next/server"
-import puppeteer from "puppeteer-core"
-import chromium from "@sparticuz/chromium-min"
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
+import { generatePdfFromUrl } from "@/lib/pdf/get-browser"
 
 export async function GET(
   req: Request,
@@ -33,50 +32,15 @@ export async function GET(
       })
     }
 
-    const isLocal = process.env.NODE_ENV === "development" || !process.env.VERCEL
-
-    const options = isLocal
-      ? {
-          args: [],
-          executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
-          headless: true as const,
-        }
-      : {
-          args: chromium.args,
-          executablePath: await chromium.executablePath(
-            "https://github.com/Sparticuz/chromium/releases/download/v132.0.0/chromium-v132.0.0-pack.tar"
-          ),
-          headless: true,
-        }
-
-    const browser = await puppeteer.launch(options)
-    const page = await browser.newPage()
-
     const cookieHeader = req.headers.get("cookie") || ""
-    if (cookieHeader) {
-      await page.setExtraHTTPHeaders({ cookie: cookieHeader })
-    }
-
     const protocol = req.headers.get("x-forwarded-proto") || "http"
     const host = req.headers.get("x-forwarded-host") || req.headers.get("host")
     const origin = `${protocol}://${host}`
 
-    await page.goto(`${origin}/print/receipts/${params.id}`, {
-      waitUntil: "networkidle0",
-    })
-
-    const buffer = await page.pdf({
-      format: "A4",
-      printBackground: true,
-      margin: {
-        top: "0px",
-        bottom: "0px",
-        left: "0px",
-        right: "0px",
-      },
-    })
-
-    await browser.close()
+    const buffer = await generatePdfFromUrl(
+      `${origin}/print/receipts/${params.id}`,
+      cookieHeader
+    )
 
     const fileName = `ReceiptVoucher-${receipt.receiptNumber}.pdf`
 
@@ -102,3 +66,4 @@ export async function GET(
     )
   }
 }
+

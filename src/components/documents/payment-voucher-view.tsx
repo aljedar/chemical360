@@ -123,7 +123,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
   const purposeOfPayment = payment.notes || "50 % upon delivery"
 
   return (
-    <div className="w-full max-w-[820px] mx-auto bg-white font-sans text-black print:max-w-none print:w-full print:m-0 print:p-0">
+    <div className="w-full max-w-[820px] mx-auto bg-white font-sans text-black print:max-w-none print:w-full print:m-0 print:p-0 print:[print-color-adjust:exact] print:[-webkit-print-color-adjust:exact]">
       {/* OUTER A4 BORDER CONTAINER */}
       <div className="border border-black bg-white p-5 sm:p-7 flex flex-col justify-between min-h-[1050px] shadow-xl print:shadow-none print:border-0 print:p-4">
         {/* TOP SECTION: BRANDED HEADER & TITLE */}
@@ -149,10 +149,10 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
               <table className="w-full border-collapse border border-black text-[10.5px]">
                 <tbody>
                   <tr>
-                    <td className="w-1/3 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black">
+                    <td className="w-1/3 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black">
                       Company Name
                     </td>
-                    <td className="w-2/3 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black truncate">
+                    <td className="w-2/3 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black truncate">
                       {vendor.name}
                     </td>
                   </tr>
@@ -197,10 +197,10 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
               <table className="w-full border-collapse border border-black text-[10.5px]">
                 <tbody>
                   <tr>
-                    <td className="w-1/2 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black">
+                    <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black">
                       Payment Voucher N°
                     </td>
-                    <td className="w-1/2 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black font-mono tracking-wider">
+                    <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black font-mono tracking-wider">
                       {payment.paymentNumber}
                     </td>
                   </tr>
@@ -232,25 +232,25 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                 <tr>
                   <th
                     colSpan={5}
-                    className="bg-[#083236] text-white font-bold text-center py-1.5 border border-black tracking-wider text-[11px]"
+                    className="bg-[#0a2d2c] text-white font-bold text-center py-1.5 border border-black tracking-wider text-[11px]"
                   >
                     Payment Details
                   </th>
                 </tr>
-                <tr className="bg-[#083236] text-white text-[10px]">
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[18%]">
+                <tr className="bg-[#1c6665] text-white text-[10px]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[18%]">
                     Payment Mode
                   </th>
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[22%]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[22%]">
                     Payment Reference N°
                   </th>
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[24%]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[24%]">
                     Bank Name
                   </th>
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[20%]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[20%]">
                     Sum Paid (AED)
                   </th>
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[16%]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[16%]">
                     Date
                   </th>
                 </tr>
@@ -278,22 +278,22 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                 <tr>
                   <th
                     colSpan={5}
-                    className="bg-[#083236] text-white font-bold text-center py-1.5 border border-black tracking-wider text-[11px]"
+                    className="bg-[#0a2d2c] text-white font-bold text-center py-1.5 border border-black tracking-wider text-[11px]"
                   >
                     Purpose
                   </th>
                 </tr>
-                <tr className="bg-[#083236] text-white text-[10px]">
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[22%]">
+                <tr className="bg-[#1c6665] text-white text-[10px]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[22%]">
                     Against Document Type
                   </th>
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[26%]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[26%]">
                     Document Reference N°
                   </th>
-                  <th colSpan={2} className="py-1 px-1 border border-black text-center font-semibold">
+                  <th colSpan={2} className="py-1 px-1 border border-black text-center font-bold">
                     Purpose of Payment
                   </th>
-                  <th className="py-1 px-1 border border-black text-center font-semibold w-[22%]">
+                  <th className="py-1 px-1 border border-black text-center font-bold w-[22%]">
                     Outstanding Amount (AED)
                   </th>
                 </tr>
@@ -332,15 +332,15 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
 
         {/* BOTTOM SECTION: SIGNATURES & BRANDED FOOTER */}
         <div>
-          {/* SIGNATURES TABLE WITH JSF OFFICIAL SEAL */}
+          {/* SIGNATURES TABLE WITH JSF OFFICIAL SEAL OVERLAPPING 'APPROVED BY' */}
           <div className="mb-4">
             <table className="w-full border-collapse border border-black text-[11px]">
               <thead>
-                <tr className="bg-[#083236] text-white">
+                <tr className="bg-[#0a2d2c] text-white">
                   <th className="w-1/2 p-1.5 border border-black text-center font-bold">
                     Prepared By
                   </th>
-                  <th className="w-1/2 p-1.5 border border-black text-center font-bold">
+                  <th className="w-1/2 p-1.5 border border-black text-center font-bold relative">
                     Approved by
                   </th>
                 </tr>
@@ -350,12 +350,14 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                   <td className="p-2 border border-black text-center align-bottom text-[10px] text-slate-500 pb-2">
                     Accounts Department
                   </td>
-                  <td className="p-2 border border-black relative text-center align-middle">
-                    <img
-                      src="/jsf-seal.png"
-                      alt="Jedar Steel Factory Seal"
-                      className="h-24 w-24 object-contain mx-auto pointer-events-none"
-                    />
+                  <td className="p-2 border border-black relative text-center align-middle overflow-visible">
+                    <div className="relative w-full h-full flex items-center justify-center">
+                      <img
+                        src="/jsf-seal.png"
+                        alt="Jedar Steel Factory Seal"
+                        className="absolute -top-7 h-28 w-28 object-contain pointer-events-none z-10"
+                      />
+                    </div>
                   </td>
                 </tr>
               </tbody>
