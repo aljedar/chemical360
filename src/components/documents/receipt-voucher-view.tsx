@@ -2,7 +2,6 @@
 
 import React from "react"
 import { Printer, Download } from "lucide-react"
-import { numberToWords } from "@/lib/utils/number-to-words"
 import { formatDate } from "@/lib/utils"
 
 export interface ReceiptVoucherData {
@@ -18,26 +17,20 @@ export interface ReceiptVoucherData {
   invoice?: {
     id: string
     invoiceNumber: string
+    type?: string | null
+    revision?: number | null
     date?: Date | string
     amount: number
     amountPaid: number
+    remarks?: string | null
     clientName?: string | null
     clientTrn?: string | null
     clientAddress?: string | null
     clientEmail?: string | null
     clientPhone?: string | null
     jobOrder?: {
-      quotation?: {
-        enquiry?: {
-          client?: {
-            name?: string | null
-            trn?: string | null
-            address?: string | null
-            email?: string | null
-            phone?: string | null
-          } | null
-        } | null
-      } | null
+      clientPurchaseOrder?: string | null
+      jobOrderNumber?: string | null
     } | null
     quotation?: {
       enquiry?: {
@@ -77,339 +70,326 @@ interface ReceiptVoucherViewProps {
   hideActions?: boolean
 }
 
+function formatPaymentMode(mode: string): string {
+  if (!mode) return "Cheque"
+  const upper = mode.toUpperCase()
+  if (upper === "BANK_TRANSFER") return "Bank Transfer"
+  if (upper === "CHEQUE") return "Cheque"
+  if (upper === "CASH") return "Cash"
+  if (upper === "PDC") return "PDC"
+  if (upper === "ONLINE") return "Online"
+  return mode.replace(/_/g, " ")
+}
+
 export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVoucherViewProps) {
+  const invoice = receipt.invoice
+
   const client = {
     name:
-      receipt.invoice?.clientName ||
-      receipt.invoice?.jobOrder?.quotation?.enquiry?.client?.name ||
-      receipt.invoice?.quotation?.enquiry?.client?.name ||
-      "Valued Customer",
+      invoice?.clientName ||
+      invoice?.quotation?.enquiry?.client?.name ||
+      "Total Solution Industries LLC",
     trn:
-      receipt.invoice?.clientTrn ||
-      receipt.invoice?.jobOrder?.quotation?.enquiry?.client?.trn ||
-      receipt.invoice?.quotation?.enquiry?.client?.trn ||
+      invoice?.clientTrn ||
+      invoice?.quotation?.enquiry?.client?.trn ||
       "—",
     address:
-      receipt.invoice?.clientAddress ||
-      receipt.invoice?.jobOrder?.quotation?.enquiry?.client?.address ||
-      receipt.invoice?.quotation?.enquiry?.client?.address ||
+      invoice?.clientAddress ||
+      invoice?.quotation?.enquiry?.client?.address ||
       "—",
     email:
-      receipt.invoice?.clientEmail ||
-      receipt.invoice?.jobOrder?.quotation?.enquiry?.client?.email ||
-      receipt.invoice?.quotation?.enquiry?.client?.email ||
+      invoice?.clientEmail ||
+      invoice?.quotation?.enquiry?.client?.email ||
       "—",
     phone:
-      receipt.invoice?.clientPhone ||
-      receipt.invoice?.jobOrder?.quotation?.enquiry?.client?.phone ||
-      receipt.invoice?.quotation?.enquiry?.client?.phone ||
+      invoice?.clientPhone ||
+      invoice?.quotation?.enquiry?.client?.phone ||
       "—",
   }
 
   const amount = Number(receipt.amount) || 0
-  const words = numberToWords(amount)
-  const amountInWords = words.endsWith("Only") ? words : `${words} Only`
+  const amountFormatted = amount.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
 
-  const prevPaid = receipt.invoice
-    ? Math.max(0, (receipt.invoice.amountPaid || 0) - amount)
-    : 0
-  const invoiceTotal = receipt.invoice?.amount || 0
-  const balanceDue = receipt.invoice
-    ? Math.max(0, invoiceTotal - (receipt.invoice.amountPaid || 0))
-    : 0
+  // Document reference, e.g. JSF-TINV-25-03.REV0
+  const documentType = invoice?.type === "PROFORMA" ? "Proforma Invoice" : "Tax Invoice"
+  const documentRef = invoice
+    ? `${invoice.invoiceNumber}${invoice.revision !== undefined && invoice.revision !== null ? `.REV${invoice.revision}` : ""}`
+    : "—"
+
+  // Outstanding amount calculation
+  const totalInv = invoice?.amount || 0
+  const currentPaid = invoice?.amountPaid || 0
+  const outstanding = Math.max(0, totalInv - currentPaid)
+  const outstandingFormatted = outstanding.toLocaleString("en-US", {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+
+  // LPO number
+  const lpoNumber = invoice?.jobOrder?.clientPurchaseOrder || "—"
+
+  // Bank name
+  const bankName =
+    receipt.account?.name ||
+    (receipt.notes && receipt.notes.toLowerCase().includes("bank") ? receipt.notes : "RAK BANK AJMAN")
+
+  // Purpose of payment
+  const purposeOfPayment = receipt.notes || invoice?.remarks || "100 % upon delivery"
 
   return (
-    <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-900 overflow-hidden print:shadow-none print:border-0 print:p-0 print:m-0 print:rounded-none">
-      {/* BRANDED HEADER BANNER */}
-      <div className="w-full">
-        <img
-          src="/tax-header.png"
-          alt="Jedar Steel Factory Header"
-          className="w-full h-auto object-cover"
-        />
-      </div>
-
-      <div className="px-10 pt-4 pb-8 space-y-6">
-        {/* DOCUMENT TITLE & BADGE */}
-        <div className="flex items-center justify-between border-b-2 border-[#17686F] pb-3">
-          <div>
-            <h1 className="text-2xl font-black tracking-wider uppercase text-[#07292A]">
-              RECEIPT VOUCHER
-            </h1>
-            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">
-              Official Customer Receipt // ARC Finance
-            </p>
+    <div className="w-full max-w-[820px] mx-auto bg-white font-sans text-black print:max-w-none print:w-full print:m-0 print:p-0">
+      {/* OUTER A4 BORDER CONTAINER */}
+      <div className="border border-black bg-white p-5 sm:p-7 flex flex-col justify-between min-h-[1050px] shadow-xl print:shadow-none print:border-0 print:p-4">
+        {/* TOP SECTION: BRANDED HEADER & TITLE */}
+        <div>
+          {/* HEADER IMAGE */}
+          <div className="w-full mb-3">
+            <img
+              src="/recipt-header.png"
+              alt="JSF Header"
+              className="w-full h-auto object-contain block"
+            />
           </div>
-          <div className="text-right">
-            <span className="font-mono text-xl font-black text-[#17686F]">
-              {receipt.receiptNumber}
-            </span>
-            <div className="text-[11px] font-bold text-slate-500">
-              Date: <span className="text-slate-800">{formatDate(receipt.date)}</span>
-            </div>
-          </div>
-        </div>
 
-        {/* METADATA TABLES */}
-        <div className="grid grid-cols-2 gap-4">
-          {/* LEFT TABLE: RECEIVED FROM */}
-          <table className="w-full border-collapse border border-black text-[11px]">
-            <tbody>
-              <tr>
-                <td className="w-1/3 bg-[#17686F] text-white font-bold text-center p-1.5 border border-black">
-                  Received From
-                </td>
-                <td className="w-2/3 bg-[#17686F] text-white font-black text-center p-1.5 border border-black truncate">
-                  {client.name}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  TRN N°
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black font-mono">
-                  {client.trn}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  Address
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black text-[10px] leading-tight">
-                  {client.address}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  E-mail
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black truncate">
-                  {client.email}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  Phone
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black">
-                  {client.phone}
-                </td>
-              </tr>
-            </tbody>
-          </table>
+          {/* DOCUMENT TITLE */}
+          <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center my-4 font-sans">
+            RECEIPT VOUCHER
+          </h1>
 
-          {/* RIGHT TABLE: PAYMENT DETAILS */}
-          <table className="w-full border-collapse border border-black text-[11px]">
-            <tbody>
-              <tr>
-                <td className="w-1/3 bg-[#07292A] text-white font-bold text-center p-1.5 border border-black">
-                  Payment Mode
-                </td>
-                <td className="w-2/3 bg-[#07292A] text-emerald-300 font-black text-center p-1.5 border border-black uppercase tracking-wider">
-                  {receipt.paymentMode.replace(/_/g, " ")}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  Reference / Cheque #
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black font-mono font-bold">
-                  {receipt.reference || "—"}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  Cheque Due Date
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black font-mono">
-                  {receipt.dueDate ? formatDate(receipt.dueDate) : "—"}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  Deposit Account
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black font-semibold truncate">
-                  {receipt.account?.name || "Cash / Bank"}
-                  {receipt.account?.accountNumber ? ` (${receipt.account.accountNumber})` : ""}
-                </td>
-              </tr>
-              <tr>
-                <td className="bg-white text-black font-bold text-center p-1 border border-black">
-                  Cheque Status
-                </td>
-                <td className="bg-white text-black text-center p-1 border border-black font-semibold uppercase text-[10px]">
-                  {receipt.chequeStatus || "COMPLETED"}
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        {/* AMOUNT HIGHLIGHT BANNER */}
-        <div className="bg-slate-50 border-2 border-[#17686F] rounded-2xl p-4 shadow-inner">
-          <div className="flex items-center justify-between border-b border-slate-200 pb-2 mb-2">
-            <span className="text-[11px] font-black uppercase tracking-widest text-[#17686F]">
-              Total Amount Received
-            </span>
-            <span className="font-mono text-2xl font-black text-[#07292A]">
-              AED {amount.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
-            </span>
-          </div>
-          <div className="text-[12px] font-bold text-slate-700 italic">
-            <span className="font-semibold text-slate-400 not-italic mr-2 text-[10px] uppercase tracking-wider">
-              Amount in words:
-            </span>
-            {amountInWords}
-          </div>
-        </div>
-
-        {/* INVOICE SETTLEMENT ALLOCATION TABLE */}
-        {receipt.invoice ? (
-          <div>
-            <h3 className="text-[11px] font-black uppercase tracking-wider text-[#17686F] mb-2">
-              Invoice Settlement Details
-            </h3>
-            <table className="w-full border-collapse border border-black text-[11px]">
-              <thead>
-                <tr className="bg-[#17686F] text-white">
-                  <th className="p-1.5 border border-black text-center font-bold">Invoice #</th>
-                  <th className="p-1.5 border border-black text-center font-bold">Invoice Date</th>
-                  <th className="p-1.5 border border-black text-right font-bold">Total Invoice (AED)</th>
-                  <th className="p-1.5 border border-black text-right font-bold">Previously Paid</th>
-                  <th className="p-1.5 border border-black text-right font-bold bg-[#07292A] text-emerald-300">
-                    Received in This Voucher
-                  </th>
-                  <th className="p-1.5 border border-black text-right font-bold">Remaining Balance</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="bg-white">
-                  <td className="p-2 border border-black text-center font-mono font-bold text-[#17686F]">
-                    {receipt.invoice.invoiceNumber}
-                  </td>
-                  <td className="p-2 border border-black text-center font-mono">
-                    {receipt.invoice.date ? formatDate(receipt.invoice.date) : "—"}
-                  </td>
-                  <td className="p-2 border border-black text-right font-mono font-bold">
-                    {invoiceTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="p-2 border border-black text-right font-mono text-slate-600">
-                    {prevPaid.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="p-2 border border-black text-right font-mono font-black text-emerald-700 bg-emerald-50/50">
-                    {amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="p-2 border border-black text-right font-mono font-bold text-slate-700">
-                    {balanceDue.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                  </td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-        ) : null}
-
-        {/* LEDGER SPLITUP BREAKDOWN (IF AVAILABLE) */}
-        {receipt.journalEntry?.lines && receipt.journalEntry.lines.length > 0 && (
-          <div>
-            <h3 className="text-[10px] font-black uppercase tracking-wider text-slate-500 mb-1">
-              Double-Entry Accounting Reference ({receipt.journalEntry.id ? `JN-${receipt.journalEntry.id.slice(0, 8)}` : "POSTED"})
-            </h3>
-            <table className="w-full border-collapse border border-slate-200 text-[10px] text-slate-600">
-              <thead>
-                <tr className="bg-slate-100 font-bold">
-                  <th className="p-1 border border-slate-200 text-left">Account</th>
-                  <th className="p-1 border border-slate-200 text-right w-24">Debit (AED)</th>
-                  <th className="p-1 border border-slate-200 text-right w-24">Credit (AED)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {receipt.journalEntry.lines.map((l, idx) => (
-                  <tr key={l.id || idx}>
-                    <td className="p-1 border border-slate-200 truncate font-medium">
-                      {l.account?.name || "Ledger Account"}
-                      {l.account?.accountNumber ? ` (${l.account.accountNumber})` : ""}
+          {/* METADATA TABLES (TWO TABLES SIDE BY SIDE) */}
+          <div className="flex flex-row justify-between items-start gap-4 mb-6">
+            {/* LEFT TABLE: CUSTOMER DETAILS */}
+            <div className="w-[52%]">
+              <table className="w-full border-collapse border border-black text-[10.5px]">
+                <tbody>
+                  <tr>
+                    <td className="w-1/3 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black">
+                      Company Name
                     </td>
-                    <td className="p-1 border border-slate-200 text-right font-mono font-semibold text-sky-700">
-                      {l.debit > 0 ? l.debit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "—"}
-                    </td>
-                    <td className="p-1 border border-slate-200 text-right font-mono font-semibold text-emerald-700">
-                      {l.credit > 0 ? l.credit.toLocaleString(undefined, { minimumFractionDigits: 2 }) : "—"}
+                    <td className="w-2/3 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black truncate">
+                      {client.name}
                     </td>
                   </tr>
-                ))}
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
+                      TRN N°
+                    </td>
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                      {client.trn}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black align-middle">
+                      Address
+                    </td>
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black text-[9.5px] leading-tight">
+                      {client.address}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
+                      E-mail
+                    </td>
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black truncate">
+                      {client.email}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
+                      Phone Number
+                    </td>
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black">
+                      {client.phone}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            {/* RIGHT TABLE: VOUCHER INFO */}
+            <div className="w-[45%]">
+              <table className="w-full border-collapse border border-black text-[10.5px]">
+                <tbody>
+                  <tr>
+                    <td className="w-1/2 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black">
+                      Receipt Voucher N°
+                    </td>
+                    <td className="w-1/2 bg-[#083236] text-white font-bold text-center px-2 py-1 border border-black font-mono tracking-wider">
+                      {receipt.receiptNumber}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
+                      Date of Issue
+                    </td>
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                      {formatDate(receipt.date)}
+                    </td>
+                  </tr>
+                  <tr>
+                    <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
+                      LPO N°
+                    </td>
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                      {lpoNumber}
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          {/* MAIN PAYMENT DETAILS & PURPOSE STACKED TABLE */}
+          <div className="mb-6">
+            <table className="w-full border-collapse border border-black text-[10.5px]">
+              <thead>
+                <tr>
+                  <th
+                    colSpan={5}
+                    className="bg-[#083236] text-white font-bold text-center py-1.5 border border-black tracking-wider text-[11px]"
+                  >
+                    Payment Details
+                  </th>
+                </tr>
+                <tr className="bg-[#083236] text-white text-[10px]">
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[18%]">
+                    Payment Mode
+                  </th>
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[22%]">
+                    Payment Reference N°
+                  </th>
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[24%]">
+                    Bank Name
+                  </th>
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[20%]">
+                    Sum Received (AED)
+                  </th>
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[16%]">
+                    Date
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white text-center">
+                  <td className="p-2 border border-black font-medium">
+                    {formatPaymentMode(receipt.paymentMode)}
+                  </td>
+                  <td className="p-2 border border-black font-mono font-bold">
+                    {receipt.reference || "—"}
+                  </td>
+                  <td className="p-2 border border-black font-medium uppercase truncate" title={bankName}>
+                    {bankName}
+                  </td>
+                  <td className="p-2 border border-black font-mono font-bold text-[11px]">
+                    {amountFormatted}
+                  </td>
+                  <td className="p-2 border border-black font-mono">
+                    {formatDate(receipt.dueDate || receipt.date)}
+                  </td>
+                </tr>
+
+                {/* PURPOSE SECTION */}
+                <tr>
+                  <th
+                    colSpan={5}
+                    className="bg-[#083236] text-white font-bold text-center py-1.5 border border-black tracking-wider text-[11px]"
+                  >
+                    Purpose
+                  </th>
+                </tr>
+                <tr className="bg-[#083236] text-white text-[10px]">
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[22%]">
+                    Against Document Type
+                  </th>
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[26%]">
+                    Document Reference N°
+                  </th>
+                  <th colSpan={2} className="py-1 px-1 border border-black text-center font-semibold">
+                    Purpose of Payment
+                  </th>
+                  <th className="py-1 px-1 border border-black text-center font-semibold w-[22%]">
+                    Outstanding Amount (AED)
+                  </th>
+                </tr>
+                <tr className="bg-white text-center">
+                  <td className="p-2 border border-black font-medium">
+                    {documentType}
+                  </td>
+                  <td className="p-2 border border-black font-mono font-bold">
+                    {documentRef}
+                  </td>
+                  <td colSpan={2} className="p-2 border border-black font-medium">
+                    {purposeOfPayment}
+                  </td>
+                  <td className="p-2 border border-black font-mono font-bold">
+                    {outstandingFormatted}
+                  </td>
+                </tr>
               </tbody>
             </table>
           </div>
-        )}
 
-        {/* REMARKS */}
-        {receipt.notes && (
-          <div className="border border-black p-3 bg-white text-[11px]">
-            <span className="font-bold text-slate-500 uppercase tracking-widest text-[9px] block mb-1">
-              Remarks / Notes:
-            </span>
-            <p className="italic text-slate-800 whitespace-pre-wrap">{receipt.notes}</p>
-          </div>
-        )}
-
-        {/* SIGNATURES WITH OFFICIAL COMPANY SEAL */}
-        <div className="mt-8 mb-2">
-          <div className="grid grid-cols-3 border border-black text-[10px] bg-white relative">
-            {/* Center Seal */}
-            <img
-              src="/jsf-seal.png"
-              alt="Company Seal"
-              className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 h-40 w-40 object-contain pointer-events-none z-20 contrast-[1.4] brightness-[0.7] saturate-[1.4] opacity-80"
-            />
-
-            {/* Prepared By */}
-            <div className="border-r border-black flex flex-col">
-              <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-                Prepared By
-              </div>
-              <div className="p-3 h-20 flex flex-col justify-end items-center relative z-10">
-                <span className="text-[9px] font-bold text-slate-700">Accounts Department</span>
-                <span className="text-[8px] text-slate-400">Jedar Steel Factory</span>
-              </div>
+          {/* REMARKS SECTION */}
+          <div className="space-y-1.5 mb-6">
+            <div className="flex items-center gap-1.5 text-xs font-bold text-black">
+              <span className="inline-block w-2.5 h-2.5 rounded-full border border-black" />
+              <span>Remarks:</span>
             </div>
-
-            {/* Verified & Approved */}
-            <div className="border-r border-black flex flex-col">
-              <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-                Finance / Manager Approval
-              </div>
-              <div className="p-3 h-20 flex flex-col justify-end items-center relative z-10">
-                <span className="text-[9px] font-bold text-slate-700">Authorized Signatory</span>
-                <span className="text-[8px] text-slate-400">ARC Finance Control</span>
-              </div>
-            </div>
-
-            {/* Received By (Customer) */}
-            <div className="flex flex-col">
-              <div className="bg-[#07292A] text-white text-[9px] font-bold text-center py-1 border-b border-black">
-                Customer Signature & Stamp
-              </div>
-              <div className="p-3 h-20 flex flex-col justify-end items-center relative z-10">
-                <span className="text-[8px] text-slate-400">Receiver's Acknowledgement</span>
-              </div>
+            <div className="border border-black p-3 min-h-[90px] bg-white text-xs italic text-black whitespace-pre-wrap">
+              {receipt.notes || ""}
             </div>
           </div>
         </div>
-      </div>
 
-      {/* BRANDED FOOTER BANNER */}
-      <div className="w-full border-t border-slate-200">
-        <img
-          src="/tax-footer.png"
-          alt="Jedar Steel Factory Footer"
-          className="w-full h-auto object-cover"
-        />
+        {/* BOTTOM SECTION: SIGNATURES & BRANDED FOOTER */}
+        <div>
+          {/* SIGNATURES TABLE WITH JSF OFFICIAL SEAL */}
+          <div className="mb-4">
+            <table className="w-full border-collapse border border-black text-[11px]">
+              <thead>
+                <tr className="bg-[#083236] text-white">
+                  <th className="w-1/2 p-1.5 border border-black text-center font-bold">
+                    Prepared By
+                  </th>
+                  <th className="w-1/2 p-1.5 border border-black text-center font-bold">
+                    Approved by
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr className="bg-white h-24">
+                  <td className="p-2 border border-black text-center align-bottom text-[10px] text-slate-500 pb-2">
+                    Accounts Department
+                  </td>
+                  <td className="p-2 border border-black relative text-center align-middle">
+                    <img
+                      src="/jsf-seal.png"
+                      alt="Jedar Steel Factory Seal"
+                      className="h-24 w-24 object-contain mx-auto pointer-events-none"
+                    />
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          {/* FOOTER IMAGE */}
+          <div className="w-full">
+            <img
+              src="/recipt-footer.png"
+              alt="JSF Footer"
+              className="w-full h-auto object-contain block"
+            />
+          </div>
+        </div>
       </div>
 
       {/* ACTION BAR (PRINT / DOWNLOAD) */}
       {!hideActions && (
-        <div className="p-6 flex justify-end gap-3 print:hidden bg-slate-50 border-t border-slate-100">
+        <div className="p-4 flex justify-end gap-3 print:hidden bg-slate-50 border-t border-slate-200 mt-2">
           <button
             onClick={() => window.print()}
             className="rounded-xl bg-slate-800 text-white font-black uppercase text-[10px] tracking-widest gap-2 h-11 px-6 flex items-center hover:bg-slate-700 shadow-md transition-all active:scale-95"

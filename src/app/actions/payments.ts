@@ -39,6 +39,9 @@ export async function getPaymentReceiptById(id: string) {
       invoice: {
         include: {
           items: true,
+          jobOrder: {
+            select: { clientPurchaseOrder: true, jobOrderNumber: true }
+          },
           quotation: {
             include: {
               enquiry: {
