@@ -29,10 +29,23 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Receipt, Calendar, CreditCard, FileText, Hash, Banknote } from "lucide-react"
+import { Receipt, Calendar, CreditCard, FileText, Hash, Banknote, Landmark, Building2 } from "lucide-react"
 import { recordPaymentReceipt } from "@/app/actions/payments"
 import { toast } from "sonner"
 import { ReceiptVoucherDialog } from "@/components/documents/receipt-voucher-dialog"
+import { SignatureSelector } from "@/components/signatures/signature-selector"
+
+const COMMON_UAE_BANKS = [
+  "Emirates NBD",
+  "ADCB",
+  "First Abu Dhabi Bank (FAB)",
+  "Dubai Islamic Bank (DIB)",
+  "Mashreq Bank",
+  "RAK BANK",
+  "Abu Dhabi Islamic Bank (ADIB)",
+  "Commercial Bank of Dubai (CBD)",
+  "Sharjah Islamic Bank"
+]
 
 const formSchema = z.object({
   invoiceId: z.string().min(1, "Invoice is required"),
@@ -40,9 +53,14 @@ const formSchema = z.object({
   amount: z.coerce.number().min(0.01, "Amount must be greater than 0"),
   date: z.string().min(1, "Date is required"),
   paymentMode: z.string().min(1, "Payment mode is required"),
+  bankName: z.string().optional(),
   reference: z.string().optional(),
   dueDate: z.string().optional(),
-  notes: z.string().optional()
+  notes: z.string().optional(),
+  preparedBy: z.string().optional(),
+  preparedBySignature: z.string().optional(),
+  approvedBy: z.string().optional(),
+  approvedBySignature: z.string().optional(),
 })
 
 interface RecordPaymentDialogProps {
@@ -67,9 +85,14 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
       amount: 0,
       date: new Date().toISOString().split('T')[0],
       paymentMode: "BANK_TRANSFER",
+      bankName: "",
       reference: "",
       dueDate: "",
-      notes: ""
+      notes: "",
+      preparedBy: "Accounts Department",
+      preparedBySignature: "",
+      approvedBy: "Raphael Constantine",
+      approvedBySignature: ""
     },
   })
 
@@ -132,8 +155,8 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[600px] p-0 overflow-hidden bg-white border-0 rounded-2xl shadow-2xl">
-        <div className="bg-[#1D3534] p-6 pb-8 text-white relative overflow-hidden">
+      <DialogContent className="sm:max-w-[660px] max-h-[92vh] flex flex-col p-0 overflow-hidden bg-white border-0 rounded-2xl shadow-2xl">
+        <div className="bg-[#1D3534] p-6 pb-6 text-white relative overflow-hidden flex-shrink-0">
           <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] mix-blend-overlay"></div>
           <DialogHeader className="relative z-10">
             <DialogTitle className="text-2xl font-black tracking-tight text-white flex items-center gap-2">
@@ -147,8 +170,8 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
         </div>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)}>
-            <div className="p-6 space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex flex-col flex-1 overflow-hidden">
+            <div className="p-6 space-y-6 overflow-y-auto max-h-[calc(92vh-190px)]">
               
               <div className="grid grid-cols-2 gap-4">
                 <FormField
@@ -235,40 +258,59 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                   )}
                 />
 
-                <FormField
-                  control={form.control}
-                  name="paymentMode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Payment Mode</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
-                        <FormControl>
-                          <SelectTrigger className="h-12 bg-slate-50 border-slate-200">
-                            <SelectValue placeholder="Select mode" />
-                          </SelectTrigger>
-                        </FormControl>
-                        <SelectContent>
-                          <SelectItem value="BANK_TRANSFER">Bank Transfer</SelectItem>
-                          <SelectItem value="CASH">Cash</SelectItem>
-                          <SelectItem value="CHEQUE">Cheque</SelectItem>
-                          <SelectItem value="CREDIT_CARD">Credit Card</SelectItem>
-                        </SelectContent>
-                      </Select>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
+                {/* PAYMENT MODE SELECTOR (VISUAL CARDS) */}
+                <div className="col-span-2 space-y-2">
+                  <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                    Payment Mode
+                  </FormLabel>
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    {[
+                      { id: "CHEQUE", label: "Cheque / PDC", icon: CreditCard },
+                      { id: "BANK_TRANSFER", label: "Bank Transfer", icon: Landmark },
+                      { id: "CASH", label: "Cash", icon: Banknote },
+                      { id: "CREDIT_CARD", label: "Credit Card", icon: CreditCard },
+                    ].map((mode) => {
+                      const isSelected = form.watch("paymentMode") === mode.id
+                      return (
+                        <button
+                          key={mode.id}
+                          type="button"
+                          onClick={() => form.setValue("paymentMode", mode.id)}
+                          className={`flex items-center justify-center gap-2 p-3 rounded-xl border text-xs font-bold transition-all ${
+                            isSelected
+                              ? "bg-[#17686F] text-white border-[#17686F] shadow-md shadow-[#17686F]/20 scale-[1.02]"
+                              : "bg-slate-50 border-slate-200 text-slate-700 hover:bg-slate-100"
+                          }`}
+                        >
+                          <mode.icon className="h-4 w-4" />
+                          <span>{mode.label}</span>
+                        </button>
+                      )
+                    })}
+                  </div>
+                </div>
 
+                {/* REFERENCE # */}
                 <FormField
                   control={form.control}
                   name="reference"
                   render={({ field }) => (
-                    <FormItem>
-                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Reference #</FormLabel>
+                    <FormItem className={form.watch("paymentMode") === "CHEQUE" ? "col-span-1" : "col-span-2"}>
+                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                        {form.watch("paymentMode") === "CHEQUE"
+                          ? "Cheque Number"
+                          : form.watch("paymentMode") === "BANK_TRANSFER"
+                          ? "Transfer / Transaction ID"
+                          : "Reference #"}
+                      </FormLabel>
                       <FormControl>
                         <div className="relative">
                           <Hash className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <Input placeholder="Txn ID or Cheque #" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
+                          <Input
+                            placeholder={form.watch("paymentMode") === "CHEQUE" ? "e.g. 001332" : "Txn / Reference #"}
+                            className="pl-9 h-12 bg-slate-50 border-slate-200 font-mono font-medium"
+                            {...field}
+                          />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -276,13 +318,16 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                   )}
                 />
 
+                {/* CHEQUE DUE DATE (IF CHEQUE) */}
                 {form.watch("paymentMode") === "CHEQUE" && (
                   <FormField
                     control={form.control}
                     name="dueDate"
                     render={({ field }) => (
-                      <FormItem className="col-span-2">
-                        <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Cheque Due Date</FormLabel>
+                      <FormItem className="col-span-1">
+                        <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                          Cheque Due Date
+                        </FormLabel>
                         <FormControl>
                           <div className="relative">
                             <Calendar className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
@@ -295,22 +340,127 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                   />
                 )}
 
+                {/* CLIENT / DRAWEE BANK NAME (FOR CHEQUE AND BANK TRANSFER) */}
+                {(form.watch("paymentMode") === "CHEQUE" || form.watch("paymentMode") === "BANK_TRANSFER") && (
+                  <FormField
+                    control={form.control}
+                    name="bankName"
+                    render={({ field }) => (
+                      <FormItem className="col-span-2">
+                        <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500 flex items-center justify-between">
+                          <span>Client's Bank Name (Drawee / Originating Bank)</span>
+                          <span className="text-[10px] text-slate-400 font-normal lowercase">customer's issuing bank</span>
+                        </FormLabel>
+                        <FormControl>
+                          <div className="space-y-2">
+                            <div className="relative">
+                              <Building2 className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                              <Input
+                                placeholder="Type client's bank (e.g. Emirates NBD, ADCB, DIB...)"
+                                className="pl-9 h-12 bg-slate-50 border-slate-200 font-medium"
+                                {...field}
+                              />
+                            </div>
+                            <div className="flex flex-wrap gap-1.5 pt-0.5">
+                              {COMMON_UAE_BANKS.map((b) => (
+                                <button
+                                  key={b}
+                                  type="button"
+                                  onClick={() => form.setValue("bankName", b)}
+                                  className={`text-[10px] px-2 py-0.5 rounded-md border transition-all ${
+                                    field.value === b
+                                      ? "bg-emerald-100 border-emerald-300 text-emerald-800 font-bold"
+                                      : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                  }`}
+                                >
+                                  {b}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                )}
+
+                {/* INTERNAL NOTES */}
                 <FormField
                   control={form.control}
                   name="notes"
                   render={({ field }) => (
                     <FormItem className="col-span-2">
-                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Internal Notes</FormLabel>
+                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Internal Remarks</FormLabel>
                       <FormControl>
                         <div className="relative">
                           <FileText className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                          <Input placeholder="Optional notes" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
+                          <Input placeholder="Optional notes (e.g. 100% upon delivery)" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
+
+                {/* SIGNATURES ENTRY FEATURE */}
+                <div className="col-span-2 pt-4 border-t border-slate-100">
+                  <div className="flex items-center justify-between mb-3">
+                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">
+                      Signatures & Authorizations
+                    </span>
+                    <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                      Voucher Entry Feature
+                    </span>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="space-y-1">
+                      <input type="hidden" {...form.register("preparedBySignature")} />
+                      <FormField
+                        control={form.control}
+                        name="preparedBy"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <SignatureSelector
+                                value={field.value || ""}
+                                onChange={field.onChange}
+                                onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
+                                className="bg-slate-50 border-slate-200 h-10 text-xs font-bold text-[#17686F]"
+                                label="Prepared By (Optional Signee)"
+                                previewLabel="Prepared Signature"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+
+                    <div className="space-y-1">
+                      <input type="hidden" {...form.register("approvedBySignature")} />
+                      <FormField
+                        control={form.control}
+                        name="approvedBy"
+                        render={({ field }) => (
+                          <FormItem>
+                            <FormControl>
+                              <SignatureSelector
+                                value={field.value || ""}
+                                onChange={field.onChange}
+                                onSignatureChange={(val) => form.setValue("approvedBySignature", val || "")}
+                                className="bg-slate-50 border-slate-200 h-10 text-xs font-bold text-[#17686F]"
+                                label="Approved by (Official Authorization)"
+                                previewLabel="Approved Signature"
+                              />
+                            </FormControl>
+                            <FormMessage />
+                          </FormItem>
+                        )}
+                      />
+                    </div>
+                  </div>
+                </div>
 
               </div>
 

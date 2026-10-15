@@ -40,12 +40,35 @@ export async function getPaymentReceiptById(id: string) {
         include: {
           items: true,
           jobOrder: {
-            select: { clientPurchaseOrder: true, jobOrderNumber: true }
+            include: {
+              quotation: {
+                include: {
+                  enquiry: {
+                    include: { client: true }
+                  }
+                }
+              }
+            }
           },
           quotation: {
             include: {
               enquiry: {
                 include: { client: true }
+              }
+            }
+          },
+          deliveryOrder: {
+            include: {
+              jobOrder: {
+                include: {
+                  quotation: {
+                    include: {
+                      enquiry: {
+                        include: { client: true }
+                      }
+                    }
+                  }
+                }
               }
             }
           }
@@ -68,15 +91,40 @@ export async function getPaymentReceiptById(id: string) {
 }
 
 
+export async function signPaymentReceipt(id: string, data: {
+  preparedBy?: string;
+  preparedBySignature?: string;
+  approvedBy?: string;
+  approvedBySignature?: string;
+}) {
+  await requireAdmin();
+  const updated = await prisma.paymentReceipt.update({
+    where: { id },
+    data: {
+      ...(data.preparedBy !== undefined ? { preparedBy: data.preparedBy } : {}),
+      ...(data.preparedBySignature !== undefined ? { preparedBySignature: data.preparedBySignature } : {}),
+      ...(data.approvedBy !== undefined ? { approvedBy: data.approvedBy } : {}),
+      ...(data.approvedBySignature !== undefined ? { approvedBySignature: data.approvedBySignature } : {}),
+    }
+  });
+  revalidatePath("/dashboard/accounts/payments-received");
+  return updated;
+}
+
 export async function recordPaymentReceipt(data: {
   invoiceId: string;
   amount: number;
   date: Date;
   accountId: string; // The bank/cash account
   paymentMode: string;
+  bankName?: string;
   reference?: string;
   dueDate?: Date;
   notes?: string;
+  preparedBy?: string;
+  preparedBySignature?: string;
+  approvedBy?: string;
+  approvedBySignature?: string;
 }) {
     await requireAdmin();
   // ── Fetch invoice with full client chain for CustomerTransaction ──────────
@@ -168,15 +216,20 @@ export async function recordPaymentReceipt(data: {
   const receipt = await prisma.paymentReceipt.create({
     data: {
       receiptNumber,
-      date:           data.date,
-      amount:         data.amount,
-      reference:      data.reference,
-      paymentMode:    data.paymentMode,
-      dueDate:        data.dueDate,
-      notes:          data.notes,
-      invoiceId:      invoice.id,
-      accountId:      bankAccount.id,
-      journalEntryId: journalResult.entry.id
+      date:                data.date,
+      amount:              data.amount,
+      reference:           data.reference,
+      paymentMode:         data.paymentMode,
+      bankName:            data.bankName,
+      dueDate:             data.dueDate,
+      notes:               data.notes,
+      preparedBy:          data.preparedBy,
+      preparedBySignature: data.preparedBySignature,
+      approvedBy:          data.approvedBy,
+      approvedBySignature: data.approvedBySignature,
+      invoiceId:           invoice.id,
+      accountId:           bankAccount.id,
+      journalEntryId:      journalResult.entry.id
     }
   });
 

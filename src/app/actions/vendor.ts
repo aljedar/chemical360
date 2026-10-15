@@ -151,15 +151,41 @@ export async function getVendorPaymentById(id: string) {
   });
 }
 
+export async function signVendorPayment(id: string, data: {
+  preparedBy?: string;
+  preparedBySignature?: string;
+  approvedBy?: string;
+  approvedBySignature?: string;
+}) {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+  const updated = await prisma.vendorPayment.update({
+    where: { id },
+    data: {
+      ...(data.preparedBy !== undefined ? { preparedBy: data.preparedBy } : {}),
+      ...(data.preparedBySignature !== undefined ? { preparedBySignature: data.preparedBySignature } : {}),
+      ...(data.approvedBy !== undefined ? { approvedBy: data.approvedBy } : {}),
+      ...(data.approvedBySignature !== undefined ? { approvedBySignature: data.approvedBySignature } : {}),
+    }
+  });
+  revalidatePath("/dashboard/accounts/vendor-payments");
+  return updated;
+}
+
 export async function recordVendorPayment(data: {
   billId: string;
   amount: number;
   date: Date;
   accountId: string;   // Bank / Cash account to pay FROM
   paymentMode: string;
+  bankName?: string;
   reference?: string;
   dueDate?: Date;
   notes?: string;
+  preparedBy?: string;
+  preparedBySignature?: string;
+  approvedBy?: string;
+  approvedBySignature?: string;
 }) {
     const session = await getServerSession(authOptions);
     if (!session) throw new Error("Unauthorized");
@@ -246,16 +272,21 @@ export async function recordVendorPayment(data: {
   const payment = await prisma.vendorPayment.create({
     data: {
       paymentNumber,
-      date:           data.date,
-      amount:         data.amount,
-      reference:      data.reference,
-      paymentMode:    data.paymentMode,
-      dueDate:        data.dueDate,
-      notes:          data.notes,
-      chequeStatus:   (data.paymentMode === "PDC" || data.paymentMode === "CHEQUE") ? "PENDING" : null,
-      billId:         bill.id,
-      accountId:      bankAccount.id,
-      journalEntryId: journalResult.entry.id,
+      date:                data.date,
+      amount:              data.amount,
+      reference:           data.reference,
+      paymentMode:         data.paymentMode,
+      bankName:            data.bankName,
+      dueDate:             data.dueDate,
+      notes:               data.notes,
+      preparedBy:          data.preparedBy,
+      preparedBySignature: data.preparedBySignature,
+      approvedBy:          data.approvedBy,
+      approvedBySignature: data.approvedBySignature,
+      chequeStatus:        (data.paymentMode === "PDC" || data.paymentMode === "CHEQUE") ? "PENDING" : null,
+      billId:              bill.id,
+      accountId:           bankAccount.id,
+      journalEntryId:      journalResult.entry.id,
     }
   });
 
