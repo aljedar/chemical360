@@ -179,12 +179,14 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
         </div>
 
         {/* INNER PADDED CONTENT */}
-        <div className="p-5 sm:p-7 pt-0.5 pb-0 flex-1 flex flex-col justify-between">
+        <div className="p-5 sm:p-7 pt-0 pb-0 flex-1 flex flex-col justify-between">
           <div>
-            {/* DOCUMENT TITLE */}
-            <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center mt-0.5 mb-2.5 font-sans">
-              RECEIPT VOUCHER
-            </h1>
+            {/* DOCUMENT TITLE CENTERED IN SPACE BETWEEN HEADER AND TABLES */}
+            <div className="py-3.5 flex items-center justify-center">
+              <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center m-0 leading-tight font-sans">
+                RECEIPT VOUCHER
+              </h1>
+            </div>
 
           {/* METADATA TABLES (TWO TABLES SIDE BY SIDE) */}
           <div className="flex flex-row justify-between items-start gap-4 mb-6">
