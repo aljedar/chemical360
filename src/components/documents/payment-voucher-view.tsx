@@ -262,20 +262,20 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                 </tr>
               </thead>
               <tbody>
-                <tr className="bg-white text-center">
-                  <td className="p-2 border border-black font-medium">
+                <tr className="bg-white text-center text-[10.5px]">
+                  <td className="p-2 border border-black font-normal">
                     {formatPaymentMode(payment.paymentMode)}
                   </td>
-                  <td className="p-2 border border-black font-mono font-bold">
+                  <td className="p-2 border border-black font-normal">
                     {payment.reference || "—"}
                   </td>
-                  <td className="p-2 border border-black font-medium uppercase truncate" title={bankName}>
+                  <td className="p-2 border border-black font-normal uppercase truncate" title={bankName}>
                     {bankName}
                   </td>
-                  <td className="p-2 border border-black font-mono font-bold text-[11px]">
+                  <td className="p-2 border border-black font-normal">
                     {amountFormatted}
                   </td>
-                  <td className="p-2 border border-black font-mono">
+                  <td className="p-2 border border-black font-normal">
                     {formatDate(payment.dueDate || payment.date)}
                   </td>
                 </tr>
@@ -303,17 +303,17 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                     Outstanding Amount (AED)
                   </th>
                 </tr>
-                <tr className="bg-white text-center">
-                  <td className="p-2 border border-black font-medium">
+                <tr className="bg-white text-center text-[10.5px]">
+                  <td className="p-2 border border-black font-normal">
                     {documentType}
                   </td>
-                  <td className="p-2 border border-black font-mono font-bold">
+                  <td className="p-2 border border-black font-normal">
                     {invoiceNumber}
                   </td>
-                  <td colSpan={2} className="p-2 border border-black font-medium">
+                  <td colSpan={2} className="p-2 border border-black font-normal">
                     {purposeOfPayment}
                   </td>
-                  <td className="p-2 border border-black font-mono font-bold whitespace-nowrap">
+                  <td className="p-2 border border-black font-normal whitespace-nowrap">
                     {outstandingFormatted}
                   </td>
                 </tr>
