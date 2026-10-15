@@ -23,6 +23,7 @@ import dynamic from 'next/dynamic'
 const SignatureCanvas = dynamic(() => import('./signature-wrapper'), { ssr: false })
 
 export const OFFICIAL_SIGNATORIES = [
+  "Accounts Department",
   "Raphael Constantine",
   "Elizabeth Garcia",
   "Joel Valenzuela",

@@ -912,6 +912,7 @@ model PaymentReceipt {
   reference     String?
   paymentMode   String    @default("BANK_TRANSFER")
   bankName      String?   // Customer / Drawee Bank Name
+  purpose       String?   // Purpose of payment (e.g. 100% upon delivery)
   notes         String?
   dueDate       DateTime? // For cheques
   chequeStatus  String? // PENDING, CLEARED, BOUNCED
@@ -943,6 +944,7 @@ model VendorPayment {
   reference     String?
   paymentMode   String    @default("BANK_TRANSFER")
   bankName      String?   // Issuing / Beneficiary Bank Name
+  purpose       String?   // Purpose of payment (e.g. 100% upon delivery)
   notes         String?
   dueDate       DateTime? // For cheques
   chequeStatus  String? // PENDING, CLEARED, BOUNCED

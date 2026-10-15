@@ -119,6 +119,7 @@ export async function recordPaymentReceipt(data: {
   paymentMode: string;
   bankName?: string;
   reference?: string;
+  purpose?: string;
   dueDate?: Date;
   notes?: string;
   preparedBy?: string;
@@ -221,6 +222,7 @@ export async function recordPaymentReceipt(data: {
       reference:           data.reference,
       paymentMode:         data.paymentMode,
       bankName:            data.bankName,
+      purpose:             data.purpose,
       dueDate:             data.dueDate,
       notes:               data.notes,
       preparedBy:          data.preparedBy,

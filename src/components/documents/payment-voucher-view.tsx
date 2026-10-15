@@ -125,7 +125,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
     (payment.notes && payment.notes.toLowerCase().includes("bank") ? payment.notes : payment.account?.name || "—")
 
   // Purpose of payment
-  const purposeOfPayment = payment.notes || "50 % upon delivery"
+  const purposeOfPayment = (payment as any).purpose || payment.notes || "100 % upon delivery"
 
   return (
     <div className="w-full max-w-[820px] mx-auto bg-white font-sans text-black print:max-w-none print:w-full print:m-0 print:p-0 print:[print-color-adjust:exact] print:[-webkit-print-color-adjust:exact]">
@@ -360,13 +360,13 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                         className="h-11 max-w-[140px] object-contain mix-blend-multiply mb-1"
                       />
                       <span className="font-bold text-slate-900 text-[10.5px]">
-                        {payment.preparedBy || "Accounts Department"}
+                        {payment.preparedBy || "—"}
                       </span>
                     </div>
                   ) : (
                     <div className="flex flex-col items-center justify-end h-full">
                       <span className="font-medium text-slate-500 text-[10.5px]">
-                        {payment.preparedBy || "Accounts Department"}
+                        {payment.preparedBy || "—"}
                       </span>
                     </div>
                   )}

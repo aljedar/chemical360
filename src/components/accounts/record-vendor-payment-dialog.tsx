@@ -29,7 +29,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select"
-import { Receipt, Calendar, CreditCard, FileText, Hash, Banknote, Landmark, Building2 } from "lucide-react"
+import { Receipt, Calendar, CreditCard, FileText, Hash, Banknote, Landmark, Building2, Tag } from "lucide-react"
 import { recordVendorPayment } from "@/app/actions/vendor"
 import { toast } from "sonner"
 import { PaymentVoucherDialog } from "@/components/documents/payment-voucher-dialog"
@@ -56,6 +56,7 @@ const formSchema = z.object({
   bankName: z.string().optional(),
   reference: z.string().optional(),
   dueDate: z.string().optional(),
+  purpose: z.string().optional(),
   notes: z.string().optional(),
   preparedBy: z.string().optional(),
   preparedBySignature: z.string().optional(),
@@ -89,8 +90,9 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
       bankName: "",
       reference: "",
       dueDate: "",
+      purpose: "100% upon delivery",
       notes: "",
-      preparedBy: "Accounts Department",
+      preparedBy: "",
       preparedBySignature: "",
       approvedBy: "Raphael Constantine",
       approvedBySignature: ""
@@ -372,6 +374,55 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                   />
                 )}
 
+                {/* PURPOSE OF PAYMENT */}
+                <FormField
+                  control={form.control}
+                  name="purpose"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2">
+                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500 flex items-center justify-between">
+                        <span>Purpose of Payment</span>
+                        <span className="text-[10px] text-slate-400 font-normal lowercase">printed in voucher purpose table</span>
+                      </FormLabel>
+                      <FormControl>
+                        <div className="space-y-2">
+                          <div className="relative">
+                            <Tag className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                            <Input
+                              placeholder="e.g. 100% upon delivery, Advance payment, Final settlement"
+                              className="pl-9 h-12 bg-slate-50 border-slate-200 font-medium text-slate-800"
+                              {...field}
+                            />
+                          </div>
+                          <div className="flex flex-wrap gap-1.5 pt-0.5">
+                            {[
+                              "100% upon delivery",
+                              "50% Advance Payment",
+                              "Part Payment Against Bill",
+                              "Final Settlement",
+                              "Material Supply"
+                            ].map((preset) => (
+                              <button
+                                key={preset}
+                                type="button"
+                                onClick={() => form.setValue("purpose", preset)}
+                                className={`text-[10px] px-2.5 py-1 rounded-md border transition-all ${
+                                  field.value === preset
+                                    ? "bg-slate-200 border-slate-400 text-slate-900 font-bold"
+                                    : "bg-white border-slate-200 text-slate-600 hover:bg-slate-50"
+                                }`}
+                              >
+                                {preset}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </FormControl>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
                 {/* INTERNAL REMARKS */}
                 <FormField
                   control={form.control}
@@ -382,7 +433,7 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                       <FormControl>
                         <div className="relative">
                           <FileText className="absolute left-3 top-3 h-4 w-4 text-slate-400" />
-                          <Input placeholder="Optional remarks" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
+                          <Input placeholder="Optional remarks (e.g. cheque handed to supplier)" className="pl-9 h-12 bg-slate-50 border-slate-200" {...field} />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -423,7 +474,7 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                     >
                       <span>✍️ Prepared By</span>
                       <span className="text-[10px] font-normal opacity-75 truncate max-w-[140px]">
-                        ({form.watch("preparedBy") || "Accounts Dept"})
+                        ({form.watch("preparedBy") || "Select Signee"})
                       </span>
                       {form.watch("preparedBySignature") && (
                         <span className="w-2 h-2 rounded-full bg-blue-500 inline-block shrink-0" />
@@ -463,6 +514,7 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                                 onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
                                 className="bg-white border-slate-200 h-11 text-xs font-bold text-slate-900"
                                 label="Prepared By (Signee Name)"
+                                placeholder="Select Signee..."
                                 previewLabel="Prepared Signature Preview"
                               />
                             </FormControl>
