@@ -168,7 +168,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                     <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                       TRN N°
                     </td>
-                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                       {vendor.trn}
                     </td>
                   </tr>
@@ -208,7 +208,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                     <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black">
                       Payment Voucher N°
                     </td>
-                    <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black font-mono tracking-wider">
+                    <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black">
                       {payment.paymentNumber}
                     </td>
                   </tr>
@@ -216,7 +216,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                     <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                       Date of Issue
                     </td>
-                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                       {formatDate(payment.date)}
                     </td>
                   </tr>
@@ -224,7 +224,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                     <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                       Invoice N°
                     </td>
-                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                       {invoiceNumber}
                     </td>
                   </tr>

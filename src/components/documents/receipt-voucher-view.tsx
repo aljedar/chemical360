@@ -206,7 +206,7 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
                     <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                       TRN N°
                     </td>
-                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                       {client.trn}
                     </td>
                   </tr>
@@ -246,7 +246,7 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
                     <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black">
                       Receipt Voucher N°
                     </td>
-                    <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black font-mono tracking-wider">
+                    <td className="w-1/2 bg-[#0a2d2c] text-white font-bold text-center px-2 py-1.5 border border-black">
                       {receipt.receiptNumber}
                     </td>
                   </tr>
@@ -254,7 +254,7 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
                     <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                       Date of Issue
                     </td>
-                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                       {formatDate(receipt.date)}
                     </td>
                   </tr>
@@ -262,7 +262,7 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
                     <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                       Invoice N°
                     </td>
-                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                    <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                       {documentRef}
                     </td>
                   </tr>
@@ -271,7 +271,7 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
                       <td className="bg-white text-black font-bold text-center px-2 py-1 border border-black">
                         LPO N°
                       </td>
-                      <td className="bg-white text-black text-center px-2 py-1 border border-black font-mono">
+                      <td className="bg-white text-black text-center px-2 py-1 border border-black font-normal">
                         {lpoNumber}
                       </td>
                     </tr>
