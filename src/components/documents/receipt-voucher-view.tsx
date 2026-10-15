@@ -179,10 +179,10 @@ export function ReceiptVoucherView({ receipt, hideActions = false }: ReceiptVouc
         </div>
 
         {/* INNER PADDED CONTENT */}
-        <div className="p-5 sm:p-7 pt-2 pb-0 flex-1 flex flex-col justify-between">
+        <div className="p-5 sm:p-7 pt-0.5 pb-0 flex-1 flex flex-col justify-between">
           <div>
             {/* DOCUMENT TITLE */}
-            <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center my-3 font-sans">
+            <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center mt-0.5 mb-2.5 font-sans">
               RECEIPT VOUCHER
             </h1>
 

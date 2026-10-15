@@ -954,6 +954,8 @@ model VendorPayment {
   approvedBy          String?
   approvedBySignature String?
 
+  supplierInvoiceNo   String?   // Manual Supplier / Vendor Invoice Number (e.g. INV-9821)
+
   billId String?
   bill   VendorBill? @relation(fields: [billId], references: [id])
 

@@ -108,7 +108,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
 
   // Bill & Document references
   const documentType = "Tax Invoice"
-  const invoiceNumber = bill?.billNumber || "—"
+  const invoiceNumber = (payment as any).supplierInvoiceNo || bill?.billNumber || "—"
 
   // Outstanding amount calculation
   const totalBill = bill?.amount || 0
@@ -141,10 +141,10 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
         </div>
 
         {/* INNER PADDED CONTENT */}
-        <div className="p-5 sm:p-7 pt-2 pb-0 flex-1 flex flex-col justify-between">
+        <div className="p-5 sm:p-7 pt-0.5 pb-0 flex-1 flex flex-col justify-between">
           <div>
             {/* DOCUMENT TITLE */}
-            <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center my-3 font-sans">
+            <h1 className="text-2xl sm:text-[26px] font-black tracking-wide uppercase text-[#0d474b] text-center mt-0.5 mb-2.5 font-sans">
               PAYMENT VOUCHER
             </h1>
 

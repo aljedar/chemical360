@@ -181,6 +181,7 @@ export async function recordVendorPayment(data: {
   bankName?: string;
   reference?: string;
   purpose?: string;
+  supplierInvoiceNo?: string;
   dueDate?: Date;
   notes?: string;
   preparedBy?: string;
@@ -285,6 +286,7 @@ export async function recordVendorPayment(data: {
       preparedBySignature: data.preparedBySignature,
       approvedBy:          data.approvedBy,
       approvedBySignature: data.approvedBySignature,
+      supplierInvoiceNo:   data.supplierInvoiceNo,
       chequeStatus:        (data.paymentMode === "PDC" || data.paymentMode === "CHEQUE") ? "PENDING" : null,
       billId:              bill.id,
       accountId:           bankAccount.id,

@@ -57,6 +57,7 @@ const formSchema = z.object({
   reference: z.string().optional(),
   dueDate: z.string().optional(),
   purpose: z.string().optional(),
+  supplierInvoiceNo: z.string().optional(),
   notes: z.string().optional(),
   preparedBy: z.string().optional(),
   preparedBySignature: z.string().optional(),
@@ -91,6 +92,7 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
       reference: "",
       dueDate: "",
       purpose: "100% upon delivery",
+      supplierInvoiceNo: "",
       notes: "",
       preparedBy: "",
       preparedBySignature: "",
@@ -99,13 +101,16 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
     },
   })
 
-  // Watch billId to auto-fill amount
+  // Watch billId to auto-fill amount and invoice number
   const selectedBillId = form.watch("billId")
   React.useEffect(() => {
     if (selectedBillId) {
       const bill = unpaidBills.find(i => i.id === selectedBillId)
       if (bill) {
         form.setValue("amount", bill.amount - bill.amountPaid)
+        if (!form.getValues("supplierInvoiceNo")) {
+          form.setValue("supplierInvoiceNo", bill.billNumber)
+        }
       }
     }
   }, [selectedBillId, unpaidBills, form])
@@ -183,6 +188,31 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                           ))}
                         </SelectContent>
                       </Select>
+                      <FormMessage />
+                    </FormItem>
+                  )}
+                />
+
+                {/* MANUAL SUPPLIER INVOICE NUMBER */}
+                <FormField
+                  control={form.control}
+                  name="supplierInvoiceNo"
+                  render={({ field }) => (
+                    <FormItem className="col-span-2">
+                      <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500 flex items-center justify-between">
+                        <span>Supplier's Invoice N° (Manual Entry)</span>
+                        <span className="text-[10px] text-slate-400 font-normal lowercase">printed on voucher as invoice n°</span>
+                      </FormLabel>
+                      <FormControl>
+                        <div className="relative">
+                          <FileText className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
+                          <Input
+                            placeholder="Type supplier's tax invoice number (e.g. INV-2025-001)"
+                            className="pl-9 h-12 bg-slate-50 border-slate-200 font-medium text-slate-800"
+                            {...field}
+                          />
+                        </div>
+                      </FormControl>
                       <FormMessage />
                     </FormItem>
                   )}
