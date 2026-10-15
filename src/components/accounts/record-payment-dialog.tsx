@@ -73,6 +73,7 @@ interface RecordPaymentDialogProps {
 export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trigger }: RecordPaymentDialogProps) {
   const [open, setOpen] = React.useState(false)
   const [isSubmitting, setIsSubmitting] = React.useState(false)
+  const [signatoryTab, setSignatoryTab] = React.useState<"prepared" | "approved">("approved")
 
   const unpaidInvoices = invoices.filter(i => i.amount > i.amountPaid)
   const bankAccounts = accounts.filter(a => a.subType === "CASH" || a.subType === "BANK" || a.subType === "CURRENT_ASSET")
@@ -155,7 +156,7 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
           </Button>
         )}
       </DialogTrigger>
-      <DialogContent className="sm:max-w-[660px] max-h-[92vh] flex flex-col p-0 overflow-hidden bg-white border-0 rounded-2xl shadow-2xl">
+      <DialogContent className="sm:max-w-[720px] max-h-[92vh] flex flex-col p-0 overflow-hidden bg-white border-0 rounded-2xl shadow-2xl">
         <div className="bg-[#1D3534] p-6 pb-6 text-white relative overflow-hidden flex-shrink-0">
           <div className="absolute inset-0 bg-[url('/noise.png')] opacity-[0.03] mix-blend-overlay"></div>
           <DialogHeader className="relative z-10">
@@ -406,16 +407,61 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                 {/* SIGNATURES ENTRY FEATURE */}
                 <div className="col-span-2 pt-4 border-t border-slate-100">
                   <div className="flex items-center justify-between mb-3">
-                    <span className="text-[11px] font-black uppercase tracking-widest text-slate-500">
-                      Signatures & Authorizations
-                    </span>
-                    <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    <div className="space-y-0.5">
+                      <span className="text-[11px] font-black uppercase tracking-widest text-slate-700 block">
+                        Signatures & Authorizations
+                      </span>
+                      <span className="text-[10px] text-slate-400">
+                        Choose who prepared and authorized this voucher
+                      </span>
+                    </div>
+                    <span className="text-[10px] text-emerald-600 font-bold bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200">
                       Voucher Entry Feature
                     </span>
                   </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div className="space-y-1">
-                      <input type="hidden" {...form.register("preparedBySignature")} />
+
+                  {/* ALWAYS KEEP HIDDEN SIGNATURE INPUTS MOUNTED */}
+                  <input type="hidden" {...form.register("preparedBySignature")} />
+                  <input type="hidden" {...form.register("approvedBySignature")} />
+
+                  {/* TAB SWITCHER */}
+                  <div className="bg-slate-100 p-1 rounded-xl grid grid-cols-2 gap-1 mb-3">
+                    <button
+                      type="button"
+                      onClick={() => setSignatoryTab("prepared")}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                        signatoryTab === "prepared"
+                          ? "bg-white text-[#17686F] shadow-sm font-black"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <span>✍️ Prepared By</span>
+                      <span className="text-[10px] font-normal opacity-75 truncate max-w-[140px]">
+                        ({form.watch("preparedBy") || "Accounts Dept"})
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setSignatoryTab("approved")}
+                      className={`py-2 px-3 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-2 ${
+                        signatoryTab === "approved"
+                          ? "bg-white text-[#17686F] shadow-sm font-black"
+                          : "text-slate-600 hover:text-slate-900"
+                      }`}
+                    >
+                      <span>🛡️ Approved by</span>
+                      <span className="text-[10px] font-normal opacity-75 truncate max-w-[140px]">
+                        ({form.watch("approvedBy") || "Raphael Constantine"})
+                      </span>
+                      {form.watch("approvedBySignature") && (
+                        <span className="w-2 h-2 rounded-full bg-emerald-500 inline-block shrink-0" />
+                      )}
+                    </button>
+                  </div>
+
+                  {/* FULL-WIDTH SIGNATURE CARD CONTAINER */}
+                  <div className="p-4 rounded-2xl border border-slate-200 bg-slate-50/50 shadow-inner">
+                    <div className={signatoryTab === "prepared" ? "block" : "hidden"}>
                       <FormField
                         control={form.control}
                         name="preparedBy"
@@ -426,9 +472,9 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                                 value={field.value || ""}
                                 onChange={field.onChange}
                                 onSignatureChange={(val) => form.setValue("preparedBySignature", val || "")}
-                                className="bg-slate-50 border-slate-200 h-10 text-xs font-bold text-[#17686F]"
-                                label="Prepared By (Optional Signee)"
-                                previewLabel="Prepared Signature"
+                                className="bg-white border-slate-200 h-11 text-xs font-bold text-[#17686F]"
+                                label="Prepared By (Signee Name)"
+                                previewLabel="Prepared Signature Preview"
                               />
                             </FormControl>
                             <FormMessage />
@@ -437,8 +483,7 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                       />
                     </div>
 
-                    <div className="space-y-1">
-                      <input type="hidden" {...form.register("approvedBySignature")} />
+                    <div className={signatoryTab === "approved" ? "block" : "hidden"}>
                       <FormField
                         control={form.control}
                         name="approvedBy"
@@ -449,9 +494,9 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                                 value={field.value || ""}
                                 onChange={field.onChange}
                                 onSignatureChange={(val) => form.setValue("approvedBySignature", val || "")}
-                                className="bg-slate-50 border-slate-200 h-10 text-xs font-bold text-[#17686F]"
+                                className="bg-white border-slate-200 h-11 text-xs font-bold text-[#17686F]"
                                 label="Approved by (Official Authorization)"
-                                previewLabel="Approved Signature"
+                                previewLabel="Official Signature Preview"
                               />
                             </FormControl>
                             <FormMessage />
