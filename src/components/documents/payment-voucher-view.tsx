@@ -401,7 +401,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
       {/* FOOTER FLUSH TO BOTTOM & SIDES */}
       <div className="w-full mt-3">
         <img
-          src="/pv-footer.png"
+          src="/pv-footer.png?v=2"
           alt="JSF Payment Voucher Footer"
           className="w-full h-auto object-cover block"
         />
