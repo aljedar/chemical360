@@ -625,7 +625,7 @@ export type LedgerDrillDownLine = {
   date: Date;
   reference: string | null;
   narration: string;
-  source: "invoice" | "bill" | "manual";
+  source: "invoice" | "bill" | "manual" | "receipt" | "payment";
   sourceId: string | null;
   sourceNumber: string | null;
   debit: number;
@@ -640,7 +640,26 @@ export type LedgerDrillDownResult = {
   openingBalance: number;
   lines: LedgerDrillDownLine[];
   closingBalance: number;
+  totalDebit: number;
+  totalCredit: number;
 };
+
+export type LedgerAccountOption = {
+  id: string;
+  accountNumber: string;
+  name: string;
+  type: string;
+};
+
+export async function getLedgerAccountsForReport(): Promise<LedgerAccountOption[]> {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+  return await prisma.ledgerAccount.findMany({
+    where: { isActive: true },
+    select: { id: true, accountNumber: true, name: true, type: true },
+    orderBy: { accountNumber: "asc" }
+  });
+}
 
 export async function getLedgerDrillDown(
   accountCode: string,
@@ -732,7 +751,7 @@ export async function getLedgerDrillDown(
       runningBalance += credit - debit;
     }
 
-    let source: "invoice" | "bill" | "manual" = "manual";
+    let source: "invoice" | "bill" | "manual" | "receipt" | "payment" = "manual";
     let sourceId: string | null = null;
     let sourceNumber: string | null = null;
 
@@ -744,6 +763,21 @@ export async function getLedgerDrillDown(
       source = "bill";
       sourceId = l.billId;
       sourceNumber = billMap.get(l.billId) ?? null;
+    } else if (
+      l.journalEntry.sourceType === "PAYMENT" ||
+      (l.journalEntry.reference && (l.journalEntry.reference.startsWith("RCPT") || l.journalEntry.reference.startsWith("REC-"))) ||
+      (l.journalEntry.description && l.journalEntry.description.toLowerCase().includes("receipt"))
+    ) {
+      source = "receipt";
+      sourceId = l.journalEntry.sourceId ?? null;
+      sourceNumber = l.journalEntry.reference;
+    } else if (
+      (l.journalEntry.reference && (l.journalEntry.reference.startsWith("VPAY") || l.journalEntry.reference.startsWith("PAY-"))) ||
+      (l.journalEntry.description && l.journalEntry.description.toLowerCase().includes("payment"))
+    ) {
+      source = "payment";
+      sourceId = l.journalEntry.sourceId ?? null;
+      sourceNumber = l.journalEntry.reference;
     }
 
     return {
@@ -760,13 +794,206 @@ export async function getLedgerDrillDown(
     };
   });
 
+  const totalDebit = lines.reduce((acc, line) => acc + line.debit, 0);
+  const totalCredit = lines.reduce((acc, line) => acc + line.credit, 0);
+
   return {
     accountCode: account.accountNumber,
     accountName: account.name,
     accountType: account.type,
     openingBalance,
     lines,
-    closingBalance: runningBalance
+    closingBalance: runningBalance,
+    totalDebit,
+    totalCredit
+  };
+}
+
+export type ConsolidatedLedgerResult = {
+  accounts: LedgerDrillDownResult[];
+  grandTotalDebit: number;
+  grandTotalCredit: number;
+  totalAccountsCount: number;
+};
+
+export async function getAllActiveLedgersDrillDown(
+  fromRaw?: string,
+  toRaw?: string
+): Promise<ConsolidatedLedgerResult> {
+  const session = await getServerSession(authOptions);
+  if (!session) throw new Error("Unauthorized");
+
+  const accounts = await prisma.ledgerAccount.findMany({
+    where: { isActive: true },
+    orderBy: { accountNumber: "asc" }
+  });
+
+  let fromDate: Date | undefined;
+  if (fromRaw) {
+    fromDate = getUaeStartOfDay(fromRaw);
+  }
+  let toDate: Date | undefined;
+  if (toRaw) {
+    toDate = getUaeEndOfDay(toRaw);
+  }
+
+  // Pre-fetch all posted journal lines for the period across all active accounts
+  const rawLines = await prisma.journalLine.findMany({
+    where: {
+      journalEntry: {
+        status: "POSTED",
+        ...(fromDate || toDate
+          ? {
+              date: {
+                ...(fromDate ? { gte: fromDate } : {}),
+                ...(toDate ? { lte: toDate } : {})
+              }
+            }
+          : {})
+      }
+    },
+    include: {
+      journalEntry: true
+    },
+    orderBy: { journalEntry: { date: "asc" } }
+  });
+
+  // Calculate opening balances across all accounts if fromDate is provided
+  const openingAggs = fromDate
+    ? await prisma.journalLine.groupBy({
+        by: ["accountId"],
+        where: {
+          journalEntry: { status: "POSTED", date: { lt: fromDate } }
+        },
+        _sum: { debit: true, credit: true }
+      })
+    : [];
+
+  const openingMap = new Map<string, { debit: number; credit: number }>();
+  for (const ag of openingAggs) {
+    openingMap.set(ag.accountId, {
+      debit: Number(ag._sum.debit) || 0,
+      credit: Number(ag._sum.credit) || 0
+    });
+  }
+
+  // Batch invoice and bill lookups
+  const invoiceIds = Array.from(new Set(rawLines.flatMap(l => (l.invoiceId ? [l.invoiceId] : []))));
+  const billIds = Array.from(new Set(rawLines.flatMap(l => (l.billId ? [l.billId] : []))));
+
+  const [invoices, bills] = await Promise.all([
+    invoiceIds.length > 0
+      ? prisma.invoice.findMany({ where: { id: { in: invoiceIds } }, select: { id: true, invoiceNumber: true } })
+      : [],
+    billIds.length > 0
+      ? prisma.vendorBill.findMany({ where: { id: { in: billIds } }, select: { id: true, billNumber: true } })
+      : []
+  ]);
+
+  const invoiceMap = new Map(invoices.map(i => [i.id, i.invoiceNumber]));
+  const billMap = new Map(bills.map(b => [b.id, b.billNumber]));
+
+  // Group lines by accountId
+  const linesByAccount = new Map<string, typeof rawLines>();
+  for (const l of rawLines) {
+    if (!linesByAccount.has(l.accountId)) {
+      linesByAccount.set(l.accountId, []);
+    }
+    linesByAccount.get(l.accountId)!.push(l);
+  }
+
+  const resultAccounts: LedgerDrillDownResult[] = [];
+  let grandTotalDebit = 0;
+  let grandTotalCredit = 0;
+
+  for (const acc of accounts) {
+    const isDebitNormal = ["ASSET", "EXPENSE"].includes(acc.type);
+    const obData = openingMap.get(acc.id) || { debit: 0, credit: 0 };
+    const openingBalance = isDebitNormal ? obData.debit - obData.credit : obData.credit - obData.debit;
+
+    const accRawLines = linesByAccount.get(acc.id) || [];
+
+    // Filter: Include ONLY accounts with movement or non-zero opening balance
+    if (openingBalance === 0 && accRawLines.length === 0) {
+      continue;
+    }
+
+    let runningBalance = openingBalance;
+    const lines: LedgerDrillDownLine[] = accRawLines.map(l => {
+      const debit = Number(l.debit) || 0;
+      const credit = Number(l.credit) || 0;
+      if (isDebitNormal) {
+        runningBalance += debit - credit;
+      } else {
+        runningBalance += credit - debit;
+      }
+
+      let source: "invoice" | "bill" | "manual" | "receipt" | "payment" = "manual";
+      let sourceId: string | null = null;
+      let sourceNumber: string | null = null;
+
+      if (l.invoiceId) {
+        source = "invoice";
+        sourceId = l.invoiceId;
+        sourceNumber = invoiceMap.get(l.invoiceId) ?? null;
+      } else if (l.billId) {
+        source = "bill";
+        sourceId = l.billId;
+        sourceNumber = billMap.get(l.billId) ?? null;
+      } else if (
+        l.journalEntry.sourceType === "PAYMENT" ||
+        (l.journalEntry.reference && (l.journalEntry.reference.startsWith("RCPT") || l.journalEntry.reference.startsWith("REC-"))) ||
+        (l.journalEntry.description && l.journalEntry.description.toLowerCase().includes("receipt"))
+      ) {
+        source = "receipt";
+        sourceId = l.journalEntry.sourceId ?? null;
+        sourceNumber = l.journalEntry.reference;
+      } else if (
+        (l.journalEntry.reference && (l.journalEntry.reference.startsWith("VPAY") || l.journalEntry.reference.startsWith("PAY-"))) ||
+        (l.journalEntry.description && l.journalEntry.description.toLowerCase().includes("payment"))
+      ) {
+        source = "payment";
+        sourceId = l.journalEntry.sourceId ?? null;
+        sourceNumber = l.journalEntry.reference;
+      }
+
+      return {
+        id: l.id,
+        date: l.journalEntry.date,
+        reference: l.journalEntry.reference,
+        narration: l.journalEntry.description,
+        source,
+        sourceId,
+        sourceNumber,
+        debit,
+        credit,
+        balance: runningBalance
+      };
+    });
+
+    const totalDebit = lines.reduce((acc, line) => acc + line.debit, 0);
+    const totalCredit = lines.reduce((acc, line) => acc + line.credit, 0);
+
+    grandTotalDebit += totalDebit;
+    grandTotalCredit += totalCredit;
+
+    resultAccounts.push({
+      accountCode: acc.accountNumber,
+      accountName: acc.name,
+      accountType: acc.type,
+      openingBalance,
+      lines,
+      closingBalance: runningBalance,
+      totalDebit,
+      totalCredit
+    });
+  }
+
+  return {
+    accounts: resultAccounts,
+    grandTotalDebit,
+    grandTotalCredit,
+    totalAccountsCount: resultAccounts.length
   };
 }
 

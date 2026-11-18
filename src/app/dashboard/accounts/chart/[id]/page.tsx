@@ -1,6 +1,6 @@
 import { getAccountLedger } from "@/app/actions/accounting"
 import { notFound } from "next/navigation"
-import { BookOpen, ArrowLeft, ArrowDownRight, ArrowUpRight, Scale } from "lucide-react"
+import { BookOpen, ArrowLeft, ArrowDownRight, ArrowUpRight, Scale, Printer } from "lucide-react"
 import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
 import { Button } from "@/components/ui/button"
@@ -50,6 +50,20 @@ export default async function AccountLedgerPage({ params }: { params: { id: stri
           <Link href="/dashboard/accounts/chart">
             <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 hover:text-[#17686F] transition-all font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
               <ArrowLeft className="h-4 w-4" /> Back to Chart
+            </Button>
+          </Link>
+          <a
+            href={`/dashboard/accounts/reports/ledger/pdf?accountCode=${account.accountNumber}`}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <Button className="h-12 bg-[#17686F] hover:bg-[#0D3B3F] text-white rounded-xl shadow-lg shadow-[#17686F]/20 font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
+              <Printer className="h-4 w-4" /> Print / PDF
+            </Button>
+          </a>
+          <Link href={`/dashboard/accounts/reports/ledger?accountCode=${account.accountNumber}`}>
+            <Button variant="outline" className="h-12 border-slate-200 text-slate-700 rounded-xl hover:bg-slate-50 font-bold uppercase tracking-widest text-[11px] px-5 gap-2">
+              Reconcile
             </Button>
           </Link>
           <RecordTransactionDialog 

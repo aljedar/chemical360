@@ -58,6 +58,20 @@ export default async function LedgerDrillDownPage({ params, searchParams }: Prop
           icon={BookOpen}
         >
           <div className="flex items-center gap-3 print:hidden">
+            <a
+              href={`/dashboard/accounts/reports/ledger/pdf?accountCode=${data.accountCode}${from ? `&startDate=${from}` : ""}${to ? `&endDate=${to}` : ""}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-2 h-10 px-4 rounded-xl bg-[#17686F] hover:bg-[#0D3B3F] text-white font-bold text-xs uppercase tracking-wider transition-colors shadow-sm"
+            >
+              <Printer className="h-4 w-4" /> Download PDF
+            </a>
+            <Link
+              href={`/dashboard/accounts/reports/ledger?accountCode=${data.accountCode}`}
+              className="inline-flex items-center gap-1.5 h-10 px-4 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs uppercase tracking-wider transition-colors"
+            >
+              Full Ledger View <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
             <PrintButton />
           </div>
         </PageHeader>

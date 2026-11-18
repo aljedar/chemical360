@@ -574,6 +574,95 @@ export async function exportSubledgerExcel(
   await triggerDownload(workbook, options?.fileName || `Subledger_${accountInfo?.accountNumber || "Report"}.xlsx`);
 }
 
+export async function exportAccountLedgerExcel(
+  accountInfo: { accountNumber: string; name: string; type?: string },
+  transactions: any[],
+  openingBalance: number,
+  options?: ExportOptions
+) {
+  const workbook = new ExcelJS.Workbook();
+  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.created = new Date();
+
+  const sheet = workbook.addWorksheet("Account Ledger");
+  const periodStr = `Period: ${options?.startDate ? new Date(options.startDate).toLocaleDateString("en-GB") : "Start"} to ${options?.endDate ? new Date(options.endDate).toLocaleDateString("en-GB") : "Present"}`;
+  addCorporateHeader(sheet, `Account Ledger: ${accountInfo.accountNumber} - ${accountInfo.name}`, periodStr);
+
+  const bannerRow = sheet.addRow([`▶ ACCOUNT: ${accountInfo.accountNumber} — ${accountInfo.name} (${accountInfo.type || "LEDGER"})`, "", "", "", "", "", ""]);
+  sheet.mergeCells(`A${bannerRow.number}:G${bannerRow.number}`);
+  bannerRow.height = 24;
+  const bCell = bannerRow.getCell(1);
+  bCell.font = { name: "Calibri", size: 11, bold: true, color: { argb: "FFFFFFFF" } };
+  bCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+
+  const headerRow = sheet.addRow(["Date", "Voucher / Ref #", "Description / Narration", "Source", "Debit (AED)", "Credit (AED)", "Running Balance (AED)"]);
+  headerRow.height = 20;
+  headerRow.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF1D3534" } };
+  });
+
+  const obRow = sheet.addRow(["-", "OPENING", "Balance brought forward (B/F)", "-", 0, 0, openingBalance]);
+  obRow.font = { italic: true, bold: true };
+  obRow.getCell(5).numFmt = "#,##0.00";
+  obRow.getCell(6).numFmt = "#,##0.00";
+  obRow.getCell(7).numFmt = "#,##0.00";
+
+  let sumDebit = 0;
+  let sumCredit = 0;
+
+  transactions.forEach((tx) => {
+    const d = Number(tx.debit) || 0;
+    const c = Number(tx.credit) || 0;
+    sumDebit += d;
+    sumCredit += c;
+
+    const row = sheet.addRow([
+      tx.date ? new Date(tx.date).toLocaleDateString("en-GB") : "-",
+      tx.reference || "-",
+      tx.narration || tx.description || "-",
+      (tx.source || "manual").toUpperCase(),
+      d,
+      c,
+      tx.balance || 0
+    ]);
+
+    row.getCell(5).numFmt = "#,##0.00";
+    row.getCell(6).numFmt = "#,##0.00";
+    row.getCell(7).numFmt = "#,##0.00";
+  });
+
+  const totalRow = sheet.addRow([
+    "CLOSING BALANCE",
+    "",
+    "Total Movements / Closing Balance (C/F)",
+    "",
+    sumDebit,
+    sumCredit,
+    transactions[transactions.length - 1]?.balance ?? openingBalance
+  ]);
+  totalRow.height = 24;
+  totalRow.eachCell((cell) => {
+    cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+    cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
+  });
+  totalRow.getCell(5).numFmt = "#,##0.00";
+  totalRow.getCell(6).numFmt = "#,##0.00";
+  totalRow.getCell(7).numFmt = "#,##0.00";
+
+  sheet.columns = [
+    { width: 14 },
+    { width: 20 },
+    { width: 44 },
+    { width: 16 },
+    { width: 18 },
+    { width: 18 },
+    { width: 22 }
+  ];
+
+  await triggerDownload(workbook, options?.fileName || `Account_Ledger_${accountInfo.accountNumber}.xlsx`);
+}
+
 /* ─────────────────────────────────────────────────────────────────────────
    5. VAT RETURN EXPORT (Structured Box Banners & Breakdown)
    ───────────────────────────────────────────────────────────────────────── */

@@ -249,6 +249,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
   },
   // 6. Reports
   {
+    id: "finance.reports.ledger",
+    name: "Account Ledger",
+    href: "/dashboard/accounts/reports/ledger",
+    icon: BookOpen,
+    roles: ["ADMIN", "FINANCE", "MANAGER"],
+    section: "Reports",
+    status: "ACTIVE"
+  },
+  {
     id: "finance.reports.tb",
     name: "Trial Balance",
     href: "/dashboard/accounts/reports/trial-balance",
