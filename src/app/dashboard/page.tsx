@@ -1,4 +1,5 @@
 import { Suspense } from "react"
+import { redirect } from "next/navigation"
 import { StatCards } from "@/components/dashboard/stat-cards"
 import { RecentActivity } from "@/components/dashboard/recent-activity"
 import { Skeleton } from "@/components/ui/skeleton"
@@ -55,6 +56,9 @@ function RecentActivitySkeleton() {
 
 export default async function DashboardPage() {
   const session: any = await getServerSession(authOptions)
+  if (session?.user?.role === "HR") {
+    redirect("/dashboard/hr")
+  }
   const firstName = session?.user?.name?.split(" ")[0] || "User"
 
   return (

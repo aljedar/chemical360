@@ -20,10 +20,15 @@ export const authOptions: AuthOptions = {
           return null
         }
 
-        const username = credentials.username;
+        const username = credentials.username.trim();
         
         let user = await prisma.user.findFirst({
-          where: { name: username }
+          where: {
+            OR: [
+              { name: { equals: username, mode: "insensitive" } },
+              { email: { equals: username, mode: "insensitive" } }
+            ]
+          }
         })
 
         if (!user || !user.hashedPassword) {

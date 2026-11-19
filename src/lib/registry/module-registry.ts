@@ -46,7 +46,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     name: "Dashboard",
     href: "/dashboard",
     icon: LayoutDashboard,
-    roles: ["ADMIN", "MANAGER", "SALES", "PROCUREMENT", "HR", "FINANCE"],
+    roles: ["ADMIN", "MANAGER", "SALES", "PROCUREMENT", "FINANCE"],
     section: "Control Panel",
     status: "ACTIVE"
   },
