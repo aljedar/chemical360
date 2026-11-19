@@ -16,7 +16,8 @@ import {
   CheckCircle2,
   FileText,
   Building2,
-  ExternalLink
+  ExternalLink,
+  AlertCircle
 } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -61,7 +62,7 @@ export function LedgerReportClient({
   initialAccountCode,
   initialStartDate,
   initialEndDate,
-  initialFy = "FY2026",
+  initialFy = "ALL",
 }: LedgerReportClientProps) {
   const router = useRouter()
   const pathname = usePathname()
@@ -70,10 +71,18 @@ export function LedgerReportClient({
   const [selectedAccount, setSelectedAccount] = React.useState<string>(initialAccountCode || (accounts[0]?.accountNumber ?? ""))
   const [activeFy, setActiveFy] = React.useState<string>(initialFy)
   const [startDate, setStartDate] = React.useState<Date | undefined>(
-    initialStartDate ? new Date(initialStartDate) : new Date("2026-01-01")
+    initialStartDate
+      ? new Date(initialStartDate)
+      : initialFy === "ALL"
+      ? new Date("2020-01-01")
+      : new Date("2026-01-01")
   )
   const [endDate, setEndDate] = React.useState<Date | undefined>(
-    initialEndDate ? new Date(initialEndDate) : new Date("2026-12-31")
+    initialEndDate
+      ? new Date(initialEndDate)
+      : initialFy === "ALL"
+      ? new Date("2030-12-31")
+      : new Date("2026-12-31")
   )
   const [searchFilter, setSearchFilter] = React.useState("")
   const [isExportingExcel, setIsExportingExcel] = React.useState(false)
@@ -84,7 +93,10 @@ export function LedgerReportClient({
     let start: Date
     let end: Date
 
-    if (fy === "FY2026") {
+    if (fy === "ALL") {
+      start = new Date("2020-01-01")
+      end = new Date("2030-12-31")
+    } else if (fy === "FY2026") {
       start = new Date("2026-01-01")
       end = new Date("2026-12-31")
     } else if (fy === "FY2025") {
@@ -286,6 +298,17 @@ export function LedgerReportClient({
               Financial Year:
             </span>
             <button
+              onClick={() => handleSelectFy("ALL")}
+              className={cn(
+                "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all",
+                activeFy === "ALL"
+                  ? "bg-[#17686F] text-white shadow-sm"
+                  : "bg-slate-100 hover:bg-slate-200 text-slate-600"
+              )}
+            >
+              All Time
+            </button>
+            <button
               onClick={() => handleSelectFy("FY2026")}
               className={cn(
                 "px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all",
@@ -465,6 +488,29 @@ export function LedgerReportClient({
             </span>
           </div>
         </div>
+
+        {/* Prior Transactions Notice Banner */}
+        {initialData && (initialData.priorCount || 0) > 0 && activeFy !== "ALL" && (
+          <div className="mx-6 my-4 p-4 rounded-2xl bg-amber-50/90 border border-amber-200/90 flex flex-col sm:flex-row sm:items-center justify-between gap-3 animate-in fade-in">
+            <div className="flex items-center gap-3">
+              <div className="w-8 h-8 rounded-xl bg-amber-200/80 flex items-center justify-center flex-shrink-0 text-amber-800">
+                <AlertCircle className="w-4 h-4" />
+              </div>
+              <div className="text-xs text-amber-900 leading-relaxed">
+                <span className="font-black uppercase tracking-wide">Historical Transactions Recorded:</span>{" "}
+                <span>
+                  <strong>{initialData.priorCount}</strong> prior transactions before {startDate ? format(startDate, "dd/MM/yyyy") : ""} are aggregated in the Opening Balance ({fmt(initialData.openingBalance)} {openingDrCr}).
+                </span>
+              </div>
+            </div>
+            <button
+              onClick={() => handleSelectFy("ALL")}
+              className="px-4 py-1.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-black text-xs transition-all shadow-sm shrink-0 uppercase tracking-wider"
+            >
+              Show All Time Transactions ({((initialData.priorCount || 0) + initialData.lines.length)})
+            </button>
+          </div>
+        )}
 
         {/* Ledger Column Headers */}
         <div className="grid grid-cols-[110px_150px_1fr_150px_120px_120px_130px] gap-3 px-6 py-3.5 bg-slate-50 border-b border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-500">

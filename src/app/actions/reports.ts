@@ -642,6 +642,8 @@ export type LedgerDrillDownResult = {
   closingBalance: number;
   totalDebit: number;
   totalCredit: number;
+  priorCount?: number;
+  futureCount?: number;
 };
 
 export type LedgerAccountOption = {
@@ -686,17 +688,30 @@ export async function getLedgerDrillDown(
 
   // Opening balance = all POSTED lines before fromDate
   let openingBalance = 0;
+  let priorCount = 0;
   if (fromDate) {
     const ob = await prisma.journalLine.aggregate({
       where: {
         accountId: account.id,
         journalEntry: { status: "POSTED", date: { lt: fromDate } }
       },
-      _sum: { debit: true, credit: true }
+      _sum: { debit: true, credit: true },
+      _count: { id: true }
     });
     const obD = Number(ob._sum.debit) || 0;
     const obC = Number(ob._sum.credit) || 0;
     openingBalance = isDebitNormal ? obD - obC : obC - obD;
+    priorCount = ob._count.id || 0;
+  }
+
+  let futureCount = 0;
+  if (toDate) {
+    futureCount = await prisma.journalLine.count({
+      where: {
+        accountId: account.id,
+        journalEntry: { status: "POSTED", date: { gt: toDate } }
+      }
+    });
   }
 
   // Lines in period
@@ -805,7 +820,9 @@ export async function getLedgerDrillDown(
     lines,
     closingBalance: runningBalance,
     totalDebit,
-    totalCredit
+    totalCredit,
+    priorCount,
+    futureCount
   };
 }
 

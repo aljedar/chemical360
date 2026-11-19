@@ -563,7 +563,12 @@ export async function createJournalEntry(data: {
   }
   const db = txClient || prisma;
   try {
-    // 1. Validate Accounting Period Locks
+    // 1. Validate Accounting Period Locks & Date Sanity
+    const entryYear = new Date(data.date).getFullYear();
+    if (isNaN(entryYear) || entryYear < 2020 || entryYear > 2035) {
+      throw new Error(`Invalid journal date year: ${entryYear}. Journal dates must be between 2020 and 2035.`);
+    }
+
     const closedPeriod = await db.accountingPeriod.findFirst({
       where: {
         status: "CLOSED",
@@ -586,6 +591,25 @@ export async function createJournalEntry(data: {
       });
       if (existingRef) {
         throw new Error(`Reference number '${data.reference.trim()}' already exists. Please use a unique reference number.`);
+      }
+    }
+
+    // 1c. Validate against identical duplicate entries (same Date, Description & Amount)
+    const newTotalDebit = data.lines.reduce((sum, l) => sum + (l.debit || 0), 0);
+    if (data.description && newTotalDebit > 0) {
+      const existingDuplicate = await db.journalEntry.findFirst({
+        where: {
+          date: data.date,
+          description: data.description.trim(),
+          status: "POSTED"
+        },
+        include: { lines: true }
+      });
+      if (existingDuplicate) {
+        const existingTotal = existingDuplicate.lines.reduce((s: number, l: { debit: number }) => s + (l.debit || 0), 0);
+        if (Math.abs(existingTotal - newTotalDebit) < 0.01) {
+          throw new Error(`A duplicate journal entry already exists on this date with identical description and amount (Journal #${existingDuplicate.journalNumber}, Ref: ${existingDuplicate.reference || 'N/A'}, Amount: AED ${existingTotal.toFixed(2)}).`);
+        }
       }
     }
 
@@ -1062,6 +1086,11 @@ export async function updateJournalEntry(id: string, data: {
       include: { lines: true, paymentReceipt: true, vendorPayment: true }
     });
     if (!entry) throw new Error("Journal entry not found");
+
+    const entryYear = new Date(data.date).getFullYear();
+    if (isNaN(entryYear) || entryYear < 2020 || entryYear > 2035) {
+      throw new Error(`Invalid journal date year: ${entryYear}. Journal dates must be between 2020 and 2035.`);
+    }
 
     const closedPeriod = await prisma.accountingPeriod.findFirst({
       where: {

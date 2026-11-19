@@ -31,7 +31,7 @@ export default async function AccountLedgerReportPage({ searchParams }: PageProp
   const defaultAccount = accounts[0]?.accountNumber || "1010"
   const accountCode = resolvedParams.accountCode || defaultAccount
 
-  const fy = resolvedParams.fy || "FY2026"
+  const fy = resolvedParams.fy || "ALL"
   let startDate = resolvedParams.startDate
   let endDate = resolvedParams.endDate
 
@@ -39,9 +39,13 @@ export default async function AccountLedgerReportPage({ searchParams }: PageProp
     if (fy === "FY2025") {
       startDate = "2025-01-01"
       endDate = "2025-12-31"
-    } else {
+    } else if (fy === "FY2026") {
       startDate = "2026-01-01"
       endDate = "2026-12-31"
+    } else {
+      // Default ALL TIME: shows all records from inception to future
+      startDate = "2020-01-01"
+      endDate = "2030-12-31"
     }
   }
 
