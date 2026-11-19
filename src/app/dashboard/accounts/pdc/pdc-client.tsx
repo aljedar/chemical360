@@ -61,7 +61,11 @@ export function PdcClient({
 
     try {
       setIsSubmitting(true)
-      await clearPDC(selectedCheque.type, selectedCheque.id, chosenBankId)
+      const res = await clearPDC(selectedCheque.type, selectedCheque.id, chosenBankId)
+      if (!res.success) {
+        toast.error(res.error || "Failed to clear cheque")
+        return
+      }
       toast.success("Cheque cleared into selected bank account successfully!")
       setClearDialogOpen(false)
       setSelectedCheque(null)
@@ -76,7 +80,11 @@ export function PdcClient({
   const handleBounce = async (type: "RECEIPT" | "PAYMENT", id: string) => {
     try {
       setIsSubmitting(true)
-      await bouncePDC(type, id)
+      const res = await bouncePDC(type, id)
+      if (!res.success) {
+        toast.error(res.error || "Failed to bounce cheque")
+        return
+      }
       toast.success("Cheque marked as bounced")
       router.refresh()
     } catch (error: any) {

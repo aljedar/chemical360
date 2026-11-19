@@ -189,124 +189,128 @@ export async function recordVendorPayment(data: {
   approvedBy?: string;
   approvedBySignature?: string;
 }) {
+  try {
     const session = await getServerSession(authOptions);
-    if (!session) throw new Error("Unauthorized");
-  const bill = await prisma.vendorBill.findUnique({
-    where:   { id: data.billId },
-    include: { supplier: true }
-  });
-  if (!bill) throw new Error("Vendor Bill not found");
+    if (!session) return { success: false, error: "Unauthorized" };
+    const bill = await prisma.vendorBill.findUnique({
+      where:   { id: data.billId },
+      include: { supplier: true }
+    });
+    if (!bill) return { success: false, error: "Vendor Bill not found" };
 
-  const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
-  if (!bankAccount) throw new Error("Bank / Cash account not found");
+    const bankAccount = await prisma.ledgerAccount.findUnique({ where: { id: data.accountId } });
+    if (!bankAccount) return { success: false, error: "Bank / Cash account not found" };
 
-  // ── Dynamic Supplier AP account resolution (Matches exact Supplier) ────────
-  let apAccount: any = null;
-  const vendorSearchName = bill.vendorName || bill.supplier?.name;
-  if (vendorSearchName) {
-    apAccount = await prisma.ledgerAccount.findFirst({
-      where: {
-        parentId: { not: null },
-        type: 'LIABILITY',
-        isActive: true,
-        OR: [
-          { name: { equals: vendorSearchName, mode: 'insensitive' } },
-          { name: { contains: vendorSearchName, mode: 'insensitive' } }
-        ]
+    // ── Dynamic Supplier AP account resolution (Matches exact Supplier) ────────
+    let apAccount: any = null;
+    const vendorSearchName = bill.vendorName || bill.supplier?.name;
+    if (vendorSearchName) {
+      apAccount = await prisma.ledgerAccount.findFirst({
+        where: {
+          parentId: { not: null },
+          type: 'LIABILITY',
+          isActive: true,
+          OR: [
+            { name: { equals: vendorSearchName, mode: 'insensitive' } },
+            { name: { contains: vendorSearchName, mode: 'insensitive' } }
+          ]
+        }
+      });
+    }
+
+    if (!apAccount && bill.supplier?.supplierCode) {
+      apAccount = await prisma.ledgerAccount.findUnique({
+        where: { accountNumber: bill.supplier.supplierCode }
+      });
+    }
+
+    if (!apAccount) {
+      apAccount = await prisma.ledgerAccount.findFirst({
+        where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
+        orderBy: { accountNumber: 'asc' }
+      });
+    }
+    if (!apAccount) return { success: false, error: "Accounts Payable account not found in Chart of Accounts." };
+
+    // ── Double-entry: DR AP / CR Bank ─────────────────────────────────────────
+    const journalResult = await createJournalEntry({
+      date:        data.date,
+      description: `Vendor Payment: ${bill.vendorName} — ${bill.billNumber}${data.reference ? " · " + data.reference : ""}`,
+      reference:   data.reference ?? `VPAY-${bill.billNumber}`,
+      sourceType:  "PAYMENT",
+      sourceId:    bill.id,
+      lines: [
+        {
+          accountId:   apAccount.id,     // DR Accounts Payable (clears the liability)
+          debit:       data.amount,
+          credit:      0,
+          description: `AP cleared — ${bill.billNumber}`,
+          contactId:   bill.supplierId ?? undefined,
+          billId:      bill.id,
+        },
+        {
+          accountId:   bankAccount.id,   // CR Bank / Cash
+          debit:       0,
+          credit:      data.amount,
+          description: `Payment to ${bill.vendorName} — ${bill.billNumber}`,
+          billId:      bill.id,
+        },
+      ]
+    });
+
+    if (!journalResult.success || !journalResult.entry) {
+      return { success: false, error: journalResult.error || "Failed to create journal entry for vendor payment" };
+    }
+
+    // ── Bill status ────────────────────────────────────────────────────────────
+    const newAmountPaid = bill.amountPaid + data.amount;
+    const newStatus     = newAmountPaid >= bill.amount - 0.01 ? "PAID"
+                        : newAmountPaid > 0                   ? "PARTIAL"
+                        : bill.status;
+
+    // ── Payment number ─────────────────────────────────────────────────────────
+    const paymentNumber = await getNextSequenceValue("VENDOR_PAYMENT");
+
+    // ── Save VendorPayment ─────────────────────────────────────────────────────
+    const payment = await prisma.vendorPayment.create({
+      data: {
+        paymentNumber,
+        date:                data.date,
+        amount:              data.amount,
+        reference:           data.reference,
+        paymentMode:         data.paymentMode,
+        bankName:            data.bankName,
+        purpose:             data.purpose,
+        dueDate:             data.dueDate,
+        notes:               data.notes,
+        preparedBy:          data.preparedBy,
+        preparedBySignature: data.preparedBySignature,
+        approvedBy:          data.approvedBy,
+        approvedBySignature: data.approvedBySignature,
+        supplierInvoiceNo:   data.supplierInvoiceNo,
+        chequeStatus:        (data.paymentMode === "PDC" || data.paymentMode === "CHEQUE") ? "PENDING" : null,
+        billId:              bill.id,
+        accountId:           bankAccount.id,
+        journalEntryId:      journalResult.entry.id,
       }
     });
-  }
 
-  if (!apAccount && bill.supplier?.supplierCode) {
-    apAccount = await prisma.ledgerAccount.findUnique({
-      where: { accountNumber: bill.supplier.supplierCode }
+    // ── Update bill ────────────────────────────────────────────────────────────
+    await prisma.vendorBill.update({
+      where: { id: bill.id },
+      data:  { amountPaid: newAmountPaid, status: newStatus }
     });
+
+    revalidatePath("/dashboard/accounts/vendor-payments");
+    revalidatePath("/dashboard/accounts/vendor-bills");
+    revalidatePath("/dashboard/accounts/journals");
+    revalidatePath("/dashboard/accounts/reports/trial-balance");
+    revalidatePath("/dashboard/accounts/reports/balance-sheet");
+    revalidatePath("/dashboard/accounts/reports/vat-return");
+    revalidatePath("/dashboard/accounts/reports/profit-and-loss");
+
+    return { success: true, payment };
+  } catch (error: any) {
+    return { success: false, error: error.message || "Failed to record vendor payment" };
   }
-
-  if (!apAccount) {
-    apAccount = await prisma.ledgerAccount.findFirst({
-      where: { accountNumber: { startsWith: '2100' }, type: 'LIABILITY', isActive: true, parentId: { not: null } },
-      orderBy: { accountNumber: 'asc' }
-    });
-  }
-  if (!apAccount) throw new Error("Accounts Payable account not found in Chart of Accounts.");
-
-  // ── Double-entry: DR AP / CR Bank ─────────────────────────────────────────
-  const journalResult = await createJournalEntry({
-    date:        data.date,
-    description: `Vendor Payment: ${bill.vendorName} — ${bill.billNumber}${data.reference ? " · " + data.reference : ""}`,
-    reference:   data.reference ?? `VPAY-${bill.billNumber}`,
-    sourceType:  "PAYMENT",
-    sourceId:    bill.id,
-    lines: [
-      {
-        accountId:   apAccount.id,     // DR Accounts Payable (clears the liability)
-        debit:       data.amount,
-        credit:      0,
-        description: `AP cleared — ${bill.billNumber}`,
-        contactId:   bill.supplierId ?? undefined,
-        billId:      bill.id,
-      },
-      {
-        accountId:   bankAccount.id,   // CR Bank / Cash
-        debit:       0,
-        credit:      data.amount,
-        description: `Payment to ${bill.vendorName} — ${bill.billNumber}`,
-        billId:      bill.id,
-      },
-    ]
-  });
-
-  if (!journalResult.success || !journalResult.entry) {
-    throw new Error(journalResult.error || "Failed to create journal entry for vendor payment");
-  }
-
-  // ── Bill status ────────────────────────────────────────────────────────────
-  const newAmountPaid = bill.amountPaid + data.amount;
-  const newStatus     = newAmountPaid >= bill.amount - 0.01 ? "PAID"
-                      : newAmountPaid > 0                   ? "PARTIAL"
-                      : bill.status;
-
-  // ── Payment number ─────────────────────────────────────────────────────────
-  const paymentNumber = await getNextSequenceValue("VENDOR_PAYMENT");
-
-  // ── Save VendorPayment ─────────────────────────────────────────────────────
-  const payment = await prisma.vendorPayment.create({
-    data: {
-      paymentNumber,
-      date:                data.date,
-      amount:              data.amount,
-      reference:           data.reference,
-      paymentMode:         data.paymentMode,
-      bankName:            data.bankName,
-      purpose:             data.purpose,
-      dueDate:             data.dueDate,
-      notes:               data.notes,
-      preparedBy:          data.preparedBy,
-      preparedBySignature: data.preparedBySignature,
-      approvedBy:          data.approvedBy,
-      approvedBySignature: data.approvedBySignature,
-      supplierInvoiceNo:   data.supplierInvoiceNo,
-      chequeStatus:        (data.paymentMode === "PDC" || data.paymentMode === "CHEQUE") ? "PENDING" : null,
-      billId:              bill.id,
-      accountId:           bankAccount.id,
-      journalEntryId:      journalResult.entry.id,
-    }
-  });
-
-  // ── Update bill ────────────────────────────────────────────────────────────
-  await prisma.vendorBill.update({
-    where: { id: bill.id },
-    data:  { amountPaid: newAmountPaid, status: newStatus }
-  });
-
-  revalidatePath("/dashboard/accounts/vendor-payments");
-  revalidatePath("/dashboard/accounts/vendor-bills");
-  revalidatePath("/dashboard/accounts/journals");
-  revalidatePath("/dashboard/accounts/reports/trial-balance");
-  revalidatePath("/dashboard/accounts/reports/balance-sheet");
-  revalidatePath("/dashboard/accounts/reports/vat-return");
-  revalidatePath("/dashboard/accounts/reports/profit-and-loss");
-
-  return { success: true, payment };
 }

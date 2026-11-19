@@ -78,10 +78,11 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
   const [signatoryTab, setSignatoryTab] = React.useState<"prepared" | "approved">("approved")
 
   const unpaidBills = bills.filter(i => i.amount > i.amountPaid)
-  const bankAccounts = accounts.filter(a => a.subType === "CASH" || a.subType === "BANK" || a.subType === "CURRENT_ASSET")
+  const bankAccounts = accounts.filter(a => a.subType === "CASH" || a.subType === "BANK" || a.subType === "CURRENT_ASSET" || a.subType === "CURRENT_LIABILITY" || a.name.toLowerCase().includes("pdc"))
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema) as any,
+    mode: "onChange",
     defaultValues: {
       billId: defaultBillId || "",
       accountId: "",
@@ -101,19 +102,36 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
     },
   })
 
-  // Watch billId to auto-fill amount and invoice number
+  // Track previously auto-filled bill ID to avoid resetting user's typed amount
+  const prevBillIdRef = React.useRef<string>("")
   const selectedBillId = form.watch("billId")
+  const selectedPaymentMode = form.watch("paymentMode")
+
   React.useEffect(() => {
-    if (selectedBillId) {
+    if (selectedBillId && selectedBillId !== prevBillIdRef.current) {
+      prevBillIdRef.current = selectedBillId
       const bill = unpaidBills.find(i => i.id === selectedBillId)
       if (bill) {
-        form.setValue("amount", bill.amount - bill.amountPaid)
+        const balance = Math.max(0, bill.amount - bill.amountPaid)
+        form.setValue("amount", balance, { shouldValidate: true, shouldDirty: true })
+        form.clearErrors("amount")
         if (!form.getValues("supplierInvoiceNo")) {
-          form.setValue("supplierInvoiceNo", bill.billNumber)
+          form.setValue("supplierInvoiceNo", bill.billNumber, { shouldValidate: true, shouldDirty: true })
         }
       }
     }
   }, [selectedBillId, unpaidBills, form])
+
+  // Auto-route CHEQUE / PDC to PDC Issued account if present in accounts
+  React.useEffect(() => {
+    if (selectedPaymentMode === "CHEQUE" || selectedPaymentMode === "PDC") {
+      const pdcAcc = accounts.find(a => a.name.toLowerCase().includes("pdc") || a.accountNumber.startsWith("2103"))
+      if (pdcAcc) {
+        form.setValue("accountId", pdcAcc.id, { shouldValidate: true })
+        form.clearErrors("accountId")
+      }
+    }
+  }, [selectedPaymentMode, accounts, form])
 
   const [createdPaymentId, setCreatedPaymentId] = React.useState<string | null>(null)
   const [voucherDialogOpen, setVoucherDialogOpen] = React.useState(false)
@@ -126,6 +144,10 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
         date: new Date(values.date),
         dueDate: values.paymentMode === "CHEQUE" && values.dueDate ? new Date(values.dueDate) : undefined
       })
+      if (!res.success || !res.payment) {
+        toast.error(res.error || "Failed to record payment")
+        return
+      }
       toast.success(`Payment recorded successfully (${res.payment.paymentNumber})`)
       setCreatedPaymentId(res.payment.id)
       setOpen(false)
@@ -227,7 +249,20 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                       <FormControl>
                         <div className="relative">
                           <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <Input type="number" step="0.01" className="pl-9 h-12 bg-slate-50 border-slate-200 font-mono text-lg font-bold" {...field} />
+                          <Input 
+                            type="number" 
+                            step="0.01" 
+                            className="pl-9 h-12 bg-slate-50 border-slate-200 font-mono text-lg font-bold" 
+                            value={field.value === 0 ? "" : field.value}
+                            onChange={(e) => {
+                              const val = e.target.value === "" ? 0 : parseFloat(e.target.value);
+                              field.onChange(val);
+                              if (val > 0) form.clearErrors("amount");
+                            }}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                          />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -258,7 +293,13 @@ export function RecordVendorPaymentDialog({ bills, accounts, defaultBillId, trig
                   render={({ field }) => (
                     <FormItem className="col-span-2">
                       <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Pay From Account</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select 
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          form.clearErrors("accountId");
+                        }} 
+                        value={field.value || ""}
+                      >
                         <FormControl>
                           <SelectTrigger className="h-12 bg-slate-50 border-slate-200">
                             <SelectValue placeholder="Select bank or cash account" />

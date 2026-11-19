@@ -51,6 +51,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     eidExpiryDate: formatDateForInput(initialData?.eidExpiryDate),
     contractFileId: initialData?.contractFileId || "",
     contractExpiryDate: formatDateForInput(initialData?.contractExpiryDate),
+    insuranceFileId: initialData?.insuranceFileId || "",
     passportId: initialData?.passportId || "",
     passportIssueDate: formatDateForInput(initialData?.passportIssueDate),
     passportExpiryDate: formatDateForInput(initialData?.passportExpiryDate),
@@ -73,6 +74,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
   const [isUploadingPhoto, setIsUploadingPhoto] = useState(false)
   const [isUploadingEid, setIsUploadingEid] = useState(false)
   const [isUploadingContract, setIsUploadingContract] = useState(false)
+  const [isUploadingInsurance, setIsUploadingInsurance] = useState(false)
   const editingEmployee = !!initialData
 
   const addAllowance = () => {
@@ -113,7 +115,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     }))
   }
 
-  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "photo" | "eid" | "contract") => {
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "photo" | "eid" | "contract" | "insurance") => {
     const file = e.target.files?.[0]
     if (!file) return
 
@@ -124,6 +126,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
       if (type === "photo") setIsUploadingPhoto(true)
       if (type === "eid") setIsUploadingEid(true)
       if (type === "contract") setIsUploadingContract(true)
+      if (type === "insurance") setIsUploadingInsurance(true)
 
       const fileUrl = await uploadFile(formData)
       if (fileUrl) {
@@ -142,6 +145,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
       setIsUploadingPhoto(false)
       setIsUploadingEid(false)
       setIsUploadingContract(false)
+      setIsUploadingInsurance(false)
     }
   }
 
@@ -441,7 +445,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                     {/* Upload Section */}
                     <div className="space-y-4">
                   <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Document Lockers Upload</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[120px]">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Employee Photo</span>
                       {empForm.photoFileId ? (
@@ -495,6 +499,24 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                             {isUploadingContract ? "Uploading..." : "Upload Contract"}
                           </span>
                           <input type="file" accept="application/pdf,image/*" onChange={e => handleFileUpload(e, "contract")} className="hidden" />
+                        </label>
+                      )}
+                    </div>
+
+                    <div className="border border-dashed border-slate-200 rounded-2xl p-4 text-center space-y-2 flex flex-col justify-between min-h-[120px]">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Insurance Card</span>
+                      {empForm.insuranceFileId ? (
+                        <div className="flex items-center justify-center gap-2 bg-slate-50 p-2 rounded-xl border">
+                          <FileText className="h-5 w-5 text-emerald-600" />
+                          <span className="text-[10px] font-bold text-emerald-600 uppercase">Card Linked</span>
+                        </div>
+                      ) : (
+                        <label className="cursor-pointer bg-slate-50 hover:bg-slate-100 p-3 rounded-xl border flex flex-col items-center gap-1">
+                          <Upload className="h-4 w-4 text-slate-400" />
+                          <span className="text-[9px] font-black uppercase tracking-wider text-slate-500">
+                            {isUploadingInsurance ? "Uploading..." : "Upload Insurance Card"}
+                          </span>
+                          <input type="file" accept="application/pdf,image/*" onChange={e => handleFileUpload(e, "insurance")} className="hidden" />
                         </label>
                       )}
                     </div>

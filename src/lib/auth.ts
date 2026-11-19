@@ -31,7 +31,35 @@ export const authOptions: AuthOptions = {
           }
         })
 
-        if (!user || !user.hashedPassword) {
+        if (!user) {
+          // Check Employee Portal credentials (username = internalId or employeeCode or personalEmail)
+          const employee = await prisma.employee.findFirst({
+            where: {
+              OR: [
+                { internalId: { equals: username, mode: "insensitive" } },
+                { employeeCode: { equals: username, mode: "insensitive" } },
+                { personalEmail: { equals: username, mode: "insensitive" } }
+              ]
+            }
+          });
+
+          if (employee && employee.hashedPassword) {
+            const isEmployeePassValid = await bcrypt.compare(credentials.password, employee.hashedPassword);
+            if (isEmployeePassValid) {
+              return {
+                id: employee.id,
+                name: `${employee.name} ${employee.lastName || ''}`.trim(),
+                email: employee.personalEmail,
+                role: "EMPLOYEE",
+                companyId: employee.company,
+                employeeId: employee.id,
+              } as any;
+            }
+          }
+          return null;
+        }
+
+        if (!user.hashedPassword) {
           return null
         }
 
@@ -84,6 +112,7 @@ export const authOptions: AuthOptions = {
       if (user) {
         token.role = user.role
         token.companyId = user.companyId
+        token.employeeId = user.employeeId
       }
       return token
     },
@@ -92,6 +121,7 @@ export const authOptions: AuthOptions = {
         session.user.id = token.sub
         session.user.role = token.role
         session.user.companyId = token.companyId
+        session.user.employeeId = token.employeeId
       }
       return session
     },
@@ -114,6 +144,16 @@ export async function requireHROrAdmin() {
   const role = session?.user?.role
   if (!session || (role !== "ADMIN" && role !== "HR" && role !== "MANAGEMENT")) {
     throw new Error("Unauthorized: HR or Admin privileges required.")
+  }
+  return session
+}
+
+export async function requireEmployee() {
+  const { getServerSession } = await import("next-auth")
+  const session: any = await getServerSession(authOptions)
+  const role = session?.user?.role
+  if (!session || (role !== "EMPLOYEE" && role !== "ADMIN" && role !== "HR")) {
+    throw new Error("Unauthorized: Employee access required.")
   }
   return session
 }

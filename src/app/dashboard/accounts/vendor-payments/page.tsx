@@ -17,7 +17,14 @@ export default async function VendorPaymentsPage() {
   });
 
   const accounts = await prisma.ledgerAccount.findMany({
-    where: { subType: { in: ["CASH", "BANK", "CURRENT_ASSET"] } },
+    where: { 
+      OR: [
+        { subType: { in: ["CASH", "BANK", "CURRENT_ASSET"] } },
+        { name: { contains: "PDC", mode: "insensitive" } },
+        { accountNumber: { startsWith: "2103" } }
+      ],
+      isActive: true
+    },
     select: { id: true, name: true, accountNumber: true, subType: true },
     orderBy: { accountNumber: 'asc' }
   });

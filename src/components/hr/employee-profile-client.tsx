@@ -2,7 +2,7 @@
 
 import React, { useState } from "react"
 import { format } from "date-fns"
-import { ArrowLeft, Edit2, ShieldAlert, Building, Save, Briefcase, Download, Trash2, Plus, PenTool, Upload, Check, X, FileText, Clock } from "lucide-react"
+import { ArrowLeft, Edit2, ShieldAlert, Building, Save, Briefcase, Download, Trash2, Plus, PenTool, Upload, Check, X, FileText, Clock, AlertTriangle } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Badge } from "@/components/ui/badge"
@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
-import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover, deleteLeaveRequest } from "@/app/actions/hr"
+import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover, deleteLeaveRequest, imposeMandatoryLeave, uploadEmployeeDocument } from "@/app/actions/hr"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -61,6 +61,75 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     reason: "",
     signature: null as string | null
   })
+
+  // Mandatory / Forced Disciplinary Leave State
+  const [isMandatoryDialogOpen, setIsMandatoryDialogOpen] = useState(false)
+  const [mandatoryForm, setMandatoryForm] = useState({
+    startDate: "",
+    endDate: "",
+    reason: "",
+    warningNotice: ""
+  })
+  const [isImposing, setIsImposing] = useState(false)
+
+  const handleImposeMandatory = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (!mandatoryForm.startDate || !mandatoryForm.endDate) return toast.error("Start and end dates required")
+    if (!mandatoryForm.reason.trim()) return toast.error("Reason is required")
+    if (!mandatoryForm.warningNotice.trim()) return toast.error("Official warning notice is required")
+
+    const d1 = new Date(mandatoryForm.startDate)
+    const d2 = new Date(mandatoryForm.endDate)
+    const days = Math.ceil((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24)) + 1
+    if (days <= 0) return toast.error("Invalid date range")
+
+    setIsImposing(true)
+    try {
+      const res = await imposeMandatoryLeave(employee.id, {
+        startDate: mandatoryForm.startDate,
+        endDate: mandatoryForm.endDate,
+        days,
+        reason: mandatoryForm.reason.trim(),
+        warningNotice: mandatoryForm.warningNotice.trim()
+      })
+      if (res.success) {
+        toast.success("Mandatory unpaid leave imposed successfully")
+        setIsMandatoryDialogOpen(false)
+        setMandatoryForm({ startDate: "", endDate: "", reason: "", warningNotice: "" })
+        window.location.reload()
+      } else {
+        toast.error(res.message || "Failed to impose leave")
+      }
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred")
+    } finally {
+      setIsImposing(false)
+    }
+  }
+
+  // Direct Document Upload State & Handler
+  const [uploadingDoc, setUploadingDoc] = useState<string | null>(null)
+
+  const handleDirectDocUpload = async (e: React.ChangeEvent<HTMLInputElement>, type: "insurance" | "eid" | "contract") => {
+    const file = e.target.files?.[0]
+    if (!file) return
+    setUploadingDoc(type)
+    const formData = new FormData()
+    formData.append("file", file)
+    try {
+      const res = await uploadEmployeeDocument(employee.id, type, formData)
+      if (res.success) {
+        toast.success(`${type.toUpperCase()} document uploaded successfully!`)
+        window.location.reload()
+      } else {
+        toast.error(res.message || "Failed to upload document")
+      }
+    } catch (err: any) {
+      toast.error(err.message || "An error occurred during upload")
+    } finally {
+      setUploadingDoc(null)
+    }
+  }
 
   // Action states
   const [isUpdatingBank, setIsUpdatingBank] = useState(false)
@@ -709,7 +778,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   return `/api/files/${cleanId}`
                 }
                 return (
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4">
                     <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
                       <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Employee Photo</span>
                       {employee.photoFileId ? (
@@ -737,9 +806,20 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           <a href={getFileUrl(employee.eidFileId)} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-indigo-600 hover:underline flex items-center gap-1">
                             <Download className="h-3 w-3" /> View EID Copy
                           </a>
+                          <label className="cursor-pointer text-[9px] font-bold text-slate-400 hover:text-indigo-600 flex items-center gap-1 mt-0.5">
+                            <Upload className="h-2.5 w-2.5" /> Replace
+                            <input type="file" accept="application/pdf,image/*" className="hidden" disabled={!!uploadingDoc} onChange={(e) => handleDirectDocUpload(e, "eid")} />
+                          </label>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400 py-4">No EID doc uploaded</span>
+                        <label className="cursor-pointer py-3 px-4 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl flex flex-col items-center gap-1 text-slate-600 transition-colors shadow-sm">
+                          <Upload className="h-5 w-5 text-indigo-600 mb-1" />
+                          <span className="text-[10px] font-black uppercase tracking-wider text-indigo-700">
+                            {uploadingDoc === "eid" ? "Uploading..." : "Upload EID"}
+                          </span>
+                          <span className="text-[9px] text-slate-400">PDF or Image</span>
+                          <input type="file" accept="application/pdf,image/*" className="hidden" disabled={!!uploadingDoc} onChange={(e) => handleDirectDocUpload(e, "eid")} />
+                        </label>
                       )}
                     </div>
 
@@ -753,9 +833,47 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           <a href={getFileUrl(employee.contractFileId)} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-amber-600 hover:underline flex items-center gap-1">
                             <Download className="h-3 w-3" /> View Contract File
                           </a>
+                          <label className="cursor-pointer text-[9px] font-bold text-slate-400 hover:text-amber-600 flex items-center gap-1 mt-0.5">
+                            <Upload className="h-2.5 w-2.5" /> Replace
+                            <input type="file" accept="application/pdf,image/*" className="hidden" disabled={!!uploadingDoc} onChange={(e) => handleDirectDocUpload(e, "contract")} />
+                          </label>
                         </div>
                       ) : (
-                        <span className="text-xs text-slate-400 py-4">No contract file uploaded</span>
+                        <label className="cursor-pointer py-3 px-4 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl flex flex-col items-center gap-1 text-slate-600 transition-colors shadow-sm">
+                          <Upload className="h-5 w-5 text-amber-600 mb-1" />
+                          <span className="text-[10px] font-black uppercase tracking-wider text-amber-700">
+                            {uploadingDoc === "contract" ? "Uploading..." : "Upload Contract"}
+                          </span>
+                          <span className="text-[9px] text-slate-400">PDF or Image</span>
+                          <input type="file" accept="application/pdf,image/*" className="hidden" disabled={!!uploadingDoc} onChange={(e) => handleDirectDocUpload(e, "contract")} />
+                        </label>
+                      )}
+                    </div>
+
+                    <div className="border rounded-2xl p-4 flex flex-col justify-between items-center text-center bg-slate-50">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 mb-2">Insurance Card</span>
+                      {employee.insuranceFileId ? (
+                        <div className="flex flex-col items-center gap-2">
+                          <div className="h-12 w-12 rounded-xl bg-emerald-100 flex items-center justify-center text-emerald-700">
+                            <FileText className="h-6 w-6" />
+                          </div>
+                          <a href={getFileUrl(employee.insuranceFileId)} target="_blank" rel="noreferrer" className="text-[10px] font-bold text-emerald-600 hover:underline flex items-center gap-1">
+                            <Download className="h-3 w-3" /> View Insurance Card
+                          </a>
+                          <label className="cursor-pointer text-[9px] font-bold text-slate-400 hover:text-emerald-600 flex items-center gap-1 mt-0.5">
+                            <Upload className="h-2.5 w-2.5" /> Replace
+                            <input type="file" accept="application/pdf,image/*" className="hidden" disabled={!!uploadingDoc} onChange={(e) => handleDirectDocUpload(e, "insurance")} />
+                          </label>
+                        </div>
+                      ) : (
+                        <label className="cursor-pointer py-3 px-4 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl flex flex-col items-center gap-1 text-slate-600 transition-colors shadow-sm">
+                          <Upload className="h-5 w-5 text-emerald-600 mb-1" />
+                          <span className="text-[10px] font-black uppercase tracking-wider text-emerald-700">
+                            {uploadingDoc === "insurance" ? "Uploading..." : "Upload Insurance"}
+                          </span>
+                          <span className="text-[9px] text-slate-400">PDF or Image</span>
+                          <input type="file" accept="application/pdf,image/*" className="hidden" disabled={!!uploadingDoc} onChange={(e) => handleDirectDocUpload(e, "insurance")} />
+                        </label>
                       )}
                     </div>
                   </div>
@@ -765,15 +883,103 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
           </Card>
 
           <Card className="rounded-[2.5rem] shadow-xl shadow-slate-200/20 border-0 bg-gradient-to-br from-indigo-50 to-white">
-            <CardHeader className="flex flex-row items-center justify-between">
+            <CardHeader className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div>
                 <CardTitle className="text-sm font-black uppercase tracking-widest text-indigo-700">Leave Registration</CardTitle>
                 <CardDescription>Track yearly leave balances and requests</CardDescription>
               </div>
-              <Dialog open={isLeaveDialogOpen} onOpenChange={setIsLeaveDialogOpen}>
-                <DialogTrigger asChild>
-                  <Button className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">Request Leave</Button>
-                </DialogTrigger>
+              <div className="flex items-center gap-3">
+                {/* Impose Mandatory Unpaid Leave Action */}
+                <Dialog open={isMandatoryDialogOpen} onOpenChange={setIsMandatoryDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" className="border-rose-300 bg-rose-50/50 hover:bg-rose-100 text-rose-700 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
+                      <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
+                      <span>Impose Mandatory Leave</span>
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-xl bg-white rounded-3xl p-6 sm:p-8 border-0 shadow-2xl">
+                    <DialogHeader className="mb-4">
+                      <DialogTitle className="text-xl font-black text-rose-700 tracking-tight flex items-center gap-2">
+                        <AlertTriangle className="h-5 w-5 text-rose-600" />
+                        Impose Mandatory Unpaid Leave
+                      </DialogTitle>
+                      <DialogDescription className="text-xs text-slate-500">
+                        Enforce a mandatory disciplinary unpaid leave on this employee. This action is immediately approved, logged in the audit trail, and locked against employee cancellation.
+                      </DialogDescription>
+                    </DialogHeader>
+
+                    <form onSubmit={handleImposeMandatory} className="space-y-4">
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Start Date</Label>
+                          <Input
+                            type="date"
+                            required
+                            value={mandatoryForm.startDate}
+                            onChange={(e) => setMandatoryForm((p) => ({ ...p, startDate: e.target.value }))}
+                            className="h-11 rounded-xl"
+                          />
+                        </div>
+                        <div className="space-y-1.5">
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">End Date</Label>
+                          <Input
+                            type="date"
+                            required
+                            value={mandatoryForm.endDate}
+                            onChange={(e) => setMandatoryForm((p) => ({ ...p, endDate: e.target.value }))}
+                            className="h-11 rounded-xl"
+                          />
+                        </div>
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Action Reason / Violation</Label>
+                        <Input
+                          required
+                          placeholder="e.g. Disciplinary suspension, unauthorized absence, safety violation..."
+                          value={mandatoryForm.reason}
+                          onChange={(e) => setMandatoryForm((p) => ({ ...p, reason: e.target.value }))}
+                          className="h-11 rounded-xl"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Official Warning Notice</Label>
+                        <Textarea
+                          required
+                          rows={3}
+                          placeholder="Detail the official disciplinary instruction, consequences of further breach, and return date..."
+                          value={mandatoryForm.warningNotice}
+                          onChange={(e) => setMandatoryForm((p) => ({ ...p, warningNotice: e.target.value }))}
+                          className="rounded-xl resize-none"
+                        />
+                      </div>
+
+                      <div className="pt-3 flex items-center justify-end gap-3 border-t">
+                        <Button
+                          type="button"
+                          variant="outline"
+                          onClick={() => setIsMandatoryDialogOpen(false)}
+                          className="h-11 px-5 rounded-xl text-xs font-bold"
+                        >
+                          Cancel
+                        </Button>
+                        <Button
+                          type="submit"
+                          disabled={isImposing}
+                          className="h-11 px-6 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-600/20 flex items-center gap-2"
+                        >
+                          {isImposing ? "Imposing..." : "Enforce Mandatory Leave"}
+                        </Button>
+                      </div>
+                    </form>
+                  </DialogContent>
+                </Dialog>
+
+                <Dialog open={isLeaveDialogOpen} onOpenChange={setIsLeaveDialogOpen}>
+                  <DialogTrigger asChild>
+                    <Button className="bg-indigo-600 hover:bg-indigo-700 rounded-xl">Request Leave</Button>
+                  </DialogTrigger>
                 <DialogContent className="max-w-2xl bg-white rounded-[2rem] p-8 border-0 shadow-2xl max-h-[90vh] overflow-y-auto custom-scrollbar">
                   <DialogHeader className="mb-2">
                     <DialogTitle className="text-2xl font-black text-slate-800 tracking-tight">Register Leave Application</DialogTitle>
@@ -910,7 +1116,8 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   </form>
                 </DialogContent>
               </Dialog>
-            </CardHeader>
+            </div>
+          </CardHeader>
             <CardContent>
               <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
                 <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
@@ -957,7 +1164,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 ) : employee.leaveRequests.map((req: any) => (
                   <div key={req.id} className="bg-white p-4 rounded-2xl border shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4">
                     <div>
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-slate-800">{req.type}</span>
                         <Badge variant="outline" className={
                           req.status === 'APPROVED' ? 'bg-emerald-50 text-emerald-600' :
@@ -965,12 +1172,26 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           'bg-amber-50 text-amber-600'
                         }>{req.status}</Badge>
                         <span className="text-[10px] font-bold text-slate-400 bg-slate-50 px-2 py-0.5 rounded-full">{req.referenceNumber || "PENDING"}</span>
+                        {(req.isMandatory || req.origin === "HR_MANDATORY") && (
+                          <Badge variant="outline" className="bg-rose-50 text-rose-600 border-rose-300 font-black text-[9px] uppercase tracking-wider flex items-center gap-1 shadow-sm">
+                            <AlertTriangle className="h-3 w-3" /> ⚠️ HR INITIATED — UNPAID ACTION
+                          </Badge>
+                        )}
                       </div>
                       <p className="text-[11px] text-slate-500 font-medium mt-1">
                         {format(new Date(req.startDate), "dd/MM/yyyy")} to {format(new Date(req.endDate), "dd/MM/yyyy")} 
                         <span className="font-black text-indigo-500 ml-2">({req.days} days)</span>
+                        {req.isUnpaid && <span className="font-bold text-amber-700 ml-2">(Unpaid)</span>}
                       </p>
                       <p className="text-[10px] text-slate-400 mt-1 italic">"{req.reason}"</p>
+                      {req.warningNotice && (
+                        <div className="mt-2 p-2.5 rounded-xl bg-amber-50 border border-amber-200 text-xs text-amber-900 font-medium">
+                          <strong className="text-amber-800 font-bold block text-[10px] uppercase tracking-wider flex items-center gap-1">
+                            <AlertTriangle className="h-3 w-3 text-amber-600" /> Disciplinary Warning Notice:
+                          </strong>
+                          <p className="mt-0.5">{req.warningNotice}</p>
+                        </div>
+                      )}
                     </div>
                     
                     <div className="flex items-center gap-2">

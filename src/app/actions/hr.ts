@@ -1,6 +1,6 @@
 "use server"
 import { getServerSession } from "next-auth"
-import { authOptions, requireHROrAdmin } from "@/lib/auth"
+import { authOptions, requireHROrAdmin, requireEmployee } from "@/lib/auth"
 
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
@@ -55,6 +55,7 @@ const employeeSchema = z.object({
   eidExpiryDate: z.string().optional().nullable(),
   contractFileId: z.string().optional().nullable(),
   contractExpiryDate: z.string().optional().nullable(),
+  insuranceFileId: z.string().optional().nullable(),
   passportId: z.string().optional().nullable(),
   passportIssueDate: z.string().optional().nullable(),
   passportExpiryDate: z.string().optional().nullable(),
@@ -204,6 +205,7 @@ export async function createEmployee(data: any) {
         eidExpiryDate: validated.eidExpiryDate ? new Date(validated.eidExpiryDate) : null,
         contractFileId: validated.contractFileId || null,
         contractExpiryDate: validated.contractExpiryDate ? new Date(validated.contractExpiryDate) : null,
+        insuranceFileId: validated.insuranceFileId || null,
         passportId: validated.passportId || null,
         passportIssueDate: validated.passportIssueDate ? new Date(validated.passportIssueDate) : null,
         passportExpiryDate: validated.passportExpiryDate ? new Date(validated.passportExpiryDate) : null,
@@ -298,6 +300,7 @@ export async function updateEmployee(id: string, data: any) {
         eidExpiryDate: validated.eidExpiryDate ? new Date(validated.eidExpiryDate) : null,
         contractFileId: validated.contractFileId || null,
         contractExpiryDate: validated.contractExpiryDate ? new Date(validated.contractExpiryDate) : null,
+        insuranceFileId: validated.insuranceFileId || null,
         passportId: validated.passportId || null,
         passportIssueDate: validated.passportIssueDate ? new Date(validated.passportIssueDate) : null,
         passportExpiryDate: validated.passportExpiryDate ? new Date(validated.passportExpiryDate) : null,
@@ -359,6 +362,62 @@ export async function uploadEmployeePhoto(employeeId: string, formData: FormData
   } catch (error: any) {
     console.error("Error uploading photo:", error)
     return { success: false, message: "Failed to upload photo" }
+  }
+}
+
+export async function uploadEmployeeDocument(
+  employeeId: string,
+  documentType: "insurance" | "eid" | "contract" | "photo",
+  formData: FormData
+) {
+  const session = await requireHROrAdmin();
+
+  try {
+    const file = formData.get("file") as File
+    if (!file) throw new Error("No file provided")
+
+    const arrayBuffer = await file.arrayBuffer()
+    const buffer = Buffer.from(arrayBuffer)
+
+    const savedFile = await prisma.fileStorage.create({
+      data: {
+        name: file.name,
+        data: buffer,
+        mimeType: file.type || "application/octet-stream"
+      }
+    })
+
+    const updateData: Record<string, string> = {}
+    if (documentType === "insurance") updateData.insuranceFileId = savedFile.id
+    else if (documentType === "eid") updateData.eidFileId = savedFile.id
+    else if (documentType === "contract") updateData.contractFileId = savedFile.id
+    else if (documentType === "photo") updateData.photoFileId = savedFile.id
+
+    await prisma.$transaction([
+      prisma.employee.update({
+        where: { id: employeeId },
+        data: updateData
+      }),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "DOCUMENT_UPLOADED",
+          category: "DOCUMENTS",
+          title: `Uploaded ${documentType.toUpperCase()} Document`,
+          details: `Uploaded file: ${file.name} (${file.type})`,
+          performedBy: session.user?.name || "HR Manager"
+        }
+      })
+    ])
+
+    revalidatePath("/dashboard/hr")
+    revalidatePath(`/dashboard/hr/${employeeId}`)
+    revalidatePath("/emp")
+
+    return { success: true, fileId: savedFile.id, url: `/api/files/${savedFile.id}` }
+  } catch (error: any) {
+    console.error(`Error uploading ${documentType} document:`, error)
+    return { success: false, message: error.message || `Failed to upload ${documentType} document` }
   }
 }
 
@@ -908,3 +967,342 @@ export async function deleteLeaveRequest(id: string) {
     return { success: false, message: error.message || "Failed to delete leave request." }
   }
 }
+
+// ==========================================
+// EMPLOYEE SELF-SERVICE PORTAL ACTIONS
+// ==========================================
+
+export async function getEmployeePortalData(targetEmployeeId?: string) {
+  const session = await requireEmployee();
+  
+  // If targetEmployeeId provided, verify caller is HR or ADMIN, otherwise force caller's own employeeId
+  let employeeId = session.user?.employeeId || session.user?.id;
+  if (targetEmployeeId && (session.user?.role === "ADMIN" || session.user?.role === "HR")) {
+    employeeId = targetEmployeeId;
+  }
+
+  if (!employeeId) {
+    return { success: false, message: "No employee profile associated with this account." };
+  }
+
+  try {
+    const employee = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      include: {
+        leaveRequests: {
+          orderBy: { createdAt: "desc" }
+        },
+        assets: true,
+        allowances: true
+      }
+    });
+
+    if (!employee) {
+      return { success: false, message: "Employee record not found." };
+    }
+
+    // Leave balance accounting
+    const currentYear = new Date().getFullYear();
+    const carriedOver = employee.carriedOverLeave || 0;
+    const baseAnnual = employee.maxAnnualLeave || employee.leaveAllowance || 30;
+    const totalAvailableAnnual = carriedOver + baseAnnual;
+
+    // Calculate approved leave counts
+    const approvedLeaves = employee.leaveRequests.filter(l => l.status === "APPROVED");
+    const usedAnnual = approvedLeaves
+      .filter(l => l.type === "Annual Leave")
+      .reduce((sum, l) => sum + (l.days || 0), 0);
+    const usedSick = approvedLeaves
+      .filter(l => l.type === "Sick Leave")
+      .reduce((sum, l) => sum + (l.days || 0), 0);
+    const usedUnpaid = approvedLeaves
+      .filter(l => l.type === "Unpaid Leave" || l.isUnpaid)
+      .reduce((sum, l) => sum + (l.days || 0), 0);
+    const warningLeaves = approvedLeaves
+      .filter(l => l.isMandatory || l.origin === "HR_MANDATORY");
+    const warningLeaveDays = warningLeaves
+      .reduce((sum, l) => sum + (l.days || 0), 0);
+
+    const balances = {
+      carriedOver,
+      baseAnnual,
+      totalAvailableAnnual,
+      usedAnnual,
+      usedSick,
+      usedUnpaid,
+      warningLeaveDays,
+      sickEntitlement: 15,
+      remainingSick: Math.max(0, 15 - usedSick),
+      remainingAnnual: Math.max(0, totalAvailableAnnual - usedAnnual)
+    };
+
+    return {
+      success: true,
+      employee: {
+        id: employee.id,
+        name: employee.name,
+        lastName: employee.lastName,
+        employeeCode: employee.employeeCode,
+        internalId: employee.internalId,
+        designation: employee.designation,
+        department: employee.department,
+        company: employee.company,
+        location: employee.location,
+        joiningDate: employee.joiningDate,
+        personalEmail: employee.personalEmail,
+        personalPhone: employee.personalPhone,
+        emergencyContactDetails: employee.emergencyContactDetails,
+        eid: employee.eid,
+        eidFileId: employee.eidFileId,
+        eidExpiryDate: employee.eidExpiryDate,
+        visaNumber: employee.visaNumber,
+        visaExpiryDate: employee.visaExpiryDate,
+        passportId: employee.passportId,
+        passportExpiryDate: employee.passportExpiryDate,
+        insuranceDetails: employee.insuranceDetails,
+        insuranceExpiryDate: employee.insuranceExpiryDate,
+        insuranceFileId: employee.insuranceFileId,
+        contractFileId: employee.contractFileId,
+        contractExpiryDate: employee.contractExpiryDate,
+        photoFileId: employee.photoFileId,
+        gender: employee.gender,
+        country: employee.country
+      },
+      balances,
+      leaveRequests: employee.leaveRequests
+    };
+  } catch (error: any) {
+    console.error("Error fetching employee portal data:", error);
+    return { success: false, message: error.message || "Failed to load portal data." };
+  }
+}
+
+export async function submitEmployeeLeaveRequest(data: {
+  type: string;
+  startDate: string;
+  endDate: string;
+  days: number;
+  reason: string;
+  signatureUrl: string;
+  emergencyContact?: string;
+}) {
+  const session = await requireEmployee();
+  const employeeId = session.user?.employeeId || session.user?.id;
+
+  if (!employeeId) {
+    return { success: false, message: "Unauthorized employee session." };
+  }
+
+  try {
+    const employee = await prisma.employee.findUnique({
+      where: { id: employeeId },
+      include: {
+        leaveRequests: {
+          where: { status: "APPROVED" }
+        }
+      }
+    });
+
+    if (!employee) {
+      return { success: false, message: "Employee profile not found." };
+    }
+
+    if (data.days <= 0) {
+      return { success: false, message: "Leave duration must be at least 1 day." };
+    }
+
+    // Balance check for Annual Leave
+    if (data.type === "Annual Leave") {
+      const carriedOver = employee.carriedOverLeave || 0;
+      const baseAnnual = employee.maxAnnualLeave || employee.leaveAllowance || 30;
+      const totalAvailable = carriedOver + baseAnnual;
+      const usedAnnual = employee.leaveRequests
+        .filter(l => l.type === "Annual Leave")
+        .reduce((sum, l) => sum + (l.days || 0), 0);
+      const remaining = Math.max(0, totalAvailable - usedAnnual);
+
+      if (data.days > remaining) {
+        return {
+          success: false,
+          message: `Insufficient leave balance. You requested ${data.days} days, but only have ${remaining} days available (including ${carriedOver} carried over).`
+        };
+      }
+    }
+
+    const referenceNumber = `LR-${Date.now().toString().slice(-6)}`;
+
+    const newRequest = await prisma.$transaction(async (tx) => {
+      const leave = await tx.leaveRequest.create({
+        data: {
+          employeeId,
+          type: data.type,
+          startDate: new Date(data.startDate),
+          endDate: new Date(data.endDate),
+          days: data.days,
+          reason: data.reason,
+          signature: data.signatureUrl,
+          status: "PENDING",
+          origin: "EMPLOYEE",
+          isMandatory: false,
+          isUnpaid: data.type === "Unpaid Leave",
+          referenceNumber
+        }
+      });
+
+      await tx.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "LEAVE_APPLIED",
+          category: "LEAVE",
+          title: `Applied for ${data.type} (${referenceNumber})`,
+          details: `Requested ${data.days} days from ${new Date(data.startDate).toLocaleDateString()} to ${new Date(data.endDate).toLocaleDateString()}. Reason: ${data.reason}`,
+          performedBy: `${employee.name} ${employee.lastName || ""}`.trim()
+        }
+      });
+
+      return leave;
+    });
+
+    revalidatePath("/emp");
+    revalidatePath("/dashboard/hr");
+    revalidatePath(`/dashboard/hr/${employeeId}`);
+
+    return { success: true, leaveRequest: newRequest };
+  } catch (error: any) {
+    console.error("Error submitting employee leave request:", error);
+    return { success: false, message: error.message || "Failed to submit leave application." };
+  }
+}
+
+export async function cancelEmployeeLeaveRequest(leaveId: string) {
+  const session = await requireEmployee();
+  const employeeId = session.user?.employeeId || session.user?.id;
+
+  try {
+    const leave = await prisma.leaveRequest.findUnique({
+      where: { id: leaveId }
+    });
+
+    if (!leave) {
+      return { success: false, message: "Leave request not found." };
+    }
+
+    // Verify ownership
+    if (leave.employeeId !== employeeId && session.user?.role !== "ADMIN" && session.user?.role !== "HR") {
+      return { success: false, message: "Unauthorized to cancel this request." };
+    }
+
+    // Lockout check: Disciplinary/Mandatory leave imposed by HR cannot be cancelled
+    if (leave.isMandatory || leave.origin === "HR_MANDATORY") {
+      return {
+        success: false,
+        message: "This is a mandatory administrative action imposed by HR and cannot be modified or cancelled."
+      };
+    }
+
+    if (leave.status !== "PENDING") {
+      return {
+        success: false,
+        message: `Cannot cancel a leave request with status '${leave.status}'. Please contact HR.`
+      };
+    }
+
+    await prisma.$transaction([
+      prisma.leaveRequest.delete({
+        where: { id: leaveId }
+      }),
+      prisma.employeeAuditLog.create({
+        data: {
+          employeeId: leave.employeeId,
+          action: "LEAVE_CANCELLED",
+          category: "LEAVE",
+          title: `Cancelled Leave Application (${leave.referenceNumber || leave.type})`,
+          details: `Cancelled pending ${leave.type} of ${leave.days} days.`,
+          performedBy: session.user?.name || "Employee"
+        }
+      })
+    ]);
+
+    revalidatePath("/emp");
+    revalidatePath("/dashboard/hr");
+    return { success: true };
+  } catch (error: any) {
+    console.error("Error cancelling leave request:", error);
+    return { success: false, message: error.message || "Failed to cancel request." };
+  }
+}
+
+// ==========================================
+// HR DISCIPLINARY / MANDATORY LEAVE ACTIONS
+// ==========================================
+
+export async function imposeMandatoryLeave(employeeId: string, data: {
+  startDate: string;
+  endDate: string;
+  days: number;
+  reason: string;
+  warningNotice: string;
+}) {
+  const session = await requireHROrAdmin();
+
+  try {
+    const employee = await prisma.employee.findUnique({
+      where: { id: employeeId }
+    });
+
+    if (!employee) {
+      return { success: false, message: "Employee not found." };
+    }
+
+    if (data.days <= 0) {
+      return { success: false, message: "Duration must be at least 1 day." };
+    }
+
+    const referenceNumber = `HR-DISC-${Date.now().toString().slice(-6)}`;
+
+    const leave = await prisma.$transaction(async (tx) => {
+      // 1. Create immediately approved mandatory unpaid leave
+      const newLeave = await tx.leaveRequest.create({
+        data: {
+          employeeId,
+          type: "Unpaid Leave",
+          startDate: new Date(data.startDate),
+          endDate: new Date(data.endDate),
+          days: data.days,
+          reason: data.reason,
+          warningNotice: data.warningNotice,
+          status: "APPROVED",
+          origin: "HR_MANDATORY",
+          isMandatory: true,
+          isUnpaid: true,
+          referenceNumber,
+          managerName: session.user?.name || "HR Manager"
+        }
+      });
+
+      // 2. Log official disciplinary audit entry
+      await tx.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "MANDATORY_LEAVE_IMPOSED",
+          category: "DISCIPLINARY",
+          title: `Mandatory Unpaid Leave Imposed (${referenceNumber})`,
+          details: `HR imposed ${data.days} days mandatory unpaid leave from ${new Date(data.startDate).toLocaleDateString()} to ${new Date(data.endDate).toLocaleDateString()}. Reason: ${data.reason}. Official Notice: ${data.warningNotice}`,
+          performedBy: session.user?.name || "HR Manager"
+        }
+      });
+
+      return newLeave;
+    });
+
+    revalidatePath("/emp");
+    revalidatePath("/dashboard/hr");
+    revalidatePath(`/dashboard/hr/${employeeId}`);
+
+    return { success: true, leaveRequest: leave };
+  } catch (error: any) {
+    console.error("Error imposing mandatory leave:", error);
+    return { success: false, message: error.message || "Failed to impose mandatory leave." };
+  }
+}
+

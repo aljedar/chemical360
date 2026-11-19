@@ -81,6 +81,7 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema) as any,
+    mode: "onChange",
     defaultValues: {
       invoiceId: defaultInvoiceId || "",
       accountId: "",
@@ -109,7 +110,9 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
       prevInvoiceIdRef.current = selectedInvoiceId
       const inv = unpaidInvoices.find(i => i.id === selectedInvoiceId)
       if (inv) {
-        form.setValue("amount", inv.amount - inv.amountPaid)
+        const balance = Math.max(0, inv.amount - inv.amountPaid)
+        form.setValue("amount", balance, { shouldValidate: true, shouldDirty: true })
+        form.clearErrors("amount")
       }
     }
   }, [selectedInvoiceId, unpaidInvoices, form])
@@ -117,9 +120,10 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
   // Auto-route CHEQUE / PDC to PDC Received account if present in accounts
   React.useEffect(() => {
     if (selectedPaymentMode === "CHEQUE" || selectedPaymentMode === "PDC") {
-      const pdcAcc = accounts.find(a => a.name.toLowerCase().includes("pdc") || a.accountNumber.startsWith("1204"))
+      const pdcAcc = accounts.find(a => a.name.toLowerCase().includes("pdc") || a.accountNumber.startsWith("1203") || a.accountNumber.startsWith("1204"))
       if (pdcAcc) {
-        form.setValue("accountId", pdcAcc.id)
+        form.setValue("accountId", pdcAcc.id, { shouldValidate: true })
+        form.clearErrors("accountId")
       }
     }
   }, [selectedPaymentMode, accounts, form])
@@ -130,13 +134,17 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
   async function onSubmit(values: z.infer<typeof formSchema>) {
     try {
       setIsSubmitting(true)
-      const receipt = await recordPaymentReceipt({
+      const res = await recordPaymentReceipt({
         ...values,
         date: new Date(values.date),
         dueDate: values.paymentMode === "CHEQUE" && values.dueDate ? new Date(values.dueDate) : undefined
       })
-      toast.success(`Payment recorded successfully (${receipt.receiptNumber})`)
-      setCreatedReceiptId(receipt.id)
+      if (!res.success || !res.receipt) {
+        toast.error(res.error || "Failed to record payment")
+        return
+      }
+      toast.success(`Payment recorded successfully (${res.receipt.receiptNumber})`)
+      setCreatedReceiptId(res.receipt.id)
       setOpen(false)
       form.reset()
       setVoucherDialogOpen(true)
@@ -211,7 +219,20 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                       <FormControl>
                         <div className="relative">
                           <Banknote className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
-                          <Input type="number" step="0.01" className="pl-9 h-12 bg-slate-50 border-slate-200 font-mono text-lg font-bold" {...field} />
+                          <Input 
+                            type="number" 
+                            step="0.01" 
+                            className="pl-9 h-12 bg-slate-50 border-slate-200 font-mono text-lg font-bold" 
+                            value={field.value === 0 ? "" : field.value}
+                            onChange={(e) => {
+                              const val = e.target.value === "" ? 0 : parseFloat(e.target.value);
+                              field.onChange(val);
+                              if (val > 0) form.clearErrors("amount");
+                            }}
+                            onBlur={field.onBlur}
+                            name={field.name}
+                            ref={field.ref}
+                          />
                         </div>
                       </FormControl>
                       <FormMessage />
@@ -242,7 +263,13 @@ export function RecordPaymentDialog({ invoices, accounts, defaultInvoiceId, trig
                   render={({ field }) => (
                     <FormItem className="col-span-2">
                       <FormLabel className="text-[11px] font-black uppercase tracking-widest text-slate-500">Deposit To Account</FormLabel>
-                      <Select onValueChange={field.onChange} defaultValue={field.value}>
+                      <Select 
+                        onValueChange={(val) => {
+                          field.onChange(val);
+                          form.clearErrors("accountId");
+                        }} 
+                        value={field.value || ""}
+                      >
                         <FormControl>
                           <SelectTrigger className="h-12 bg-slate-50 border-slate-200">
                             <SelectValue placeholder="Select bank or cash account" />
