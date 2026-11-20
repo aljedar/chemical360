@@ -157,6 +157,9 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const balanceSick = Math.max(0, employee.maxSickLeave - approvedSick)
   const balanceMaternity = Math.max(0, employee.maxMaternityLeave - approvedMaternity)
 
+  const warningLeaves = employee.leaveRequests?.filter((r: any) => (r.isMandatory || r.origin === "HR_MANDATORY") && r.status === "APPROVED") || []
+  const warningLeaveDays = warningLeaves.reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0)
+
   // Probation check (6-month rule)
   const isUnderProbation = accrual.isProbationLocked
   
@@ -1026,9 +1029,13 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   {/* Balances Banner */}
                   <div className="bg-slate-50/50 border rounded-2xl p-4 grid grid-cols-5 gap-2 mb-4">
                     <div className="text-center border-r border-slate-200 pr-1">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Annual</p>
-                      <p className="text-base font-black text-indigo-600">{employee.maxAnnualLeave} Days</p>
-                      <p className="text-[9px] font-bold text-slate-500 mt-1">Bal: {balanceAnnual}d</p>
+                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Net Available</p>
+                      <p className="text-base font-black text-indigo-600">
+                        {accrual.isProbationLocked ? (accrual.accruedTotalToDate ?? 0) : accrual.netAvailable} Days
+                      </p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">
+                        {accrual.isProbationLocked ? "Probation" : `Carried: ${accrual.carriedOver}d`}
+                      </p>
                     </div>
                     <div className="text-center border-r border-slate-200 pr-1">
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Paid Due</p>
@@ -1042,13 +1049,13 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     </div>
                     <div className="text-center border-r border-slate-200 pr-1">
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
-                      <p className="text-base font-black text-rose-500">{employee.maxSickLeave} Days</p>
-                      <p className="text-[9px] font-bold text-slate-500 mt-1">Bal: {balanceSick}d</p>
+                      <p className="text-base font-black text-rose-500">{balanceSick} Days</p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">Max: {employee.maxSickLeave}d</p>
                     </div>
                     <div className="text-center">
-                      <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Maternity</p>
-                      <p className="text-base font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
-                      <p className="text-[9px] font-bold text-slate-500 mt-1">Bal: {balanceMaternity}d</p>
+                      <p className="text-[9px] font-bold text-rose-600 uppercase tracking-widest mb-1">Warning</p>
+                      <p className="text-base font-black text-rose-600">{warningLeaveDays} Days</p>
+                      <p className="text-[9px] font-bold text-rose-500 mt-1">Disciplinary</p>
                     </div>
                   </div>
 
@@ -1141,41 +1148,161 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
             </div>
           </CardHeader>
             <CardContent>
-              <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-8">
-                <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Annual</p>
-                  <p className="text-2xl font-black text-indigo-700">{employee.maxAnnualLeave} Days</p>
-                  <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceAnnual} Days</p>
+              {/* Primary 5 Official Leave Balance Cards (Exact Match with Employee Portal /emp) */}
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-3 mb-4">
+                {/* 1. Net Available Leave */}
+                <div className="bg-gradient-to-br from-[#102A2D] to-[#17686F] text-white p-5 rounded-2xl shadow-md relative overflow-hidden flex flex-col justify-between">
+                  <div className="relative z-10">
+                    <div className="flex items-center justify-between">
+                      <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
+                        Net Available Leave
+                      </span>
+                      {accrual.isProbationLocked && (
+                        <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                          Probation ({accrual.completedMonths || 0}/6 Mo)
+                        </span>
+                      )}
+                    </div>
+                    <div className="flex items-baseline gap-1.5 mt-2">
+                      <span className="text-3xl font-black font-mono tracking-tight text-white">
+                        {accrual.isProbationLocked 
+                          ? (accrual.accruedTotalToDate ?? 0) 
+                          : accrual.netAvailable}
+                      </span>
+                      <span className="text-xs font-bold text-emerald-200">
+                        Days {accrual.isProbationLocked ? "(Accrued)" : ""}
+                      </span>
+                    </div>
+                    <p className="text-[10px] text-slate-200/80 mt-2 font-medium leading-relaxed">
+                      {accrual.isProbationLocked
+                        ? `Accruing 2.5 days/mo • Locked until 6 mo (${accrual.monthsUntilProbationUnlock || 0} mo left)`
+                        : `Includes ${accrual.carriedOver || 0} carried over + ${accrual.currentYearAccrued || 0} accrued current year (2.5/mo)`}
+                    </p>
+                  </div>
                 </div>
-                <div className="bg-emerald-50/60 p-4 rounded-2xl border border-emerald-200/80 shadow-sm text-center flex flex-col justify-between">
+
+                {/* 2. Carried-Over Balance */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                    Carried-Over Balance
+                  </span>
+                  <div className="flex items-baseline gap-1.5 mt-2">
+                    <span className="text-3xl font-black font-mono text-[#102A2D]">
+                      {accrual.carriedOver || 0}
+                    </span>
+                    <span className="text-xs font-bold text-slate-500">Days</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    From Year -1 (Max 30 days rollover)
+                  </p>
+                </div>
+
+                {/* 3. Annual Entitlement */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                    Annual Entitlement
+                  </span>
+                  <div className="flex items-baseline gap-1.5 mt-2">
+                    <span className="text-3xl font-black font-mono text-[#102A2D]">
+                      30
+                    </span>
+                    <span className="text-xs font-bold text-slate-500">Days / Year</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    Accruing 2.5 days per month (Max 60 cap)
+                  </p>
+                </div>
+
+                {/* 4. Sick Leave Remaining */}
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                    Sick Leave Remaining
+                  </span>
+                  <div className="flex items-baseline gap-1.5 mt-2">
+                    <span className="text-3xl font-black font-mono text-emerald-700">
+                      {balanceSick}
+                    </span>
+                    <span className="text-xs font-bold text-slate-500">/ {employee.maxSickLeave} Days</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    Medical certificate required
+                  </p>
+                </div>
+
+                {/* 5. Warning Leave */}
+                <div className="bg-white p-5 rounded-2xl border border-rose-200 shadow-sm flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 block">
+                      Warning Leave
+                    </span>
+                    {warningLeaveDays > 0 && (
+                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-100 text-rose-700">
+                        Disciplinary
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex items-baseline gap-1.5 mt-2">
+                    <span className="text-3xl font-black font-mono text-rose-600">
+                      {warningLeaveDays || 0}
+                    </span>
+                    <span className="text-xs font-bold text-slate-500">Days</span>
+                  </div>
+                  <p className="text-[10px] text-slate-400 mt-2">
+                    HR-imposed unpaid disciplinary action
+                  </p>
+                </div>
+              </div>
+
+              {/* Secondary HR Administrative Controls Bar (Preserves Encash, Rollover, Unpaid, and Maternity) */}
+              <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3.5 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
+                <div className="flex flex-wrap items-center gap-6">
+                  {/* Paid Leaves Due */}
+                  <div className="flex items-center gap-3">
+                    <div>
+                      <span className="text-[9px] font-black uppercase tracking-wider text-emerald-800 block">
+                        Paid Leaves Due
+                      </span>
+                      <span className="text-base font-black text-emerald-900 font-mono">
+                        {employee.paidLeavesDue || 0} <span className="text-xs font-medium text-emerald-700">Days (Accumulated Unused)</span>
+                      </span>
+                    </div>
+                    <div className="flex gap-1.5 ml-1">
+                      <Button size="sm" onClick={handleEncash} disabled={!(employee.paidLeavesDue > 0)} className="h-7 text-[10px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-2.5">
+                        Encash
+                      </Button>
+                      <Button size="sm" onClick={handleRollover} variant="outline" className="h-7 text-[10px] font-bold border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg px-2.5">
+                        Rollover
+                      </Button>
+                    </div>
+                  </div>
+
+                  <div className="h-8 w-px bg-slate-200 hidden md:block" />
+
+                  {/* Unpaid Leave */}
                   <div>
-                    <p className="text-[10px] font-bold text-emerald-700 uppercase tracking-widest">Paid Leaves Due</p>
-                    <p className="text-2xl font-black text-emerald-800">{employee.paidLeavesDue || 0} Days</p>
-                    <p className="text-[10px] font-bold text-emerald-600 mt-0.5">Accumulated Unused</p>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 block">
+                      Unpaid Leave Taken
+                    </span>
+                    <span className="text-base font-black text-amber-800 font-mono">
+                      {approvedUnpaid} <span className="text-xs font-medium text-amber-600">Days (Salary Deductible)</span>
+                    </span>
                   </div>
-                  <div className="flex gap-1.5 justify-center mt-2">
-                    <Button size="sm" onClick={handleEncash} disabled={!(employee.paidLeavesDue > 0)} className="h-7 text-[10px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-2">
-                      Encash
-                    </Button>
-                    <Button size="sm" onClick={handleRollover} variant="outline" className="h-7 text-[10px] font-bold border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg px-2">
-                      Rollover
-                    </Button>
+
+                  <div className="h-8 w-px bg-slate-200 hidden md:block" />
+
+                  {/* Maternity Leave */}
+                  <div>
+                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-500 block">
+                      Maternity Leave
+                    </span>
+                    <span className="text-base font-black text-slate-700 font-mono">
+                      {balanceMaternity} <span className="text-xs font-medium text-slate-500">/ {employee.maxMaternityLeave} Days</span>
+                    </span>
                   </div>
                 </div>
-                <div className="bg-amber-50/70 p-4 rounded-2xl border border-amber-200/90 shadow-sm text-center flex flex-col justify-center">
-                  <p className="text-[10px] font-bold text-amber-700 uppercase tracking-widest">Unpaid Leave</p>
-                  <p className="text-2xl font-black text-amber-800">{approvedUnpaid} Days</p>
-                  <p className="text-[10px] font-bold text-amber-600 mt-1">Salary Deductible</p>
-                </div>
-                <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Sick</p>
-                  <p className="text-2xl font-black text-rose-500">{employee.maxSickLeave} Days</p>
-                  <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceSick} Days</p>
-                </div>
-                <div className="bg-white p-4 rounded-2xl border shadow-sm text-center">
-                  <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">Max Maternity</p>
-                  <p className="text-2xl font-black text-emerald-500">{employee.maxMaternityLeave} Days</p>
-                  <p className="text-[10px] font-bold text-slate-500 mt-1">Balance: {balanceMaternity} Days</p>
+
+                <div className="text-[11px] font-medium text-slate-400">
+                  UAE Labor Law Federal Decree-Law No. 33 of 2021 (Article 29)
                 </div>
               </div>
 
