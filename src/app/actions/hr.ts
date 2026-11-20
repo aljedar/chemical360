@@ -1059,6 +1059,8 @@ export async function getEmployeePortalData(targetEmployeeId?: string) {
         visaExpiryDate: employee.visaExpiryDate,
         passportId: employee.passportId,
         passportExpiryDate: employee.passportExpiryDate,
+        labourCardId: employee.labourCardId,
+        labourCardExpiryDate: employee.labourCardExpiryDate,
         insuranceDetails: employee.insuranceDetails,
         insuranceExpiryDate: employee.insuranceExpiryDate,
         insuranceFileId: employee.insuranceFileId,

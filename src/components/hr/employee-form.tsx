@@ -55,6 +55,8 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     passportId: initialData?.passportId || "",
     passportIssueDate: formatDateForInput(initialData?.passportIssueDate),
     passportExpiryDate: formatDateForInput(initialData?.passportExpiryDate),
+    visaNumber: initialData?.visaNumber || "",
+    visaExpiryDate: formatDateForInput(initialData?.visaExpiryDate),
     labourCardId: initialData?.labourCardId || "",
     labourCardExpiryDate: formatDateForInput(initialData?.labourCardExpiryDate),
     salary: initialData?.salary || 0,
@@ -282,47 +284,171 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                     </div>
                   </div>
                     
-                    {/* Compliance Lockers */}
+                    {/* Compliance & Verification Dates */}
                     <div className="space-y-4">
-                  <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F] border-b pb-2">Compliance & Verification Dates</h3>
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <Label>Emirates ID No</Label>
-                      <Input value={empForm.eid} onChange={e => setEmpForm(p => ({ ...p, eid: e.target.value }))} placeholder="784-1992-1234567-1" required />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>EID Expiry</Label>
-                      <Input type="date" value={empForm.eidExpiryDate} onChange={e => setEmpForm(p => ({ ...p, eidExpiryDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Contract Expiry</Label>
-                      <Input type="date" value={empForm.contractExpiryDate} onChange={e => setEmpForm(p => ({ ...p, contractExpiryDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Labour Card ID</Label>
-                      <Input value={empForm.labourCardId} onChange={e => setEmpForm(p => ({ ...p, labourCardId: e.target.value }))} placeholder="LBC-908123" />
-                    </div>
-                  </div>
+                      <div className="border-b pb-2">
+                        <h3 className="text-xs font-black uppercase tracking-widest text-[#17686F]">
+                          Compliance & Verification Dates
+                        </h3>
+                        <p className="text-[11px] text-slate-400 font-medium">
+                          Official UAE legal identity, visa, labor, and medical insurance records
+                        </p>
+                      </div>
 
-                  <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                    <div className="space-y-2">
-                      <Label>Passport ID</Label>
-                      <Input value={empForm.passportId} onChange={e => setEmpForm(p => ({ ...p, passportId: e.target.value }))} placeholder="P-908234" />
+                      {/* 1. Emirates ID */}
+                      <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 space-y-3">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                          1. Emirates ID
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Emirates ID No</Label>
+                            <Input
+                              value={empForm.eid}
+                              onChange={e => setEmpForm(p => ({ ...p, eid: e.target.value }))}
+                              placeholder="784-1994-3609430-6"
+                              className="font-mono text-xs font-bold"
+                              required
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">EID Expiry Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.eidExpiryDate}
+                              onChange={e => setEmpForm(p => ({ ...p, eidExpiryDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 2. Passport */}
+                      <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 space-y-3">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                          2. Passport
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Passport ID</Label>
+                            <Input
+                              value={empForm.passportId}
+                              onChange={e => setEmpForm(p => ({ ...p, passportId: e.target.value }))}
+                              placeholder="e.g. AS093336"
+                              className="font-mono text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Passport Issue Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.passportIssueDate}
+                              onChange={e => setEmpForm(p => ({ ...p, passportIssueDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Passport Expiry Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.passportExpiryDate}
+                              onChange={e => setEmpForm(p => ({ ...p, passportExpiryDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 3. Resident Visa */}
+                      <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 space-y-3">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                          3. Resident Visa
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Resident Visa Number</Label>
+                            <Input
+                              value={empForm.visaNumber}
+                              onChange={e => setEmpForm(p => ({ ...p, visaNumber: e.target.value }))}
+                              placeholder="e.g. 201/2024/..."
+                              className="font-mono text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Visa Expiry Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.visaExpiryDate}
+                              onChange={e => setEmpForm(p => ({ ...p, visaExpiryDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 4. Labour Card & Contract */}
+                      <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 space-y-3">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                          4. Labour Card & Contract
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Labour Card ID</Label>
+                            <Input
+                              value={empForm.labourCardId}
+                              onChange={e => setEmpForm(p => ({ ...p, labourCardId: e.target.value }))}
+                              placeholder="e.g. 127152226"
+                              className="font-mono text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Labour Card Expiry Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.labourCardExpiryDate}
+                              onChange={e => setEmpForm(p => ({ ...p, labourCardExpiryDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Contract Expiry Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.contractExpiryDate}
+                              onChange={e => setEmpForm(p => ({ ...p, contractExpiryDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+                      </div>
+
+                      {/* 5. Insurance Card */}
+                      <div className="p-3.5 rounded-2xl bg-slate-50/70 border border-slate-100 space-y-3">
+                        <span className="text-[10px] font-black uppercase tracking-wider text-slate-500 block">
+                          5. Medical Insurance Card
+                        </span>
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Insurance Policy / Card No</Label>
+                            <Input
+                              value={empForm.insuranceDetails}
+                              onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))}
+                              placeholder="e.g. METLIFE - Policy #98124"
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                          <div className="space-y-1.5">
+                            <Label className="text-[10px] uppercase font-bold text-slate-500">Insurance Expiry Date</Label>
+                            <Input
+                              type="date"
+                              value={empForm.insuranceExpiryDate}
+                              onChange={e => setEmpForm(p => ({ ...p, insuranceExpiryDate: e.target.value }))}
+                              className="text-xs font-bold"
+                            />
+                          </div>
+                        </div>
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label>Passport Issue</Label>
-                      <Input type="date" value={empForm.passportIssueDate} onChange={e => setEmpForm(p => ({ ...p, passportIssueDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Passport Expiry</Label>
-                      <Input type="date" value={empForm.passportExpiryDate} onChange={e => setEmpForm(p => ({ ...p, passportExpiryDate: e.target.value }))} />
-                    </div>
-                    <div className="space-y-2">
-                      <Label>Labour Card Expiry</Label>
-                      <Input type="date" value={empForm.labourCardExpiryDate} onChange={e => setEmpForm(p => ({ ...p, labourCardExpiryDate: e.target.value }))} />
-                    </div>
-                  </div>
-                </div>
                   </div>
                   
                   {/* Right Column */}
@@ -383,17 +509,6 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                       <div className="space-y-2">
                         <Label htmlFor="leaveAllowance" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Leave Entitlement (Days)</Label>
                         <Input id="leaveAllowance" type="number" value={empForm.leaveAllowance} onChange={e => setEmpForm(p => ({ ...p, leaveAllowance: parseInt(e.target.value) || 30 }))} required />
-                      </div>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div className="space-y-2">
-                        <Label htmlFor="insuranceDetails" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Health Details</Label>
-                        <Input id="insuranceDetails" value={empForm.insuranceDetails} onChange={e => setEmpForm(p => ({ ...p, insuranceDetails: e.target.value }))} placeholder="AXA Gold Premium, Card ID #8921" />
-                      </div>
-                      <div className="space-y-2">
-                        <Label htmlFor="insuranceExpiryDate" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Insurance Expiry Date</Label>
-                        <Input id="insuranceExpiryDate" type="date" value={empForm.insuranceExpiryDate} onChange={e => setEmpForm(p => ({ ...p, insuranceExpiryDate: e.target.value }))} />
                       </div>
                     </div>
 

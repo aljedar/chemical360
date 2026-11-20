@@ -10,6 +10,7 @@ import {
   CheckCircle2,
   XCircle,
   FileText,
+  FileCheck,
   LogOut,
   Plus,
   Shield,
@@ -408,8 +409,9 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
             </div>
           </div>
 
-          {/* Document Countdown Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-6">
+          {/* Document Countdown Strip (5 Verified UAE Legal Documents) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4 mt-6">
+            {/* 1. Emirates ID */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
               <CreditCard className="h-5 w-5 text-slate-400 shrink-0" />
               <div className="overflow-hidden min-w-0">
@@ -423,19 +425,7 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
               </div>
             </div>
 
-            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
-              <Shield className="h-5 w-5 text-slate-400 shrink-0" />
-              <div className="overflow-hidden min-w-0">
-                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                  Residence Visa
-                </span>
-                <p className="text-xs font-bold text-slate-700 truncate font-mono mt-0.5">
-                  {employee.visaNumber || "—"}
-                </p>
-                <div className="mt-1">{getExpiryBadge(employee.visaExpiryDate)}</div>
-              </div>
-            </div>
-
+            {/* 2. Passport */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
               <Building className="h-5 w-5 text-slate-400 shrink-0" />
               <div className="overflow-hidden min-w-0">
@@ -449,11 +439,40 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
               </div>
             </div>
 
+            {/* 3. Resident Visa */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+              <Shield className="h-5 w-5 text-slate-400 shrink-0" />
+              <div className="overflow-hidden min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  Resident Visa
+                </span>
+                <p className="text-xs font-bold text-slate-700 truncate font-mono mt-0.5">
+                  {employee.visaNumber || "—"}
+                </p>
+                <div className="mt-1">{getExpiryBadge(employee.visaExpiryDate)}</div>
+              </div>
+            </div>
+
+            {/* 4. Labour Card */}
+            <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
+              <FileCheck className="h-5 w-5 text-slate-400 shrink-0" />
+              <div className="overflow-hidden min-w-0">
+                <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
+                  Labour Card
+                </span>
+                <p className="text-xs font-bold text-slate-700 truncate font-mono mt-0.5">
+                  {employee.labourCardId || "—"}
+                </p>
+                <div className="mt-1">{getExpiryBadge(employee.labourCardExpiryDate)}</div>
+              </div>
+            </div>
+
+            {/* 5. Medical Insurance */}
             <div className="p-4 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-3">
               <HeartPulse className="h-5 w-5 text-slate-400 shrink-0" />
               <div className="overflow-hidden min-w-0">
                 <span className="text-[10px] font-black uppercase tracking-wider text-slate-400 block">
-                  Medical Insurance
+                  Insurance Card
                 </span>
                 <p className="text-xs font-bold text-slate-700 truncate font-mono mt-0.5">
                   {employee.insuranceDetails || "—"}

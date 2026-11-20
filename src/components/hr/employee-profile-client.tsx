@@ -449,49 +449,72 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
               <CardTitle className="text-sm font-black uppercase tracking-widest text-[#17686F]">Compliance & Verification Dates</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
+              {/* 1. Emirates ID */}
               <div className="flex justify-between items-center border-b pb-2">
                 <div>
-                  <p className="text-xs font-bold text-slate-700">Contract Expiry</p>
-                  <p className="text-[10px] text-slate-400 font-mono">{employee.contractNumber || "No Contract Ref"}</p>
-                </div>
-                <span className="text-xs font-mono font-bold text-slate-700">
-                  {employee.contractExpiryDate ? new Date(employee.contractExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center border-b pb-2">
-                <div>
-                  <p className="text-xs font-bold text-slate-700">Labour Card ID & Expiry</p>
-                  <p className="text-[10px] text-slate-400 font-mono">{employee.labourCardId || "No Labour Card ID"}</p>
-                </div>
-                <span className="text-xs font-mono font-bold text-slate-700">
-                  {employee.labourCardExpiryDate ? new Date(employee.labourCardExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center border-b pb-2">
-                <div>
-                  <p className="text-xs font-bold text-slate-700">Passport Issue Date</p>
-                  <p className="text-[10px] text-slate-400 font-mono">{employee.passportId || "No Passport ID"}</p>
-                </div>
-                <span className="text-xs font-mono font-bold text-slate-700">
-                  {employee.passportIssueDate ? new Date(employee.passportIssueDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center border-b pb-2">
-                <div>
-                  <p className="text-xs font-bold text-slate-700">Passport Expiry Date</p>
-                  <p className="text-[10px] text-slate-400 font-mono">{employee.passportId || "No Passport ID"}</p>
-                </div>
-                <span className="text-xs font-mono font-bold text-slate-700">
-                  {employee.passportExpiryDate ? new Date(employee.passportExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
-                </span>
-              </div>
-              <div className="flex justify-between items-center pb-1">
-                <div>
-                  <p className="text-xs font-bold text-slate-700">Emirates ID Expiry</p>
-                  <p className="text-[10px] text-slate-400 font-mono">{employee.eid}</p>
+                  <p className="text-xs font-bold text-slate-700">1. Emirates ID</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.eid || "No EID"}</p>
                 </div>
                 <span className="text-xs font-mono font-bold text-slate-700">
                   {employee.eidExpiryDate ? new Date(employee.eidExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+
+              {/* 2. Passport */}
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">2. Passport</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.passportId || "No Passport ID"}</p>
+                </div>
+                <div className="text-right">
+                  <span className="text-xs font-mono font-bold text-slate-700 block">
+                    Exp: {employee.passportExpiryDate ? new Date(employee.passportExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                  </span>
+                  {employee.passportIssueDate && (
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      Issue: {new Date(employee.passportIssueDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 3. Resident Visa */}
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">3. Resident Visa</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.visaNumber || "No Visa Number"}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.visaExpiryDate ? new Date(employee.visaExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                </span>
+              </div>
+
+              {/* 4. Labour Card & Contract */}
+              <div className="flex justify-between items-center border-b pb-2">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">4. Labour Card & Contract</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.labourCardId ? `Card: ${employee.labourCardId}` : (employee.contractNumber || "No Labour Ref")}</p>
+                </div>
+                <div className="text-right">
+                  <span className="text-xs font-mono font-bold text-slate-700 block">
+                    Card: {employee.labourCardExpiryDate ? new Date(employee.labourCardExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
+                  </span>
+                  {employee.contractExpiryDate && (
+                    <span className="text-[10px] text-slate-400 font-mono">
+                      Cont: {new Date(employee.contractExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
+                    </span>
+                  )}
+                </div>
+              </div>
+
+              {/* 5. Medical Insurance */}
+              <div className="flex justify-between items-center pb-1">
+                <div>
+                  <p className="text-xs font-bold text-slate-700">5. Medical Insurance</p>
+                  <p className="text-[10px] text-slate-400 font-mono">{employee.insuranceDetails || "No Insurance Details"}</p>
+                </div>
+                <span className="text-xs font-mono font-bold text-slate-700">
+                  {employee.insuranceExpiryDate ? new Date(employee.insuranceExpiryDate).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}
                 </span>
               </div>
             </CardContent>
