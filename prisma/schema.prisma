@@ -815,7 +815,7 @@ model LeaveRequest {
   type            String   @default("Annual Leave") // Sick Leave, Unpaid Leave, Maternity Leave, Annual Leave
   startDate       DateTime
   endDate         DateTime
-  days            Int
+  days            Float    @default(1.0)
   reason          String
   status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
   origin          String   @default("EMPLOYEE") // EMPLOYEE, HR_MANDATORY

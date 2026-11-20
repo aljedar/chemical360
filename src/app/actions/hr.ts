@@ -5,6 +5,7 @@ import { authOptions, requireHROrAdmin, requireEmployee } from "@/lib/auth"
 import { prisma } from "@/lib/prisma"
 import { revalidatePath } from "next/cache"
 import { z } from "zod"
+import { calculateEmployeeLeaveAccrual } from "@/lib/leave-calculator"
 
 const employeeAddonSchema = z.object({
   type: z.string().min(1, "Type is required"),
@@ -1001,39 +1002,43 @@ export async function getEmployeePortalData(targetEmployeeId?: string) {
       return { success: false, message: "Employee record not found." };
     }
 
-    // Leave balance accounting
-    const currentYear = new Date().getFullYear();
-    const carriedOver = employee.carriedOverLeave || 0;
-    const baseAnnual = employee.maxAnnualLeave || employee.leaveAllowance || 30;
-    const totalAvailableAnnual = carriedOver + baseAnnual;
+    // Dynamic UAE Labor Law Article 29 compliant accrual, 6-month probation lock & 2-year sunset
+    const accrual = calculateEmployeeLeaveAccrual(employee);
 
     // Calculate approved leave counts
     const approvedLeaves = employee.leaveRequests.filter(l => l.status === "APPROVED");
     const usedAnnual = approvedLeaves
       .filter(l => l.type === "Annual Leave")
-      .reduce((sum, l) => sum + (l.days || 0), 0);
+      .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     const usedSick = approvedLeaves
       .filter(l => l.type === "Sick Leave")
-      .reduce((sum, l) => sum + (l.days || 0), 0);
+      .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     const usedUnpaid = approvedLeaves
       .filter(l => l.type === "Unpaid Leave" || l.isUnpaid)
-      .reduce((sum, l) => sum + (l.days || 0), 0);
+      .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     const warningLeaves = approvedLeaves
       .filter(l => l.isMandatory || l.origin === "HR_MANDATORY");
     const warningLeaveDays = warningLeaves
-      .reduce((sum, l) => sum + (l.days || 0), 0);
+      .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
 
     const balances = {
-      carriedOver,
-      baseAnnual,
-      totalAvailableAnnual,
-      usedAnnual,
+      carriedOver: accrual.carriedOver,
+      baseAnnual: accrual.currentYearAccrued,
+      totalAvailableAnnual: accrual.grossAvailable,
+      usedAnnual: accrual.usedAnnual,
       usedSick,
       usedUnpaid,
       warningLeaveDays,
       sickEntitlement: 15,
       remainingSick: Math.max(0, 15 - usedSick),
-      remainingAnnual: Math.max(0, totalAvailableAnnual - usedAnnual)
+      remainingAnnual: accrual.netAvailable,
+      accruedTotalToDate: accrual.accruedTotalToDate,
+      completedMonths: accrual.completedMonths,
+      tenureYear: accrual.tenureYear,
+      isProbationLocked: accrual.isProbationLocked,
+      monthsUntilProbationUnlock: accrual.monthsUntilProbationUnlock,
+      expiredLeaveDays: accrual.expiredLeaveDays,
+      maxCeiling: 60
     };
 
     return {
@@ -1109,24 +1114,25 @@ export async function submitEmployeeLeaveRequest(data: {
       return { success: false, message: "Employee profile not found." };
     }
 
-    if (data.days <= 0) {
-      return { success: false, message: "Leave duration must be at least 1 day." };
+    if (data.days < 0.5) {
+      return { success: false, message: "Leave duration must be at least 0.5 day (half day)." };
     }
 
-    // Balance check for Annual Leave
+    // Dynamic UAE Labor Law Accrual Check for Annual Leave
     if (data.type === "Annual Leave") {
-      const carriedOver = employee.carriedOverLeave || 0;
-      const baseAnnual = employee.maxAnnualLeave || employee.leaveAllowance || 30;
-      const totalAvailable = carriedOver + baseAnnual;
-      const usedAnnual = employee.leaveRequests
-        .filter(l => l.type === "Annual Leave")
-        .reduce((sum, l) => sum + (l.days || 0), 0);
-      const remaining = Math.max(0, totalAvailable - usedAnnual);
+      const accrual = calculateEmployeeLeaveAccrual(employee);
 
-      if (data.days > remaining) {
+      if (accrual.isProbationLocked) {
         return {
           success: false,
-          message: `Insufficient leave balance. You requested ${data.days} days, but only have ${remaining} days available (including ${carriedOver} carried over).`
+          message: `Under UAE Labor Law and JSF Policy, annual leave is locked during the first 6 months of probation. You have accrued ${accrual.accruedTotalToDate} days so far, which will unlock in ${accrual.monthsUntilProbationUnlock} month(s). For urgent matters, please apply for Permission or contact HR.`
+        };
+      }
+
+      if (data.days > accrual.netAvailable) {
+        return {
+          success: false,
+          message: `Insufficient accrued leave balance. You requested ${data.days} days, but only have ${accrual.netAvailable} days available (Accrued: ${accrual.currentYearAccrued} + Carried over: ${accrual.carriedOver}).`
         };
       }
     }
@@ -1140,7 +1146,7 @@ export async function submitEmployeeLeaveRequest(data: {
           type: data.type,
           startDate: new Date(data.startDate),
           endDate: new Date(data.endDate),
-          days: data.days,
+          days: Number(data.days),
           reason: data.reason,
           signature: data.signatureUrl,
           status: "PENDING",

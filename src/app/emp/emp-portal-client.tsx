@@ -59,6 +59,13 @@ interface EmpPortalClientProps {
       sickEntitlement: number
       remainingSick: number
       remainingAnnual: number
+      accruedTotalToDate?: number
+      completedMonths?: number
+      tenureYear?: number
+      isProbationLocked?: boolean
+      monthsUntilProbationUnlock?: number
+      expiredLeaveDays?: number
+      maxCeiling?: number
     }
     leaveRequests: any[]
   }
@@ -74,6 +81,7 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
   const [leaveType, setLeaveType] = useState("Annual Leave")
   const [startDate, setStartDate] = useState("")
   const [endDate, setEndDate] = useState("")
+  const [isHalfDay, setIsHalfDay] = useState(false)
   const [reason, setReason] = useState("")
   const [signatureUrl, setSignatureUrl] = useState<string | null>(null)
 
@@ -90,7 +98,9 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
     return diffDays > 0 ? diffDays : 1
   }
 
-  const requestedDays = calculateDays(startDate, endDate)
+  const isSingleDay = Boolean(startDate && endDate && startDate === endDate)
+  const rawDays = calculateDays(startDate, endDate)
+  const requestedDays = isSingleDay && isHalfDay ? 0.5 : rawDays
 
   const handleApplySubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -301,7 +311,7 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
                           <SelectValue placeholder="Select type" />
                         </SelectTrigger>
                         <SelectContent className="bg-white border-slate-200">
-                          <SelectItem value="Annual Leave">Annual Leave (From Balance)</SelectItem>
+                          <SelectItem value="Annual Leave">Annual Leave (From Accrued Balance)</SelectItem>
                           <SelectItem value="Sick Leave">Sick Leave (Medical Certificate)</SelectItem>
                           <SelectItem value="Emergency Leave">Emergency Leave</SelectItem>
                           <SelectItem value="Permission">Permission (Short Leave / Shift Pass)</SelectItem>
@@ -309,6 +319,21 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
                         </SelectContent>
                       </Select>
                     </div>
+
+                    {/* Probation lock banner for Annual Leave */}
+                    {leaveType === "Annual Leave" && balances.isProbationLocked && (
+                      <div className="p-3 bg-amber-50 border border-amber-200/80 rounded-xl text-xs flex items-start gap-2.5">
+                        <AlertTriangle className="h-4 w-4 text-amber-600 shrink-0 mt-0.5" />
+                        <div className="space-y-0.5 text-amber-900 leading-relaxed text-[11px]">
+                          <p className="font-bold">6-Month Probation Restricted:</p>
+                          <p>
+                            Annual leave cannot be taken during the first 6 months of employment. You have accrued{" "}
+                            <strong>{balances.accruedTotalToDate || 0} days</strong> so far, which will unlock in{" "}
+                            <strong>{balances.monthsUntilProbationUnlock || 0} month(s)</strong>.
+                          </p>
+                        </div>
+                      </div>
+                    )}
 
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
@@ -337,10 +362,40 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
                       </div>
                     </div>
 
+                    {/* Half Day Option for Single Date */}
+                    {isSingleDay && (
+                      <div className="flex items-center justify-between p-3 bg-emerald-50/70 border border-emerald-200/60 rounded-xl text-xs">
+                        <div>
+                          <span className="font-bold text-emerald-950 block">Single Day Option</span>
+                          <span className="text-[11px] text-emerald-700">Quick half-day leave (0.5 day) from balance</span>
+                        </div>
+                        <div className="flex items-center gap-1.5 bg-white p-1 rounded-lg border border-emerald-200">
+                          <button
+                            type="button"
+                            onClick={() => setIsHalfDay(false)}
+                            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
+                              !isHalfDay ? "bg-[#17686F] text-white shadow-sm" : "text-slate-600 hover:text-slate-900"
+                            }`}
+                          >
+                            Full Day (1)
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setIsHalfDay(true)}
+                            className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-all ${
+                              isHalfDay ? "bg-[#17686F] text-white shadow-sm" : "text-slate-600 hover:text-slate-900"
+                            }`}
+                          >
+                            Half Day (0.5)
+                          </button>
+                        </div>
+                      </div>
+                    )}
+
                     <div className="p-3 bg-slate-50 rounded-xl border border-slate-200 flex items-center justify-between text-xs">
                       <span className="font-bold text-slate-700">Calculated Duration:</span>
                       <span className="font-mono font-black text-[#17686F] text-sm">
-                        {requestedDays} Day{requestedDays > 1 ? "s" : ""}
+                        {requestedDays} Day{requestedDays !== 1 ? "s" : ""}
                       </span>
                     </div>
 
@@ -595,17 +650,30 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
             {/* Net Available Annual Leave */}
             <div className="bg-gradient-to-br from-[#102A2D] to-[#17686F] text-white p-6 rounded-3xl shadow-lg relative overflow-hidden">
               <div className="relative z-10">
-                <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
-                  Net Available Leave
-                </span>
+                <div className="flex items-center justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-300 block">
+                    Net Available Leave
+                  </span>
+                  {balances.isProbationLocked && (
+                    <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-amber-400/20 text-amber-300 border border-amber-400/30">
+                      Probation ({balances.completedMonths || 0}/6 Mo)
+                    </span>
+                  )}
+                </div>
                 <div className="flex items-baseline gap-2 mt-2">
                   <span className="text-4xl font-black font-mono tracking-tight text-white">
-                    {balances.remainingAnnual ?? balances.baseAnnual ?? 30}
+                    {balances.isProbationLocked 
+                      ? (balances.accruedTotalToDate ?? 0) 
+                      : (balances.remainingAnnual ?? balances.baseAnnual ?? 30)}
                   </span>
-                  <span className="text-sm font-bold text-emerald-200">Days</span>
+                  <span className="text-sm font-bold text-emerald-200">
+                    Days {balances.isProbationLocked ? "(Accrued)" : ""}
+                  </span>
                 </div>
                 <p className="text-[11px] text-slate-200/80 mt-2 font-medium">
-                  Includes {balances.carriedOver || 0} carried over + {balances.baseAnnual || 30} current
+                  {balances.isProbationLocked
+                    ? `Accruing 2.5 days/mo • Locked until 6 months completed (${balances.monthsUntilProbationUnlock || 0} mo left)`
+                    : `Includes ${balances.carriedOver || 0} carried over + ${balances.baseAnnual || 0} accrued current year (2.5/mo)`}
                 </p>
               </div>
             </div>
@@ -617,12 +685,12 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
               </span>
               <div className="flex items-baseline gap-2 mt-2">
                 <span className="text-3xl font-black font-mono text-[#102A2D]">
-                  {balances.carriedOver}
+                  {balances.carriedOver || 0}
                 </span>
                 <span className="text-xs font-bold text-slate-500">Days</span>
               </div>
               <p className="text-[11px] text-slate-400 mt-2">
-                Unconsumed leave from prior years
+                From Year -1 (Max 30 days rollover)
               </p>
             </div>
 
@@ -638,7 +706,7 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
                 <span className="text-xs font-bold text-slate-500">Days / Year</span>
               </div>
               <p className="text-[11px] text-slate-400 mt-2">
-                Standard UAE Labor Law entitlement
+                Accruing 2.5 days per month (Max 60 cap)
               </p>
             </div>
 

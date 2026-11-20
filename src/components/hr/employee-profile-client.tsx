@@ -26,6 +26,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { SignaturePad } from "@/components/ui/signature-pad"
 import { SignatureSelector } from "@/components/signatures/signature-selector"
 import { Switch } from "@/components/ui/switch"
+import { calculateEmployeeLeaveAccrual } from "@/lib/leave-calculator"
 
 export function EmployeeProfileClient({ employee }: { employee: any }) {
   const [bankingForm, setBankingForm] = useState({
@@ -143,23 +144,21 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   const [authorizedManagerId, setAuthorizedManagerId] = useState<string>("")
   const [isApproving, setIsApproving] = useState(false)
 
-  // Calculate leave balances
-  const approvedAnnual = employee.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
-  const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
-  const approvedMaternity = employee.leaveRequests?.filter((r: any) => r.type === "Maternity Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
-  const approvedUnpaid = employee.leaveRequests?.filter((r: any) => r.type === "Unpaid Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + r.days, 0) || 0
+  // Dynamic UAE Labor Law Article 29 compliant accrual, 6-month probation lock & 2-year sunset
+  const accrual = calculateEmployeeLeaveAccrual(employee)
 
-  const balanceAnnual = Math.max(0, employee.maxAnnualLeave - approvedAnnual)
+  // Calculate leave balances
+  const approvedAnnual = employee.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
+  const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
+  const approvedMaternity = employee.leaveRequests?.filter((r: any) => r.type === "Maternity Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
+  const approvedUnpaid = employee.leaveRequests?.filter((r: any) => r.type === "Unpaid Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
+
+  const balanceAnnual = accrual.netAvailable
   const balanceSick = Math.max(0, employee.maxSickLeave - approvedSick)
   const balanceMaternity = Math.max(0, employee.maxMaternityLeave - approvedMaternity)
 
   // Probation check (6-month rule)
-  const isUnderProbation = (() => {
-    if (!employee.joiningDate) return false
-    const sixMonthsAgo = new Date()
-    sixMonthsAgo.setMonth(sixMonthsAgo.getMonth() - 6)
-    return new Date(employee.joiningDate) > sixMonthsAgo
-  })()
+  const isUnderProbation = accrual.isProbationLocked
   
   // Handlers
   const handleUpdateBanking = async () => {
