@@ -85,7 +85,12 @@ export async function getPDCs() {
   return { receipts: resolvedReceipts, payments: resolvedPayments };
 }
 
-export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAccountId: string) {
+export async function clearPDC(
+  type: "RECEIPT" | "PAYMENT", 
+  id: string, 
+  bankAccountId: string,
+  clearanceDate?: string | Date
+) {
   try {
     const session = await getServerSession(authOptions);
     if (!session) return { success: false, error: "Unauthorized" };
@@ -106,9 +111,13 @@ export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAcco
           clearanceRef = `CLR-${rawRef}-${Date.now().toString().slice(-4)}`;
         }
 
+        const effectiveDate = clearanceDate
+          ? new Date(clearanceDate)
+          : (receipt.dueDate ? new Date(receipt.dueDate) : (receipt.date ? new Date(receipt.date) : new Date()));
+
         // DR Main Bank / CR PDC Received  (moves money from PDC holding into real bank)
         const journalResult = await createJournalEntry({
-          date:        new Date(),
+          date:        effectiveDate,
           description: `PDC Cleared: ${receipt.receiptNumber}${receipt.reference ? ` (Cheque #${receipt.reference})` : ''}`,
           reference:   clearanceRef,
           sourceType:  "PDC_CLEARANCE",
@@ -134,9 +143,13 @@ export async function clearPDC(type: "RECEIPT" | "PAYMENT", id: string, bankAcco
           clearanceRef = `CLR-${rawRef}-${Date.now().toString().slice(-4)}`;
         }
 
+        const effectiveDate = clearanceDate
+          ? new Date(clearanceDate)
+          : (payment.dueDate ? new Date(payment.dueDate) : (payment.date ? new Date(payment.date) : new Date()));
+
         // DR PDC Issued / CR Main Bank
         const journalResult = await createJournalEntry({
-          date:        new Date(),
+          date:        effectiveDate,
           description: `PDC Cleared: ${payment.paymentNumber}${payment.reference ? ` (Cheque #${payment.reference})` : ''}`,
           reference:   clearanceRef,
           sourceType:  "PDC_CLEARANCE",

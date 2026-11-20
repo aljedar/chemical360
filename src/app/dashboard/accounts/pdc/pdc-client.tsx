@@ -19,6 +19,7 @@ import { useRouter } from "next/navigation"
 
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
+import { Input } from "@/components/ui/input"
 
 export function PdcClient({ 
   initialReceipts, 
@@ -33,6 +34,7 @@ export function PdcClient({
   const [clearDialogOpen, setClearDialogOpen] = React.useState(false)
   const [selectedCheque, setSelectedCheque] = React.useState<{ type: "RECEIPT" | "PAYMENT", id: string, amount: number, ref: string } | null>(null)
   const [chosenBankId, setChosenBankId] = React.useState<string>("")
+  const [clearanceDate, setClearanceDate] = React.useState<string>("")
   const router = useRouter()
 
   React.useEffect(() => {
@@ -50,6 +52,14 @@ export function PdcClient({
       amount: row.amount,
       ref: row.reference || row.receiptNumber || row.paymentNumber || "-"
     })
+    // Pre-fill clearance date with cheque dueDate or date
+    const rawDate = row.dueDate || row.date
+    if (rawDate) {
+      const d = new Date(rawDate)
+      setClearanceDate(!isNaN(d.getTime()) ? d.toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10))
+    } else {
+      setClearanceDate(new Date().toISOString().slice(0, 10))
+    }
     setClearDialogOpen(true)
   }
 
@@ -58,10 +68,14 @@ export function PdcClient({
       toast.error("Please select a target Bank Account.")
       return
     }
+    if (!clearanceDate) {
+      toast.error("Please specify the Bank Clearance Date.")
+      return
+    }
 
     try {
       setIsSubmitting(true)
-      const res = await clearPDC(selectedCheque.type, selectedCheque.id, chosenBankId)
+      const res = await clearPDC(selectedCheque.type, selectedCheque.id, chosenBankId, clearanceDate)
       if (!res.success) {
         toast.error(res.error || "Failed to clear cheque")
         return
@@ -266,6 +280,22 @@ export function PdcClient({
                   ))}
                 </SelectContent>
               </Select>
+            </div>
+
+            <div>
+              <label className="text-xs font-black uppercase tracking-widest text-slate-500 mb-2 block">
+                Bank Statement Clearance Date
+              </label>
+              <Input
+                type="date"
+                value={clearanceDate}
+                onChange={(e) => setClearanceDate(e.target.value)}
+                className="w-full h-12 rounded-2xl bg-white border border-slate-200 text-slate-900 font-bold text-xs px-4"
+                required
+              />
+              <p className="text-[10px] text-slate-400 mt-1 font-medium">
+                The exact date this cheque was deposited and cleared on your official bank statement.
+              </p>
             </div>
           </div>
           <DialogFooter className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
