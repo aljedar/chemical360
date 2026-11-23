@@ -59,9 +59,40 @@ export async function GET(
     // Don't pass logoUrl if we want to remove the watermark
     const logoUrl = '';
 
+    const resolveSignatureImage = (sig: string | null | undefined): string => {
+      if (!sig) return '';
+      if (sig.startsWith('data:') || sig.startsWith('http://') || sig.startsWith('https://')) {
+        return sig;
+      }
+      const cleanPath = sig.startsWith('/') ? sig.slice(1) : sig;
+      const fullPath = path.join(process.cwd(), 'public', cleanPath);
+      return getBase64Image(fullPath);
+    };
+
+    let processedManagerSignature = resolveSignatureImage(leaveRequest.managerSignature);
+    let managerName = leaveRequest.managerName;
+
+    // Safety fallback: For approved or mandatory leaves, ensure authorized signatory Raphael Constantine signature is applied if missing
+    if ((leaveRequest.status === 'APPROVED' || leaveRequest.isMandatory) && !processedManagerSignature) {
+      const defaultSigPath = path.join(process.cwd(), 'public', 'signatures', 'Raphael_Constantine.png');
+      processedManagerSignature = getBase64Image(defaultSigPath);
+      if (!managerName || managerName === 'jsfhr' || managerName === 'Manager') {
+        managerName = 'Raphael Constantine';
+      }
+    }
+
+    const processedEmployeeSignature = resolveSignatureImage(leaveRequest.signature);
+
+    const leaveRequestForDoc = {
+      ...leaveRequest,
+      managerSignature: processedManagerSignature || null,
+      managerName: managerName || leaveRequest.managerName,
+      signature: processedEmployeeSignature || null,
+    };
+
     const buffer = await renderToBuffer(
       <LeaveDocument 
-        leaveRequest={leaveRequest} 
+        leaveRequest={leaveRequestForDoc} 
         employee={leaveRequest.employee} 
         headerUrl={headerUrl}
         footerUrl={footerUrl}

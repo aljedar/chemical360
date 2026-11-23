@@ -71,6 +71,8 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     reason: "",
     warningNotice: ""
   })
+  const [mandatoryManagerName, setMandatoryManagerName] = useState("Raphael Constantine")
+  const [mandatoryManagerSignature, setMandatoryManagerSignature] = useState<string | null>("/signatures/Raphael_Constantine.png")
   const [isImposing, setIsImposing] = useState(false)
 
   const handleImposeMandatory = async (e: React.FormEvent) => {
@@ -91,12 +93,16 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
         endDate: mandatoryForm.endDate,
         days,
         reason: mandatoryForm.reason.trim(),
-        warningNotice: mandatoryForm.warningNotice.trim()
+        warningNotice: mandatoryForm.warningNotice.trim(),
+        managerName: mandatoryManagerName,
+        managerSignature: mandatoryManagerSignature || "/signatures/Raphael_Constantine.png"
       })
       if (res.success) {
         toast.success("Mandatory unpaid leave imposed successfully")
         setIsMandatoryDialogOpen(false)
         setMandatoryForm({ startDate: "", endDate: "", reason: "", warningNotice: "" })
+        setMandatoryManagerName("Raphael Constantine")
+        setMandatoryManagerSignature("/signatures/Raphael_Constantine.png")
         window.location.reload()
       } else {
         toast.error(res.message || "Failed to impose leave")
@@ -977,6 +983,20 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           value={mandatoryForm.warningNotice}
                           onChange={(e) => setMandatoryForm((p) => ({ ...p, warningNotice: e.target.value }))}
                           className="rounded-xl resize-none"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Manager Authorization & Signature (MOHRE)</Label>
+                        <SignatureSelector
+                          value={mandatoryManagerName}
+                          onChange={setMandatoryManagerName}
+                          onSignatureChange={(val) => setMandatoryManagerSignature(val || null)}
+                          className="rounded-xl h-11 bg-white border border-slate-200 text-slate-900 font-bold text-xs"
+                          placeholder="SELECT AUTHORIZED MANAGER..."
+                          label="Authorizing Signatory"
+                          previewLabel="Signature Preview"
+                          largePreview={false}
                         />
                       </div>
 

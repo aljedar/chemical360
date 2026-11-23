@@ -1250,6 +1250,8 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
   days: number;
   reason: string;
   warningNotice: string;
+  managerName?: string;
+  managerSignature?: string;
 }) {
   const session = await requireHROrAdmin();
 
@@ -1267,6 +1269,8 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
     }
 
     const referenceNumber = `HR-DISC-${Date.now().toString().slice(-6)}`;
+    const managerName = data.managerName?.trim() || "Raphael Constantine";
+    const managerSignature = data.managerSignature || "/signatures/Raphael_Constantine.png";
 
     const leave = await prisma.$transaction(async (tx) => {
       // 1. Create immediately approved mandatory unpaid leave
@@ -1284,7 +1288,8 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
           isMandatory: true,
           isUnpaid: true,
           referenceNumber,
-          managerName: session.user?.name || "HR Manager"
+          managerName,
+          managerSignature,
         }
       });
 
@@ -1295,8 +1300,8 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
           action: "MANDATORY_LEAVE_IMPOSED",
           category: "DISCIPLINARY",
           title: `Mandatory Unpaid Leave Imposed (${referenceNumber})`,
-          details: `HR imposed ${data.days} days mandatory unpaid leave from ${new Date(data.startDate).toLocaleDateString()} to ${new Date(data.endDate).toLocaleDateString()}. Reason: ${data.reason}. Official Notice: ${data.warningNotice}`,
-          performedBy: session.user?.name || "HR Manager"
+          details: `HR imposed ${data.days} days mandatory unpaid leave from ${new Date(data.startDate).toLocaleDateString()} to ${new Date(data.endDate).toLocaleDateString()}. Reason: ${data.reason}. Endorsed by: ${managerName}. Official Notice: ${data.warningNotice}`,
+          performedBy: managerName || session.user?.name || "HR Manager"
         }
       });
 
