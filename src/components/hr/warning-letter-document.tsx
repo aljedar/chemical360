@@ -171,6 +171,7 @@ export const WarningLetterDocument = ({
   employee,
   footerUrl,
 }: WarningLetterDocumentProps) => {
+  const empCode = employee.employeeCode || employee.internalId || "N/A"
   const issueDate = leaveRequest.appliedAt || leaveRequest.createdAt
   const formattedIssueDate = issueDate ? format(new Date(issueDate), "dd/MM/yyyy HH:mm") : "N/A"
   const formattedStartDate = leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : "—"
@@ -181,14 +182,14 @@ export const WarningLetterDocument = ({
       <Page size="A4" style={styles.page}>
         {/* Full-width corporate dark teal banner header */}
         <View style={styles.headerBanner} fixed>
-          <Text style={styles.headerTitle}>FORMAL WRITTEN WARNING</Text>
+          <Text style={styles.headerTitle}>FORMAL WARNING LETTER</Text>
           <View style={styles.headerMetaRow}>
             <View style={styles.headerMetaLeft}>
               <Text style={styles.headerMetaText}>
-                Notice Ref N°: <Text style={styles.headerMetaTextBold}>{leaveRequest.referenceNumber || "HR-DISC"}</Text>
+                Warning Ref N°: <Text style={styles.headerMetaTextBold}>{leaveRequest.referenceNumber || "HR-DISC"}</Text>
               </Text>
               <Text style={styles.headerMetaText}>
-                Employee: <Text style={styles.headerMetaTextBold}>{employee.name} {employee.lastName || ""}</Text> ({employee.employeeId || "EMP-N/A"})
+                Employee: <Text style={styles.headerMetaTextBold}>{employee.name} {employee.lastName || ""}</Text> ({empCode})
               </Text>
             </View>
             <View style={styles.headerMetaRight}>
@@ -211,7 +212,7 @@ export const WarningLetterDocument = ({
           </View>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Employee ID:</Text>
-            <Text style={styles.valueCol}>{employee.employeeId || "N/A"}</Text>
+            <Text style={styles.valueCol}>{empCode}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Designation / Role:</Text>

@@ -150,6 +150,12 @@ export const LeaveDocument = ({
   footerUrl?: string
   logoUrl?: string
 }) => {
+  const isDisciplinary = Boolean(
+    leaveRequest.isMandatory || 
+    leaveRequest.origin === "HR_MANDATORY" || 
+    leaveRequest.warningNotice
+  )
+  const empCode = employee.employeeCode || employee.internalId || "N/A"
   const appliedDate = leaveRequest.appliedAt || leaveRequest.createdAt
   const formattedAppliedDate = appliedDate ? format(new Date(appliedDate), "dd/MM/yyyy HH:mm") : "N/A"
   const formattedStartDate = leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : "—"
@@ -160,19 +166,21 @@ export const LeaveDocument = ({
       <Page size="A4" style={styles.page}>
         {/* Full-width dark teal banner header */}
         <View style={styles.headerBanner} fixed>
-          <Text style={styles.headerTitle}>LEAVE APPLICATION FORM</Text>
+          <Text style={styles.headerTitle}>
+            {isDisciplinary ? "FORMAL WARNING LETTER" : "LEAVE APPLICATION FORM"}
+          </Text>
           <View style={styles.headerMetaRow}>
             <View style={styles.headerMetaLeft}>
               <Text style={styles.headerMetaText}>
-                Leave Ref N°: <Text style={styles.headerMetaTextBold}>{leaveRequest.referenceNumber || "PENDING"}</Text>
+                {isDisciplinary ? "Warning Ref N°:" : "Leave Ref N°:"} <Text style={styles.headerMetaTextBold}>{leaveRequest.referenceNumber || "PENDING"}</Text>
               </Text>
               <Text style={styles.headerMetaText}>
-                Employee: <Text style={styles.headerMetaTextBold}>{employee.name} {employee.lastName || ""}</Text> ({employee.employeeId || "EMP-N/A"})
+                Employee: <Text style={styles.headerMetaTextBold}>{employee.name} {employee.lastName || ""}</Text> ({empCode})
               </Text>
             </View>
             <View style={styles.headerMetaRight}>
               <Text style={styles.headerMetaText}>
-                Date Registered: <Text style={styles.headerMetaTextBold}>{formattedAppliedDate}</Text>
+                {isDisciplinary ? "Date Issued:" : "Date Registered:"} <Text style={styles.headerMetaTextBold}>{formattedAppliedDate}</Text>
               </Text>
               <Text style={styles.headerMetaText}>
                 Status: <Text style={styles.headerMetaTextBold}>{leaveRequest.status || "APPROVED"}</Text>
@@ -190,7 +198,7 @@ export const LeaveDocument = ({
           </View>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Employee ID:</Text>
-            <Text style={styles.valueCol}>{employee.employeeId || "N/A"}</Text>
+            <Text style={styles.valueCol}>{empCode}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Designation / Role:</Text>
@@ -202,8 +210,10 @@ export const LeaveDocument = ({
           </View>
         </View>
 
-        {/* Section 2: Leave Particulars */}
-        <Text style={styles.sectionTitle}>LEAVE PARTICULARS & SCHEDULE</Text>
+        {/* Section 2: Leave / Sanction Particulars */}
+        <Text style={styles.sectionTitle}>
+          {isDisciplinary ? "DISCIPLINARY SANCTION & MANDATORY LEAVE" : "LEAVE PARTICULARS & SCHEDULE"}
+        </Text>
         <View style={styles.grid}>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Leave Category:</Text>
@@ -225,7 +235,7 @@ export const LeaveDocument = ({
             <Text style={styles.valueColBold}>{leaveRequest.days} Working Day(s)</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.labelCol}>Stated Reason:</Text>
+            <Text style={styles.labelCol}>{isDisciplinary ? "Stated Infraction:" : "Stated Reason:"}</Text>
             <Text style={styles.valueCol}>{leaveRequest.reason || "N/A"}</Text>
           </View>
         </View>

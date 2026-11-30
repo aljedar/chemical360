@@ -100,7 +100,13 @@ export async function GET(
       />
     )
     
-    const fileName = `Leave-Form-${leaveRequest.referenceNumber || leaveRequest.id.substring(0, 8)}.pdf`
+    const isDisciplinary = Boolean(
+      leaveRequest.isMandatory || 
+      leaveRequest.origin === "HR_MANDATORY" || 
+      leaveRequest.warningNotice
+    )
+    const filePrefix = isDisciplinary ? "Formal-Warning-Letter" : "Leave-Form"
+    const fileName = `${filePrefix}-${leaveRequest.referenceNumber || leaveRequest.id.substring(0, 8)}.pdf`
 
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     return new NextResponse(buffer as any, {
