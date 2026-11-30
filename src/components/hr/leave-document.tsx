@@ -6,173 +6,273 @@ import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/render
 
 const styles = StyleSheet.create({
   page: {
-    paddingTop: 125,
-    paddingBottom: 95,
-    paddingHorizontal: 40,
+    paddingTop: 85,
+    paddingBottom: 85,
+    paddingHorizontal: 35,
     fontFamily: "Helvetica",
-    fontSize: 10,
-    color: "#000000",
+    fontSize: 9.5,
+    color: "#1e293b",
     backgroundColor: "#ffffff",
   },
-  headerImage: {
+  // Full-width corporate dark teal banner matching Goods Receipt Notice header
+  headerBanner: {
     position: "absolute",
     top: 0,
     left: 0,
     right: 0,
-    height: 107,
-    objectFit: "contain",
+    height: 72,
+    backgroundColor: "#17686F",
+    paddingHorizontal: 35,
+    paddingTop: 14,
   },
-  footerImage: {
-    position: "absolute",
-    bottom: 0,
-    left: 0,
-    width: 595,
-    height: 82,
-  },
-  watermark: {
-    position: "absolute",
-    top: "30%",
-    left: "25%",
-    width: "50%",
-    opacity: 0.07,
-  },
-  title: {
+  headerTitle: {
     fontSize: 18,
     fontFamily: "Helvetica-Bold",
-    textAlign: "center",
-    marginBottom: 20,
-    textDecoration: "underline",
-    color: "#17686F",
+    color: "#ffffff",
+    letterSpacing: 0.5,
   },
-  section: {
-    marginBottom: 20,
+  headerMetaRow: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-end",
+    marginTop: 6,
+  },
+  headerMetaLeft: {
+    flexDirection: "column",
+    gap: 2,
+  },
+  headerMetaRight: {
+    flexDirection: "column",
+    alignItems: "flex-end",
+    gap: 2,
+  },
+  headerMetaText: {
+    fontSize: 8.5,
+    fontFamily: "Helvetica",
+    color: "#e2e8f0",
+  },
+  headerMetaTextBold: {
+    fontSize: 8.5,
+    fontFamily: "Helvetica-Bold",
+    color: "#ffffff",
+  },
+  sectionTitle: {
+    fontSize: 11,
+    fontFamily: "Helvetica-Bold",
+    color: "#17686F",
+    textTransform: "uppercase",
+    letterSpacing: 0.5,
+    marginTop: 14,
+    marginBottom: 8,
+    paddingBottom: 3,
+    borderBottomWidth: 1,
+    borderBottomColor: "#17686F",
+  },
+  grid: {
+    marginBottom: 8,
   },
   row: {
     flexDirection: "row",
-    marginBottom: 10,
-    // FIX: was borderBottomColor:"#eeeeee" (near-white) — invisible in PDF
-    borderBottomWidth: 1,
-    borderBottomColor: "#cccccc",
-    paddingBottom: 5,
+    borderBottomWidth: 0.5,
+    borderBottomColor: "#e2e8f0",
+    paddingVertical: 5,
+    alignItems: "center",
   },
-  label: {
-    width: "30%",
+  labelCol: {
+    width: "28%",
     fontFamily: "Helvetica-Bold",
-    color: "#555555",
+    color: "#475569",
+    fontSize: 8.5,
+    textTransform: "uppercase",
   },
-  value: {
-    width: "70%",
+  valueCol: {
+    width: "72%",
     fontFamily: "Helvetica",
+    color: "#0f172a",
+    fontSize: 9,
   },
-  signatureBox: {
-    marginTop: 40,
-    borderTopWidth: 1,
-    borderTopColor: "#000000",
-    width: 200,
-    textAlign: "center",
-    paddingTop: 5,
+  valueColBold: {
+    width: "72%",
+    fontFamily: "Helvetica-Bold",
+    color: "#0f172a",
+    fontSize: 9,
+  },
+  warningCard: {
+    marginTop: 10,
+    marginBottom: 10,
+    padding: 10,
+    backgroundColor: "#fffbeb",
+    borderWidth: 1,
+    borderColor: "#fde68a",
+    borderRadius: 4,
+  },
+  warningTitle: {
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    color: "#92400e",
+    textTransform: "uppercase",
+    marginBottom: 4,
+  },
+  warningBody: {
+    fontSize: 8.5,
+    fontFamily: "Helvetica",
+    color: "#78350f",
+    lineHeight: 1.35,
   },
   signatureContainer: {
     flexDirection: "row",
     justifyContent: "space-between",
-    marginTop: 50,
+    marginTop: 30,
   },
-  signatureImage: {
-    width: 150,
-    height: 50,
-    marginBottom: 5,
-  }
+  signatureWrapper: {
+    width: 220,
+  },
+  signatureBox: {
+    marginTop: 5,
+    borderTopWidth: 1,
+    borderTopColor: "#0f172a",
+    textAlign: "center",
+    paddingTop: 5,
+    fontSize: 9,
+    fontFamily: "Helvetica-Bold",
+    color: "#334155",
+  },
 })
 
 export const LeaveDocument = ({ 
   leaveRequest, 
   employee,
-  headerUrl,
   footerUrl,
-  logoUrl
 }: { 
   leaveRequest: any
   employee: any
-  headerUrl: string
-  footerUrl: string
-  logoUrl: string
+  headerUrl?: string
+  footerUrl?: string
+  logoUrl?: string
 }) => {
+  const appliedDate = leaveRequest.appliedAt || leaveRequest.createdAt
+  const formattedAppliedDate = appliedDate ? format(new Date(appliedDate), "dd/MM/yyyy HH:mm") : "N/A"
+  const formattedStartDate = leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : "—"
+  const formattedEndDate = leaveRequest.endDate ? format(new Date(leaveRequest.endDate), "dd/MM/yyyy") : "—"
+
   return (
     <Document>
       <Page size="A4" style={styles.page}>
-        {/* Use the new leave header image without cropping */}
-        {headerUrl && <Image src={headerUrl} style={styles.headerImage} fixed />}
-        
-        <Text style={{ ...styles.title, marginTop: -20 }}>LEAVE APPLICATION FORM</Text>
-
-        <View style={styles.section}>
-          <View style={styles.row}>
-            <Text style={styles.label}>Reference Number:</Text>
-            <Text style={styles.value}>{leaveRequest.referenceNumber || "PENDING"}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Employee Name:</Text>
-            <Text style={styles.value}>{employee.name} {employee.lastName || ""}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Designation:</Text>
-            <Text style={styles.value}>{employee.designation || "N/A"}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Department:</Text>
-            <Text style={styles.value}>{employee.department || "N/A"}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Leave Type:</Text>
-            <Text style={styles.value}>{leaveRequest.type}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Reason:</Text>
-            <Text style={styles.value}>{leaveRequest.reason}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Start Date:</Text>
-            <Text style={styles.value}>{leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : ""}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>End Date:</Text>
-            <Text style={styles.value}>{leaveRequest.endDate ? format(new Date(leaveRequest.endDate), "dd/MM/yyyy") : ""}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Total Days:</Text>
-            <Text style={styles.value}>{leaveRequest.days}</Text>
-          </View>
-          <View style={styles.row}>
-            <Text style={styles.label}>Status:</Text>
-            <Text style={styles.value}>{leaveRequest.status}</Text>
+        {/* Full-width dark teal banner header */}
+        <View style={styles.headerBanner} fixed>
+          <Text style={styles.headerTitle}>LEAVE APPLICATION FORM</Text>
+          <View style={styles.headerMetaRow}>
+            <View style={styles.headerMetaLeft}>
+              <Text style={styles.headerMetaText}>
+                Leave Ref N°: <Text style={styles.headerMetaTextBold}>{leaveRequest.referenceNumber || "PENDING"}</Text>
+              </Text>
+              <Text style={styles.headerMetaText}>
+                Employee: <Text style={styles.headerMetaTextBold}>{employee.name} {employee.lastName || ""}</Text> ({employee.employeeId || "EMP-N/A"})
+              </Text>
+            </View>
+            <View style={styles.headerMetaRight}>
+              <Text style={styles.headerMetaText}>
+                Date Registered: <Text style={styles.headerMetaTextBold}>{formattedAppliedDate}</Text>
+              </Text>
+              <Text style={styles.headerMetaText}>
+                Status: <Text style={styles.headerMetaTextBold}>{leaveRequest.status || "APPROVED"}</Text>
+              </Text>
+            </View>
           </View>
         </View>
 
+        {/* Section 1: Employee Particulars */}
+        <Text style={styles.sectionTitle}>EMPLOYEE PARTICULARS</Text>
+        <View style={styles.grid}>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Full Name:</Text>
+            <Text style={styles.valueColBold}>{employee.name} {employee.lastName || ""}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Employee ID:</Text>
+            <Text style={styles.valueCol}>{employee.employeeId || "N/A"}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Designation / Role:</Text>
+            <Text style={styles.valueCol}>{employee.designation || "N/A"}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Department:</Text>
+            <Text style={styles.valueCol}>{employee.department || "N/A"}</Text>
+          </View>
+        </View>
+
+        {/* Section 2: Leave Particulars */}
+        <Text style={styles.sectionTitle}>LEAVE PARTICULARS & SCHEDULE</Text>
+        <View style={styles.grid}>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Leave Category:</Text>
+            <Text style={styles.valueColBold}>{leaveRequest.type || "Annual Leave"}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Classification:</Text>
+            <Text style={styles.valueCol}>
+              {leaveRequest.isUnpaid ? "Unpaid Leave (Deductible)" : "Paid Leave"} 
+              {leaveRequest.isMandatory ? " • HR Initiated Mandatory Action" : " • Voluntary Employee Request"}
+            </Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Duration (Period):</Text>
+            <Text style={styles.valueCol}>{formattedStartDate} to {formattedEndDate}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Total Days:</Text>
+            <Text style={styles.valueColBold}>{leaveRequest.days} Working Day(s)</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Stated Reason:</Text>
+            <Text style={styles.valueCol}>{leaveRequest.reason || "N/A"}</Text>
+          </View>
+        </View>
+
+        {/* Disciplinary Warning Notice Card (if applicable) */}
+        {leaveRequest.warningNotice && (
+          <View style={styles.warningCard}>
+            <Text style={styles.warningTitle}>⚠️ Official Disciplinary Notice & Management Directive</Text>
+            <Text style={styles.warningBody}>{leaveRequest.warningNotice}</Text>
+          </View>
+        )}
+
+        {/* Section 3: Authorization & Signatures */}
         <View style={styles.signatureContainer}>
-          <View>
+          <View style={styles.signatureWrapper}>
             {leaveRequest.signature ? (
-              <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
-                <Image src={leaveRequest.signature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+              <View style={{ flexDirection: "row", alignItems: "center", height: 45, paddingHorizontal: 4 }}>
+                <Image src={leaveRequest.signature} style={{ width: 60, height: 35, objectFit: "contain" }} />
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold" }}>Digitally signed by {employee.name} {employee.lastName || ""}</Text>
-                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>Date: {formatSignatureDate(leaveRequest.createdAt)}</Text>
+                  <Text style={{ fontSize: 6.5, fontFamily: "Helvetica-Bold" }}>
+                    Digitally signed by {employee.name} {employee.lastName || ""}
+                  </Text>
+                  <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>
+                    Date: {formatSignatureDate(leaveRequest.createdAt)}
+                  </Text>
                 </View>
               </View>
             ) : (
-              <View style={{ height: 50 }} />
+              <View style={{ height: 45, justifyContent: "center", alignItems: "center" }}>
+                <Text style={{ fontSize: 7, color: "#94a3b8", fontStyle: "italic" }}>
+                  {leaveRequest.isMandatory ? "HR Enforced Disciplinary Sanction" : "Employee Signature on File"}
+                </Text>
+              </View>
             )}
             <View style={styles.signatureBox}>
               <Text>Employee Signature</Text>
             </View>
           </View>
-          <View>
+
+          <View style={styles.signatureWrapper}>
             {leaveRequest.managerSignature ? (
-              <View style={{ flexDirection: "row", alignItems: "center", height: 50, paddingHorizontal: 6, paddingTop: 5 }}>
-                <Image src={leaveRequest.managerSignature} style={{ width: 60, height: 40, objectFit: "contain" }} />
+              <View style={{ flexDirection: "row", alignItems: "center", height: 45, paddingHorizontal: 4 }}>
+                <Image src={leaveRequest.managerSignature} style={{ width: 60, height: 35, objectFit: "contain" }} />
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
-                  <Text style={{ fontSize: 6.5, fontWeight: "bold", color: leaveRequest.status === "REJECTED" ? "#dc2626" : "#0f172a" }}>
+                  <Text style={{ fontSize: 6.5, fontFamily: "Helvetica-Bold", color: leaveRequest.status === "REJECTED" ? "#dc2626" : "#0f172a" }}>
                     {leaveRequest.status === "REJECTED" ? "Digitally Reviewed / Rejected by " : "Digitally Approved by "}
-                    {leaveRequest.managerName || "Manager"}
+                    {leaveRequest.managerName || "Raphael Constantine"}
                   </Text>
                   <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>
                     Date: {formatSignatureDate(new Date(leaveRequest.updatedAt || leaveRequest.createdAt))}
@@ -180,23 +280,24 @@ export const LeaveDocument = ({
                 </View>
               </View>
             ) : (
-              <View style={{ height: 50, justifyContent: "center", alignItems: "center" }}>
-                {leaveRequest.status === "PENDING" && (
-                  <Text style={{ fontSize: 7, color: "#94a3b8", fontStyle: "italic" }}>Pending Management Authorization</Text>
-                )}
-                {leaveRequest.status === "REJECTED" && (
-                  <Text style={{ fontSize: 7, color: "#ef4444", fontStyle: "italic" }}>Application Rejected</Text>
-                )}
+              <View style={{ height: 45, justifyContent: "center", alignItems: "center" }}>
+                <Text style={{ fontSize: 7, color: "#94a3b8", fontStyle: "italic" }}>Pending Management Authorization</Text>
               </View>
             )}
             <View style={styles.signatureBox}>
-              <Text>{leaveRequest.status === "REJECTED" ? "Management Review" : "Manager Approval"}</Text>
+              <Text>Manager Approval</Text>
             </View>
           </View>
         </View>
 
-        {/* Use the new leave footer image without cropping */}
-        {footerUrl && <Image src={footerUrl} style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 82 }} fixed />}
+        {/* Corporate Footer */}
+        {footerUrl && (
+          <Image 
+            src={footerUrl} 
+            style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 82 }} 
+            fixed 
+          />
+        )}
       </Page>
     </Document>
   )

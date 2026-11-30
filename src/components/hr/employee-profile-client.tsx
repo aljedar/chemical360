@@ -330,6 +330,10 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     window.open(`/api/hr/leave/${id}/pdf`, '_blank')
   }
 
+  const handleDownloadWarningLetter = (id: string) => {
+    window.open(`/api/hr/leave/${id}/warning-pdf`, '_blank')
+  }
+
   const totalSalary = employee.salary + employee.allowances.reduce((acc: number, curr: any) => acc + curr.amount, 0)
 
   return (
@@ -1367,6 +1371,18 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                       <Button variant="outline" size="sm" onClick={() => handleDownloadLeaveForm(req.id)} className="h-8 text-xs font-bold gap-2 text-indigo-600 border-indigo-200 hover:bg-indigo-50">
                         <FileText className="h-3 w-3" /> Form
                       </Button>
+
+                      {(req.warningNotice || req.origin === "HR_MANDATORY" || req.isMandatory) && (
+                        <Button 
+                          variant="outline" 
+                          size="sm" 
+                          onClick={() => handleDownloadWarningLetter(req.id)} 
+                          className="h-8 text-xs font-bold gap-2 text-amber-700 border-amber-300 bg-amber-50/50 hover:bg-amber-100/80 shadow-sm"
+                          title="Download Official Formal Warning Letter"
+                        >
+                          <AlertTriangle className="h-3 w-3 text-amber-600" /> Warning Letter
+                        </Button>
+                      )}
                       
                       {req.status === 'PENDING' && (
                         <>
