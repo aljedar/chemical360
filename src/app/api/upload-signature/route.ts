@@ -1,8 +1,9 @@
 import { NextResponse } from 'next/server'
 import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
-import { put } from '@vercel/blob'
 import { prisma } from '@/lib/prisma'
+import fs from 'node:fs/promises'
+import path from 'node:path'
 
 export async function POST(request: Request) {
   try {
@@ -40,19 +41,24 @@ export async function POST(request: Request) {
       return NextResponse.json({ success: false, error: `File size exceeds ${MAX_SIZE_MB}MB limit.` }, { status: 400 })
     }
 
-    // Upload to Vercel Blob
-    const blob = await put(`signatures/${userId}-${Date.now()}-${file.name}`, file, {
-      access: 'public',
-      contentType: file.type
-    })
+    // Save locally to public/signatures/ (replaces Vercel Blob for local server hosting)
+    const safeOriginalName = path.basename(file.name).replace(/[^a-zA-Z0-9_.-]/g, '_')
+    const fileName = `${userId}-${Date.now()}-${safeOriginalName}`
+    const signaturesDir = path.join(process.cwd(), 'public', 'signatures')
+    await fs.mkdir(signaturesDir, { recursive: true })
 
-    // Save the returned Blob URL to the database
+    const buffer = Buffer.from(await file.arrayBuffer())
+    await fs.writeFile(path.join(signaturesDir, fileName), buffer)
+
+    const publicUrl = `/signatures/${fileName}`
+
+    // Save the local signature URL to the database
     await prisma.user.update({
       where: { id: userId },
-      data: { signatureUrl: blob.url }
+      data: { signatureUrl: publicUrl }
     })
 
-    return NextResponse.json({ success: true, fileName: blob.url, url: blob.url })
+    return NextResponse.json({ success: true, fileName: publicUrl, url: publicUrl })
   } catch (error: any) {
     console.error('Error uploading signature:', error)
     return NextResponse.json({ success: false, error: error.message }, { status: 500 })

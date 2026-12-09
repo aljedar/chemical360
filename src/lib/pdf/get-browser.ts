@@ -35,6 +35,23 @@ async function getChromiumExecutablePath(): Promise<string> {
   return chromiumExtractionPromise
 }
 
+function findLocalBrowserExecutable(): string {
+  const candidates = [
+    process.env.CHROME_PATH,
+    "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Google\\Chrome\\Application\\chrome.exe",
+    "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+    "C:\\Program Files\\Microsoft\\Edge\\Application\\msedge.exe",
+  ].filter(Boolean) as string[]
+
+  for (const candidate of candidates) {
+    if (fs.existsSync(candidate)) {
+      return candidate
+    }
+  }
+  return "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe"
+}
+
 export async function launchPdfBrowser(): Promise<Browser> {
   const isLocal = process.env.NODE_ENV === "development" || !process.env.VERCEL
 
@@ -43,8 +60,8 @@ export async function launchPdfBrowser(): Promise<Browser> {
     try {
       if (isLocal) {
         return await puppeteer.launch({
-          args: [],
-          executablePath: "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe",
+          args: ["--no-sandbox", "--disable-setuid-sandbox"],
+          executablePath: findLocalBrowserExecutable(),
           headless: true,
         })
       }
