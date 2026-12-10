@@ -100,7 +100,7 @@ export function MaintenanceRecordModal({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+      <DialogContent className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl max-w-2xl max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <div className="flex items-center justify-between gap-3 pr-6">
             <div>

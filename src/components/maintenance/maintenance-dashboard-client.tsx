@@ -13,6 +13,11 @@ import {
   ExternalLink,
   ClipboardCheck,
   Check,
+  ShieldCheck,
+  Activity,
+  AlertTriangle,
+  Clock,
+  Layers,
 } from "lucide-react"
 import { toast } from "sonner"
 import { Button } from "@/components/ui/button"
@@ -404,49 +409,113 @@ export function MaintenanceDashboardClient({ initialData }: MaintenanceDashboard
 
   return (
     <div className="space-y-6 p-4 md:p-6">
-      {/* Page Header */}
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      {/* Page Header (Dual-Color ARC Style) */}
+      <div className="flex flex-col gap-2">
+        <div className="flex items-center gap-2">
+          <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#17686F]">
+            ISO 9001 Asset Control
+          </span>
+          <div className="h-px w-8 bg-slate-200" />
+          <span className="text-[10px] font-bold text-slate-400">Equipment & Calibration</span>
+        </div>
+        <h1 className="text-3xl md:text-4xl font-black tracking-tight text-[#1e1b4b] leading-none">
+          Maintenance{" "}
+          <span className="bg-gradient-to-r from-[#17686F] to-[#008F72] text-transparent bg-clip-text">
+            Management
+          </span>
+        </h1>
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#2C585F] text-white shadow-sm">
-            <Wrench className="h-5 w-5" />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900">
-              Equipment & Maintenance Management
-            </h1>
-            <p className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-              ISO 9001 EQUIPMENT REGISTER, PREVENTIVE MAINTENANCE & CALIBRATION TRACKING
-            </p>
-          </div>
+          <div className="h-1 w-8 bg-gradient-to-r from-[#17686F] to-[#008F72] rounded-full" />
+          <p className="text-[#17686F]/70 text-[10px] font-black uppercase tracking-[0.2em] leading-none">
+            Equipment Register, Preventive Maintenance & Calibration Tracking
+          </p>
         </div>
       </div>
 
-      {/* 6 KPI Stat Cards */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-        <div className="rounded-xl border bg-white p-4 shadow-sm border-l-4 border-l-slate-600">
-          <div className="text-2xl font-bold text-slate-900">{initialData.kpis.totalRegistered}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Total Registered</div>
-        </div>
-        <div className="rounded-xl border bg-white p-4 shadow-sm border-l-4 border-l-emerald-500">
-          <div className="text-2xl font-bold text-emerald-700">{initialData.kpis.operational}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Operational</div>
-        </div>
-        <div className="rounded-xl border bg-white p-4 shadow-sm border-l-4 border-l-amber-500">
-          <div className="text-2xl font-bold text-amber-700">{initialData.kpis.underMaintenance}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Under Maintenance</div>
-        </div>
-        <div className="rounded-xl border bg-white p-4 shadow-sm border-l-4 border-l-rose-500">
-          <div className="text-2xl font-bold text-rose-700">{initialData.kpis.outOfService}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Out of Service</div>
-        </div>
-        <div className="rounded-xl border bg-white p-4 shadow-sm border-l-4 border-l-orange-500">
-          <div className="text-2xl font-bold text-orange-600">{initialData.kpis.dueSoon}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Due Soon</div>
-        </div>
-        <div className="rounded-xl border bg-white p-4 shadow-sm border-l-4 border-l-red-600">
-          <div className="text-2xl font-bold text-red-600">{initialData.kpis.overdue}</div>
-          <div className="text-xs font-medium text-slate-500 mt-0.5">Overdue</div>
-        </div>
+      {/* 6 KPI Stat Cards (Dual-Color ARC Tiles) */}
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-6">
+        {[
+          {
+            label: "Total Registered",
+            sub: "Assets",
+            value: initialData.kpis.totalRegistered,
+            icon: Layers,
+            iconBg: "bg-slate-100 text-slate-700",
+            valueColor: "text-[#1D3534]",
+            bar: "from-slate-600 to-slate-400",
+          },
+          {
+            label: "Operational",
+            sub: "Ready",
+            value: initialData.kpis.operational,
+            icon: ShieldCheck,
+            iconBg: "bg-emerald-50 text-emerald-600",
+            valueColor: "text-emerald-700",
+            bar: "from-[#17686F] to-emerald-500",
+          },
+          {
+            label: "Under Maintenance",
+            sub: "In Progress",
+            value: initialData.kpis.underMaintenance,
+            icon: Wrench,
+            iconBg: "bg-amber-50 text-amber-600",
+            valueColor: "text-amber-700",
+            bar: "from-amber-500 to-yellow-400",
+          },
+          {
+            label: "Out of Service",
+            sub: "Faulty",
+            value: initialData.kpis.outOfService,
+            icon: AlertTriangle,
+            iconBg: "bg-rose-50 text-rose-600",
+            valueColor: "text-rose-700",
+            bar: "from-rose-600 to-red-400",
+          },
+          {
+            label: "Due Soon",
+            sub: "≤ 30 Days",
+            value: initialData.kpis.dueSoon,
+            icon: Clock,
+            iconBg: "bg-orange-50 text-orange-600",
+            valueColor: "text-orange-600",
+            bar: "from-orange-500 to-amber-400",
+          },
+          {
+            label: "Overdue",
+            sub: "Action Req",
+            value: initialData.kpis.overdue,
+            icon: Activity,
+            iconBg: "bg-red-50 text-red-600",
+            valueColor: "text-red-600",
+            bar: "from-red-600 to-rose-500",
+          },
+        ].map((tile) => {
+          const TileIcon = tile.icon
+          return (
+            <div
+              key={tile.label}
+              className="group relative overflow-hidden rounded-[1.75rem] bg-white p-5 shadow-sm transition-all duration-300 hover:shadow-xl hover:shadow-slate-200/50 border border-slate-100"
+            >
+              <div className="flex items-center justify-between mb-3">
+                <div
+                  className={`h-10 w-10 rounded-xl flex items-center justify-center shadow-sm ${tile.iconBg}`}
+                >
+                  <TileIcon className="h-5 w-5" />
+                </div>
+                <span className="text-[9px] font-bold uppercase tracking-widest text-slate-300">
+                  {tile.sub}
+                </span>
+              </div>
+              <p className="text-[9px] font-black uppercase tracking-[0.2em] text-slate-400">
+                {tile.label}
+              </p>
+              <div className={`text-3xl font-black tracking-tighter mt-1 ${tile.valueColor}`}>
+                {String(tile.value).padStart(2, "0")}
+              </div>
+              <div className={`mt-3 h-1 w-full rounded-full bg-gradient-to-r ${tile.bar}`} />
+            </div>
+          )
+        })}
       </div>
 
       {/* Tabs + Actions */}
@@ -624,7 +693,7 @@ export function MaintenanceDashboardClient({ initialData }: MaintenanceDashboard
 
       {/* Register Equipment Modal */}
       <Dialog open={registerOpen} onOpenChange={setRegisterOpen}>
-        <DialogContent className="max-w-2xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl max-w-2xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-[#1F4E54]">
               Register Equipment / Tool (ISO 9001)
@@ -885,7 +954,7 @@ export function MaintenanceDashboardClient({ initialData }: MaintenanceDashboard
 
       {/* Create Maintenance / Calibration Record Modal */}
       <Dialog open={createRecordOpen} onOpenChange={setCreateRecordOpen}>
-        <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto">
+        <DialogContent className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl max-w-xl max-h-[90vh] overflow-y-auto">
           <DialogHeader>
             <DialogTitle className="text-lg font-bold text-[#1F4E54]">
               Create Maintenance / Calibration Record

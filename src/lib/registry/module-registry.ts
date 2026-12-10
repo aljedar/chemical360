@@ -37,7 +37,7 @@ export interface ModuleConfig {
   roles: string[]
   description?: string
   status?: "ACTIVE" | "BETA" | "PLANNED"
-  section: "Control Panel" | "Sales" | "Supply Chain & Stock" | "Engineering & Production" | "Accountant" | "Reports" | "Administration" | "Human Resources"
+  section: "Control Panel" | "Sales" | "Supply Chain & Stock" | "Engineering & Production" | "Maintenance Management" | "Accountant" | "Reports" | "Administration" | "Human Resources"
 }
 
 export const MODULE_REGISTRY: ModuleConfig[] = [
@@ -142,7 +142,7 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/maintenance",
     icon: Wrench,
     roles: ["ADMIN", "MANAGER", "PRODUCTION", "PROCUREMENT"],
-    section: "Engineering & Production",
+    section: "Maintenance Management",
     status: "ACTIVE"
   },
 

@@ -337,7 +337,7 @@ export function EquipmentProfileClient({
 
       {/* Dispose Equipment Dialog */}
       <Dialog open={disposeOpen} onOpenChange={setDisposeOpen}>
-        <DialogContent className="max-w-md">
+        <DialogContent className="bg-white border border-slate-200 rounded-2xl p-6 shadow-2xl max-w-md">
           <DialogHeader>
             <DialogTitle className="text-rose-700">
               Dispose Equipment — {equipment.equipmentId}
