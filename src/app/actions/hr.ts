@@ -662,7 +662,7 @@ export async function submitLeaveRequest(data: {
 
       let balance = 0
       if (type === "Annual Leave") balance = employee.maxAnnualLeave - approvedLeaveOfSameType
-      else if (type === "Sick Leave") balance = employee.maxSickLeave - approvedLeaveOfSameType
+      else if (type === "Sick Leave") balance = Math.max(45, employee.maxSickLeave || 45) - approvedLeaveOfSameType
       else if (type === "Maternity Leave") balance = employee.maxMaternityLeave - approvedLeaveOfSameType
 
       if (balance < data.days) {
@@ -1005,21 +1005,28 @@ export async function getEmployeePortalData(targetEmployeeId?: string) {
     // Dynamic UAE Labor Law Article 29 compliant accrual, 6-month probation lock & 2-year sunset
     const accrual = calculateEmployeeLeaveAccrual(employee);
 
-    // Calculate approved leave counts
+    // Calculate approved leave counts (Sick Leave resets yearly from joiningDate anniversary)
     const approvedLeaves = employee.leaveRequests.filter(l => l.status === "APPROVED");
+    const now = new Date();
+    const joinDate = employee.joiningDate ? new Date(employee.joiningDate) : new Date(now.getFullYear(), 0, 1);
+    let sickYearStart = new Date(now.getFullYear(), joinDate.getMonth(), joinDate.getDate());
+    if (sickYearStart > now) {
+      sickYearStart = new Date(now.getFullYear() - 1, joinDate.getMonth(), joinDate.getDate());
+    }
+    const sickEntitlement = Math.max(45, employee.maxSickLeave || 45);
+
     const usedAnnual = approvedLeaves
       .filter(l => l.type === "Annual Leave")
       .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     const usedSick = approvedLeaves
-      .filter(l => l.type === "Sick Leave")
+      .filter(l => l.type === "Sick Leave" && new Date(l.startDate) >= sickYearStart)
       .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     const usedUnpaid = approvedLeaves
-      .filter(l => l.type === "Unpaid Leave" || l.isUnpaid)
+      .filter(l => (l.type === "Unpaid Leave" || l.isUnpaid) && !(l.type === "Warning"))
       .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
     const warningLeaves = approvedLeaves
-      .filter(l => l.isMandatory || l.origin === "HR_MANDATORY");
-    const warningLeaveDays = warningLeaves
-      .reduce((sum, l) => sum + (Number(l.days) || 0), 0);
+      .filter(l => l.isMandatory || l.origin === "HR_MANDATORY" || l.type === "Warning");
+    const warningLeaveDays = warningLeaves.length;
 
     const balances = {
       carriedOver: accrual.carriedOver,
@@ -1029,8 +1036,8 @@ export async function getEmployeePortalData(targetEmployeeId?: string) {
       usedSick,
       usedUnpaid,
       warningLeaveDays,
-      sickEntitlement: 15,
-      remainingSick: Math.max(0, 15 - usedSick),
+      sickEntitlement,
+      remainingSick: Math.max(0, sickEntitlement - usedSick),
       remainingAnnual: accrual.netAvailable,
       accruedTotalToDate: accrual.accruedTotalToDate,
       completedMonths: accrual.completedMonths,
@@ -1247,9 +1254,12 @@ export async function cancelEmployeeLeaveRequest(leaveId: string) {
 export async function imposeMandatoryLeave(employeeId: string, data: {
   startDate: string;
   endDate: string;
-  days: number;
+  days?: number;
+  violationCategory?: string;
   reason: string;
+  disciplinaryAction?: string;
   warningNotice: string;
+  employeeSignature?: string | null;
   managerName?: string;
   managerSignature?: string;
 }) {
@@ -1264,43 +1274,42 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
       return { success: false, message: "Employee not found." };
     }
 
-    if (data.days <= 0) {
-      return { success: false, message: "Duration must be at least 1 day." };
-    }
-
     const referenceNumber = `HR-DISC-${Date.now().toString().slice(-6)}`;
     const managerName = data.managerName?.trim() || "Raphael Constantine";
     const managerSignature = data.managerSignature || "/signatures/Raphael_Constantine.png";
 
     const leave = await prisma.$transaction(async (tx) => {
-      // 1. Create immediately approved mandatory unpaid leave
+      // 1. Create warning record (purely warning — no automatic payroll deduction)
       const newLeave = await tx.leaveRequest.create({
         data: {
           employeeId,
-          type: "Unpaid Leave",
+          type: "Warning",
           startDate: new Date(data.startDate),
           endDate: new Date(data.endDate),
-          days: data.days,
+          days: 1,
+          violationCategory: data.violationCategory || "Other",
           reason: data.reason,
+          disciplinaryAction: data.disciplinaryAction || "Written Warning",
           warningNotice: data.warningNotice,
           status: "APPROVED",
           origin: "HR_MANDATORY",
           isMandatory: true,
-          isUnpaid: true,
+          isUnpaid: false,
           referenceNumber,
+          employeeSignature: data.employeeSignature || null,
           managerName,
           managerSignature,
         }
       });
 
-      // 2. Log official disciplinary audit entry
+      // 2. Log official disciplinary warning audit entry
       await tx.employeeAuditLog.create({
         data: {
           employeeId,
-          action: "MANDATORY_LEAVE_IMPOSED",
+          action: "WARNING_ISSUED",
           category: "DISCIPLINARY",
-          title: `Mandatory Unpaid Leave Imposed (${referenceNumber})`,
-          details: `HR imposed ${data.days} days mandatory unpaid leave from ${new Date(data.startDate).toLocaleDateString()} to ${new Date(data.endDate).toLocaleDateString()}. Reason: ${data.reason}. Endorsed by: ${managerName}. Official Notice: ${data.warningNotice}`,
+          title: `Formal Warning Issued (${referenceNumber})`,
+          details: `HR issued ${data.disciplinaryAction || "Written Warning"} for ${data.violationCategory || "Violation"} (Incident: ${new Date(data.startDate).toLocaleDateString()}, Issued: ${new Date(data.endDate).toLocaleDateString()}). Violation: ${data.reason}. Action Details: ${data.warningNotice}. Endorsed by: ${managerName}`,
           performedBy: managerName || session.user?.name || "HR Manager"
         }
       });
@@ -1314,8 +1323,10 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
 
     return { success: true, leaveRequest: leave };
   } catch (error: any) {
-    console.error("Error imposing mandatory leave:", error);
-    return { success: false, message: error.message || "Failed to impose mandatory leave." };
+    console.error("Error issuing warning:", error);
+    return { success: false, message: error.message || "Failed to issue warning." };
   }
 }
+
+export const issueEmployeeWarning = imposeMandatoryLeave;
 

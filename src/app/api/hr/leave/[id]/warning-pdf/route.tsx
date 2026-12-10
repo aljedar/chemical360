@@ -74,8 +74,11 @@ export async function GET(
       }
     }
 
+    const processedEmployeeSignature = resolveSignatureImage(leaveRequest.employeeSignature)
+
     const leaveRequestForDoc = {
       ...leaveRequest,
+      employeeSignature: processedEmployeeSignature || null,
       managerSignature: processedManagerSignature || null,
       managerName: managerName || leaveRequest.managerName || "Raphael Constantine",
     };
@@ -84,7 +87,6 @@ export async function GET(
       <WarningLetterDocument 
         leaveRequest={leaveRequestForDoc} 
         employee={leaveRequest.employee} 
-        footerUrl={footerUrl}
       />
     )
     

@@ -727,7 +727,7 @@ model Employee {
   bankAccountNumber String?
   bankIban          String?
 
-  maxSickLeave      Int @default(15)
+  maxSickLeave      Int @default(45)
   maxAnnualLeave    Int @default(30)
   maxMaternityLeave Int @default(45)
 
@@ -820,15 +820,18 @@ model LeaveRequest {
   startDate       DateTime
   endDate         DateTime
   days            Float    @default(1.0)
-  reason          String
-  status          String   @default("PENDING") // PENDING, APPROVED, REJECTED
-  origin          String   @default("EMPLOYEE") // EMPLOYEE, HR_MANDATORY
-  isMandatory     Boolean  @default(false)
-  isUnpaid        Boolean  @default(false)
-  warningNotice   String?
-  appliedAt       DateTime @default(now())
-  signature       String? // Base64 Signature Data URI (paperless signing)
-  managerSignature String? // Base64 Signature Data URI for manager approval
+  reason             String
+  violationCategory  String?
+  disciplinaryAction String?
+  status             String   @default("PENDING") // PENDING, APPROVED, REJECTED
+  origin             String   @default("EMPLOYEE") // EMPLOYEE, HR_MANDATORY
+  isMandatory        Boolean  @default(false)
+  isUnpaid           Boolean  @default(false)
+  warningNotice      String?
+  appliedAt          DateTime @default(now())
+  signature          String? // Base64 Signature Data URI (paperless signing)
+  employeeSignature  String? // Optional employee signature on Warning Letter
+  managerSignature   String? // Base64 Signature Data URI for manager approval
   managerName     String? // Name of the manager who approved
   createdAt       DateTime @default(now())
   updatedAt       DateTime @default(now()) @updatedAt

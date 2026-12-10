@@ -416,10 +416,19 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
             <p className="text-xs text-slate-400 font-medium">
               Base salary + Corporate assets + Insurance overhead.
             </p>
-            <div className="flex gap-4 pt-2 text-[10px] font-black uppercase tracking-wide">
-              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-[#17686F] rounded-full" /> Base ({Math.round((calculateTotalSalary()/calculateTotalOverhead())*100)}%)</span>
-              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-emerald-500 rounded-full" /> Insurance ({Math.round((calculateTotalInsurance()/calculateTotalOverhead())*100)}%)</span>
-              <span className="flex items-center gap-1"><span className="h-2.5 w-2.5 bg-indigo-500 rounded-full" /> Assets ({Math.round((calculateTotalAddons()/calculateTotalOverhead())*100)}%)</span>
+            <div className="flex flex-wrap gap-4 pt-2 text-[10px] font-black uppercase tracking-wide">
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 bg-[#17686F] rounded-full" />
+                Salaries: AED {calculateTotalSalary().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({Math.round((calculateTotalSalary()/Math.max(1, calculateTotalOverhead()))*100)}%)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 bg-emerald-500 rounded-full" />
+                Insurance: AED {calculateTotalInsurance().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({Math.round((calculateTotalInsurance()/Math.max(1, calculateTotalOverhead()))*100)}%)
+              </span>
+              <span className="flex items-center gap-1.5">
+                <span className="h-2.5 w-2.5 bg-indigo-500 rounded-full" />
+                Assets: AED {calculateTotalAddons().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({Math.round((calculateTotalAddons()/Math.max(1, calculateTotalOverhead()))*100)}%)
+              </span>
             </div>
           </div>
 

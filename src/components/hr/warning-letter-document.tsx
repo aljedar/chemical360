@@ -7,7 +7,7 @@ import { Document, Page, Text, View, StyleSheet, Image } from "@react-pdf/render
 const styles = StyleSheet.create({
   page: {
     paddingTop: 85,
-    paddingBottom: 85,
+    paddingBottom: 40,
     paddingHorizontal: 35,
     fontFamily: "Helvetica",
     fontSize: 9.5,
@@ -169,13 +169,11 @@ interface WarningLetterDocumentProps {
 export const WarningLetterDocument = ({
   leaveRequest,
   employee,
-  footerUrl,
 }: WarningLetterDocumentProps) => {
-  const empCode = employee.employeeCode || employee.internalId || "N/A"
-  const issueDate = leaveRequest.appliedAt || leaveRequest.createdAt
-  const formattedIssueDate = issueDate ? format(new Date(issueDate), "dd/MM/yyyy HH:mm") : "N/A"
-  const formattedStartDate = leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : "—"
-  const formattedEndDate = leaveRequest.endDate ? format(new Date(leaveRequest.endDate), "dd/MM/yyyy") : "—"
+  const empCode = employee.internalId || employee.employeeCode || "N/A"
+  const formattedIncidentDate = leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : "—"
+  const issueDate = leaveRequest.endDate || leaveRequest.appliedAt || leaveRequest.createdAt
+  const formattedIssueDate = issueDate ? format(new Date(issueDate), "dd/MM/yyyy") : "—"
 
   return (
     <Document>
@@ -194,17 +192,17 @@ export const WarningLetterDocument = ({
             </View>
             <View style={styles.headerMetaRight}>
               <Text style={styles.headerMetaText}>
-                Date Issued: <Text style={styles.headerMetaTextBold}>{formattedIssueDate}</Text>
+                Date of Issue: <Text style={styles.headerMetaTextBold}>{formattedIssueDate}</Text>
               </Text>
               <Text style={styles.headerMetaText}>
-                Classification: <Text style={styles.headerMetaTextBold}>Disciplinary Action & Sanction</Text>
+                Action: <Text style={styles.headerMetaTextBold}>{leaveRequest.disciplinaryAction || "Formal Warning"}</Text>
               </Text>
             </View>
           </View>
         </View>
 
         {/* Section 1: Employee Particulars */}
-        <Text style={styles.sectionTitle}>1. EMPLOYEE & INCIDENT PARTICULARS</Text>
+        <Text style={styles.sectionTitle}>1. EMPLOYEE &amp; INCIDENT PARTICULARS</Text>
         <View style={styles.grid}>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Employee Name:</Text>
@@ -212,7 +210,7 @@ export const WarningLetterDocument = ({
           </View>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Employee ID:</Text>
-            <Text style={styles.valueCol}>{empCode}</Text>
+            <Text style={styles.valueColBold}>{empCode}</Text>
           </View>
           <View style={styles.row}>
             <Text style={styles.labelCol}>Designation / Role:</Text>
@@ -223,31 +221,39 @@ export const WarningLetterDocument = ({
             <Text style={styles.valueCol}>{employee.department || "N/A"}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.labelCol}>Sanction Period:</Text>
-            <Text style={styles.valueColBold}>
-              {formattedStartDate} to {formattedEndDate} ({leaveRequest.days} Day(s) Mandatory Unpaid Leave)
-            </Text>
+            <Text style={styles.labelCol}>Date of Incident:</Text>
+            <Text style={styles.valueColBold}>{formattedIncidentDate}</Text>
+          </View>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Date of Issue:</Text>
+            <Text style={styles.valueColBold}>{formattedIssueDate}</Text>
           </View>
         </View>
 
-        {/* Section 2: Nature of Infraction */}
-        <Text style={styles.sectionTitle}>2. NATURE OF INFRACTION / OFFENSE</Text>
+        {/* Section 2: Violation Details */}
+        <Text style={styles.sectionTitle}>2. VIOLATION DETAILS</Text>
         <View style={styles.grid}>
           <View style={styles.row}>
-            <Text style={styles.labelCol}>Violation Type:</Text>
-            <Text style={styles.valueColBold}>Occupational Safety & Health Breach / Insubordination</Text>
+            <Text style={styles.labelCol}>Violation Category:</Text>
+            <Text style={styles.valueColBold}>{leaveRequest.violationCategory || "Occupational Safety & Health Breach"}</Text>
           </View>
           <View style={styles.row}>
-            <Text style={styles.labelCol}>Incident Summary:</Text>
-            <Text style={styles.valueCol}>{leaveRequest.reason || "Non-compliance with company safety policies and direct supervisory instructions."}</Text>
+            <Text style={styles.labelCol}>Description of Violation:</Text>
+            <Text style={styles.valueCol}>{leaveRequest.reason || "Non-compliance with company policies and supervisory instructions."}</Text>
           </View>
         </View>
 
-        {/* Section 3: Official Management Directive */}
-        <Text style={styles.sectionTitle}>3. OFFICIAL MANAGEMENT DIRECTIVES & SANCTIONS</Text>
+        {/* Section 3: Disciplinary Action */}
+        <Text style={styles.sectionTitle}>3. DISCIPLINARY ACTION</Text>
+        <View style={styles.grid}>
+          <View style={styles.row}>
+            <Text style={styles.labelCol}>Disciplinary Action:</Text>
+            <Text style={styles.valueColBold}>{leaveRequest.disciplinaryAction || "Written Warning"}</Text>
+          </View>
+        </View>
         <View style={styles.directiveCard}>
           <Text style={styles.directiveText}>
-            {leaveRequest.warningNotice || leaveRequest.reason || "You are hereby served with this official disciplinary notice for serious breach of company safety regulations and insubordination."}
+            {leaveRequest.warningNotice || leaveRequest.reason || "You are hereby served with this formal warning notice."}
           </Text>
         </View>
 
@@ -255,33 +261,39 @@ export const WarningLetterDocument = ({
         <View style={styles.legalNoticeBox}>
           <Text style={styles.legalNoticeTitle}>Notice Under Applicable UAE Labour Law (Federal Decree-Law No. 33 of 2021):</Text>
           <Text style={styles.legalNoticeText}>
-            This formal document constitutes an official disciplinary warning recorded in your employment file pursuant to Article 39 of UAE Labour Law. Compliance with JSF Occupational Health and Safety rules is mandatory. Continued failure to follow safety guidelines or lawful management directives will result in formal disciplinary escalation, up to and including termination of employment under Article 44.
+            This formal document constitutes an official disciplinary warning recorded in your employment file pursuant to Article 39 of UAE Labour Law. Continued failure to comply with company policies or lawful management directives may result in further disciplinary escalation, up to and including termination of employment under Article 44.
           </Text>
         </View>
 
-        {/* Section 5: Authorization & Acknowledgement Signatures */}
+        {/* Section 5: Employee Signature (Optional) & Manager Approval (Mandatory) */}
         <View style={styles.signatureContainer}>
-          {/* Employee Acknowledgement */}
+          {/* Employee Signature */}
           <View style={styles.signatureWrapper}>
-            <View style={{ height: 45, justifyContent: "center", alignItems: "center" }}>
-              <Text style={{ fontSize: 7, color: "#64748b", fontStyle: "italic", textAlign: "center" }}>
-                I acknowledge receipt of this disciplinary warning notice and understand the required corrective actions.
-              </Text>
-            </View>
+            {leaveRequest.employeeSignature ? (
+              <View style={{ height: 45, justifyContent: "center", alignItems: "center" }}>
+                <Image src={leaveRequest.employeeSignature} style={{ width: 70, height: 38, objectFit: "contain" }} />
+              </View>
+            ) : (
+              <View style={{ height: 45, justifyContent: "center", alignItems: "center" }}>
+                <Text style={{ fontSize: 7, color: "#64748b", fontStyle: "italic", textAlign: "center" }}>
+                  I acknowledge receipt of this formal warning notice and understand the required corrective actions.
+                </Text>
+              </View>
+            )}
             <View style={styles.signatureBox}>
-              <Text>Employee Acknowledgement</Text>
+              <Text>Employee Signature</Text>
             </View>
-            <Text style={styles.signatureNote}>Signature & Date of Receipt</Text>
+            <Text style={styles.signatureNote}>Signature &amp; Date of Receipt</Text>
           </View>
 
-          {/* Authorizing Manager Endorsement */}
+          {/* Manager Approval (Mandatory) */}
           <View style={styles.signatureWrapper}>
             {leaveRequest.managerSignature ? (
               <View style={{ flexDirection: "row", alignItems: "center", height: 45, paddingHorizontal: 4 }}>
                 <Image src={leaveRequest.managerSignature} style={{ width: 60, height: 35, objectFit: "contain" }} />
                 <View style={{ flex: 1, marginLeft: 6, justifyContent: "center" }}>
                   <Text style={{ fontSize: 6.5, fontFamily: "Helvetica-Bold", color: "#0f172a" }}>
-                    Digitally Authorized by {leaveRequest.managerName || "Raphael Constantine"}
+                    Digitally Approved by {leaveRequest.managerName || "Raphael Constantine"}
                   </Text>
                   <Text style={{ fontSize: 6, color: "#475569", marginTop: 2 }}>
                     Date: {formatSignatureDate(new Date(leaveRequest.updatedAt || leaveRequest.createdAt))}
@@ -294,20 +306,11 @@ export const WarningLetterDocument = ({
               </View>
             )}
             <View style={styles.signatureBox}>
-              <Text>Authorized Management Signatory</Text>
+              <Text>Manager Approval</Text>
             </View>
             <Text style={styles.signatureNote}>Jedar Steel Factory Management / HR</Text>
           </View>
         </View>
-
-        {/* Corporate Footer */}
-        {footerUrl && (
-          <Image 
-            src={footerUrl} 
-            style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 82 }} 
-            fixed 
-          />
-        )}
       </Page>
     </Document>
   )

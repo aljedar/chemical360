@@ -63,49 +63,71 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     signature: null as string | null
   })
 
-  // Mandatory / Forced Disciplinary Leave State
+  // Formal Warning State
   const [isMandatoryDialogOpen, setIsMandatoryDialogOpen] = useState(false)
   const [mandatoryForm, setMandatoryForm] = useState({
     startDate: "",
     endDate: "",
+    violationCategory: "Health & Safety Violation",
     reason: "",
-    warningNotice: ""
+    disciplinaryAction: "Written Warning",
+    warningNotice: "",
+    employeeSignature: "" as string | null,
   })
   const [mandatoryManagerName, setMandatoryManagerName] = useState("Raphael Constantine")
   const [mandatoryManagerSignature, setMandatoryManagerSignature] = useState<string | null>("/signatures/Raphael_Constantine.png")
   const [isImposing, setIsImposing] = useState(false)
 
+  const handleWarningEmployeeSigUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0]
+    if (!file) {
+      setMandatoryForm((p) => ({ ...p, employeeSignature: null }))
+      return
+    }
+    const reader = new FileReader()
+    reader.onload = () => {
+      setMandatoryForm((p) => ({ ...p, employeeSignature: String(reader.result || "") }))
+    }
+    reader.readAsDataURL(file)
+  }
+
   const handleImposeMandatory = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!mandatoryForm.startDate || !mandatoryForm.endDate) return toast.error("Start and end dates required")
-    if (!mandatoryForm.reason.trim()) return toast.error("Reason is required")
-    if (!mandatoryForm.warningNotice.trim()) return toast.error("Official warning notice is required")
-
-    const d1 = new Date(mandatoryForm.startDate)
-    const d2 = new Date(mandatoryForm.endDate)
-    const days = Math.ceil((d2.getTime() - d1.getTime()) / (1000 * 60 * 60 * 24)) + 1
-    if (days <= 0) return toast.error("Invalid date range")
+    if (!mandatoryForm.startDate || !mandatoryForm.endDate) return toast.error("Date of incident and date of issue are required")
+    if (!mandatoryForm.reason.trim()) return toast.error("Description of violation is required")
+    if (!mandatoryForm.warningNotice.trim()) return toast.error("Description of disciplinary action is required")
 
     setIsImposing(true)
     try {
       const res = await imposeMandatoryLeave(employee.id, {
         startDate: mandatoryForm.startDate,
         endDate: mandatoryForm.endDate,
-        days,
+        days: 1,
+        violationCategory: mandatoryForm.violationCategory,
         reason: mandatoryForm.reason.trim(),
+        disciplinaryAction: mandatoryForm.disciplinaryAction,
         warningNotice: mandatoryForm.warningNotice.trim(),
+        employeeSignature: mandatoryForm.employeeSignature || null,
         managerName: mandatoryManagerName,
         managerSignature: mandatoryManagerSignature || "/signatures/Raphael_Constantine.png"
       })
       if (res.success) {
-        toast.success("Mandatory unpaid leave imposed successfully")
+        toast.success("Formal warning issued successfully")
         setIsMandatoryDialogOpen(false)
-        setMandatoryForm({ startDate: "", endDate: "", reason: "", warningNotice: "" })
+        setMandatoryForm({
+          startDate: "",
+          endDate: "",
+          violationCategory: "Health & Safety Violation",
+          reason: "",
+          disciplinaryAction: "Written Warning",
+          warningNotice: "",
+          employeeSignature: null,
+        })
         setMandatoryManagerName("Raphael Constantine")
         setMandatoryManagerSignature("/signatures/Raphael_Constantine.png")
         window.location.reload()
       } else {
-        toast.error(res.message || "Failed to impose leave")
+        toast.error(res.message || "Failed to issue warning")
       }
     } catch (err: any) {
       toast.error(err.message || "An error occurred")
@@ -153,18 +175,26 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
   // Dynamic UAE Labor Law Article 29 compliant accrual, 6-month probation lock & 2-year sunset
   const accrual = calculateEmployeeLeaveAccrual(employee)
 
-  // Calculate leave balances
+  // Calculate leave balances (Sick Leave resets yearly from joiningDate anniversary, 45 days MOHRE)
+  const nowRef = new Date()
+  const empJoin = employee.joiningDate ? new Date(employee.joiningDate) : new Date(nowRef.getFullYear(), 0, 1)
+  let sickYearStart = new Date(nowRef.getFullYear(), empJoin.getMonth(), empJoin.getDate())
+  if (sickYearStart > nowRef) {
+    sickYearStart = new Date(nowRef.getFullYear() - 1, empJoin.getMonth(), empJoin.getDate())
+  }
+  const sickEntitlement = Math.max(45, employee.maxSickLeave || 45)
+
   const approvedAnnual = employee.leaveRequests?.filter((r: any) => r.type === "Annual Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
-  const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
+  const approvedSick = employee.leaveRequests?.filter((r: any) => r.type === "Sick Leave" && r.status === "APPROVED" && new Date(r.startDate) >= sickYearStart).reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
   const approvedMaternity = employee.leaveRequests?.filter((r: any) => r.type === "Maternity Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
-  const approvedUnpaid = employee.leaveRequests?.filter((r: any) => r.type === "Unpaid Leave" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
+  const approvedUnpaid = employee.leaveRequests?.filter((r: any) => (r.type === "Unpaid Leave" || r.isUnpaid) && r.type !== "Warning" && r.status === "APPROVED").reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0) || 0
 
   const balanceAnnual = accrual.netAvailable
-  const balanceSick = Math.max(0, employee.maxSickLeave - approvedSick)
+  const balanceSick = Math.max(0, sickEntitlement - approvedSick)
   const balanceMaternity = Math.max(0, employee.maxMaternityLeave - approvedMaternity)
 
-  const warningLeaves = employee.leaveRequests?.filter((r: any) => (r.isMandatory || r.origin === "HR_MANDATORY") && r.status === "APPROVED") || []
-  const warningLeaveDays = warningLeaves.reduce((sum: number, r: any) => sum + (Number(r.days) || 0), 0)
+  const warningLeaves = employee.leaveRequests?.filter((r: any) => (r.isMandatory || r.origin === "HR_MANDATORY" || r.type === "Warning") && r.status === "APPROVED") || []
+  const warningLeaveDays = warningLeaves.length
 
   // Probation check (6-month rule)
   const isUnderProbation = accrual.isProbationLocked
@@ -924,29 +954,29 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                 <CardDescription>Track yearly leave balances and requests</CardDescription>
               </div>
               <div className="flex items-center gap-3">
-                {/* Impose Mandatory Unpaid Leave Action */}
+                {/* Issue Formal Warning Action */}
                 <Dialog open={isMandatoryDialogOpen} onOpenChange={setIsMandatoryDialogOpen}>
                   <DialogTrigger asChild>
                     <Button variant="outline" className="border-rose-300 bg-rose-50/50 hover:bg-rose-100 text-rose-700 rounded-xl font-black text-xs uppercase tracking-wider flex items-center gap-1.5 shadow-sm">
                       <AlertTriangle className="h-3.5 w-3.5 text-rose-600" />
-                      <span>Impose Mandatory Leave</span>
+                      <span>Issue Warning</span>
                     </Button>
                   </DialogTrigger>
-                  <DialogContent className="max-w-xl bg-white rounded-3xl p-6 sm:p-8 border-0 shadow-2xl">
+                  <DialogContent className="max-w-xl max-h-[90vh] overflow-y-auto bg-white rounded-3xl p-6 sm:p-8 border-0 shadow-2xl">
                     <DialogHeader className="mb-4">
                       <DialogTitle className="text-xl font-black text-rose-700 tracking-tight flex items-center gap-2">
                         <AlertTriangle className="h-5 w-5 text-rose-600" />
-                        Impose Mandatory Unpaid Leave
+                        Issue Formal Warning
                       </DialogTitle>
                       <DialogDescription className="text-xs text-slate-500">
-                        Enforce a mandatory disciplinary unpaid leave on this employee. This action is immediately approved, logged in the audit trail, and locked against employee cancellation.
+                        Record an official disciplinary warning on this employee&apos;s profile and generate a Formal Warning Letter PDF.
                       </DialogDescription>
                     </DialogHeader>
 
                     <form onSubmit={handleImposeMandatory} className="space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Start Date</Label>
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Date of Incident</Label>
                           <Input
                             type="date"
                             required
@@ -956,7 +986,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           />
                         </div>
                         <div className="space-y-1.5">
-                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">End Date</Label>
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Date of Issue</Label>
                           <Input
                             type="date"
                             required
@@ -967,23 +997,66 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                         </div>
                       </div>
 
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div className="space-y-1.5">
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Violation Category</Label>
+                          <Select
+                            value={mandatoryForm.violationCategory}
+                            onValueChange={(val) => setMandatoryForm((p) => ({ ...p, violationCategory: val }))}
+                          >
+                            <SelectTrigger className="h-11 rounded-xl bg-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Health & Safety Violation">Health &amp; Safety Violation</SelectItem>
+                              <SelectItem value="Non-Compliance with Company Procedures">Non-Compliance with Company Procedures</SelectItem>
+                              <SelectItem value="Damage to Company Property">Damage to Company Property</SelectItem>
+                              <SelectItem value="Breach of Confidentiality">Breach of Confidentiality</SelectItem>
+                              <SelectItem value="Repeated Lateness">Repeated Lateness</SelectItem>
+                              <SelectItem value="Unauthorized Absence">Unauthorized Absence</SelectItem>
+                              <SelectItem value="Professional Misconduct">Professional Misconduct</SelectItem>
+                              <SelectItem value="Other">Other</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+
+                        <div className="space-y-1.5">
+                          <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Disciplinary Action</Label>
+                          <Select
+                            value={mandatoryForm.disciplinaryAction}
+                            onValueChange={(val) => setMandatoryForm((p) => ({ ...p, disciplinaryAction: val }))}
+                          >
+                            <SelectTrigger className="h-11 rounded-xl bg-white">
+                              <SelectValue />
+                            </SelectTrigger>
+                            <SelectContent>
+                              <SelectItem value="Written Warning">Written Warning</SelectItem>
+                              <SelectItem value="Wage Deduction">Wage Deduction</SelectItem>
+                              <SelectItem value="Disciplinary Suspension">Disciplinary Suspension</SelectItem>
+                              <SelectItem value="Contract Termination">Contract Termination</SelectItem>
+                            </SelectContent>
+                          </Select>
+                        </div>
+                      </div>
+
                       <div className="space-y-1.5">
-                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Action Reason / Violation</Label>
-                        <Input
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Description of Violation</Label>
+                        <Textarea
                           required
-                          placeholder="e.g. Disciplinary suspension, unauthorized absence, safety violation..."
+                          rows={2}
+                          placeholder="Describe the incident / violation details..."
                           value={mandatoryForm.reason}
                           onChange={(e) => setMandatoryForm((p) => ({ ...p, reason: e.target.value }))}
-                          className="h-11 rounded-xl"
+                          className="rounded-xl resize-none"
                         />
                       </div>
 
                       <div className="space-y-1.5">
-                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Official Warning Notice</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Description of Disciplinary Action</Label>
                         <Textarea
                           required
                           rows={3}
-                          placeholder="Detail the official disciplinary instruction, consequences of further breach, and return date..."
+                          placeholder="Detail the disciplinary action, corrective requirements, and consequences..."
                           value={mandatoryForm.warningNotice}
                           onChange={(e) => setMandatoryForm((p) => ({ ...p, warningNotice: e.target.value }))}
                           className="rounded-xl resize-none"
@@ -991,7 +1064,17 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                       </div>
 
                       <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
-                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Manager Authorization & Signature (MOHRE)</Label>
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Employee Signature (Optional)</Label>
+                        <Input
+                          type="file"
+                          accept="image/*"
+                          onChange={handleWarningEmployeeSigUpload}
+                          className="h-10 rounded-xl bg-white text-xs"
+                        />
+                      </div>
+
+                      <div className="space-y-1.5 p-3 rounded-2xl bg-slate-50 border border-slate-200">
+                        <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Manager Approval (Mandatory)</Label>
                         <SignatureSelector
                           value={mandatoryManagerName}
                           onChange={setMandatoryManagerName}
@@ -1018,7 +1101,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           disabled={isImposing}
                           className="h-11 px-6 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-black text-xs uppercase tracking-wider shadow-lg shadow-rose-600/20 flex items-center gap-2"
                         >
-                          {isImposing ? "Imposing..." : "Enforce Mandatory Leave"}
+                          {isImposing ? "Issuing..." : "Issue Warning"}
                         </Button>
                       </div>
                     </form>
@@ -1074,7 +1157,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     <div className="text-center border-r border-slate-200 pr-1">
                       <p className="text-[9px] font-bold text-slate-400 uppercase tracking-widest mb-1">Sick</p>
                       <p className="text-base font-black text-rose-500">{balanceSick} Days</p>
-                      <p className="text-[9px] font-bold text-slate-500 mt-1">Max: {employee.maxSickLeave}d</p>
+                      <p className="text-[9px] font-bold text-slate-500 mt-1">Max: {sickEntitlement}d</p>
                     </div>
                     <div className="text-center">
                       <p className="text-[9px] font-bold text-rose-600 uppercase tracking-widest mb-1">Warning</p>
@@ -1221,23 +1304,28 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                   </p>
                 </div>
 
-                {/* 3. Annual Entitlement */}
-                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
-                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
-                    Annual Entitlement
+                {/* 3. Paid Leaves Due (Replaced Annual Entitlement 30 Days / Year) */}
+                <div className="bg-white p-5 rounded-2xl border border-emerald-200/80 shadow-sm flex flex-col justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 block">
+                    Paid Leaves Due
                   </span>
                   <div className="flex items-baseline gap-1.5 mt-2">
-                    <span className="text-3xl font-black font-mono text-[#102A2D]">
-                      30
+                    <span className="text-3xl font-black font-mono text-emerald-900">
+                      {employee.paidLeavesDue || 0}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">Days / Year</span>
+                    <span className="text-xs font-bold text-slate-500">Days</span>
                   </div>
-                  <p className="text-[10px] text-slate-400 mt-2">
-                    Accruing 2.5 days per month (Max 60 cap)
-                  </p>
+                  <div className="flex gap-1.5 mt-2">
+                    <Button size="sm" onClick={handleEncash} disabled={!(employee.paidLeavesDue > 0)} className="h-6 text-[10px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-2">
+                      Encash
+                    </Button>
+                    <Button size="sm" onClick={handleRollover} variant="outline" className="h-6 text-[10px] font-bold border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg px-2">
+                      Rollover
+                    </Button>
+                  </div>
                 </div>
 
-                {/* 4. Sick Leave Remaining */}
+                {/* 4. Sick Leave Remaining (45 Days MOHRE, resets on joiningDate anniversary) */}
                 <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
                   <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
                     Sick Leave Remaining
@@ -1246,87 +1334,54 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     <span className="text-3xl font-black font-mono text-emerald-700">
                       {balanceSick}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">/ {employee.maxSickLeave} Days</span>
+                    <span className="text-xs font-bold text-slate-500">/ {sickEntitlement} Days</span>
                   </div>
                   <p className="text-[10px] text-slate-400 mt-2">
-                    Medical certificate required
+                    Resets yearly from joining date
                   </p>
                 </div>
 
-                {/* 5. Warning Leave */}
+                {/* 5. Warnings */}
                 <div className="bg-white p-5 rounded-2xl border border-rose-200 shadow-sm flex flex-col justify-between">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 block">
-                      Warning Leave
-                    </span>
-                    {warningLeaveDays > 0 && (
-                      <span className="px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-wider bg-rose-100 text-rose-700">
-                        Disciplinary
-                      </span>
-                    )}
-                  </div>
+                  <span className="text-[10px] font-black uppercase tracking-widest text-rose-600 block">
+                    Warnings
+                  </span>
                   <div className="flex items-baseline gap-1.5 mt-2">
                     <span className="text-3xl font-black font-mono text-rose-600">
                       {warningLeaveDays || 0}
                     </span>
-                    <span className="text-xs font-bold text-slate-500">Days</span>
+                    <span className="text-xs font-bold text-slate-500">Issued</span>
                   </div>
                   <p className="text-[10px] text-slate-400 mt-2">
-                    HR-imposed unpaid disciplinary action
+                    HR warning triggers
                   </p>
                 </div>
               </div>
 
-              {/* Secondary HR Administrative Controls Bar (Preserves Encash, Rollover, Unpaid, and Maternity) */}
-              <div className="bg-slate-50/80 border border-slate-200/80 rounded-2xl p-3.5 mb-8 flex flex-col md:flex-row items-center justify-between gap-4">
-                <div className="flex flex-wrap items-center gap-6">
-                  {/* Paid Leaves Due */}
-                  <div className="flex items-center gap-3">
-                    <div>
-                      <span className="text-[9px] font-black uppercase tracking-wider text-emerald-800 block">
-                        Paid Leaves Due
-                      </span>
-                      <span className="text-base font-black text-emerald-900 font-mono">
-                        {employee.paidLeavesDue || 0} <span className="text-xs font-medium text-emerald-700">Days (Accumulated Unused)</span>
-                      </span>
-                    </div>
-                    <div className="flex gap-1.5 ml-1">
-                      <Button size="sm" onClick={handleEncash} disabled={!(employee.paidLeavesDue > 0)} className="h-7 text-[10px] font-bold bg-emerald-700 hover:bg-emerald-800 text-white rounded-lg px-2.5">
-                        Encash
-                      </Button>
-                      <Button size="sm" onClick={handleRollover} variant="outline" className="h-7 text-[10px] font-bold border-emerald-300 text-emerald-800 hover:bg-emerald-100 rounded-lg px-2.5">
-                        Rollover
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="h-8 w-px bg-slate-200 hidden md:block" />
-
-                  {/* Unpaid Leave */}
-                  <div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-amber-700 block">
-                      Unpaid Leave Taken
+              {/* Secondary Leave Cards (Consistent with Top Tabs) */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div className="bg-white p-5 rounded-2xl border border-amber-200/80 shadow-sm flex flex-col justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-amber-700 block">
+                    Unpaid Leave Taken
+                  </span>
+                  <div className="flex items-baseline gap-1.5 mt-2">
+                    <span className="text-3xl font-black font-mono text-amber-800">
+                      {approvedUnpaid}
                     </span>
-                    <span className="text-base font-black text-amber-800 font-mono">
-                      {approvedUnpaid} <span className="text-xs font-medium text-amber-600">Days (Salary Deductible)</span>
-                    </span>
-                  </div>
-
-                  <div className="h-8 w-px bg-slate-200 hidden md:block" />
-
-                  {/* Maternity Leave */}
-                  <div>
-                    <span className="text-[9px] font-black uppercase tracking-wider text-slate-500 block">
-                      Maternity Leave
-                    </span>
-                    <span className="text-base font-black text-slate-700 font-mono">
-                      {balanceMaternity} <span className="text-xs font-medium text-slate-500">/ {employee.maxMaternityLeave} Days</span>
-                    </span>
+                    <span className="text-xs font-bold text-amber-600">Days (Salary Deductible)</span>
                   </div>
                 </div>
 
-                <div className="text-[11px] font-medium text-slate-400">
-                  UAE Labor Law Federal Decree-Law No. 33 of 2021 (Article 29)
+                <div className="bg-white p-5 rounded-2xl border border-slate-200/80 shadow-sm flex flex-col justify-between">
+                  <span className="text-[10px] font-black uppercase tracking-widest text-slate-400 block">
+                    Maternity Leave
+                  </span>
+                  <div className="flex items-baseline gap-1.5 mt-2">
+                    <span className="text-3xl font-black font-mono text-slate-700">
+                      {balanceMaternity}
+                    </span>
+                    <span className="text-xs font-bold text-slate-500">/ {employee.maxMaternityLeave} Days</span>
+                  </div>
                 </div>
               </div>
 
