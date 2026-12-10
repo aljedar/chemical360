@@ -10,7 +10,7 @@ import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card"
 import { PageHeader } from "@/components/layout/page-header"
 import Link from "next/link"
-import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover, deleteLeaveRequest, imposeMandatoryLeave, uploadEmployeeDocument } from "@/app/actions/hr"
+import { updateEmployeeBanking, addEmployeeAsset, removeEmployeeAsset, updateEmployeeAllowances, submitLeaveRequest, updateEmployee, uploadEmployeePhoto, approveLeaveRequest, rejectLeaveRequest, updateEmployeeOperationalMatrix, encashPaidLeavesDue, processAnnualLeaveRollover, deleteLeaveRequest, imposeMandatoryLeave, uploadEmployeeDocument, terminateEmployeeContract, reactivateEmployeeContract } from "@/app/actions/hr"
 import { toast } from "sonner"
 import {
   Dialog,
@@ -364,6 +364,36 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
     window.open(`/api/hr/leave/${id}/warning-pdf`, '_blank')
   }
 
+  const [isTerminateDialogOpen, setIsTerminateDialogOpen] = useState(false)
+  const [terminateReason, setTerminateReason] = useState("")
+  const [isTerminating, setIsTerminating] = useState(false)
+
+  const handleTerminateContract = async () => {
+    setIsTerminating(true)
+    try {
+      const res = await terminateEmployeeContract(employee.id, terminateReason)
+      if (res.success) {
+        toast.success("Contract terminated — employee status set to Deactivated")
+        setIsTerminateDialogOpen(false)
+        window.location.reload()
+      } else {
+        toast.error(res.message || "Failed to terminate contract")
+      }
+    } finally {
+      setIsTerminating(false)
+    }
+  }
+
+  const handleReactivateContract = async () => {
+    const res = await reactivateEmployeeContract(employee.id)
+    if (res.success) {
+      toast.success("Employee reactivated")
+      window.location.reload()
+    } else {
+      toast.error(res.message || "Failed to reactivate")
+    }
+  }
+
   const totalSalary = employee.salary + employee.allowances.reduce((acc: number, curr: any) => acc + curr.amount, 0)
 
   return (
@@ -375,6 +405,48 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
         icon={Briefcase}
       >
         <div className="flex items-center gap-3">
+          {employee.status === "DEACTIVATED" ? (
+            <>
+              <Badge variant="outline" className="h-9 px-3 bg-rose-50 text-rose-700 border-rose-300 font-black uppercase text-[11px] tracking-wider">
+                Deactivated
+              </Badge>
+              <Button variant="outline" onClick={handleReactivateContract} className="h-12 border-emerald-300 text-emerald-700 rounded-xl hover:bg-emerald-50 font-bold uppercase tracking-widest text-[11px] px-5">
+                Reactivate
+              </Button>
+            </>
+          ) : (
+            <Dialog open={isTerminateDialogOpen} onOpenChange={setIsTerminateDialogOpen}>
+              <DialogTrigger asChild>
+                <Button variant="outline" className="h-12 border-rose-300 bg-rose-50/60 text-rose-700 rounded-xl hover:bg-rose-100 font-black uppercase tracking-widest text-[11px] px-5">
+                  Terminate Contract
+                </Button>
+              </DialogTrigger>
+              <DialogContent className="max-w-md bg-white rounded-3xl p-6 border border-slate-200 shadow-2xl">
+                <DialogHeader>
+                  <DialogTitle className="text-lg font-black text-rose-700">Terminate Contract</DialogTitle>
+                  <DialogDescription className="text-xs text-slate-500">
+                    This will set {employee.name}&apos;s directory status to <strong>Deactivated</strong> and hide them from the default Active HR directory.
+                  </DialogDescription>
+                </DialogHeader>
+                <div className="space-y-2 py-2">
+                  <Label className="text-[10px] font-bold uppercase tracking-widest text-slate-500">Termination Reason / Note</Label>
+                  <Textarea
+                    rows={3}
+                    placeholder="Enter termination reason or end-of-service note..."
+                    value={terminateReason}
+                    onChange={(e) => setTerminateReason(e.target.value)}
+                    className="rounded-xl"
+                  />
+                </div>
+                <div className="flex justify-end gap-2 pt-2">
+                  <Button type="button" variant="outline" onClick={() => setIsTerminateDialogOpen(false)}>Cancel</Button>
+                  <Button type="button" variant="destructive" onClick={handleTerminateContract} disabled={isTerminating}>
+                    {isTerminating ? "Deactivating..." : "Confirm Terminate"}
+                  </Button>
+                </div>
+              </DialogContent>
+            </Dialog>
+          )}
           <Link href="/dashboard/hr">
             <Button variant="outline" className="h-12 border-slate-200 text-slate-500 rounded-xl hover:bg-slate-50 font-bold uppercase tracking-widest text-[11px] px-6 gap-2">
               <ArrowLeft className="h-4 w-4" /> Back to Directory
@@ -1423,9 +1495,11 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                     </div>
                     
                     <div className="flex items-center gap-2">
-                      <Button variant="outline" size="sm" onClick={() => handleDownloadLeaveForm(req.id)} className="h-8 text-xs font-bold gap-2 text-indigo-600 border-indigo-200 hover:bg-indigo-50">
-                        <FileText className="h-3 w-3" /> Form
-                      </Button>
+                      {!(req.type === "Warning" || req.isMandatory || req.origin === "HR_MANDATORY") && (
+                        <Button variant="outline" size="sm" onClick={() => handleDownloadLeaveForm(req.id)} className="h-8 text-xs font-bold gap-2 text-indigo-600 border-indigo-200 hover:bg-indigo-50">
+                          <FileText className="h-3 w-3" /> Form
+                        </Button>
+                      )}
 
                       {(req.warningNotice || req.origin === "HR_MANDATORY" || req.isMandatory) && (
                         <Button 

@@ -1330,3 +1330,71 @@ export async function imposeMandatoryLeave(employeeId: string, data: {
 
 export const issueEmployeeWarning = imposeMandatoryLeave;
 
+export async function terminateEmployeeContract(employeeId: string, reason?: string) {
+  const session = await requireHROrAdmin();
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      const emp = await tx.employee.update({
+        where: { id: employeeId },
+        data: {
+          status: "DEACTIVATED",
+          deactivatedAt: new Date(),
+          deactivationReason: reason?.trim() || "Contract terminated",
+        },
+      });
+      await tx.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "CONTRACT_TERMINATED",
+          category: "STATUS",
+          title: "Employment Contract Terminated",
+          details: `Employee status changed to DEACTIVATED. Reason: ${reason?.trim() || "Contract terminated"}`,
+          performedBy: session.user?.name || session.user?.email || "HR Manager",
+        },
+      });
+      return emp;
+    });
+
+    revalidatePath("/dashboard/hr");
+    revalidatePath(`/dashboard/hr/${employeeId}`);
+    return { success: true, employee: updated };
+  } catch (error: any) {
+    console.error("Error terminating contract:", error);
+    return { success: false, message: error.message || "Failed to terminate contract." };
+  }
+}
+
+export async function reactivateEmployeeContract(employeeId: string) {
+  const session = await requireHROrAdmin();
+  try {
+    const updated = await prisma.$transaction(async (tx) => {
+      const emp = await tx.employee.update({
+        where: { id: employeeId },
+        data: {
+          status: "ACTIVE",
+          deactivatedAt: null,
+          deactivationReason: null,
+        },
+      });
+      await tx.employeeAuditLog.create({
+        data: {
+          employeeId,
+          action: "CONTRACT_REACTIVATED",
+          category: "STATUS",
+          title: "Employee Reactivated",
+          details: "Employee status restored to ACTIVE.",
+          performedBy: session.user?.name || session.user?.email || "HR Manager",
+        },
+      });
+      return emp;
+    });
+
+    revalidatePath("/dashboard/hr");
+    revalidatePath(`/dashboard/hr/${employeeId}`);
+    return { success: true, employee: updated };
+  } catch (error: any) {
+    console.error("Error reactivating employee:", error);
+    return { success: false, message: error.message || "Failed to reactivate employee." };
+  }
+}
+

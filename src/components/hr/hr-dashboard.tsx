@@ -91,6 +91,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
   const [searchQuery, setSearchQuery] = useState("")
   
   // Quick Filters
+  const [statusFilter, setStatusFilter] = useState<"ACTIVE" | "DEACTIVATED" | "ALL">("ACTIVE")
   const [deptFilter, setDeptFilter] = useState<string>("ALL")
   const [locFilter, setLocFilter] = useState<string>("ALL")
   const [compFilter, setCompFilter] = useState<string>("ALL")
@@ -171,14 +172,15 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     }
   }
 
-  // Calculate dynamic business overheads including UAE Allowances
-  const calculateTotalSalary = () => employees.reduce((acc, curr) => {
+  // Calculate dynamic business overheads including UAE Allowances (Active employees only)
+  const activeEmployees = employees.filter(e => (e.status || "ACTIVE") === "ACTIVE")
+  const calculateTotalSalary = () => activeEmployees.reduce((acc, curr) => {
     const allowanceSum = curr.allowances?.reduce((s: number, a: any) => s + (a.amount || 0), 0) || 0
     return acc + (curr.salary || 0) + allowanceSum
   }, 0)
-  const calculateTotalInsurance = () => employees.reduce((acc, curr) => acc + (curr.insuranceCost || 0), 0)
+  const calculateTotalInsurance = () => activeEmployees.reduce((acc, curr) => acc + (curr.insuranceCost || 0), 0)
   const calculateTotalAddons = () => {
-    return employees.reduce((acc, curr) => {
+    return activeEmployees.reduce((acc, curr) => {
       const addonSum = curr.addons?.reduce((s: number, a: any) => s + a.cost, 0) || 0
       return acc + addonSum
     }, 0)
@@ -314,6 +316,8 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     const q = searchQuery.toLowerCase()
     
     // Quick filter check
+    const empStatus = emp.status || "ACTIVE"
+    const matchesStatus = statusFilter === "ALL" || empStatus === statusFilter
     const matchesDept = deptFilter === "ALL" || emp.department === deptFilter
     const matchesLoc = locFilter === "ALL" || emp.location === locFilter
     const matchesComp = compFilter === "ALL" || emp.company === compFilter
@@ -321,11 +325,12 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
     const matchesSearch = 
       (emp.name?.toLowerCase() || "").includes(q) ||
       (emp.employeeCode?.toLowerCase() || "").includes(q) ||
+      (emp.internalId?.toLowerCase() || "").includes(q) ||
       (emp.department?.toLowerCase() || "").includes(q) ||
       (emp.lastName?.toLowerCase() || "").includes(q) ||
       (emp.eid || "").includes(q)
 
-    return matchesDept && matchesLoc && matchesComp && matchesSearch
+    return matchesStatus && matchesDept && matchesLoc && matchesComp && matchesSearch
   })
 
   // Format Date for premium display
@@ -449,7 +454,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
           <div className="flex justify-between items-start">
             <div>
               <span className="text-[10px] font-black uppercase tracking-widest text-slate-400">Registered Directory</span>
-              <div className="text-4xl font-black text-slate-900 mt-2">{employees.length}</div>
+              <div className="text-4xl font-black text-slate-900 mt-2">{activeEmployees.length}</div>
             </div>
             <span className="h-10 w-10 rounded-2xl bg-indigo-50 flex items-center justify-center text-indigo-500">
               <Building className="h-5 w-5" />
@@ -462,7 +467,7 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
 
         {/* Compliance Risk Card */}
         {(() => {
-          const expiringDocs = employees.filter(e => {
+          const expiringDocs = activeEmployees.filter(e => {
             const getDaysDiff = (dateStr: string | null) => {
               if (!dateStr) return 999
               return (new Date(dateStr).getTime() - new Date().getTime()) / (24 * 60 * 60 * 1000)
@@ -495,7 +500,31 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
       </div>
 
       {/* 🗃️ HR Spreadsheet Deck */}
-      <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both">
+      <div className="mt-8 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150 fill-mode-both space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <div className="inline-flex items-center gap-1.5 rounded-xl bg-white p-1 border border-slate-200 shadow-sm">
+            {(
+              [
+                { value: "ACTIVE", label: `Active (${activeEmployees.length})` },
+                { value: "DEACTIVATED", label: `Inactive (${employees.length - activeEmployees.length})` },
+                { value: "ALL", label: `All (${employees.length})` },
+              ] as const
+            ).map((opt) => (
+              <button
+                key={opt.value}
+                type="button"
+                onClick={() => setStatusFilter(opt.value)}
+                className={`px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-wider transition-all ${
+                  statusFilter === opt.value
+                    ? "bg-[#17686F] text-white shadow-sm"
+                    : "text-slate-500 hover:text-slate-800 hover:bg-slate-50"
+                }`}
+              >
+                {opt.label}
+              </button>
+            ))}
+          </div>
+        </div>
         <HRSpreadsheet 
           employees={filteredEmployees}
           searchQuery={searchQuery}

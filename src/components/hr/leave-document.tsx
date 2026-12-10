@@ -300,8 +300,8 @@ export const LeaveDocument = ({
           </View>
         </View>
 
-        {/* Corporate Footer */}
-        {footerUrl && (
+        {/* Corporate Footer (omitted on disciplinary/warning letters) */}
+        {footerUrl && !isDisciplinary && (
           <Image 
             src={footerUrl} 
             style={{ position: "absolute", bottom: 0, left: 0, width: 595, height: 82 }} 
