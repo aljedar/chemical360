@@ -25,7 +25,8 @@ import {
   WalletCards,
   CalendarDays,
   Activity,
-  CreditCard
+  CreditCard,
+  Wrench
 } from "lucide-react"
 
 export interface ModuleConfig {
@@ -132,6 +133,15 @@ export const MODULE_REGISTRY: ModuleConfig[] = [
     href: "/dashboard/product-builder",
     icon: Cog,
     roles: ["ADMIN", "MANAGER", "PRODUCTION"],
+    section: "Engineering & Production",
+    status: "ACTIVE"
+  },
+  {
+    id: "maintenance",
+    name: "Maintenance Management",
+    href: "/dashboard/maintenance",
+    icon: Wrench,
+    roles: ["ADMIN", "MANAGER", "PRODUCTION", "PROCUREMENT"],
     section: "Engineering & Production",
     status: "ACTIVE"
   },
