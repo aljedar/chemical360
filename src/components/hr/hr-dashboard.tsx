@@ -404,53 +404,44 @@ export default function HRDashboard({ initialEmployees }: HRDashboardProps) {
       {/* 📊 Top Business Statistics Ribbon with SVG Cost Ring */}
       <div className="grid gap-6 grid-cols-1 lg:grid-cols-4">
         
-        {/* Dynamic Nested Radial Ring */}
-        <Card className="rounded-[2.5rem] border-0 shadow-lg bg-white p-6 col-span-1 lg:col-span-2 flex flex-col sm:flex-row items-center gap-6 justify-between border border-slate-100/60">
-          <div className="space-y-2">
-            <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/5 px-3 py-1 rounded-full">
-              Labour Resource Overhead
+        {/* 1. Monthly Salaries Allocation */}
+        <Card className="rounded-[2.5rem] border-0 shadow-lg bg-white p-6 flex flex-col justify-between border border-slate-100/60">
+          <div className="flex justify-between items-start">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-[#17686F] bg-[#17686F]/5 px-3 py-1 rounded-full">
+                Monthly Salaries
+              </span>
+              <div className="text-3xl font-black text-slate-900 tracking-tight mt-3">
+                AED {calculateTotalSalary().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
+            </div>
+            <span className="h-10 w-10 rounded-2xl bg-[#17686F]/10 flex items-center justify-center text-[#17686F]">
+              <DollarSign className="h-5 w-5" />
             </span>
-            <h2 className="text-2xl font-black text-slate-900 tracking-tight mt-2">
-              AED {calculateTotalOverhead().toLocaleString()}
-            </h2>
-            <p className="text-xs text-slate-400 font-medium">
-              Base salary + Corporate assets + Insurance overhead.
-            </p>
-            <div className="flex flex-wrap gap-4 pt-2 text-[10px] font-black uppercase tracking-wide">
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 bg-[#17686F] rounded-full" />
-                Salaries: AED {calculateTotalSalary().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({Math.round((calculateTotalSalary()/Math.max(1, calculateTotalOverhead()))*100)}%)
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 bg-emerald-500 rounded-full" />
-                Insurance: AED {calculateTotalInsurance().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({Math.round((calculateTotalInsurance()/Math.max(1, calculateTotalOverhead()))*100)}%)
-              </span>
-              <span className="flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 bg-indigo-500 rounded-full" />
-                Assets: AED {calculateTotalAddons().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })} ({Math.round((calculateTotalAddons()/Math.max(1, calculateTotalOverhead()))*100)}%)
-              </span>
-            </div>
           </div>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-4">
+            Base payroll allocation{calculateTotalAddons() > 0 ? ` (+ AED ${calculateTotalAddons().toLocaleString()} assets)` : ""}
+          </p>
+        </Card>
 
-          {/* SVG nested rings */}
-          <div className="relative h-32 w-32 shrink-0">
-            <svg className="w-full h-full transform -rotate-90">
-              {/* Outer Ring - Salary */}
-              <circle cx="64" cy="64" r="48" fill="none" stroke="#f1f5f9" strokeWidth="12" />
-              <circle cx="64" cy="64" r="48" fill="none" stroke="#17686F" strokeWidth="12" strokeDasharray="301.5" strokeDashoffset={301.5 - (301.5 * (calculateTotalSalary() / Math.max(1, calculateTotalOverhead())))} />
-              
-              {/* Middle Ring - Insurance */}
-              <circle cx="64" cy="64" r="32" fill="none" stroke="#f1f5f9" strokeWidth="10" />
-              <circle cx="64" cy="64" r="32" fill="none" stroke="#10b981" strokeWidth="10" strokeDasharray="201" strokeDashoffset={201 - (201 * (calculateTotalInsurance() / Math.max(1, calculateTotalOverhead())))} />
-              
-              {/* Inner Ring - Assets */}
-              <circle cx="64" cy="64" r="18" fill="none" stroke="#f1f5f9" strokeWidth="8" />
-              <circle cx="64" cy="64" r="18" fill="none" stroke="#6366f1" strokeWidth="8" strokeDasharray="113" strokeDashoffset={113 - (113 * (calculateTotalAddons() / Math.max(1, calculateTotalOverhead())))} />
-            </svg>
-            <div className="absolute inset-0 flex items-center justify-center">
-              <Users className="h-5 w-5 text-slate-400" />
+        {/* 2. Monthly Insurance Cost Allocation */}
+        <Card className="rounded-[2.5rem] border-0 shadow-lg bg-white p-6 flex flex-col justify-between border border-slate-100/60">
+          <div className="flex justify-between items-start">
+            <div>
+              <span className="text-[10px] font-black uppercase tracking-widest text-emerald-700 bg-emerald-50 px-3 py-1 rounded-full">
+                Monthly Insurance Cost
+              </span>
+              <div className="text-3xl font-black text-emerald-700 tracking-tight mt-3">
+                AED {calculateTotalInsurance().toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+              </div>
             </div>
+            <span className="h-10 w-10 rounded-2xl bg-emerald-50 flex items-center justify-center text-emerald-600">
+              <ShieldAlert className="h-5 w-5" />
+            </span>
           </div>
+          <p className="text-[10px] text-slate-400 font-bold uppercase tracking-wider mt-4">
+            Separate employee insurance allocation
+          </p>
         </Card>
 
         {/* Total Active Profiles */}

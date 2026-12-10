@@ -155,7 +155,7 @@ export const LeaveDocument = ({
     leaveRequest.origin === "HR_MANDATORY" || 
     leaveRequest.warningNotice
   )
-  const empCode = employee.employeeCode || employee.internalId || "N/A"
+  const empCode = employee.internalId || employee.employeeCode || "N/A"
   const appliedDate = leaveRequest.appliedAt || leaveRequest.createdAt
   const formattedAppliedDate = appliedDate ? format(new Date(appliedDate), "dd/MM/yyyy HH:mm") : "N/A"
   const formattedStartDate = leaveRequest.startDate ? format(new Date(leaveRequest.startDate), "dd/MM/yyyy") : "—"
