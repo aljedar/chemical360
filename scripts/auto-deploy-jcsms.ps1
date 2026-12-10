@@ -60,21 +60,29 @@ try {
         npm install 2>&1 | Out-String | ForEach-Object { Write-DeployLog $_.Trim() }
     }
 
-    Write-DeployLog "Running prisma generate..."
-    cmd /c "npx prisma generate >> `"$LogFile`" 2>&1"
-    if ($LASTEXITCODE -ne 0) { throw "prisma generate failed" }
+    $schemaChanged = ($changedFiles -match 'prisma/schema\.prisma') -or (-not (Test-Path (Join-Path $ProjectRoot ".next\BUILD_ID")))
 
-    if ($changedFiles -match 'prisma/schema\.prisma' -or -not (Test-Path (Join-Path $ProjectRoot ".next\BUILD_ID"))) {
+    if ($schemaChanged) {
+        Write-DeployLog "Schema changed — stopping arc-jsf to unlock Prisma engine on Windows..."
+        cmd /c "pm2 stop arc-jsf >> `"$LogFile`" 2>&1"
+
         Write-DeployLog "Running prisma db push..."
         cmd /c "npx prisma db push >> `"$LogFile`" 2>&1"
         if ($LASTEXITCODE -ne 0) { throw "prisma db push failed" }
+
+        Write-DeployLog "Running prisma generate..."
+        cmd /c "npx prisma generate >> `"$LogFile`" 2>&1"
+        if ($LASTEXITCODE -ne 0) { throw "prisma generate failed" }
     }
 
-    Write-DeployLog "Running npm run build..."
-    cmd /c "npm run build >> `"$LogFile`" 2>&1"
-    if ($LASTEXITCODE -ne 0) { throw "npm run build failed — keeping previous running build live." }
+    Write-DeployLog "Running next build..."
+    cmd /c "npx next build >> `"$LogFile`" 2>&1"
+    if ($LASTEXITCODE -ne 0) {
+        if ($schemaChanged) { cmd /c "pm2 start arc-jsf >> `"$LogFile`" 2>&1" }
+        throw "next build failed — keeping previous running build live."
+    }
 
-    Write-DeployLog "Build succeeded — restarting PM2 arc-jsf..."
+    Write-DeployLog "Build succeeded — starting/restarting PM2 arc-jsf..."
     cmd /c "pm2 restart arc-jsf >> `"$LogFile`" 2>&1"
     Write-DeployLog "Deploy complete for $remoteSha!"
 }
