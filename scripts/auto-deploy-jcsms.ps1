@@ -10,7 +10,8 @@
       5. Restarts PM2 (arc-jsf) ONLY if the build succeeds.
 #>
 
-$ErrorActionPreference = "Stop"
+$ErrorActionPreference = "Continue"
+$env:Path = [System.Environment]::GetEnvironmentVariable("Path", "Machine") + ";" + [System.Environment]::GetEnvironmentVariable("Path", "User")
 $ProjectRoot = Split-Path $PSScriptRoot -Parent
 $LogDir = "C:\ARC-Backups"
 $LogFile = Join-Path $LogDir "deploy.log"
@@ -60,19 +61,21 @@ try {
     }
 
     Write-DeployLog "Running prisma generate..."
-    npx prisma generate 2>&1 | Out-String | ForEach-Object { Write-DeployLog $_.Trim() }
+    cmd /c "npx prisma generate >> `"$LogFile`" 2>&1"
+    if ($LASTEXITCODE -ne 0) { throw "prisma generate failed" }
 
-    if ($changedFiles -match 'prisma/schema\.prisma') {
-        Write-DeployLog "Schema changed — running prisma db push..."
-        npx prisma db push 2>&1 | Out-String | ForEach-Object { Write-DeployLog $_.Trim() }
+    if ($changedFiles -match 'prisma/schema\.prisma' -or -not (Test-Path (Join-Path $ProjectRoot ".next\BUILD_ID"))) {
+        Write-DeployLog "Running prisma db push..."
+        cmd /c "npx prisma db push >> `"$LogFile`" 2>&1"
+        if ($LASTEXITCODE -ne 0) { throw "prisma db push failed" }
     }
 
     Write-DeployLog "Running npm run build..."
-    npm run build 2>&1 | Out-String | ForEach-Object { Write-DeployLog $_.Trim() }
+    cmd /c "npm run build >> `"$LogFile`" 2>&1"
     if ($LASTEXITCODE -ne 0) { throw "npm run build failed — keeping previous running build live." }
 
     Write-DeployLog "Build succeeded — restarting PM2 arc-jsf..."
-    pm2 restart arc-jsf 2>&1 | Out-String | ForEach-Object { Write-DeployLog $_.Trim() }
+    cmd /c "pm2 restart arc-jsf >> `"$LogFile`" 2>&1"
     Write-DeployLog "Deploy complete for $remoteSha!"
 }
 catch {
