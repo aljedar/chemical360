@@ -483,7 +483,7 @@ export function AccountLedgerDocument({ data, startDate, endDate, fyLabel, gener
         {/* Footer */}
         <View style={styles.footer} fixed>
           <Text style={styles.footerText}>
-            CHEMICAL 360 · Account Ledger Reconciliation Report · Strictly Confidential
+            P.O. Box 4462 New Industrial Area, Um Al Quwain, U.A.E. | Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Fax: +971 6 534 4173 | Email: info@rockanyplus.com | Website: www.rockanyplus.com
           </Text>
           <Text
             style={styles.footerText}
@@ -735,7 +735,7 @@ export function ConsolidatedLedgerDocument({
         {/* Footer */}
         <View style={styles.footer} fixed>
           <Text style={styles.footerText}>
-            CHEMICAL 360 · Full General Ledger Report · Strictly Confidential
+            P.O. Box 4462 New Industrial Area, Um Al Quwain, U.A.E. | Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Fax: +971 6 534 4173 | Email: info@rockanyplus.com | Website: www.rockanyplus.com
           </Text>
           <Text
             style={styles.footerText}

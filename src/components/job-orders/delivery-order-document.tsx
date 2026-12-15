@@ -170,7 +170,7 @@ export const DeliveryOrderDocument = ({ jobOrder }: { jobOrder: any }) => (
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text>Rockany Construction Chemicals - CHEMICAL 360 - Confidential</Text>
+        <Text>P.O. Box 4462 New Industrial Area, Um Al Quwain, U.A.E. | Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Fax: +971 6 534 4173 | Email: info@rockanyplus.com | Website: www.rockanyplus.com</Text>
       </View>
     </Page>
   </Document>

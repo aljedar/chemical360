@@ -141,8 +141,8 @@ export function ClientDashboardLayout({
                 
                 <WeatherWidget />
 
-                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center justify-center ml-2 hover:shadow-md transition-all cursor-pointer">
-                   <span className="text-xs font-black tracking-tight text-[#17686F]">{BRAND.companyShort}</span>
+                <div className="px-3 py-1 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center justify-center ml-2 hover:shadow-md transition-all cursor-pointer">
+                   <img src="/rcc-logo.png" alt="Rockany Construction Chemicals" className="h-7 w-auto object-contain" />
                 </div>
              </div>
 

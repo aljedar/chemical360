@@ -269,7 +269,7 @@ export const TrialBalanceDocument: React.FC<TrialBalanceDocumentProps> = ({
 
         {/* Footer */}
         <View style={styles.footer} fixed>
-          <Text>CHEMICAL 360 Financial Report · Confidential</Text>
+          <Text>P.O. Box 4462 New Industrial Area, Um Al Quwain, U.A.E. | Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Fax: +971 6 534 4173 | Email: info@rockanyplus.com | Website: www.rockanyplus.com</Text>
           <Text>Generated: {format(generatedAt, "dd/MM/yyyy HH:mm")}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>

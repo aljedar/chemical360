@@ -18,5 +18,6 @@ export const BRAND = {
   website: "www.rockanyplus.com",
   appUrl: "https://www.rockanyplus.com",
   docPrefix: "RCC",
+  pdfFooterLine: "P.O. Box 4462 New Industrial Area, Um Al Quwain, U.A.E. | Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Fax: +971 6 534 4173 | Email: info@rockanyplus.com | Website: www.rockanyplus.com",
   copyright: "© 2026 Rockany Construction Chemicals · CHEMICAL 360",
 } as const
