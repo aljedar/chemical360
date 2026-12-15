@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { toast } from "sonner"
 import { Lock, User } from "lucide-react"
+import { BRAND } from "@/lib/brand"
 
 export function LoginForm() {
   const router = useRouter()
@@ -56,7 +57,7 @@ export function LoginForm() {
           <Input
             id="username"
             name="username"
-            placeholder="jsfadmin"
+            placeholder="username"
             required
             autoComplete="username"
             className="pl-11 h-12 bg-white/5 border-white/10 text-white placeholder:text-slate-500 rounded-2xl focus-visible:ring-white/20 focus-visible:border-white/30 transition-all"
@@ -98,7 +99,7 @@ export function LoginForm() {
       </Button>
       
       <p className="text-center text-[10px] text-slate-500 font-medium uppercase tracking-[0.2em] pt-4 opacity-50">
-        Authorized Access Only • ARC Control Systems
+        {BRAND.legalFooter}
       </p>
     </form>
   )

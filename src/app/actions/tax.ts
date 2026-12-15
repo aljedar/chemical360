@@ -335,7 +335,7 @@ export async function sendVatReturnReminderAction(startDateRaw: string, endDateR
 
   const recipient = (customRecipient && customRecipient.trim().length > 0)
     ? customRecipient.trim()
-    : "accounts@jedar.ae";
+    : "info@rockanyplus.com";
 
   const template = emailTemplates.vatFilingReminder({
     periodName,

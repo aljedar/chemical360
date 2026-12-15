@@ -131,8 +131,8 @@ export const VATReturnDocument: React.FC<VATReturnDocumentProps> = ({ data, gene
             <Text style={styles.subtitle}>Federal Tax Authority (FTA) Format • UAE VAT</Text>
           </View>
           <View style={styles.companyInfo}>
-            <Text style={styles.companyName}>Jedar Steel Factory L.L.C</Text>
-            <Text style={styles.metaText}>TRN: 100293847500003</Text>
+            <Text style={styles.companyName}>Rockany Construction Chemicals</Text>
+            <Text style={styles.metaText}>TRN: 100609887900003</Text>
             <Text style={styles.metaText}>Tax Period: {periodStr}</Text>
           </View>
         </View>
@@ -211,7 +211,7 @@ export const VATReturnDocument: React.FC<VATReturnDocumentProps> = ({ data, gene
         </View>
 
         <View style={styles.footer} fixed>
-          <Text>JSF ERP • Official VAT Return 201 Document</Text>
+          <Text>CHEMICAL 360 • Official VAT Return 201 Document</Text>
           <Text>Generated: {format(generatedAt, 'dd/MM/yyyy HH:mm:ss')}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>

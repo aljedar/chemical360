@@ -191,7 +191,7 @@ export function MaintenanceRecordPdf({ data }: { data: MaintenancePdfData }) {
           </View>
           <View style={styles.bannerRight}>
             <Text style={[styles.bannerSub, { fontFamily: "Helvetica-Bold", fontSize: 10 }]}>
-              JEDAR STEEL FACTORY (JSF)
+              ROCKANY CONSTRUCTION CHEMICALS (RCC)
             </Text>
             <Text style={styles.bannerSub}>
               Date: {format(new Date(displayDate), "dd/MM/yyyy")}

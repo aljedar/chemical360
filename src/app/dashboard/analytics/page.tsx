@@ -22,7 +22,7 @@ export default async function AnalyticsPage() {
         <PageHeader 
           tagline="Strategic Intelligence"
           title="Business Insights"
-          description="Quantitative analysis and operational performance metrics for ARC Systems."
+          description="Quantitative analysis and operational performance metrics for CHEMICAL 360."
         />
         
         <div className="flex items-center gap-4 bg-white px-6 py-4 rounded-[2rem] border border-slate-100 shadow-sm relative overflow-hidden group">

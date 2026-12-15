@@ -115,7 +115,7 @@ export default function AutomationPage() {
         </div>
         <div className="relative z-10">
           <p className="text-xl font-black tracking-tight">Custom Logic Integration</p>
-          <p className="text-sm text-teal-200/60 mt-2 max-w-2xl font-medium leading-relaxed">Connect with the JAF ARC integration API to build bespoke workflows for your unique manufacturing business processes.</p>
+          <p className="text-sm text-teal-200/60 mt-2 max-w-2xl font-medium leading-relaxed">Connect with the CHEMICAL 360 integration API to build bespoke workflows for your unique manufacturing business processes.</p>
         </div>
       </div>
     </div>

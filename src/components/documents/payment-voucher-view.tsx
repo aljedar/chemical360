@@ -135,7 +135,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
         <div className="w-full">
           <img
             src="/recipt-header.png"
-            alt="JSF Header"
+            alt="RCC Header"
             className="w-full h-auto object-cover block"
           />
         </div>
@@ -338,7 +338,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
           </div>
         </div>
 
-        {/* SIGNATURES TABLE WITH JSF OFFICIAL SEAL OVERLAPPING 'APPROVED BY' */}
+        {/* SIGNATURES TABLE WITH RCC OFFICIAL SEAL OVERLAPPING 'APPROVED BY' */}
         <div className="mb-4">
           <table className="w-full border-collapse border border-black text-[11px]">
             <thead>
@@ -377,7 +377,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
                   <div className="relative w-full h-full flex flex-col items-center justify-center">
                     <img
                       src="/jsf-seal.png"
-                      alt="Jedar Steel Factory Seal"
+                      alt="Rockany Construction Chemicals Seal"
                       className="absolute -top-7 h-28 w-28 object-contain pointer-events-none z-10"
                     />
                     {payment.approvedBySignature ? (
@@ -402,7 +402,7 @@ export function PaymentVoucherView({ payment, hideActions = false }: PaymentVouc
       <div className="w-full mt-3">
         <img
           src="/pv-footer.png?v=2"
-          alt="JSF Payment Voucher Footer"
+          alt="RCC Payment Voucher Footer"
           className="w-full h-auto object-cover block"
         />
       </div>

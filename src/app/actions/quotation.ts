@@ -54,16 +54,16 @@ export async function createQuotation(data: {
           if (!client) throw new Error("Client not found");
 
           const lastEnq = await tx.enquiry.findFirst({ 
-            where: { enquiryNumber: { startsWith: 'JSF/ENQ/' } },
+            where: { enquiryNumber: { startsWith: 'RCC/ENQ/' } },
             orderBy: { createdAt: 'desc' } 
           });
-          let newNumber = "JSF/ENQ/001";
+          let newNumber = "RCC/ENQ/001";
           if (lastEnq && lastEnq.enquiryNumber) {
             const parts = lastEnq.enquiryNumber.split("/");
             if (parts.length >= 3) {
                 const num = parseInt(parts[2], 10);
                 if (!isNaN(num)) {
-                  newNumber = `JSF/ENQ/${String(num + 1).padStart(3, "0")}`;
+                  newNumber = `RCC/ENQ/${String(num + 1).padStart(3, "0")}`;
                 }
             }
           }
@@ -73,7 +73,7 @@ export async function createQuotation(data: {
           while (existing) {
             const parts = lastEnq?.enquiryNumber?.split("/") || [];
             const baseNum = parts.length >= 3 ? parseInt(parts[2], 10) : 0;
-            newNumber = `JSF/ENQ/${String(baseNum + counter).padStart(3, "0")}`;
+            newNumber = `RCC/ENQ/${String(baseNum + counter).padStart(3, "0")}`;
             existing = await tx.enquiry.findUnique({ where: { enquiryNumber: newNumber } });
             counter++;
           }
@@ -567,7 +567,7 @@ export async function sendQuotationToClient(quotationId: string, customCc?: stri
   const mailRes = await sendEmail({
     to: recipientEmail,
     cc: finalCc,
-    from: 'Jedar Steel Factory <info@jsf.ae>',
+    from: process.env.RESEND_FROM_EMAIL || 'Rockany Construction Chemicals <info@rockanyplus.com>',
     subject: template.subject,
     html: template.html,
   })

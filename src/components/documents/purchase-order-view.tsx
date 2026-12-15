@@ -48,27 +48,27 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
     <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print-document print:shadow-none print:border-0 print:p-0 relative">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
-        <img src="/po-header.png" alt="Jedar Steel Factory PO Header" className="w-full h-auto object-cover" />
+        <img src="/po-header.png" alt="Rockany Construction Chemicals PO Header" className="w-full h-auto object-cover" />
       </div>
 
       <div className="px-12 py-8 space-y-6">
         {/* HEADER SECTION */}
         <div className="grid grid-cols-2 gap-4">
-          {/* LEFT JSF INFO */}
+          {/* LEFT RCC INFO */}
           <div className="space-y-2 mt-1">
-            <h2 className="text-xl font-black text-black tracking-tight">Jedar Steel Factory ®</h2>
+            <h2 className="text-xl font-black text-black tracking-tight">Rockany Construction Chemicals ®</h2>
             <div className="space-y-1.5 pt-1">
               <div className="flex items-center gap-2">
                 <MapPinIcon />
-                <p className="text-[10px] text-slate-800 font-bold leading-tight">Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</p>
+                <p className="text-[10px] text-slate-800 font-bold leading-tight">P.O. Box 4462, New Industrial Area, Um Al Quwain, U.A.E.</p>
               </div>
               <div className="flex items-center gap-2">
                 <MailIcon />
-                <p className="text-[10px] text-slate-800 font-bold">info@jsf.ae</p>
+                <p className="text-[10px] text-slate-800 font-bold">info@rockanyplus.com</p>
               </div>
               <div className="flex items-center gap-2">
                 <PhoneIcon />
-                <p className="text-[10px] text-slate-800 font-bold">+971 56 225 9998</p>
+                <p className="text-[10px] text-slate-800 font-bold">+971 6 534 4172 / +971 56 460 2301</p>
               </div>
             </div>
           </div>
@@ -258,7 +258,7 @@ export function PurchaseOrderView({ po }: PurchaseOrderViewProps) {
 
       {/* BRANDED FOOTER IMAGE */}
       <div className="w-full print-document-footer">
-        <img src="/po-footer.png" alt="Jedar Steel Factory PO Footer" className="w-full h-auto object-cover" />
+        <img src="/po-footer.png" alt="Rockany Construction Chemicals PO Footer" className="w-full h-auto object-cover" />
       </div>
 
       {/* ACTION BUTTON */}

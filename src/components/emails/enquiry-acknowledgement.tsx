@@ -28,12 +28,11 @@ export const EnquiryAcknowledgementEmail: React.FC<Readonly<EnquiryAcknowledgeme
       This is an automatically generated message for your information.
     </p>
 
-    <div style={{ marginTop: "40px", paddingTop: "20px" }}>
-      <img
-        src="https://arc-lake-psi.vercel.app/email-signature.png"
-        alt="JSF Signature"
-        style={{ width: "100%", maxWidth: "600px", height: "auto", display: "block" }}
-      />
+    <div style={{ marginTop: "32px", paddingTop: "16px", borderTop: "1px solid #e2e8f0", fontSize: "12px", color: "#475569" }}>
+      <p style={{ margin: "0 0 4px", fontWeight: "bold", color: "#17686F" }}>Rockany Construction Chemicals (RCC)</p>
+      <p style={{ margin: "0 0 2px" }}>P.O. Box 4462, New Industrial Area, Um Al Quwain, U.A.E.</p>
+      <p style={{ margin: "0 0 2px" }}>Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Fax: +971 6 534 4173</p>
+      <p style={{ margin: 0 }}>Email: info@rockanyplus.com | Website: www.rockanyplus.com</p>
     </div>
   </div>
 )

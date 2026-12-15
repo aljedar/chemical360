@@ -183,7 +183,7 @@ export default function VATReturnPage() {
     if (!startDateStr || !endDateStr) return
     setSendingEmail(true)
     try {
-      const res = await sendVatReturnReminderAction(startDateStr, endDateStr, "accounts@jedar.ae")
+      const res = await sendVatReturnReminderAction(startDateStr, endDateStr, "info@rockanyplus.com")
       if (res.success) {
         toast.success(`VAT filing reminder sent to ${res.recipient} (${res.daysLeft} days to deadline)`)
       } else {
@@ -280,10 +280,10 @@ export default function VATReturnPage() {
             disabled={sendingEmail || !data}
             variant="outline"
             className="h-10 border-slate-200 hover:bg-slate-100 text-slate-700 font-bold text-xs"
-            title="Send formal VAT filing reminder and summary to accounts@jedar.ae"
+            title="Send formal VAT filing reminder and summary to info@rockanyplus.com"
           >
             <Mail className="mr-1.5 h-4 w-4 text-[#17686F]" />
-            {sendingEmail ? "Sending..." : "Send Reminder (accounts@jedar.ae)"}
+            {sendingEmail ? "Sending..." : "Send Reminder (info@rockanyplus.com)"}
           </Button>
 
           {data && (

@@ -1,5 +1,5 @@
 export const metadata = {
-  title: "Suppliers | ARC Systems",
+  title: "Suppliers | CHEMICAL 360",
   description: "Manage vendor lifecycle and audit traceability",
 }
 

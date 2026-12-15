@@ -216,7 +216,7 @@ export function ItemMasterTable({ items, family, searchTerm = "" }: ItemsTablePr
             <td className="pl-12 h-24">
               <div className="flex flex-col">
                 <span className="font-bold text-[14px] text-[#1D3534] tracking-tight">{item.category || "COMMERCIAL PRODUCT"}</span>
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.clientName || "JSF INTERNAL"}</span>
+                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-0.5">{item.clientName || "RCC INTERNAL"}</span>
               </div>
             </td>
             <td>

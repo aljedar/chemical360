@@ -876,7 +876,7 @@ export async function issueCreditNote(invoiceId: string) {
   while (retries > 0) {
     try {
       const existingNotes = await prisma.invoice.findMany({
-        where: { invoiceNumber: { startsWith: "JSF-CN-" + yearStr + "-" } },
+        where: { invoiceNumber: { startsWith: "RCC-CN-" + yearStr + "-" } },
         select: { invoiceNumber: true }
       });
 
@@ -889,7 +889,7 @@ export async function issueCreditNote(invoiceId: string) {
         }
       });
       const nextNum = maxSeq + 1;
-      const cnNumber = "JSF-CN-" + yearStr + "-" + nextNum.toString().padStart(4, '0');
+      const cnNumber = "RCC-CN-" + yearStr + "-" + nextNum.toString().padStart(4, '0');
 
       cn = await prisma.invoice.create({
         data: {

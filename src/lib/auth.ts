@@ -6,11 +6,13 @@ import { prisma } from "@/lib/prisma"
 
 import bcrypt from "bcryptjs"
 
+import { BRAND } from "@/lib/brand"
+
 export const authOptions: AuthOptions = {
   adapter: PrismaAdapter(prisma as any) as any,
   providers: [
     CredentialsProvider({
-      name: "ARC Portal",
+      name: `${BRAND.erpName} Portal`,
       credentials: {
         username: { label: "Username", type: "text", placeholder: "e.g. Elizabeth Garcia" },
         password: { label: "Password", type: "password" }

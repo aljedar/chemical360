@@ -181,9 +181,9 @@ export function SubledgerDocument({ data, startDate, endDate, generatedAt }: Sub
           
           <View style={styles.logoSection}>
             <Image src="https://utfs.io/f/b81177ad-61a8-444d-b6bd-b7bb5ff4f707-1k.png" style={styles.logo} />
-            <Text style={[styles.companyInfo, { fontWeight: 'bold', color: '#1e293b' }]}>JSF ( Jedar Steel Factory)</Text>
-            <Text style={styles.companyInfo}>Phone: 056 225 9998 | Website: jsfgroups.com</Text>
-            <Text style={styles.companyInfo}>Sector 5 Plot 1203 - Etihad Street</Text>
+            <Text style={[styles.companyInfo, { fontWeight: 'bold', color: '#1e293b' }]}>RCC (Rockany Construction Chemicals)</Text>
+            <Text style={styles.companyInfo}>Phone: +971 6 534 4172 | Mobile: +971 56 460 2301 | Website: www.rockanyplus.com</Text>
+            <Text style={styles.companyInfo}>P.O. Box 4462, New Industrial Area, Um Al Quwain, U.A.E.</Text>
             <Text style={styles.companyInfo}>Umm Al Thuoob - Area 1 - Emirate of Umm Al Quwain</Text>
             <Text style={styles.companyInfo}>TRN: 104849910500001</Text>
           </View>

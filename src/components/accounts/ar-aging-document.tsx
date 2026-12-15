@@ -125,7 +125,7 @@ export const ArAgingDocument: React.FC<ArAgingDocumentProps> = ({ details, summa
             <Text style={styles.subtitle}>Accounts Receivable Summary &amp; Invoice Breakdown</Text>
           </View>
           <View style={styles.companyInfo}>
-            <Text style={styles.companyName}>Jedar Steel Factory L.L.C</Text>
+            <Text style={styles.companyName}>Rockany Construction Chemicals</Text>
             <Text style={styles.metaText}>As of Date: {asOfDate ? format(asOfDate, 'dd/MM/yyyy') : format(generatedAt, 'dd/MM/yyyy')}</Text>
           </View>
         </View>
@@ -182,7 +182,7 @@ export const ArAgingDocument: React.FC<ArAgingDocumentProps> = ({ details, summa
         </View>
 
         <View style={styles.footer} fixed>
-          <Text>JSF ERP • Accounts Receivable Aging Report</Text>
+          <Text>CHEMICAL 360 • Accounts Receivable Aging Report</Text>
           <Text>Generated: {format(generatedAt, 'dd/MM/yyyy HH:mm:ss')}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>

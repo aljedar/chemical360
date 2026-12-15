@@ -129,7 +129,7 @@ export async function getNextDONumber() {
 
   const yearStr = new Date().getFullYear().toString().slice(-2)
   const existingDOs = await prisma.deliveryOrder.findMany({
-    where: { doNumber: { startsWith: `JSF/DO/${yearStr}/` } },
+    where: { doNumber: { startsWith: `RCC/DO/${yearStr}/` } },
     select: { doNumber: true }
   })
 
@@ -145,7 +145,7 @@ export async function getNextDONumber() {
   })
 
   const nextNum = maxSeq + 1
-  return `JSF/DO/${yearStr}/${nextNum.toString().padStart(3, '0')}`
+  return `RCC/DO/${yearStr}/${nextNum.toString().padStart(3, '0')}`
 }
 
 export async function getDeliveryOrder(id: string) {

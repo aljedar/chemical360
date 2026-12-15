@@ -102,13 +102,13 @@ export async function createJobOrder(data: {
   let finalPurchaseOrder = data.clientPurchaseOrder
 
   if (data.isInternal) {
-    // Ensure JSF client exists
-    let jsfClient = await prisma.client.findFirst({ where: { OR: [{ name: "JSF" }, { clientCode: "JSF" }] } })
+    // Ensure RCC internal client exists
+    let jsfClient = await prisma.client.findFirst({ where: { OR: [{ name: "RCC" }, { clientCode: "RCC" }] } })
     if (!jsfClient) {
       jsfClient = await prisma.client.create({
         data: {
-          name: "JSF",
-          clientCode: "JSF",
+          name: "RCC",
+          clientCode: "RCC",
           country: "UAE",
           phone: "",
           email: "",
@@ -117,7 +117,7 @@ export async function createJobOrder(data: {
       })
     }
     resolvedClientId = jsfClient.id
-    clientCode = "JSF"
+    clientCode = "RCC"
     // Generate internal reference replacing the client's PO
     const count = await prisma.jobOrder.count({ where: { clientId: jsfClient.id } })
     finalPurchaseOrder = `INT-REF-${new Date().getFullYear()}-${(count + 1).toString().padStart(3, '0')}`

@@ -308,7 +308,7 @@ export const WarningLetterDocument = ({
             <View style={styles.signatureBox}>
               <Text>Manager Approval</Text>
             </View>
-            <Text style={styles.signatureNote}>Jedar Steel Factory Management / HR</Text>
+            <Text style={styles.signatureNote}>Rockany Construction Chemicals Management / HR</Text>
           </View>
         </View>
       </Page>
