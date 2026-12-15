@@ -81,7 +81,7 @@ export function EquipmentLabelPdf({
     <Document>
       <Page size={{ width: 283, height: 142 }} style={styles.page}>
         <View style={styles.header}>
-          <Text style={styles.headerTitle}>RCC • ISO 9001 ASSET TAG</Text>
+          <Text style={styles.headerTitle}>JSF • ISO 9001 ASSET TAG</Text>
           <Text style={styles.headerRight}>{location}</Text>
         </View>
 

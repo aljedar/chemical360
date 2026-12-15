@@ -195,7 +195,7 @@ export const TrialBalanceDocument: React.FC<TrialBalanceDocumentProps> = ({
           </View>
           <View style={styles.companyInfo}>
             <Text style={styles.companyName}>JEDAR STEEL FACTORY L.L.C</Text>
-            <Text style={styles.metaText}>TRN: 100609887900003</Text>
+            <Text style={styles.metaText}>TRN: 100287463900003</Text>
             <Text style={styles.metaText}>
               As of Date: {asOfDate ? format(new Date(asOfDate), "dd/MM/yyyy") : format(new Date(), "dd/MM/yyyy")}
             </Text>
@@ -269,7 +269,7 @@ export const TrialBalanceDocument: React.FC<TrialBalanceDocumentProps> = ({
 
         {/* Footer */}
         <View style={styles.footer} fixed>
-          <Text>CHEMICAL 360 Financial Report · Confidential</Text>
+          <Text>JSF ERP Financial Report · Confidential</Text>
           <Text>Generated: {format(generatedAt, "dd/MM/yyyy HH:mm")}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>

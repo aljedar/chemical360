@@ -584,7 +584,7 @@ export async function sendPurchaseOrderToSupplier(poId: string, customCc?: strin
     const mailRes = await sendEmail({
       to: supplierEmail,
       cc: finalCc,
-      from: process.env.RESEND_FROM_EMAIL || 'Rockany Construction Chemicals <info@rockanyplus.com>',
+      from: 'Jedar Steel Factory <info@jsf.ae>',
       subject: template.subject,
       html: template.html,
     })

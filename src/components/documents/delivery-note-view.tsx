@@ -115,9 +115,9 @@ export function DeliveryNoteView({ deliveryOrder }: { deliveryOrder: any }) {
         <div className="mb-8">
           <h3 className="text-[12px] font-bold text-center tracking-[0.1em] mb-4">TERMS AND CONDITIONS</h3>
           <div className="text-[10px] space-y-2 px-2">
-            <p><span className="font-bold">o Inspection of Receipt:</span> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to RCC in writing within 48 hours. Claims submitted beyond this period may not be accepted.</p>
-            <p><span className="font-bold">o Retention of Title:</span> All goods remain the property of RCC until full payment is received, notwithstanding delivery and acceptance by the client.</p>
-            <p><span className="font-bold">o Packaging and Handling:</span> Goods are packed with due care. RCC is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</p>
+            <p><span className="font-bold">o Inspection of Receipt:</span> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</p>
+            <p><span className="font-bold">o Retention of Title:</span> All goods remain the property of JSF until full payment is received, notwithstanding delivery and acceptance by the client.</p>
+            <p><span className="font-bold">o Packaging and Handling:</span> Goods are packed with due care. JSF is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</p>
             <p><span className="font-bold">o Acceptance of Delivery:</span> The recipient's signature confirms receipt of goods in stated quantity and apparent good condition.</p>
             <p><span className="font-bold">o Jurisdiction:</span> All deliveries are subject to the governing law and jurisdiction stated in the commercial contract or quotation.</p>
             <p><span className="font-bold">o Remarks:</span></p>

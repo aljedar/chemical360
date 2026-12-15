@@ -84,7 +84,7 @@ export function MaterialIntelligenceHub({ itemId, onClose }: MaterialIntelligenc
     doc.setTextColor(255, 255, 255)
     doc.setFontSize(24)
     doc.setFont("helvetica", "bold")
-    doc.text("CHEMICAL 360 INTELLIGENCE REPORT", 15, 20)
+    doc.text("ARC INTELLIGENCE REPORT", 15, 20)
     
     doc.setFontSize(10)
     doc.setFont("helvetica", "normal")

@@ -117,7 +117,7 @@ export function ReviseProformaDialog({ invoice, admins = [], customTrigger }: { 
               rows={2}
               value={deliveryTerms}
               onChange={(e) => setDeliveryTerms(e.target.value)}
-              placeholder="e.g. EXW RCC Factory"
+              placeholder="e.g. EXW Jedar Factory"
             />
           </div>
 

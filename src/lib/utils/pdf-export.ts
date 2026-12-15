@@ -11,8 +11,8 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
   doc.setProperties({
     title: fileName,
     subject: `Manufacturing Sheet ${sheetNum}`,
-    author: 'Rockany Construction Chemicals - CHEMICAL 360',
-    creator: 'Rockany Construction Chemicals - CHEMICAL 360'
+    author: 'Jedar Steel Factory - ARC',
+    creator: 'Jedar Steel Factory - ARC'
   })
 
   doc.setFillColor(23, 104, 111) // #17686F
@@ -147,7 +147,7 @@ export const exportManufacturingSheetPDF = (sheet: any) => {
     doc.setFontSize(8)
     doc.setTextColor(150)
     doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' })
-    doc.text('Rockany Construction Chemicals - CHEMICAL 360 - Engineering Registry Module', 15, doc.internal.pageSize.getHeight() - 10)
+    doc.text('Jedar Steel Factory - ARC - Engineering Registry Module', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
   doc.save(fileName)
@@ -161,8 +161,8 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
   doc.setProperties({
     title: fileName,
     subject: `Supplier Audit Report - ${supplier.name}`,
-    author: 'Rockany Construction Chemicals - CHEMICAL 360',
-    creator: 'Rockany Construction Chemicals - CHEMICAL 360'
+    author: 'Jedar Steel Factory - ARC',
+    creator: 'Jedar Steel Factory - ARC'
   })
 
   doc.setFillColor(23, 104, 111)
@@ -246,7 +246,7 @@ export const exportSupplierAuditPDF = (supplier: any, auditLogs: any[]) => {
     doc.setFontSize(8)
     doc.setTextColor(150)
     doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' })
-    doc.text('Rockany Construction Chemicals - CHEMICAL 360 - Supplier Management', 15, doc.internal.pageSize.getHeight() - 10)
+    doc.text('Jedar Steel Factory - ARC - Supplier Management', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
   doc.save(fileName)
@@ -261,8 +261,8 @@ export const exportGRNPDF = (grn: any, action: 'download' | 'view' = 'download')
   doc.setProperties({
     title: fileName,
     subject: `Goods Receipt Notice ${grn.grnNumber}`,
-    author: 'Rockany Construction Chemicals - CHEMICAL 360',
-    creator: 'Rockany Construction Chemicals - CHEMICAL 360'
+    author: 'Jedar Steel Factory - ARC',
+    creator: 'Jedar Steel Factory - ARC'
   })
 
   doc.setFillColor(23, 104, 111)
@@ -369,7 +369,7 @@ export const exportGRNPDF = (grn: any, action: 'download' | 'view' = 'download')
     doc.setFontSize(8)
     doc.setTextColor(150)
     doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' })
-    doc.text('Rockany Construction Chemicals - CHEMICAL 360 - Goods Receive Protocol', 15, doc.internal.pageSize.getHeight() - 10)
+    doc.text('Jedar Steel Factory - ARC - Goods Receive Protocol', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
   if (action === 'view') {
@@ -388,8 +388,8 @@ export const exportPurchaseOrderPDF = (po: any) => {
   doc.setProperties({
     title: fileName,
     subject: `Purchase Order ${po.poNumber}`,
-    author: 'Rockany Construction Chemicals - CHEMICAL 360',
-    creator: 'Rockany Construction Chemicals - CHEMICAL 360'
+    author: 'Jedar Steel Factory - ARC',
+    creator: 'Jedar Steel Factory - ARC'
   })
 
   doc.setFillColor(23, 104, 111)
@@ -420,7 +420,7 @@ export const exportPurchaseOrderPDF = (po: any) => {
   doc.setFontSize(10)
   doc.setFont('helvetica', 'bold')
   doc.text(po.supplierName || po.supplier?.name || 'N/A', 15, y)
-  doc.text(po.clientName || po.jobOrder?.quotation?.enquiry?.client?.name || 'RCC STORAGE / MAIN OFFICE', 110, y)
+  doc.text(po.clientName || po.jobOrder?.quotation?.enquiry?.client?.name || 'ARC STORAGE / MAIN OFFICE', 110, y)
 
   y += 5
   doc.setFontSize(8)
@@ -561,7 +561,7 @@ export const exportPurchaseOrderPDF = (po: any) => {
     doc.setFontSize(8)
     doc.setTextColor(150)
     doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' })
-    doc.text('Rockany Construction Chemicals - CHEMICAL 360 - Integrated Acquisition Protocol', 15, doc.internal.pageSize.getHeight() - 10)
+    doc.text('Jedar Steel Factory - ARC - Integrated Acquisition Protocol', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
   doc.save(fileName)
@@ -576,8 +576,8 @@ export const exportMINPDF = (min: any, action: 'download' | 'view' = 'download')
   doc.setProperties({
     title: fileName,
     subject: `Material Issue Notice ${min.minNumber}`,
-    author: 'Rockany Construction Chemicals - CHEMICAL 360',
-    creator: 'Rockany Construction Chemicals - CHEMICAL 360'
+    author: 'Jedar Steel Factory - ARC',
+    creator: 'Jedar Steel Factory - ARC'
   })
 
   doc.setFillColor(225, 29, 72)
@@ -660,7 +660,7 @@ export const exportMINPDF = (min: any, action: 'download' | 'view' = 'download')
     doc.setFontSize(8)
     doc.setTextColor(150)
     doc.text(`Page ${i} of ${pageCount}`, pageWidth / 2, doc.internal.pageSize.getHeight() - 10, { align: 'center' })
-    doc.text('Rockany Construction Chemicals - CHEMICAL 360 - Material Release Protocol', 15, doc.internal.pageSize.getHeight() - 10)
+    doc.text('Jedar Steel Factory - ARC - Material Release Protocol', 15, doc.internal.pageSize.getHeight() - 10)
   }
 
   if (action === 'view') {

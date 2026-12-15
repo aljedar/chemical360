@@ -109,7 +109,7 @@ export function SendEmailDialog({
               <ShieldCheck className="h-4 w-4 text-[#17686F]" />
               <span>Sender Account:</span>
             </div>
-            <span className="font-bold text-[#1D3534]">info@rockanyplus.com</span>
+            <span className="font-bold text-[#1D3534]">info@jsf.ae</span>
           </div>
 
           {/* TO RECIPIENT */}

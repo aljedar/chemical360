@@ -22,7 +22,7 @@ export const OperationListDocument = ({ item, operations }: { item: { itemCode: 
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>OPERATION LIST</Text>
-            <Text style={styles.subtitle}>Rockany Construction Chemicals - CHEMICAL 360</Text>
+            <Text style={styles.subtitle}>Jedar Steel Factory - ARC</Text>
           </View>
           <View style={{ textAlign: "right", marginTop: 4 }}>
             <Text style={{ fontWeight: "bold", fontSize: 12 }}>{item.itemCode}</Text>
@@ -47,7 +47,7 @@ export const OperationListDocument = ({ item, operations }: { item: { itemCode: 
         </View>
 
         <View style={styles.footer}>
-          <Text>GENERATED VIA Rockany Construction Chemicals - CHEMICAL 360</Text>
+          <Text>GENERATED VIA Jedar Steel Factory - ARC</Text>
           <Text>PAGE 1 OF 1</Text>
         </View>
       </Page>

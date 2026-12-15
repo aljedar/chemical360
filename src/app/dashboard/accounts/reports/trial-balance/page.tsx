@@ -156,7 +156,7 @@ export default async function TrialBalancePage({
                   JEDAR STEEL FACTORY L.L.C
                 </span>
                 <span className="text-teal-200/60 text-xs">•</span>
-                <span className="text-teal-100/90 text-xs font-semibold tracking-wider">CHEMICAL 360 FINANCIAL STATEMENT</span>
+                <span className="text-teal-100/90 text-xs font-semibold tracking-wider">JSF ERP FINANCIAL STATEMENT</span>
               </div>
               <h2 className="text-3xl print:text-2xl font-black tracking-tight text-white">TRIAL BALANCE</h2>
               <p className="text-teal-100/80 text-xs font-medium mt-1">
@@ -284,7 +284,7 @@ export default async function TrialBalancePage({
         {/* Official Document Footer (Printed PDF Only) */}
         <div className="hidden print:flex justify-between items-center px-8 py-4 bg-slate-50 border-t border-slate-200 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
           <div>JEDAR STEEL FACTORY L.L.C · CONFIDENTIAL FINANCIAL STATEMENT</div>
-          <div>GENERATED VIA CHEMICAL 360</div>
+          <div>GENERATED VIA JSF ERP SYSTEM</div>
         </div>
 
       </div>

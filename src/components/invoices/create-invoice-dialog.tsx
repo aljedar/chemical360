@@ -236,7 +236,7 @@ export function CreateInvoiceDialog({ jobOrders, employees = [], customTrigger }
                 </div>
                 <div>
                    <h2 className="text-2xl font-black tracking-tight">Generate Invoice</h2>
-                   <p className="text-white/60 text-sm font-medium">Auto-generated RCC-TINV format</p>
+                   <p className="text-white/60 text-sm font-medium">Auto-generated JSF-TINV format</p>
                 </div>
              </div>
            </div>

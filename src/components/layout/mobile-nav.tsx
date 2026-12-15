@@ -7,7 +7,6 @@ import { SideNav } from "./side-nav"
 import { Avatar, AvatarFallback, AvatarImage } from "@/components/ui/avatar"
 import { Badge } from "@/components/ui/badge"
 import { SignOutButton } from "@/components/auth/sign-out-button"
-import { BRAND } from "@/lib/brand"
 
 /* eslint-disable @typescript-eslint/no-explicit-any */
 export function MobileNav({ role, session }: any) {
@@ -47,13 +46,13 @@ export function MobileNav({ role, session }: any) {
           <Link href="/dashboard" className="flex items-center gap-2 group" onClick={() => setIsOpen(false)}>
              <div className="flex items-center gap-2">
                <div className="bg-white/10 text-white p-1 rounded-lg shadow-sm border border-white/20 flex items-center justify-center w-11 h-11">
-                 <span className="font-black text-xs tracking-tighter text-white">{BRAND.erpShort}</span>
+                 <img src="/logo-jsf.png" alt="JSF" className="w-8 h-8 object-contain brightness-0 invert" />
                </div>
                <div className="flex flex-col">
-                 <span className="font-black text-lg tracking-tight text-white leading-none">
-                   {BRAND.erpName}
+                 <span className="font-black text-2xl tracking-tighter text-white leading-none">
+                   ARC
                  </span>
-                 <span className="text-[8px] font-bold tracking-[0.18em] text-white/60 uppercase leading-none mt-1">{BRAND.companyShort} Portal</span>
+                 <span className="text-[8px] font-black tracking-[0.4em] text-white/50 uppercase leading-none mt-1">Systems</span>
                </div>
              </div>
           </Link>

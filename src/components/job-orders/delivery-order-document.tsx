@@ -113,7 +113,7 @@ export const DeliveryOrderDocument = ({ jobOrder }: { jobOrder: any }) => (
           <Text style={{ marginTop: 5 }}>DO-{jobOrder.id.slice(0, 8).toUpperCase()}</Text>
         </View>
         <View style={styles.logoContainer}>
-          <Text style={styles.companyName}>Rockany Construction Chemicals - CHEMICAL 360</Text>
+          <Text style={styles.companyName}>Jedar Steel Factory - ARC</Text>
           <Text>Dubai Industrial City, UAE</Text>
           <Text>TRN: 100234567890003</Text>
         </View>
@@ -170,7 +170,7 @@ export const DeliveryOrderDocument = ({ jobOrder }: { jobOrder: any }) => (
 
       {/* Footer */}
       <View style={styles.footer}>
-        <Text>Rockany Construction Chemicals - CHEMICAL 360 - Confidential</Text>
+        <Text>Jedar Steel Factory - ARC - Confidential</Text>
       </View>
     </Page>
   </Document>

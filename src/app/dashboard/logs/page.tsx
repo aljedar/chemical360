@@ -51,7 +51,7 @@ export default async function GlobalSystemLogsPage() {
           System Activity Logs
         </h1>
         <p className="text-slate-500">
-          Global audit trail of all changes made across CHEMICAL 360.
+          Global audit trail of all changes made across the ARC System.
         </p>
       </div>
 

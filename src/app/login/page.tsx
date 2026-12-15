@@ -1,10 +1,9 @@
 import { LoginForm } from "@/components/auth/login-form"
 import { Metadata } from "next"
-import { BRAND } from "@/lib/brand"
 
 export const metadata: Metadata = {
-  title: `${BRAND.erpName} | ${BRAND.companyShort}`,
-  description: `${BRAND.tagline} — ${BRAND.companyName}`,
+  title: "JSF | ARC System",
+  description: "Secure gateway to the ARC Control Systems platform.",
 }
 
 export default function LoginPage() {
@@ -17,14 +16,14 @@ export default function LoginPage() {
       <div className="w-full max-w-[420px] z-10 space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-1000">
         <div className="flex flex-col items-center text-center space-y-4">
           <div className="h-16 w-16 rounded-3xl bg-gradient-to-br from-[#17686F] to-[#07292A] flex items-center justify-center shadow-2xl shadow-[#17686F]/20 mb-2">
-            <span className="text-white font-black text-lg tracking-tighter">{BRAND.erpShort}</span>
+            <span className="text-white font-black text-xl tracking-tighter">ARC</span>
           </div>
           <div className="space-y-1">
             <h1 className="text-3xl font-bold tracking-tight text-white leading-tight">
-              {BRAND.portalTitle}
+              Control Portal
             </h1>
-            <p className="text-[#17686F] text-xs font-bold uppercase tracking-[0.25em]">
-              {BRAND.tagline}
+            <p className="text-[#17686F] text-xs font-bold uppercase tracking-[0.3em]">
+              JSF Advanced Operations
             </p>
           </div>
         </div>

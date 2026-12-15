@@ -141,7 +141,7 @@ export function NewGRNDialog() {
             {step === 1 ? "Select Purchase Order" : "Generate Goods Receipt Notice"}
           </DialogTitle>
           <p className="text-[#17686F]/30 font-bold text-[10px] tracking-[0.3em] uppercase mt-1">
-            {step === 1 ? "Strategic Acquisition Protocol // Registry Selection" : `RCC/GRN/XX // PO: ${selectedPO?.poNumber}`}
+            {step === 1 ? "Strategic Acquisition Protocol // Registry Selection" : `JSF/GRN/XX // PO: ${selectedPO?.poNumber}`}
           </p>
         </DialogHeader>
 
@@ -329,7 +329,7 @@ export function NewGRNDialog() {
                   onClick={handleSubmit}
                   className="flex-[2] h-14 rounded-2xl bg-gradient-to-r from-[#17686F] to-[#008F72] text-white font-black uppercase text-[11px] tracking-widest shadow-xl shadow-[#17686F]/20 border-0 gap-3"
                 >
-                  {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Check className="h-5 w-5" /> Generate RCC/GRN Protocol</>}
+                  {submitting ? <Loader2 className="h-5 w-5 animate-spin" /> : <><Check className="h-5 w-5" /> Generate JSF/GRN Protocol</>}
                 </Button>
               </div>
             </div>

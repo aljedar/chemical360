@@ -75,12 +75,12 @@ export async function GET(request: Request) {
       endDateStr = `${currentYear}-11-30`
     }
 
-    // Dispatch email to accounts
-    const result = await sendVatReturnReminderAction(startDateStr, endDateStr, "info@rockanyplus.com")
+    // Dispatch email to accounts@jedar.ae
+    const result = await sendVatReturnReminderAction(startDateStr, endDateStr, "accounts@jedar.ae")
 
     return NextResponse.json({
       status: "success",
-      message: "Quarterly VAT filing reminder sent to info@rockanyplus.com",
+      message: "Quarterly VAT filing reminder sent to accounts@jedar.ae",
       period: result.periodName,
       deadline: result.deadlineDate,
       daysLeft: result.daysLeft,

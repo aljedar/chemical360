@@ -399,14 +399,14 @@ export const QuotationDocument = ({
         <View style={styles.headerRow}>
           {/* JSF Info Left */}
           <View style={{ width: "48%", paddingTop: 5 }}>
-            <Text style={{ fontSize: 14, fontWeight: "bold", marginBottom: 8, color: "#000000" }}>Rockany Construction Chemicals ®</Text>
+            <Text style={{ fontSize: 14, fontWeight: "bold", marginBottom: 8, color: "#000000" }}>Jedar Steel Factory ®</Text>
             
             <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
               <Svg width="12" height="12" viewBox="0 0 24 24">
                 <Circle cx="12" cy="12" r="12" fill="#17686F" />
                 <Path d="M12 6.5c-1.93 0-3.5 1.57-3.5 3.5 0 2.62 3.5 6.5 3.5 6.5s3.5-3.88 3.5-6.5c0-1.93-1.57-3.5-3.5-3.5zm0 4.75c-.69 0-1.25-.56-1.25-1.25s.56-1.25 1.25-1.25 1.25.56 1.25 1.25-.56 1.25-1.25 1.25z" fill="#ffffff" />
               </Svg>
-              <Text style={{ fontSize: 8, color: "#000000", marginLeft: 6 }}>P.O. Box 4462, New Industrial Area, Um Al Quwain, U.A.E.</Text>
+              <Text style={{ fontSize: 8, color: "#000000", marginLeft: 6 }}>Etihad Street, Umm El Thoub 1, UAQ, United Arab Emirates</Text>
             </View>
             
             <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
@@ -414,7 +414,7 @@ export const QuotationDocument = ({
                 <Circle cx="12" cy="12" r="12" fill="#17686F" />
                 <Path d="M17.5 8h-11c-.83 0-1.5.67-1.5 1.5v5c0 .83.67 1.5 1.5 1.5h11c.83 0 1.5-.67 1.5-1.5v-5c0-.83-.67-1.5-1.5-1.5zm-5.5 4l-4.5-3h9l-4.5 3z" fill="#ffffff" />
               </Svg>
-              <Text style={{ fontSize: 8, color: "#000000", marginLeft: 6 }}>info@rockanyplus.com</Text>
+              <Text style={{ fontSize: 8, color: "#000000", marginLeft: 6 }}>info@jsf.ae</Text>
             </View>
             
             <View style={{ flexDirection: "row", alignItems: "center", marginBottom: 6 }}>
@@ -422,7 +422,7 @@ export const QuotationDocument = ({
                 <Circle cx="12" cy="12" r="12" fill="#17686F" />
                 <Path d="M15.5 13.5c-.6 0-1.2-.1-1.7-.3-.2-.1-.4 0-.5.2l-1.1 1.1c-1.6-.8-2.9-2.1-3.7-3.7l1.1-1.1c.1-.1.2-.3.2-.5-.2-.5-.3-1.1-.3-1.7 0-.3-.3-.6-.6-.6h-1.9c-.3 0-.6.3-.6.6 0 5 4 9 9 9 .3 0 .6-.3.6-.6v-1.9c0-.3-.3-.6-.6-.6z" fill="#ffffff" />
               </Svg>
-              <Text style={{ fontSize: 8, color: "#000000", marginLeft: 6 }}>+971 6 534 4172 / +971 56 460 2301</Text>
+              <Text style={{ fontSize: 8, color: "#000000", marginLeft: 6 }}>+971 56 225 9998</Text>
             </View>
           </View>
 

@@ -18,7 +18,6 @@ import { cn } from "@/lib/utils"
 import { PreviewProvider } from "@/components/shared/preview-context"
 import { PreviewModeStyles } from "@/components/layout/preview-mode-styles"
 import { Suspense } from "react"
-import { BRAND } from "@/lib/brand"
 
 export function ClientDashboardLayout({ 
   children, 
@@ -45,14 +44,14 @@ export function ClientDashboardLayout({
           <Link href="/dashboard" className="flex items-center gap-2 group">
              <div className="flex items-center justify-center">
                <div className="bg-white/10 text-white p-1 rounded-lg shadow-sm border border-white/20 flex items-center justify-center w-11 h-11 shrink-0">
-                 <span className="font-black text-xs tracking-tighter text-white">{BRAND.erpShort}</span>
+                 <img src="/logo-jsf.png" alt="JSF" className="w-8 h-8 object-contain brightness-0 invert" />
                </div>
                <div className={cn(
                  "flex flex-col ml-3 transition-all duration-300 overflow-hidden whitespace-nowrap",
-                 isCollapsed ? "w-0 opacity-0" : "w-[155px] opacity-100"
+                 isCollapsed ? "w-0 opacity-0" : "w-[120px] opacity-100"
                )}>
-                 <span className="font-black text-lg tracking-tight text-white leading-none">{BRAND.erpName}</span>
-                 <span className="text-[8px] font-bold tracking-[0.18em] text-white/60 uppercase leading-none mt-1">{BRAND.companyShort} Portal</span>
+                 <span className="font-black text-2xl tracking-tighter text-white leading-none">ARC</span>
+                 <span className="text-[8px] font-black tracking-[0.4em] text-white/50 uppercase leading-none mt-1">Systems</span>
                </div>
              </div>
           </Link>
@@ -141,8 +140,8 @@ export function ClientDashboardLayout({
                 
                 <WeatherWidget />
 
-                <div className="px-3 py-1.5 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center justify-center ml-2 hover:shadow-md transition-all cursor-pointer">
-                   <span className="text-xs font-black tracking-tight text-[#17686F]">{BRAND.companyShort}</span>
+                <div className="px-3 py-1 bg-white rounded-xl border border-slate-100 shadow-sm flex items-center justify-center ml-2 hover:shadow-md transition-all cursor-pointer">
+                   <img src="/logo-jsf.png" alt="JSF Logo" className="h-7 w-auto object-contain" />
                 </div>
              </div>
 

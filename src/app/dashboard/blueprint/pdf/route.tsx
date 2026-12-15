@@ -19,7 +19,7 @@ export async function GET(req: Request) {
       status: 200,
       headers: {
         "Content-Type": "application/pdf",
-        "Content-Disposition": `attachment; filename="CHEMICAL-360-System-Manual.pdf"`,
+        "Content-Disposition": `attachment; filename="ARC-System-Manual.pdf"`,
         "Content-Length": buffer.length.toString(),
       },
     })

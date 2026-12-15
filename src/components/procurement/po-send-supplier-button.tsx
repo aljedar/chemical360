@@ -24,7 +24,7 @@ export function POSendToSupplierButton({
 }: POSendToSupplierButtonProps) {
   const [open, setOpen] = React.useState(false)
 
-  const subject = `[RCC] – Purchase Order – ${poNumber} [REV${revision}]`
+  const subject = `[JSF] – Purchase Order – ${poNumber} [REV${revision}]`
   const bodyText = `Dear ${supplierName || "Supplier Contact"},
 
 Please find attached our Purchase Order ${poNumber} [REV${revision}] for the requested materials and/or services.

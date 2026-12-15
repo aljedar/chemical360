@@ -41,7 +41,7 @@ export function MINProcessDialog({ customTrigger, employees = [] }: { customTrig
   const [inventory, setInventory] = React.useState<any[]>([])
   const [jobOrders, setJobOrders] = React.useState<any[]>([])
   
-  const [minNumber] = React.useState(`RCC/MIN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
+  const [minNumber] = React.useState(`JSF/MIN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
   const [linkType, setLinkType] = React.useState<"JO" | "MRO">("JO")
   const [linkId, setLinkId] = React.useState("")
   const [requestedBy, setRequestedBy] = React.useState("")

@@ -60,7 +60,7 @@ export function TeamChatWidget({ currentUserEmail }: { currentUserEmail: string 
   React.useEffect(() => {
     const originalTitle = document.title
     if (unreadCount > 0) {
-      document.title = `(${unreadCount}) New Message | CHEMICAL 360`
+      document.title = `(${unreadCount}) New Message | ARC System`
     } else {
       document.title = originalTitle
     }

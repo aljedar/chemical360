@@ -78,7 +78,7 @@ export async function GET(request: Request) {
                   </div>
                 </div>
                 <div style="background-color: #f8fafc; padding: 16px; text-align: center; color: #94a3b8; font-size: 10px; border-top: 1px solid #e2e8f0;">
-                  © 2026 Rockany Construction Chemicals · CHEMICAL 360 PROTOCOL REMINDER SYSTEM
+                  © 2026 JAF ARC CRM · PROTOCOL REMINDER SYSTEM
                 </div>
               </div>
             `

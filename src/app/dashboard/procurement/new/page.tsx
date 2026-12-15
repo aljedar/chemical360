@@ -38,7 +38,7 @@ export default async function NewPurchaseOrderPage({
   if (suppliers.length === 0) {
     await prisma.supplier.create({
       data: { 
-        name: "RCC Default Supplier", 
+        name: "JAF ARC Default Supplier", 
         email: "procurement@jafarc.com",
         phone: "+97140000000",
         supplierCode: "JAFD",

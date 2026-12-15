@@ -214,15 +214,15 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
       <header className="bg-[#102A2D] text-white border-b border-white/10 sticky top-0 z-30 shadow-md">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-[#17686F] to-emerald-400 flex items-center justify-center font-black text-white text-xs shadow-sm">
-              C360
+            <div className="h-9 w-9 rounded-xl bg-gradient-to-tr from-[#17686F] to-emerald-400 flex items-center justify-center font-black text-white text-base shadow-sm">
+              JSF
             </div>
             <div>
               <span className="text-xs font-black tracking-widest uppercase text-emerald-400 block leading-tight">
                 Staff Self-Service
               </span>
               <h1 className="text-sm font-bold tracking-tight text-white leading-tight">
-                CHEMICAL 360 Employee Portal
+                ARC Employee Portal
               </h1>
             </div>
           </div>
@@ -268,7 +268,7 @@ export function EmpPortalClient({ initialData }: EmpPortalClientProps) {
                   </span>
                 </div>
                 <p className="text-xs font-bold text-slate-500 mt-1">
-                  {employee.designation || "Staff Member"} • {employee.company || "Rockany Construction Chemicals"}
+                  {employee.designation || "Staff Member"} • {employee.company || "Al Jedar Trading LLC"}
                 </p>
                 <div className="flex items-center gap-4 mt-2 text-xs text-slate-600 font-mono">
                   <span>Code: <strong>{employee.employeeCode}</strong></span>

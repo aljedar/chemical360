@@ -1,5 +1,4 @@
 import { Resend } from 'resend'
-import { BRAND } from './brand'
 
 export interface Attachment {
   filename: string
@@ -17,7 +16,7 @@ export interface SendEmailParams {
 
 export async function sendEmail({ to, cc, from, subject, html, attachments }: SendEmailParams) {
   const apiKey = process.env.RESEND_API_KEY
-  const sender = from || process.env.RESEND_FROM_EMAIL || `${BRAND.companyName} <${BRAND.email}>`
+  const sender = from || process.env.RESEND_FROM_EMAIL || 'JSF Operations <info@jsf.ae>'
 
   const toList = Array.isArray(to) ? to : [to]
 
@@ -74,7 +73,7 @@ export const emailTemplates = {
     const revStr = `[REV${revision}]`
     const refCode = `${quotationNumber} ${revStr}`
     return {
-      subject: `[${BRAND.companyShort}] – Quotation – ${refCode}`,
+      subject: `[JSF] – Quotation – ${refCode}`,
       html: `
         <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333333; line-height: 1.6;">
           <p>Dear ${contactName},</p>
@@ -85,7 +84,7 @@ export const emailTemplates = {
           <p style="font-size: 12px; color: #777777;">This is an automatically generated message for your information.</p>
         </div>
       `,
-      defaultCc: [BRAND.email]
+      defaultCc: ['raphael@jsf.ae', 'engineering@jsf.ae', 'accounts@jsf.ae']
     }
   },
   purchaseOrderToSupplier: ({
@@ -100,7 +99,7 @@ export const emailTemplates = {
     const revStr = `[REV${revision}]`
     const refCode = `${poNumber} ${revStr}`
     return {
-      subject: `[${BRAND.companyShort}] – Purchase Order – ${refCode}`,
+      subject: `[JSF] – Purchase Order – ${refCode}`,
       html: `
         <div style="font-family: Arial, sans-serif; font-size: 14px; color: #333333; line-height: 1.6;">
           <p>Dear ${contactName},</p>
@@ -112,7 +111,7 @@ export const emailTemplates = {
           <p style="font-size: 12px; color: #777777;">This is an automatically generated message for your information.</p>
         </div>
       `,
-      defaultCc: [BRAND.email]
+      defaultCc: ['raphael@jsf.ae', 'procurement@jsf.ae', 'accounts@jsf.ae']
     }
   },
   enquiryApproved: (enquiryNumber: string, clientName: string) => ({
@@ -170,16 +169,16 @@ export const emailTemplates = {
   }) => {
     const isRefundable = netVatDue < 0
     const netFormatted = Math.abs(netVatDue).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-    const appUrl = process.env.NEXTAUTH_URL || BRAND.appUrl
+    const appUrl = process.env.NEXTAUTH_URL || 'https://arcsystem.jsfgroups.com'
     const reportUrl = `${appUrl}/dashboard/accounts/reports/vat-return`
 
     return {
-      subject: `[REMINDER] UAE VAT Return Filing Due in ${daysLeft} Days (${periodName}) – ${BRAND.companyName}`,
+      subject: `[REMINDER] UAE VAT Return Filing Due in ${daysLeft} Days (${periodName}) – Jedar Steel Factory`,
       html: `
         <div style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; max-width: 620px; margin: 0 auto; border: 1px solid #e2e8f0; border-radius: 12px; overflow: hidden; background: #ffffff;">
           <div style="background-color: #17686F; color: white; padding: 24px; text-align: center;">
             <h1 style="margin: 0; font-size: 20px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 700;">UAE VAT Return 201 Reminder</h1>
-            <p style="margin: 6px 0 0; font-size: 13px; opacity: 0.9;">${BRAND.companyName} • TRN: ${BRAND.trn}</p>
+            <p style="margin: 6px 0 0; font-size: 13px; opacity: 0.9;">Jedar Steel Factory L.L.C • TRN: 100293847500003</p>
           </div>
           
           <div style="padding: 28px 24px; color: #1e293b; line-height: 1.6;">
@@ -227,7 +226,7 @@ export const emailTemplates = {
             <div style="text-align: center; margin: 28px 0 16px;">
               <a href="${reportUrl}" 
                  style="background-color: #17686F; color: white; padding: 12px 28px; text-decoration: none; border-radius: 8px; font-weight: bold; display: inline-block; font-size: 13px; text-transform: uppercase; letter-spacing: 0.05em;">
-                Open VAT Return in ${BRAND.erpName}
+                Open VAT Return in ARC System
               </a>
             </div>
 
@@ -237,7 +236,7 @@ export const emailTemplates = {
           </div>
 
           <div style="background-color: #f8fafc; padding: 14px; text-align: center; color: #94a3b8; font-size: 11px; border-top: 1px solid #e2e8f0;">
-            ${BRAND.copyright} · Taxation &amp; Compliance Engine
+            © 2026 Jedar Steel Factory L.L.C · ARC Taxation &amp; Compliance Engine
           </div>
         </div>
       `

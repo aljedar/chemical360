@@ -67,7 +67,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
     <div className="bg-white shadow-2xl rounded-[2.5rem] max-w-4xl mx-auto border border-slate-200 font-sans text-slate-800 overflow-hidden print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
-        <img src="/tax-header.png" alt="Rockany Construction Chemicals Tax Header" className="w-full h-auto object-cover" />
+        <img src="/tax-header.png" alt="Jedar Steel Factory Tax Header" className="w-full h-auto object-cover" />
       </div>
 
       <div className="px-12 pt-2 pb-8 space-y-5">
@@ -189,7 +189,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
           <div className="mt-4 px-1">
             <h3 className="text-sm font-medium uppercase text-black mb-2 tracking-wide">BENEFICIARY DETAILS</h3>
             <ul className="text-[12px] space-y-1 text-black font-medium pl-1 mb-4 leading-snug">
-              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> {settings?.companyName || "Rockany Construction Chemicals"}</span></li>
+              <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Beneficiary Name:</span> {settings?.companyName || "Jedar Steel Factory LLC"}</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Bank Name:</span> {settings?.bankName || "The National Bank of Ras Al Khaimah (P.S.C.)"}</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Account N°:</span> {settings?.accountNumber || "0573646683001"}</span></li>
               <li className="flex"><span className="w-5 text-center font-normal">o</span> <span><span className="font-bold">Swift Code:</span> {settings?.swiftCode || "NRAKAEAK"}</span></li>
@@ -244,7 +244,7 @@ export function TaxInvoiceView({ invoice, settings }: TaxInvoiceViewProps) {
 
       {/* BRANDED FOOTER IMAGE */}
       <div className="w-full border-t border-slate-200 print-document-footer">
-        <img src="/tax-footer.png" alt="Rockany Construction Chemicals Tax Footer" className="w-full h-auto object-cover" />
+        <img src="/tax-footer.png" alt="Jedar Steel Factory Tax Footer" className="w-full h-auto object-cover" />
       </div>
 
       <div className="p-8 flex justify-end print:hidden bg-slate-50 border-t border-slate-100">

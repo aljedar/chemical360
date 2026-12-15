@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
 export const metadata: Metadata = {
-  title: "Approval Inbox | CHEMICAL 360",
+  title: "Approval Inbox | ARC Portal",
   description: "Unified inbox for pending approvals",
 }
 

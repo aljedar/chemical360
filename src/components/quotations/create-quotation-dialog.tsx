@@ -122,7 +122,7 @@ export function CreateQuotationDialog({ enquiryId, enquiryNumber }: CreateQuotat
               <h2 className="text-4xl font-black uppercase tracking-tighter text-[#1D3534]">Quotation Draft</h2>
               <div className="flex items-center gap-3">
                  <div className="h-1 w-6 bg-emerald-500 rounded-full" />
-                 <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Ref: {enquiryNumber === "RCC/ENQ/" || enquiryNumber === "JSF/ENQ/" || !enquiryNumber ? "DIRECT QUOTE" : enquiryNumber} {"//"} Extraction Node</p>
+                 <p className="text-[10px] font-black uppercase tracking-[0.4em] text-slate-400">Ref: {enquiryNumber === "JSF/ENQ/" || !enquiryNumber ? "DIRECT QUOTE" : enquiryNumber} {"//"} Extraction Node</p>
               </div>
             </div>
             <div className="rounded-3xl bg-gradient-to-br from-[#17686F] to-[#1D3534] p-6 text-white shadow-xl shadow-[#17686F]/20 mr-12 md:mr-14">

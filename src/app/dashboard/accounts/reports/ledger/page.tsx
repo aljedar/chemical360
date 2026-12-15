@@ -6,7 +6,7 @@ import { LedgerReportClient } from "./ledger-report-client"
 export const dynamic = "force-dynamic"
 
 export const metadata = {
-  title: "Account Ledger Report | CHEMICAL 360",
+  title: "Account Ledger Report | ARC ERP",
   description: "Account transaction ledger and reconciliation report",
 }
 
