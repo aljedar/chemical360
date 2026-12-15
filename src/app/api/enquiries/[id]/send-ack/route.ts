@@ -42,9 +42,9 @@ export async function POST(
     )
 
     const { data, error } = await resend.emails.send({
-      from: "JSF <info@jsf.ae>",
+      from: process.env.RESEND_FROM_EMAIL || "Rockany Construction Chemicals <info@rockanyplus.com>",
       to: [enquiry.client.email],
-      subject: `[JSF] - Enquiry - ${enquiry.enquiryNumber || params.id}`,
+      subject: `[RCC] - Enquiry - ${enquiry.enquiryNumber || params.id}`,
       html: htmlContent,
     })
 

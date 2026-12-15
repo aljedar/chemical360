@@ -31,7 +31,7 @@ const employeeSchema = z.object({
   personalEmail: z.string().email("Valid email required"),
   address: z.string().min(2, "Address required"),
   department: z.enum(["Administrative", "Quality", "Fabrication", "Management", "Engineering"]),
-  company: z.string().default("Al Jedar Trading LLC"),
+  company: z.string().default("Rockany Construction Chemicals"),
   location: z.string().default("Dubai Main Office"),
   gender: z.string().default("Male"),
   country: z.string().default("India"),
@@ -1132,7 +1132,7 @@ export async function submitEmployeeLeaveRequest(data: {
       if (accrual.isProbationLocked) {
         return {
           success: false,
-          message: `Under UAE Labor Law and JSF Policy, annual leave is locked during the first 6 months of probation. You have accrued ${accrual.accruedTotalToDate} days so far, which will unlock in ${accrual.monthsUntilProbationUnlock} month(s). For urgent matters, please apply for Permission or contact HR.`
+          message: `Under UAE Labor Law and Company Policy, annual leave is locked during the first 6 months of probation. You have accrued ${accrual.accruedTotalToDate} days so far, which will unlock in ${accrual.monthsUntilProbationUnlock} month(s). For urgent matters, please apply for Permission or contact HR.`
         };
       }
 

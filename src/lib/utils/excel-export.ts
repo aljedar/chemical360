@@ -46,7 +46,7 @@ function addCorporateHeader(
   // Company Title Row
   sheet.mergeCells(`A1:${maxColLetter}1`);
   const compCell = sheet.getCell("A1");
-  compCell.value = "JEDAR STEEL FACTORY L.L.C";
+  compCell.value = "ROCKANY CONSTRUCTION CHEMICALS";
   compCell.font = { name: "Calibri", size: 16, bold: true, color: { argb: "FFFFFFFF" } };
   compCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF17686F" } };
   compCell.alignment = { horizontal: "center", vertical: "middle" };
@@ -54,7 +54,7 @@ function addCorporateHeader(
   // Subtitle / TRN Row
   sheet.mergeCells(`A2:${maxColLetter}2`);
   const subCell = sheet.getCell("A2");
-  subCell.value = "JSF ERP FINANCIAL SYSTEM · TRN: 100287463900003";
+  subCell.value = "CHEMICAL 360 FINANCIAL SYSTEM · TRN: 100609887900003";
   subCell.font = { name: "Calibri", size: 10, italic: true, color: { argb: "FFE0F2F1" } };
   subCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF13545A" } };
   subCell.alignment = { horizontal: "center", vertical: "middle" };
@@ -106,7 +106,7 @@ export async function exportTrialBalanceExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const { slicedData, isSliced, startIdx, endIdx } = sliceDataByPageRange(balances, options);
@@ -269,7 +269,7 @@ export async function exportProfitAndLossExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const periodStr = `Period: ${
@@ -386,7 +386,7 @@ export async function exportBalanceSheetExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const asOfStr = options?.asOfDate
@@ -498,7 +498,7 @@ export async function exportSubledgerExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const { slicedData, isSliced, startIdx, endIdx } = sliceDataByPageRange(transactions, options);
@@ -581,7 +581,7 @@ export async function exportAccountLedgerExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const sheet = workbook.addWorksheet("Account Ledger");
@@ -678,7 +678,7 @@ export async function exportVatReturnExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const periodStr = `Tax Period: ${
@@ -959,7 +959,7 @@ export async function exportArAgingExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const { slicedData, isSliced, startIdx, endIdx } = sliceDataByPageRange(agingData, options);
@@ -1042,7 +1042,7 @@ export async function exportApAgingExcel(
   options?: ExportOptions
 ) {
   const workbook = new ExcelJS.Workbook();
-  workbook.creator = "Jedar Steel Factory L.L.C";
+  workbook.creator = "Rockany Construction Chemicals";
   workbook.created = new Date();
 
   const { slicedData, isSliced, startIdx, endIdx } = sliceDataByPageRange(agingData, options);

@@ -99,7 +99,7 @@ export function ExportReportModal({
             </div>
             <div>
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-teal-200/90">
-                JSF ERP LOSSLESS DATA ENGINE
+                CHEMICAL 360 LOSSLESS DATA ENGINE
               </span>
               <DialogTitle className="text-xl font-black text-white tracking-tight">
                 Export {title}

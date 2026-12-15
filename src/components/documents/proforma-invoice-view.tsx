@@ -39,7 +39,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
     <div className="bg-white max-w-4xl mx-auto font-sans text-black overflow-hidden print-document print:shadow-none print:border-0 print:p-0">
       {/* BRANDED HEADER IMAGE */}
       <div className="w-full">
-        <img src="/piheader.png" alt="Jedar Steel Factory Header" className="w-full h-auto object-cover" />
+        <img src="/piheader.png" alt="Rockany Construction Chemicals Header" className="w-full h-auto object-cover" />
       </div>
 
       <div className="px-12 pt-2 pb-16 space-y-5">
@@ -163,7 +163,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
         <div className="space-y-3 pt-2 px-2">
           <h3 className="text-[13px] font-medium text-black">BENEFICIARY DETAILS</h3>
           <ul className="text-[12px] space-y-1 font-medium text-black">
-            <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Beneficiary Name:</span> <span>{settings?.companyName || "Jedar Steel Factory LLC"}</span></li>
+            <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Beneficiary Name:</span> <span>{settings?.companyName || "Rockany Construction Chemicals"}</span></li>
             <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Bank Name:</span> <span>{settings?.bankName || "The National Bank of Ras Al Khaimah (P.S.C.)"}</span></li>
             <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Account N°:</span> <span>{settings?.accountNumber || "0573646683001"}</span></li>
             <li className="flex"><span className="w-5 text-center">o</span> <span className="font-bold mr-1">Swift Code:</span> <span>{settings?.swiftCode || "NRAKAEAK"}</span></li>
@@ -215,7 +215,7 @@ export function ProformaInvoiceView({ invoice, settings }: { invoice: any, setti
 
       {/* BRANDED FOOTER IMAGE */}
       <div className="w-full print-document-footer">
-        <img src="/pifooter.png" alt="Jedar Steel Factory Footer" className="w-full h-auto object-cover" />
+        <img src="/pifooter.png" alt="Rockany Construction Chemicals Footer" className="w-full h-auto object-cover" />
       </div>
 
       <div className="p-8 flex justify-end print:hidden bg-slate-50">

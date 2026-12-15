@@ -308,15 +308,15 @@ export const DeliveryNoteDocument = ({ deliveryOrder, headerUrl, footerUrl }: { 
             <Text style={styles.termsTitle}>TERMS AND CONDITIONS</Text>
             <View style={styles.termItem}>
               <Text style={styles.termBullet}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to JSF in writing within 48 hours. Claims submitted beyond this period may not be accepted.</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Inspection of Receipt:</Text> All goods must be inspected upon delivery. Any visible damage, missing items, or discrepancies must be reported to RCC in writing within 48 hours. Claims submitted beyond this period may not be accepted.</Text>
             </View>
             <View style={styles.termItem}>
               <Text style={styles.termBullet}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termBold}>Retention of Title:</Text> All goods remain the property of JSF until full payment is received, notwithstanding delivery and acceptance by the client.</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Retention of Title:</Text> All goods remain the property of RCC until full payment is received, notwithstanding delivery and acceptance by the client.</Text>
             </View>
             <View style={styles.termItem}>
               <Text style={styles.termBullet}>o</Text>
-              <Text style={styles.termText}><Text style={styles.termBold}>Packaging and Handling:</Text> Goods are packed with due care. JSF is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</Text>
+              <Text style={styles.termText}><Text style={styles.termBold}>Packaging and Handling:</Text> Goods are packed with due care. RCC is not liable for damage occurring after handover to the transporter or during client unloading, unless otherwise agreed in writing.</Text>
             </View>
             <View style={styles.termItem}>
               <Text style={styles.termBullet}>o</Text>

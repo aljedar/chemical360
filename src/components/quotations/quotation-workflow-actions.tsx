@@ -133,9 +133,9 @@ export function QuotationWorkflowActions({
   const [isSendEmailDialogOpen, setIsSendEmailDialogOpen] = useState(false)
 
   const revIndex = version ? Math.max(0, version - 1) : 0
-  const qtnNo = quotationNumber || "JSF/QTN/26/001"
+  const qtnNo = quotationNumber || "RCC/QTN/26/001"
 
-  const qtnSubject = `[JSF] – Quotation – ${qtnNo} [REV${revIndex}]`
+  const qtnSubject = `[RCC] – Quotation – ${qtnNo} [REV${revIndex}]`
   const qtnBodyText = `Dear ${clientName || "Customer Contact"},
 
 Thank you very much for your enquiry and for giving us the opportunity to submit our quotation.

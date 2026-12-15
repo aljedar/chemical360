@@ -223,7 +223,7 @@ export function CreateJobOrderDialog({ quotations, employees, clients, customTri
                             : "border-slate-100 bg-white text-slate-400 hover:border-slate-200"
                         )}
                       >
-                        Internal (JSF)
+                        Internal (RCC)
                       </button>
                     </div>
                   </FormItem>

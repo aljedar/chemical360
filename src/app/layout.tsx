@@ -9,9 +9,11 @@ const jakarta = Plus_Jakarta_Sans({
   weight: ["200", "300", "400", "500", "600", "700", "800"],
 });
 
+import { BRAND } from "@/lib/brand";
+
 export const metadata: Metadata = {
-  title: "JSF | ARC System",
-  description: "Advanced Operations & CRM Control",
+  title: `${BRAND.erpName} | ${BRAND.companyShort}`,
+  description: `${BRAND.tagline} — ${BRAND.companyName}`,
 };
 
 import { Toaster } from "sonner";

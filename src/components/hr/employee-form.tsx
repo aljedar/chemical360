@@ -39,7 +39,7 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
     personalEmail: initialData?.personalEmail || "",
     address: initialData?.address || "",
     department: initialData?.department || "Administrative",
-    company: initialData?.company || "Al Jedar Trading LLC",
+    company: initialData?.company || "Rockany Construction Chemicals",
     contractNumber: initialData?.contractNumber || "",
     location: initialData?.location || "Dubai Main Office",
     gender: initialData?.gender || "Male",
@@ -462,14 +462,13 @@ export default function EmployeeForm({ initialData }: { initialData?: any }) {
                         <Select value={empForm.company} onValueChange={(val: any) => setEmpForm(p => ({ ...p, company: val }))}>
                           <SelectTrigger className="rounded-xl h-12 bg-slate-50 border-slate-200 focus:border-[#17686F] focus:ring-[#17686F]/20 transition-all font-bold text-sm text-[#1D3534]"><SelectValue placeholder="Company" /></SelectTrigger>
                           <SelectContent>
-                            <SelectItem value="Al Jedar Trading LLC">Al Jedar Trading LLC</SelectItem>
-                            <SelectItem value="Jedar Steel Factory LLC">Jedar Steel Factory LLC</SelectItem>
+                            <SelectItem value="Rockany Construction Chemicals">Rockany Construction Chemicals</SelectItem>
                           </SelectContent>
                         </Select>
                       </div>
                       <div className="space-y-2">
-                        <Label htmlFor="contractNumber" className="text-[10px] uppercase font-black tracking-widest text-slate-400">JSF Contract Number</Label>
-                        <Input id="contractNumber" value={empForm.contractNumber} onChange={e => setEmpForm(p => ({ ...p, contractNumber: e.target.value }))} placeholder="JSF-CONT-001" />
+                        <Label htmlFor="contractNumber" className="text-[10px] uppercase font-black tracking-widest text-slate-400">RCC Contract Number</Label>
+                        <Input id="contractNumber" value={empForm.contractNumber} onChange={e => setEmpForm(p => ({ ...p, contractNumber: e.target.value }))} placeholder="RCC-CONT-001" />
                       </div>
                       <div className="space-y-2">
                         <Label htmlFor="location" className="text-[10px] uppercase font-black tracking-widest text-slate-400">Location</Label>

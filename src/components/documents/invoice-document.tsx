@@ -489,7 +489,7 @@ export const InvoiceDocument = ({ invoice, type, headerUrl, footerUrl, logoUrl, 
           <View style={styles.beneficiaryItem}>
             <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>
             <Text style={styles.beneficiaryLabel}>Beneficiary Name:</Text>
-            <Text style={styles.beneficiaryValue}>Jedar Steel Factory LLC</Text>
+            <Text style={styles.beneficiaryValue}>Rockany Construction Chemicals</Text>
           </View>
           <View style={styles.beneficiaryItem}>
             <Text style={[styles.beneficiaryBullet, { fontFamily: "Helvetica" }]}>o</Text>

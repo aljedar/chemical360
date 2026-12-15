@@ -65,17 +65,17 @@ export async function getNextSequenceValue(key: string): Promise<string> {
         // JSF/QTN/YY/XXX
         return `${updated.prefix}${yearString}/${paddedNumber}`;
       } else if (key === "TAX_INVOICE") {
-        // JSF/TINV/26/XXX
+        // RCC/TINV/26/XXX
         const yr2 = currentYear.toString().slice(-2);
-        return `JSF/TINV/${yr2}/${paddedNumber.padStart(3, '0')}`;
+        return `RCC/TINV/${yr2}/${paddedNumber.padStart(3, '0')}`;
       } else if (key === "PROFORMA_INVOICE") {
-        // JSF/PINV/26/XXX
+        // RCC/PINV/26/XXX
         const yr2 = currentYear.toString().slice(-2);
-        return `JSF/PINV/${yr2}/${paddedNumber.padStart(3, '0')}`;
+        return `RCC/PINV/${yr2}/${paddedNumber.padStart(3, '0')}`;
       } else if (key === "PURCHASE_ORDER") {
-        // JSF/PO/26/XXX
+        // RCC/PO/26/XXX
         const yr2 = currentYear.toString().slice(-2);
-        return `JSF/PO/${yr2}/${paddedNumber.padStart(3, '0')}`;
+        return `RCC/PO/${yr2}/${paddedNumber.padStart(3, '0')}`;
       } else if (key === "CUSTOMER_RECEIPT" || key === "CUSTOMER_PAYMENT" || key === "VENDOR_PAYMENT" || key === "CREDIT_NOTE" || key === "LEAVE_REQUEST") {
         // JSF-TINV-YYYY-XXXX
         return `${updated.prefix}${yearString}-${paddedNumber}`;

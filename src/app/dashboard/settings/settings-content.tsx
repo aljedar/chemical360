@@ -125,7 +125,7 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
             <span className="text-[10px] font-black uppercase tracking-[0.4em] text-[#17686F]">Configuration Center</span>
           </div>
           <h1 className="text-5xl font-black text-[#1D3534] tracking-tighter leading-none">System Settings</h1>
-          <p className="text-slate-400 font-medium text-[13px] max-w-lg">Manage ARC Systems' core identity, user permissions, and industrial infrastructure.</p>
+          <p className="text-slate-400 font-medium text-[13px] max-w-lg">Manage CHEMICAL 360 &amp; Rockany Construction Chemicals&apos; core identity, user permissions, and industrial infrastructure.</p>
         </div>
       </div>
 
@@ -187,7 +187,7 @@ export function SettingsContent({ users, initialSettings, sequences, approvals, 
                     value={settings["company_name"] || ""} 
                     onChange={e => handleSettingChange("company_name", e.target.value)}
                     className="pl-9"
-                    placeholder="e.g. JSF Groups"
+                    placeholder="e.g. Rockany Construction Chemicals"
                   />
                 </div>
               </div>
@@ -525,7 +525,7 @@ function CreateUserDialog({ isOpen, onOpenChange }: { isOpen: boolean, onOpenCha
           </div>
           <div className="space-y-2">
             <Label>Email</Label>
-            <Input name="email" type="email" required placeholder="john@jsfgroups.com" />
+            <Input name="email" type="email" required placeholder="john@rockanyplus.com" />
           </div>
           <div className="space-y-2">
             <Label>Password</Label>

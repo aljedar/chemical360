@@ -140,7 +140,7 @@ export const ProfitAndLossDocument: React.FC<ProfitAndLossDocumentProps> = ({
           </View>
           <View style={styles.companyInfo}>
             <Text style={styles.companyName}>JEDAR STEEL FACTORY L.L.C</Text>
-            <Text style={styles.metaText}>TRN: 100287463900003</Text>
+            <Text style={styles.metaText}>TRN: 100609887900003</Text>
             <Text style={styles.metaText}>
               Period: {startDate ? format(new Date(startDate), "dd/MM/yyyy") : "Start"} to {endDate ? format(new Date(endDate), "dd/MM/yyyy") : "End"}
             </Text>
@@ -202,7 +202,7 @@ export const ProfitAndLossDocument: React.FC<ProfitAndLossDocumentProps> = ({
 
         {/* Footer */}
         <View style={styles.footer} fixed>
-          <Text>JSF ERP Income Statement · Confidential</Text>
+          <Text>CHEMICAL 360 Income Statement · Confidential</Text>
           <Text>Generated: {format(generatedAt, "dd/MM/yyyy HH:mm")}</Text>
           <Text render={({ pageNumber, totalPages }) => `Page ${pageNumber} of ${totalPages}`} />
         </View>

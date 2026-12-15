@@ -65,7 +65,7 @@ export function GRNProcessDialog({ customTrigger, employees = [] }: { customTrig
   const [invoiceNumber, setInvoiceNumber] = React.useState("")
   const [receivedBy, setReceivedBy] = React.useState("")
   const [remarks, setRemarks] = React.useState("")
-  const [grnNumber, setGrnNumber] = React.useState(`JSF/GRN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
+  const [grnNumber, setGrnNumber] = React.useState(`RCC/GRN/${Math.floor(Math.random() * 1000).toString().padStart(3, '0')}`)
   const [items, setItems] = React.useState<any[]>([])
   const [searchQuery, setSearchQuery] = React.useState("")
 

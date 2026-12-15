@@ -144,7 +144,7 @@ export const BlueprintDocument = () => {
     <Document>
       {/* PAGE 1: COVER */}
       <Page size="A4" style={styles.coverPage}>
-        <Text style={styles.coverTitle}>ARC SYSTEM</Text>
+        <Text style={styles.coverTitle}>CHEMICAL 360</Text>
         <Text style={styles.coverSubtitle}>Operational Flowchart & Setup Guide</Text>
         <View style={{ marginTop: 60, opacity: 0.7 }}>
           <Text style={{ fontSize: 10, letterSpacing: 2 }}>JEDAR STEEL FACTORY</Text>
@@ -202,7 +202,7 @@ export const BlueprintDocument = () => {
         </View>
 
         <View style={styles.footer}>
-          <Text>ARC System Manual</Text>
+          <Text>CHEMICAL 360 System Manual</Text>
           <Text>Page 2</Text>
         </View>
       </Page>
@@ -255,7 +255,7 @@ export const BlueprintDocument = () => {
         </View>
 
         <View style={styles.footer}>
-          <Text>ARC System Manual</Text>
+          <Text>CHEMICAL 360 System Manual</Text>
           <Text>Page 3</Text>
         </View>
       </Page>

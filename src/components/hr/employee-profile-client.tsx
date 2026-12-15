@@ -530,9 +530,9 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
             </CardHeader>
             <CardContent className="space-y-4">
               <div className="space-y-2">
-                <Label>JSF Contract Number</Label>
+                <Label>RCC Contract Number</Label>
                 <div className="flex gap-2">
-                  <Input value={contractForm.contractNumber} onChange={e => setContractForm(p => ({ ...p, contractNumber: e.target.value }))} placeholder="JSF-CONT-001" />
+                  <Input value={contractForm.contractNumber} onChange={e => setContractForm(p => ({ ...p, contractNumber: e.target.value }))} placeholder="RCC-CONT-001" />
                   <Button onClick={handleUpdateContract} disabled={isUpdatingContract} size="icon" className="shrink-0 bg-[#17686F] hover:bg-[#125358]">
                     <Save className="h-4 w-4" />
                   </Button>
@@ -1319,7 +1319,7 @@ export function EmployeeProfileClient({ employee }: { employee: any }) {
                           : "bg-[#17686F] hover:bg-[#125358] shadow-[#17686F]/20"
                       }`}
                     >
-                      {directApproval ? "Submit & Directly Authorize Leave" : "Submit JSF Leave Form"}
+                      {directApproval ? "Submit & Directly Authorize Leave" : "Submit RCC Leave Form"}
                     </Button>
                   </form>
                 </DialogContent>

@@ -25,7 +25,7 @@ export const ProductSpecDocument = ({ item, boqItems }: { item: { itemCode: stri
         <View style={styles.header}>
           <View>
             <Text style={styles.title}>PRODUCT SPEC / BOQ</Text>
-            <Text style={styles.subtitle}>Jedar Steel Factory - ARC</Text>
+            <Text style={styles.subtitle}>Rockany Construction Chemicals - CHEMICAL 360</Text>
           </View>
           <View style={{ textAlign: "right", marginTop: 4 }}>
             <Text style={{ fontWeight: "bold", fontSize: 12 }}>{item.itemCode}</Text>
@@ -59,7 +59,7 @@ export const ProductSpecDocument = ({ item, boqItems }: { item: { itemCode: stri
 
         {/* Footer */}
         <View style={styles.footer}>
-          <Text>GENERATED VIA Jedar Steel Factory - ARC</Text>
+          <Text>GENERATED VIA Rockany Construction Chemicals - CHEMICAL 360</Text>
           <Text>PAGE 1 OF 1</Text>
         </View>
       </Page>

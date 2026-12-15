@@ -3,9 +3,10 @@ import { getServerSession } from "next-auth"
 import { authOptions } from "@/lib/auth"
 import { getEmployeePortalData } from "@/app/actions/hr"
 import { EmpPortalClient } from "./emp-portal-client"
+import { BRAND } from "@/lib/brand"
 
 export const metadata = {
-  title: "ARC Employee Self-Service Portal",
+  title: `${BRAND.erpName} Employee Self-Service Portal`,
   description: "Employee leave applications, document expiries, and balance tracker",
 }
 

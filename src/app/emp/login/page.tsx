@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { toast } from "sonner"
 import Link from "next/link"
+import { BRAND } from "@/lib/brand"
 
 export default function EmployeeLoginPage() {
   const router = useRouter()
@@ -79,7 +80,7 @@ export default function EmployeeLoginPage() {
                 Employee Portal
               </h1>
               <p className="text-xs text-slate-300 mt-1 font-medium">
-                ARC System • Al Jedar Trading LLC / JSF
+                {BRAND.erpName} • {BRAND.companyFull}
               </p>
             </div>
           </div>
