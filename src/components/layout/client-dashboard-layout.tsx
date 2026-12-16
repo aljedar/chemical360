@@ -14,6 +14,7 @@ import { AutoRefresh } from "@/components/auto-refresh"
 import { CommandMenu } from "@/components/layout/command-menu"
 import { WeatherWidget } from "@/components/layout/weather-widget"
 import { NotificationFeed } from "@/components/layout/notification-feed"
+import { UaeClock } from "@/components/layout/uae-clock"
 import { cn } from "@/lib/utils"
 import { PreviewProvider } from "@/components/shared/preview-context"
 import { PreviewModeStyles } from "@/components/layout/preview-mode-styles"
@@ -129,10 +130,12 @@ export function ClientDashboardLayout({
           </div>
           
           <div className="flex items-center gap-6">
-             <div className="hidden lg:flex items-center gap-6">
+             <div className="hidden lg:flex items-center gap-5">
+                <UaeClock />
+                <div className="h-7 w-px bg-slate-200/80" />
                 <div className="flex flex-col items-end">
-                   <span className="text-[10px] font-black text-[#17686F] uppercase tracking-[0.2em]">{new Date().toLocaleDateString('en-GB', { weekday: 'long' })}</span>
-                   <span className="text-sm font-bold text-slate-900 mt-0.5">{new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}</span>
+                   <span className="text-[10px] font-black text-[#17686F] uppercase tracking-[0.2em]">{new Date().toLocaleDateString('en-GB', { weekday: 'long', timeZone: 'Asia/Dubai' })}</span>
+                   <span className="text-sm font-bold text-slate-900 mt-0.5">{new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dubai' })}</span>
                 </div>
              </div>
 
