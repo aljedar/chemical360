@@ -1,7 +1,8 @@
 "use client"
 
 import * as React from "react"
-import { Search, Plus } from "lucide-react"
+import Link from "next/link"
+import { Search, Plus, ClipboardList } from "lucide-react"
 import { ItemMasterTable } from "./item-master-table"
 import { NewItemDialog } from "./new-item-dialog"
 
@@ -43,6 +44,12 @@ export function ItemMasterRegistry({ initialItems }: { initialItems: any[] }) {
         description="Structured master datasheet for materials, products, and services."
         icon={Plus}
       >
+        <Link
+          href="/dashboard/item-master/records"
+          className="rounded-2xl h-12 bg-white hover:bg-[#17686F]/5 border border-[#17686F]/25 text-[#17686F] shadow-sm font-bold text-xs px-6 flex items-center gap-2.5 cursor-pointer transition-all active:scale-95"
+        >
+          <ClipboardList className="h-4 w-4" /> Items Record
+        </Link>
         <NewItemDialog defaultFamily={activeFamily} customTrigger={
           <div className="rounded-2xl h-12 bg-gradient-to-r from-[#17686F] to-[#008F72] hover:from-[#008F72] hover:to-[#17686F] shadow-xl shadow-[#17686F]/20 text-white font-bold text-xs px-8 flex items-center gap-3 cursor-pointer transition-all active:scale-95 group">
             <Plus className="h-5 w-5 group-hover:rotate-90 transition-transform" /> Add Component
